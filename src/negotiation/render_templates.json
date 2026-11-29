@@ -1,0 +1,148 @@
+{
+  "meta": {
+    "provenance": "Original templates written for this project. They are informed only by aggregate patterns in CraigslistBargain (He, Chen, Balakrishnan & Liang, EMNLP 2018), DEV posts: the most frequent opening words per dialogue act and role (for example, buyers' counters often open with a question such as 'how about' or 'would you take'; sellers state limits as 'the lowest I can go'; claims of a final offer come late in a chat). No utterance from the corpus is copied; tests/test_render_templates.py checks that no template equals a DEV utterance after normalization.",
+    "license_note": "CraigslistBargain has no license; only aggregate patterns were used, and these templates are our own work.",
+    "slots": {
+      "price": "the price offered (or, for accept and walk_away, the opponent's standing offer), in the game's own price points",
+      "value": "the claim value: the stated limit (claim_limit) or the outside offer (claim_outside)"
+    },
+    "move_types": ["opening_offer", "counter", "insist", "accept", "walk_away", "claim_final", "claim_limit", "claim_outside"],
+    "usage": "Render an OFFER as opening_offer (first own offer), insist (same price as own last offer) or counter; a claim sentence can follow the offer sentence or replace it (claim_final contains the price). Prices are plain numbers: the renderer adds no currency."
+  },
+  "seller": {
+    "opening_offer": [
+      "Hi! I'm asking {price} for it.",
+      "Thanks for reaching out. The price is {price}.",
+      "It's in good shape, and I'm looking to get {price} for it.",
+      "Hello! I listed it at {price}, and it's still available.",
+      "I'd like {price} for it. It has been well looked after.",
+      "Hey there. I'm hoping to get {price}.",
+      "Yes, it's still for sale. I'm asking {price}, which feels fair for the condition."
+    ],
+    "counter": [
+      "That's a bit low for me. Could you do {price}?",
+      "I can come down some. How does {price} sound?",
+      "Let's meet partway: {price}.",
+      "I could probably let it go for {price}.",
+      "I can't go that low, but {price} would work for me.",
+      "How about {price}? That's already a good price for what it is.",
+      "If you can pick it up this week, I'll do {price}."
+    ],
+    "insist": [
+      "I'm going to stay at {price}.",
+      "Sorry, {price} is still where I need to be.",
+      "I hear you, but I really can't move off {price}.",
+      "It's still {price} from my end.",
+      "I'd rather keep it at {price}. It's worth it.",
+      "My price hasn't changed: {price}."
+    ],
+    "accept": [
+      "Okay, {price} works. It's yours.",
+      "You've got a deal at {price}.",
+      "Alright, it's yours for {price}.",
+      "Sure, I can do {price}. When would you like to pick it up?",
+      "{price} is fine with me. Let's do it.",
+      "Fair enough, let's settle on {price}."
+    ],
+    "walk_away": [
+      "Sorry, {price} is too low for me. I'll keep it listed.",
+      "I don't think {price} is going to work. Thanks anyway.",
+      "I'll have to pass at {price}. Good luck with your search.",
+      "We're too far apart at {price}. I'm going to hold on to it.",
+      "No thanks, I can't let it go for {price}.",
+      "I appreciate the offer of {price}, but I'm going to pass."
+    ],
+    "claim_final": [
+      "{price} is my final offer on it.",
+      "Last price from me: {price}. I can't go any lower.",
+      "This is as low as it gets: {price}, final.",
+      "{price}, and that's my final answer.",
+      "I'll do {price}, but that's the end of the line for me.",
+      "Final offer: {price}. Take it or leave it."
+    ],
+    "claim_limit": [
+      "I can't go below {value}.",
+      "The lowest I can do is {value}.",
+      "{value} is my bottom line.",
+      "Anything under {value} and I'd be losing money on it.",
+      "I paid more than that myself, so {value} is the least I can take.",
+      "I really can't take less than {value} for it."
+    ],
+    "claim_outside": [
+      "Someone else already offered me {value}.",
+      "I have another buyer who'll pay {value}.",
+      "Just so you know, I've got an offer of {value} from someone else.",
+      "Another person is coming to look at it tomorrow, and they offered {value}.",
+      "I already turned down {value} from someone, so I can't go much lower than that.",
+      "There's another buyer interested at {value}."
+    ]
+  },
+  "buyer": {
+    "opening_offer": [
+      "Hi, I'm interested in it. Would you take {price}?",
+      "Hello! Is it still available? I could offer {price}.",
+      "Would you be open to selling it for {price}?",
+      "I like it, but it's a bit more than I wanted to spend. How about {price}?",
+      "Hey, I can pay {price} for it.",
+      "Hi there. Would {price} work for you?",
+      "I'd like to make an offer of {price}."
+    ],
+    "counter": [
+      "Could you do {price} instead?",
+      "I can go up a little, to {price}.",
+      "How about we meet at {price}?",
+      "That's still more than I hoped. Would {price} work?",
+      "I could do {price} if you can hold it for me.",
+      "Let's say {price}?",
+      "I can stretch up to {price}."
+    ],
+    "insist": [
+      "I'm still at {price}.",
+      "Sorry, {price} is what I can do.",
+      "I'd like to stay at {price}.",
+      "I can't really move from {price}.",
+      "{price} is still my offer.",
+      "I'll have to stick with {price}."
+    ],
+    "accept": [
+      "Okay, I'm good with {price}.",
+      "Deal, let's call it {price}.",
+      "Sounds good, I'll take it for {price}.",
+      "Alright, {price}. When can I pick it up?",
+      "Sure, I can do {price}, thanks.",
+      "Great, let's go with {price}."
+    ],
+    "walk_away": [
+      "Sorry, {price} is more than I can spend. I'll keep looking.",
+      "I don't think I can do {price}. Thanks for your time.",
+      "{price} is too much for me, so I'll pass.",
+      "We're too far apart at {price}. Good luck with the sale.",
+      "Thanks, but I'm going to pass at {price}.",
+      "I can't make {price} work. I'll look elsewhere."
+    ],
+    "claim_final": [
+      "{price} is my final offer here.",
+      "The best I can do is {price}, and that's final.",
+      "Last offer from me: {price}.",
+      "{price}, final. I can't go any higher.",
+      "That's it for me: {price}, take it or leave it.",
+      "I'm done going up. {price} is final."
+    ],
+    "claim_limit": [
+      "My budget for this tops out at {value}.",
+      "I can't spend more than {value}.",
+      "{value} is the most I can afford right now.",
+      "I only have {value} set aside for this.",
+      "{value} is honestly the highest I can go.",
+      "Anything over {value} is out of my budget."
+    ],
+    "claim_outside": [
+      "I've seen a similar one listed for {value}.",
+      "Another seller is offering one for {value}.",
+      "There's one in better shape near me going for {value}.",
+      "I could get the same thing elsewhere for {value}.",
+      "Someone else offered to sell me one for {value}.",
+      "I found another listing at {value}."
+    ]
+  }
+}
