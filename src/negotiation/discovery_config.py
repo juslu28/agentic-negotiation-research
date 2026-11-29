@@ -130,8 +130,20 @@ def control_eval_seed(replicate: int, g: int) -> int:
 
 
 def control_lineage_seed(replicate: int, lineage: int) -> int:
-    """Search seed of lineage ``lineage`` (0-based) of control replicate ``replicate``."""
+    """CMA-ES seed (initial mean, samples) of lineage ``lineage`` (0-based) of replicate ``replicate``."""
     return derive_seed("control_lineage", replicate, lineage)
+
+
+def control_search_seed(replicate: int, lineage: int) -> int:
+    """Seed of the lineage's uniform random-search stream."""
+    return derive_seed("control_lineage", replicate, lineage, 1)
+
+
+# Budget: in generation g each lineage may spend schedule[g] = the most games any AI worker's
+# ledger charged in generation g (control runs after AI discovery). No total cap by default
+# (a sum of per-generation maxima can exceed one worker's 100M; the total is reported).
+CONTROL_TOTAL_CAP = None
+CONTROL_SUBMIT_HASH_MAX = 60   # behavior hashes tried, best first, to find MAX_ACTIVE distinct submissions
 
 
 # ---------------------------------------------------------------------------
@@ -192,7 +204,8 @@ EXACT_CHARGE_N = 10_000
 def _public_constants() -> dict:
     out = {}
     for k, v in sorted(globals().items()):
-        if k.isupper() and not k.startswith("_") and isinstance(v, (int, float, str, tuple, dict, bool)):
+        if k.isupper() and not k.startswith("_") and isinstance(v, (int, float, str, tuple, dict, bool,
+                                                                     type(None))):
             out[k] = v
     return out
 
