@@ -438,4 +438,49 @@ counts are in the result files.
 
 ### 9.3 Timings, X_200 power check and the doubling check
 
-TIMING_PLACEHOLDER
+**Timings.** One CPU per job; up to 4 jobs ran in parallel on 4 cores.
+
+- O_dev (`dev_challenger`, CSB at E0): 1,000 evaluations per role at n = 2,000, plus the
+  n = 20,000 re-evaluation: **26 s**.
+- O_B (`final_oracle`, full settings: 3 × 2,000 evaluations per role, selection at
+  n = 20,000, final at n = 50,000): **351–577 s** per deterministic target, and 974 s for
+  D at q = 0. The family search takes 200–260 s of that.
+- One white-box evaluation, both roles at n = 2,000, menu tables included:
+  - linear: 12 s;
+  - AGD: 12 s;
+  - human-bike-hi (stochastic, 64 filter particles): 108 s;
+  - a synthetic Boulware slowed to 1.69 s per pairing at
+    n = 10,000, near the 1.0 s speed limit: 315 s
+    (212 s building the tables).
+
+  The 5-minute target holds except at the speed limit, where it is about 5.2 minutes.
+- White-box evaluation of a stochastic target at n = 50,000 per role: about 75 s per 1,000
+  matches per role, so about 1 hour per role on one CPU. It is parallelizable over match
+  chunks.
+- X_200 on CSB (K = 200, n = 2,000, both roles): 4.8 s. d's
+  mean surplus: 2.623 over all games, 2.647
+  over the last 100.
+
+**X_200 power check (spec 6): FAILED.**
+- The share is the fraction of matches choosing a best arm in game 100, over the 37 F
+  members and both roles.
+  - Mean share among matches that reached the decision: **0.152**. No F member reaches
+    0.8 in both roles.
+  - Mean unconditional share: 0.041.
+  - Only 17% of games reach the learner's take-it-or-leave-it turn at q = 0.05.
+- Under protocol 9.3, X_200 is therefore relabeled "payoff against a uniform mix of 5
+  tactics". That label is fixed before discovery.
+- The per-member shares and arm values are in the power-check output of this commit's run.
+
+**Particle-doubling check (spec 4.6).** Jittered Boulware at q = 0, both roles, n = 1,000,
+menu = d's clone only:
+- S_adv 1.0265 with 64 / 4 particles against 1.0595 with 128 / 8 particles;
+- paired difference 0.033 (SE 0.011), which flags **"oracle unconverged"** for this
+  stochastic control;
+- no soft or hard collapses.
+
+The flag shows that the white-box S_adv of stochastic targets carries an approximation
+error of a few hundredths of a point beyond the MC error.
+
+**Hashes.** The SHA-256 of `src/negotiation/oracle.py` and of this file are recorded in the
+coordinator's protocol section 13 at the commit that fixes them.
