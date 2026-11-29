@@ -2,7 +2,45 @@
 
 Newest entries first.
 
-## CURRENT STATE (2026-11-29 06:05 UTC): stage 2 critique and stage 3 builders running
+## CURRENT STATE (2026-11-29 11:05 UTC): protocol critique round 1 + discovery infrastructure
+
+- **Done and merged** (integration branch at 53b4151; 410 fast tests pass):
+  - D-002 (question), D-003 (environment: E0, q = 0.05, K = 1, claims off),
+    D-004 (engineering);
+  - engine, baselines, the 26-parameter search family (it nests the theory
+    delegates), exact theory benchmarks (`research/theory.md`), theory
+    delegates D, PP, CSB and AGD, the exploiters;
+  - metagame, firewall and harness;
+  - data split, 12 DEV human profiles × mapping variants A and B;
+  - `research/literature.md` and `research/references.bib`;
+  - protocol draft v0.2 (`research/protocol.md`; not yet fixed).
+- **Usage limits:**
+  - limits hit at about 05:45 and 08:20 UTC; resets fell on the hour (06:00,
+    11:00);
+  - the next wake-up is set for 16:02 UTC;
+  - seven concurrent agents drained a window in about 2.3 hours, so pace the
+    work;
+  - Workflow launches need owner approval in this session (one stalled
+    overnight), so use background agents for unattended fan-outs.
+- **Running (resumed at 11:03 UTC):**
+  - protocol critique round 1: four read-only reviewers (methods, game theory,
+    statistics, code audit);
+  - builders in worktrees:
+    - `claude/litlib`: literature library, its split, and the dev half;
+    - `claude/arena`: pools, arena runner, control arm, selection, tuning;
+    - `claude/oracle`: O_dev, O_B, the white-box attacker, X_20, validity
+      checks.
+- **Next steps:**
+  1. Apply the round-1 fixes to the protocol. Fill in the pilot numbers in
+     section 12.
+  2. Run critique round 2. Then fix the protocol at a commit, recorded in
+     section 13.
+  3. Merge the builders. Set up worker scaffolding (worktrees `claude/discovery-wN`,
+     STATUS.md, records.md, the brief), the arena cache for black-box peers,
+     and the control arm in the background.
+  4. Launch discovery generation 0.
+
+## Earlier state (2026-11-29 06:05 UTC): stage 2 critique and stage 3 builders running
 
 - **Automatic resumption** (owner asked for unattended operation, 06:00 UTC):
   - hourly resume check (scheduled task, fires at :14 each hour into this
