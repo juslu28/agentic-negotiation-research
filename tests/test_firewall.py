@@ -59,6 +59,11 @@ def rules(src):
     ("import functools\n@functools.lru_cache\ndef f(x):\n    return x", "module-state"),
     ("def f(x):\n    return hash(x)", "nondeterminism"),
     ("def f(:\n", "syntax"),
+    ("import functools\ndef f(x):\n    return functools.reduce(getattr, ['__class__'], x)", "dynamic-attr"),
+    ("import typing\ndef f(g):\n    return typing.get_type_hints(g)", "builtin"),
+    ("import numpy as np\ndef f():\n    return np._core", "private"),
+    ("def f(a):\n    return a.ctypes.data", "unsafe-attr"),
+    ("def f(fmt, x):\n    return fmt.format(x)", "dynamic-attr"),
 ])
 def test_scan_flags(src, rule):
     assert rule in rules(src)

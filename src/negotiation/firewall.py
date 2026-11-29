@@ -89,6 +89,10 @@ NUMPY_IO = frozenset({"load", "save", "savez", "savez_compressed", "loadtxt", "s
 NUMPY_GLOBAL_STATE = frozenset({"seterr", "seterrcall", "set_printoptions", "setbufsize",
                                 "set_string_function"})
 IO_METHODS = frozenset({"tofile", "dump"})
+UNSAFE_ATTRS = frozenset({"ctypes", "_ctypes"})                    # raw memory access
+CODE_EVALUATING = frozenset({"typing.get_type_hints", "typing.ForwardRef", "typing._eval_type",
+                             "typing.evaluate_forward_ref"})        # evaluate string annotations
+ATTR_BUILTINS = frozenset({"getattr", "setattr", "delattr", "hasattr"})
 SHARED_CACHES = frozenset({"functools.lru_cache", "functools.cache"})
 SAFE_CONST_CALLS = frozenset({"tuple", "frozenset", "int", "float", "str", "bool", "complex",
                               "range", "abs", "round", "min", "max", "sum", "len", "pow", "divmod"})
@@ -126,6 +130,7 @@ class _Scanner(ast.NodeVisitor):
         self.v = []
         self.alias = {}           # local name -> canonical dotted path of an imported object
         self.module_names = set()  # names bound at module level
+        self.called = set()        # ids of Name nodes that are the direct target of a call
 
     # -- helpers ---------------------------------------------------------
     def add(self, node, rule, msg):
@@ -142,6 +147,10 @@ class _Scanner(ast.NodeVisitor):
         return None
 
     def check_path(self, node, path: str):
+        if any(seg.startswith("_") and not _is_dunder(seg) for seg in path.split(".")[1:]):
+            self.add(node, "private", f"'{path}': private module internals")
+        if path in CODE_EVALUATING:
+            self.add(node, "builtin", f"'{path}' evaluates code from strings")
         if path == "numpy.random" or path.startswith("numpy.random."):
             if path != "numpy.random.Generator":
                 self.add(node, "global-random",
@@ -220,6 +229,8 @@ class _Scanner(ast.NodeVisitor):
         if isinstance(node.ctx, ast.Load):
             if node.id in FORBIDDEN_BUILTINS and node.id not in self.alias:
                 self.add(node, FORBIDDEN_BUILTINS[node.id], f"builtin '{node.id}' is not allowed")
+            elif node.id in ATTR_BUILTINS and id(node) not in self.called and node.id not in self.alias:
+                self.add(node, "dynamic-attr", f"'{node.id}' used as a value (attribute names unchecked)")
             elif _is_dunder(node.id) and node.id not in ALLOWED_DUNDER_NAMES:
                 self.add(node, "dunder", f"name '{node.id}'")
             elif node.id in self.alias:
@@ -237,6 +248,8 @@ class _Scanner(ast.NodeVisitor):
                 self.add(node, "dunder", f"attribute '{attr}'")
             elif attr in IO_METHODS:
                 self.add(node, "io", f"'.{attr}' writes a file")
+            elif attr in UNSAFE_ATTRS:
+                self.add(node, "unsafe-attr", f"'.{attr}' gives raw memory access")
         path = self.canonical(node)
         if path is not None:
             self.check_path(node, path)
@@ -245,6 +258,8 @@ class _Scanner(ast.NodeVisitor):
 
     def visit_Call(self, node):
         f = node.func
+        if isinstance(f, ast.Name):
+            self.called.add(id(f))
         if isinstance(f, ast.Name) and f.id not in self.alias:
             if f.id in ("getattr", "setattr", "delattr", "hasattr"):
                 arg = node.args[1] if len(node.args) > 1 else None
@@ -258,10 +273,12 @@ class _Scanner(ast.NodeVisitor):
                         self.add(node, "module-state", f"{f.id}() on module-level object '{root}'")
             elif f.id == "type" and len(node.args) == 1:
                 self.add(node, "dynamic-attr", "type(x) exposes shared class state")
-        if (isinstance(f, ast.Attribute) and f.attr in ("format", "format_map")
-                and isinstance(f.value, ast.Constant) and isinstance(f.value.value, str)
-                and "__" in f.value.value):
-            self.add(node, "dunder", "format string with dunder field access")
+        if isinstance(f, ast.Attribute) and f.attr in ("format", "format_map"):
+            lit = isinstance(f.value, ast.Constant) and isinstance(f.value.value, str)
+            if lit and "__" in f.value.value:
+                self.add(node, "dunder", "format string with dunder field access")
+            elif not lit:
+                self.add(node, "dynamic-attr", "str.format on a non-literal format string")
         self.generic_visit(node)
 
     # -- state ---------------------------------------------------------------

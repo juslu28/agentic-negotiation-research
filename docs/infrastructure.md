@@ -35,7 +35,10 @@ scan enforces these rules:
   `__import__`, `globals`, `locals`, `vars`, `dir`, `breakpoint`, dunder
   attributes other than `__init__`/`__post_init__`/`__name__`/`__doc__`, frame
   attributes (`f_back`, `f_locals`, `_getframe`, `gi_frame`, ...), and
-  `getattr`/`setattr`/`delattr`/`hasattr` with non-literal or dunder names.
+  `getattr`/`setattr`/`delattr`/`hasattr` with non-literal or dunder names or
+  passed around as values. Also rejected: `typing.get_type_hints` (it
+  evaluates strings), private module internals (`np._core`), `.ctypes`, and
+  `str.format` on a non-literal format string.
 - **No I/O or nondeterminism:** `open`, `print`, `input`, numpy file
   functions (`np.save`, `np.load`, `.tofile`, ...), `id()` and `hash()`. String
   hashing changes from process to process.
