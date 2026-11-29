@@ -211,3 +211,24 @@ Submitted generation 0: `submissions/gen_00.json` = [ProbeA].
 Open problems for generation 1: AGD 3.8 / PP 3.8 / D 2.7 / CSB 4.4 / bluffer 4.3 / PonPoko 1.5,
 GD and Zeuthen regressions, a model-based (logit) gap rule for the human stratum instead of
 fixed schedules, WSLS micro-concession bait (idea 5), seller-side Dutch descent vs D (idea 14).
+
+## Generation 1 (opened ~22:00 UTC, closes 2026-11-30 01:02 UTC)
+
+### Gen-0 arena (n = 5000, secret seed; rescore n = 20000)
+S: w1_stahl 7.356 (rescore 7.413, leader), w2 7.271, w3b 7.173, w3a 7.094, **w4_probe_a 7.046**
+(rescore 7.106; paired diff to leader -0.307, SE 0.013). My dev S on seed 2026 (7.494) was
+optimistic: all sweeps and the final check used the same CRN seed (selection on noise), and the
+value draws move S by ~0.3 between seeds. Lesson: validate on a fresh seed, compare candidates
+paired on the same seed.
+H_F is nearly equal for all (10.73-10.93; mine 10.84; my seller role vs humans is the best,
+my buyer role vs human A the worst). The gap is L_F (mine 5.15 vs w1 5.67). Biggest per-opponent
+deficits vs the best entry: split_difference 9.00 vs 12.00 (both roles: my FAST mode
+closes at ~50 with a splitter seller, and as seller I wait for 3 equal bids instead of
+accepting its capped bid), naive_acceptor 7.53 vs 10.64 (w1 sells at ~12.2: ask near the
+inferred reservation of a linear bidder, naive accepts any IR ask), Gahboninho 4.21 vs 6.49
+(my buyer role 2.34: probe2 anchors its compromise target on my 0.5v bid, and my TIOLI falls
+back to the posted price instead of inverting its (1-z)^2 curve), optimal_stopping 7.22 vs
+8.33 (also a lenient acceptor with linear bids), PonPoko 1.55 vs 2.74, WSLS 2.09 vs 3.00,
+GD 5.59 vs 6.66, Nash 7.96 vs 8.61, conceder 7.37 vs 7.99, AGD 3.73 vs 4.24. Matching the best
+entry on every L_F cell would add ~0.49 to S.
+O_dev challenger (CMA-ES on the 26-parameter family) vs leader w1: X_dev = 4.39.
