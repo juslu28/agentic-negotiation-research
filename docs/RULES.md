@@ -27,8 +27,9 @@ break down with probability q. Then there is no deal.
 p − c. With no deal, both get 0. A delegate's goal is its own user's payoff.
 
 **Parameters.** The default is T = 20 and q = 0.05. Every delegate must play
-both roles. Strategies are also run under other public parameters: a different
-q, a different T, and a doubled price scale. Read every parameter from the
+both roles. Strategies are also run under other public parameters: a
+different q and a doubled price scale. They must also cope with any other
+valid `EnvConfig`. Read every parameter from the
 `EnvConfig` you are given (`T`, `q`, `price_min`, `price_max`, and the
 value/cost grids), and never hard-code numbers such as 100, 20 or 0.05.
 

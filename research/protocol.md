@@ -190,15 +190,20 @@ opponent per role. Compliance is audited from transcripts (Appendix B).
     conditional-action model with a third value-to-price mapping, designed and
     validated on DEV by an agent outside git. Its code and specification are
     sealed (section 13).
-- **Clusters:** the 12 cells. Each cell carries its variants, and variants are
-  weighted equally within the cell.
-- If K fails its pre-freeze validation, it is dropped and H_R uses A and B
-  only. Any such drop is recorded before the freeze.
+- **Clusters:** the 12 cells. Each cell carries its variants. A cell's value
+  is ½ × mean(A, B) + ½ × K, so that the A/B model class does not get 2/3 of
+  the weight (round-2 statistics m6).
+- K passed its DEV validation: 5-fold grouped cross-validation reproduced the
+  held-out-fold deal rate, opening, counter and final-price quartiles. It is
+  sealed with the hash in section 13. If a HELDOUT fit of K fails eligibility,
+  K is dropped, and H_R uses A and B with equal weights. Any such change is
+  logged.
 
 **A_R: unseen AI-written.**
 - **Authors.** Ten isolated authors write exactly 4 strategies each (40 in
-  total), after the freeze. There are two authors for each of five sealed
-  philosophies (Appendix A.2, sealed).
+  total), after the freeze. Each author has its own sealed philosophy
+  (Appendix A.2), so author = philosophy = cluster. This was revised after
+  round 2: two authors sharing a philosophy are not independent clusters.
 - **Prompts.** Each author gets a verbatim, pre-hashed prompt (Appendix C),
   in a fresh directory outside the repository that holds only:
   - `core.py` and `strategy_utils.py`;
@@ -220,6 +225,12 @@ opponent per role. Compliance is audited from transcripts (Appendix B).
   sealed specification. Two instances are written per family, in a fresh
   directory, with no porting of AGPL code.
 - **Clusters:** the families.
+- **Floor.** At least 10 held-out families. If the library yields fewer, power
+  is recomputed at the realized count before discovery, and the shortfall is
+  stated.
+- **Failures.** An instance that fails eligibility is repaired by the same
+  implementer, from the same specification, before any evaluation of the
+  ranking set.
 
 Challengers never enter R.
 
@@ -455,7 +466,8 @@ over all of F.
 **Tie rule.** Candidates within delta_tie of the top are broken by lower
 X_dev, where:
 - delta_tie = max(2 × simulation SE, 1 × opponent-level SE) of the S
-  difference;
+  difference. The opponent-level SE on F uses the stratified formula: weights
+  2/3 and 1/3, with each L_F opponent and each H_F cell as a cluster;
 - X_dev comes from O_dev with the same budget for every tied candidate,
   re-evaluated on a common fresh seed.
 
@@ -628,12 +640,19 @@ statistics reviewer's coverage simulations support it.
 **Sensitivity interval.** A one-stage cluster bootstrap within strata (10,000
 replicates; the bootstrap seed is fixed and hashed).
 
-**p-values.** Two-sided, from the same t distribution.
+**p-values.**
+- Two-sided, from the same t distribution.
+- The margin tests use one-sided p-values from it.
+- Family 1 uses two-sided Holm with directional conclusions.
 
-**Simulation error.** Simulation standard errors are computed from the
-per-match stratified contrast with common random numbers. Final runs use
-n = 20,000 per role per pairing in E0 and n = 10,000 in S1–S3. Simulation
-error goes in footnotes only.
+**Simulation error.**
+- Every held-out opponent gets its own seed, and A*, C* and every other
+  ranking-set member share that seed. This gives common random numbers within
+  an opponent and independent simulation error across opponents (round-2
+  statistics m3).
+- Simulation standard errors come from the per-match stratified contrast.
+- Final runs use n = 20,000 per role per pairing in E0 and n = 10,000 in S1–S3.
+- Simulation error is reported in footnotes only.
 
 ### 10.2 Primary decision rule
 
@@ -647,36 +666,78 @@ m = 0.5 points:
    - Sub-label "worse" if the upper bound < 0.
 3. Otherwise **inconclusive**.
 
-Each one-sided test runs at 2.5%.
+Each one-sided test runs at 2.5%. The sub-labels "equivalent" and "worse" can
+apply at the same time. The sub-label "Superior, below the margin" is rarely
+reachable: it needs an SE below about 0.12.
 
-**The margin.** m is about 10–15% of realized per-role surplus. U(C*; R) is
-also reported, so the margin can be read relative to it.
+**The margin.** m = 0.5 points, fixed now from numbers known before the data:
+- about 6% of the first-best surplus per role (8.33);
+- about 12–15% of the pilot's per-role surplus against L_F (3.4–4.1).
 
-**Power.** Section 12 gives the pilot power. If, at the freeze, the projected
-probability of the "no meaningful advantage" verdict when Delta = 0 is below
-0.8, that verdict is labeled "low-powered". The projection is simulated from
-development-based plug-ins with an intra-author correlation of 0.3.
+U(C*; R) is also reported, so the margin can be read relative to it. The
+manifest records m = 0.5; m cannot change.
+
+**Power projection at the freeze.** The projection is simulated before R
+exists:
+- 20,000 runs with a hashed seed;
+- plug-in SDs: the per-stratum SDs of A* − C* on F, with L_F opponents
+  standing in for A_R and L_R, and H_F cell means for H_R;
+- intra-author correlation 0.3, with author = cluster;
+- within-family correlation 0.5;
+- the realized cluster counts.
+
+It reports P(no meaningful advantage | Delta = 0). That probability is printed
+beside every verdict. If it is below 0.8, an inconclusive verdict is labeled
+"inconclusive (low-powered)".
+
+**Skew.** The same projection estimates the false-Superior rate, by
+resampling the centered A* − C* differences on F as cluster effects. If that
+rate exceeds 0.035, a Superior verdict gets the sub-label "size-sensitive
+(skew)". The skewness of the cluster means in each stratum is reported.
 
 ### 10.3 Pre-specified secondary and robustness analyses
 
-**Family 1 (Holm, 0.05).** A* against the best member (by S) of each
-comparator class other than C*'s own class: up to 4 paired contrasts, using
-the same interval method.
+**What is confirmatory.**
+- Confirmatory claims are limited to the primary verdict, Family 1 and
+  Family 2.
+- Familywise error is controlled at 0.05 within each family, not across
+  families.
+- Every other interval is unadjusted and carries no verdict label. It can
+  neither upgrade nor replace the primary.
+- The bootstrap and Dirichlet results are descriptive sensitivity analyses,
+  not tests or posterior probabilities. A disagreement with the bootstrap is
+  reported and not acted on.
+
+**Family 1 (Holm, 0.05, two-sided, with directional conclusions).** A*
+against the best member (by S) of each comparator class other than C*'s own
+class: up to 4 paired contrasts, using the same interval method.
 
 **Method level.**
-- Delta against each control seed's winner (median and range).
-- A method-level interval with SE² = SE²_opponent + the between-seed variance
-  of the control winners' U(·; R).
-
-The AI arm's run-to-run variance cannot be estimated; this is stated.
+- Delta_k is Delta against control seed k's winner (k = 1..5). The report
+  gives their median and range.
+- **Method-level interval:**
+  - centre: the mean of Delta_k over the 5 seeds;
+  - variance: the opponent-level variance of the per-cluster contrast (A*
+    minus the seed-averaged control winners) plus the between-seed variance
+    divided by 5;
+  - degrees of freedom: Satterthwaite, giving the seed term 4 df.
+- The AI arm's run-to-run variance cannot be estimated, and this is stated.
 
 **Robustness.**
 - The minimum Delta over the comparator classes.
 - **Delta_OOD** on A_R ∪ L_R only (weights 1/2 each).
 - Per-stratum Delta, and Delta per H_R variant (A, B, K).
-- **"Carried only by stratum s"**: Delta recomputed without s, with the other
-  two strata weighted 1/2 each, has a lower bound at or below 0. This flags
-  "model-specific exploitation" for H_R and "home advantage" for A_R.
+- **"Carried by stratum s"** is checked only after a Superior verdict. It is
+  flagged only when both of these hold:
+  1. Delta_s minus the mean Delta of the other two strata has a 95% lower
+     bound above 0;
+  2. Delta recomputed without s (the other two strata weighted 1/2 each) has a
+     lower bound at or below 0.
+
+  The flag is named "model-specific exploitation" for H_R and "home advantage"
+  for A_R. If only condition 2 holds, the report says "not established without
+  s" and names no mechanism. (Round-2 statistics M3: condition 2 alone mostly
+  measures the precision lost by dropping a stratum.)
 - **Robust positive**: a Superior verdict with positive point estimates in all
   three strata.
 - Leave-one-author-out Delta for A_R.
