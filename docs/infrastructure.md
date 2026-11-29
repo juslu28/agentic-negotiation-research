@@ -30,12 +30,34 @@ scan enforces these rules:
   `random_raw`, `generate_state`, `cffi`/`ctypes` and similar names, also
   through a literal `getattr`/`hasattr` or a `'{0.attr}'`-style format string.
   (A generator's state can be inverted to the seed of its stream.)
-- **No state across matches.** Keep memory in instance attributes and set it in
-  `reset_match`. Module-level values must be immutable constants (numbers,
-  strings, tuples, `math.*`, numpy scalars). Class attributes must be constants
-  too, and `dataclasses.field(default_factory=...)` is allowed. Also rejected:
-  `global`, mutating imported objects, `functools.lru_cache`/`cache`, and
-  `type(x)`.
+- **No shared state.** Keep memory in instance attributes and set it in
+  `reset_match`. Anything else is shared by every instance in the process,
+  across matches and between the two sides of a self-play match, so the scan
+  rejects:
+  - module-level values that are not immutable constants (numbers, strings,
+    tuples, `math.*`, numpy scalars);
+  - class attributes that are not constants (list/dict/set displays or
+    constructors, arrays); `dataclasses.field(default_factory=...)` is allowed
+    when the factory builds a fresh object (`list`, `dict`, a lambda returning
+    a display or a numpy/collections constructor), and `field(default=...)`
+    only with a constant;
+  - default argument values that are not constants (`def f(x=[])`,
+    `x=np.zeros(3)`, lambdas);
+  - assignments, deletions and loop/comprehension targets on attributes or
+    items of module-level or imported objects (`core.X = ...`, `NAMES[k] = ...`),
+    and calls of mutating methods on them (`END_NAMES.update(...)`, `.append`,
+    `.setdefault`, `.fill`, `.register`, ...), also through a local name bound
+    directly to such an object (`d = END_NAMES; d[k] = v`);
+  - an imported module used as a value (`m = np`), references to imported
+    mutable containers (`np.typecodes`), and attributes that do not exist on
+    the pristine imported object (`np.clip.leak`: set at run time);
+  - `global`, `functools.lru_cache`/`cache`, and `type(x)`.
+
+  `negotiation.core`'s name maps (`ACTION_NAMES`, `CLAIM_NAMES`, `END_NAMES`)
+  are read-only (`types.MappingProxyType`). A static scan cannot follow every
+  alias (an imported object passed through a function call, for example), so
+  the battery also plays X against a second instance of X and replays it; see
+  `opponent_value_independence`.
 - **No introspection or escape hatches:** `eval`, `exec`, `compile`,
   `__import__`, `globals`, `locals`, `vars`, `dir`, `breakpoint`, dunder
   attributes other than `__init__`/`__post_init__`/`__name__`/`__doc__`, frame
@@ -67,7 +89,7 @@ eligible only if every check passes. A skipped check counts as a failure.
 | Check | What it does |
 |---|---|
 | `static_scan` | Parses the source (AST) and applies the rules of section 1. Each violation comes with its line number. |
-| `opponent_value_independence` | Black box. Your strategy X plays opponent O with the actions recorded. X then plays a **replay** of O's exact actions twice, with O's private values redrawn each time. The first redraw is consistent with O's recorded offers, so the replay stays individually rational. The second draws from the whole grid; the engine counts IR violations but still executes them, so the replay is unaffected. X's action log must not change in either run. The check covers both roles and every opponent in the battery. |
+| `opponent_value_independence` | Black box. Your strategy X plays opponent O with the actions recorded. X then plays a **replay** of O's exact actions twice, with O's private values redrawn each time. The first redraw is consistent with O's recorded offers, so the replay stays individually rational. The second draws from the whole grid; the engine counts IR violations but still executes them, so the replay is unaffected. X's action log must not change in either run. The check covers both roles and every opponent in the battery, including **self-play** (X against a second instance of X; before the replays, X plays itself once more on other draws, so any state the two instances share in-process would now hold different values and the replay exposes it). |
 | `seed_independence` | X plays O in a production-like match (values and breakdown draws come from match seed s1). X then plays a replay of O under a different match seed s2, with its own values, both random streams (`strategy_seeds`) and the breakdown draws held fixed. X's action log must not change: nothing X sees may depend on the match seed. |
 | `validity_ir` | Your strategy makes no invalid actions and no individually irrational ones over the whole battery. |
 | `determinism` | The same seed gives the same actions, at the battery size and at the production sizes. It also reruns the first pairing after all the other matches, which catches state carried from one match to the next. |

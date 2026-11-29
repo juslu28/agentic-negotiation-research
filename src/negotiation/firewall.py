@@ -48,6 +48,8 @@ import json
 import subprocess
 import sys
 import time
+import types
+from collections import abc as _abc, deque as _deque
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Optional, Sequence, Union
@@ -111,6 +113,37 @@ SAFE_CONST_CALLS = frozenset({"tuple", "frozenset", "int", "float", "str", "bool
                               "range", "abs", "round", "min", "max", "sum", "len", "pow", "divmod"})
 NUMPY_SCALARS = frozenset({"numpy.float64", "numpy.float32", "numpy.int64", "numpy.int32",
                            "numpy.int16", "numpy.int8", "numpy.uint8", "numpy.bool_"})
+# Methods that mutate their receiver: calling one on a module-level or imported object writes
+# state that every instance (including the other side in self-play) can read.
+MUTATING_METHODS = frozenset({
+    "append", "extend", "insert", "remove", "pop", "popitem", "clear", "update", "setdefault", "add",
+    "discard", "difference_update", "intersection_update", "symmetric_difference_update", "sort",
+    "reverse", "fill", "put", "itemset", "resize", "setfield", "setflags", "byteswap", "partition",
+    "appendleft", "extendleft", "popleft", "rotate", "register"})
+FRESH_FACTORIES = frozenset({"list", "dict", "set", "tuple", "frozenset", "int", "float", "str", "bool",
+                             "bytearray", "object"})
+_MUTABLE_TYPES = (dict, list, set, bytearray, _deque, np.ndarray, _abc.MutableMapping, _abc.MutableSequence,
+                  _abc.MutableSet)
+_MISSING = object()
+
+
+@functools.lru_cache(maxsize=None)
+def _resolve_path(path: str):
+    """The object a dotted path names in the pristine (scanning) interpreter, or ``_MISSING``."""
+    parts = path.split(".")
+    try:
+        obj = importlib.import_module(parts[0])
+    except Exception:  # noqa: BLE001
+        return _MISSING
+    for i, part in enumerate(parts[1:], start=2):
+        try:
+            obj = getattr(obj, part)
+        except AttributeError:
+            try:
+                obj = importlib.import_module(".".join(parts[:i]))
+            except Exception:  # noqa: BLE001
+                return _MISSING
+    return obj
 
 
 @dataclass(frozen=True)
@@ -159,6 +192,7 @@ class _Scanner(ast.NodeVisitor):
         self.alias = {}           # local name -> canonical dotted path of an imported object
         self.module_names = set()  # names bound at module level
         self.called = set()        # ids of Name nodes that are the direct target of a call
+        self.shared_locals = []    # per enclosing function: local names bound to shared objects
 
     # -- helpers ---------------------------------------------------------
     def add(self, node, rule, msg):
@@ -196,11 +230,42 @@ class _Scanner(ast.NodeVisitor):
         if path in SHARED_CACHES:
             self.add(node, "module-state", f"'{path}' is a cache shared across instances and "
                                            "matches; cache in instance attributes instead")
+        self.check_shared(node, path)
+
+    def check_shared(self, node, path: str):
+        """Imported objects are shared by every instance in the process: flag references to
+        mutable containers (and to attributes that do not exist in the pristine module, i.e.
+        attributes set at run time)."""
+        parts = path.split(".")
+        allowed = parts[0] in ALLOWED_ROOTS or any(path == m or path.startswith(m + ".")
+                                                   for m in ALLOWED_PROJECT_MODULES)
+        if not allowed:
+            return
+        for i in range(1, len(parts) + 1):
+            sub = ".".join(parts[:i])
+            obj = _resolve_path(sub)
+            if obj is _MISSING:
+                self.add(node, "module-state", f"'{sub}' is not an attribute of the pristine module "
+                                               "(attributes added at run time are shared state)")
+                return
+            if isinstance(obj, _MUTABLE_TYPES):
+                self.add(node, "module-state", f"'{sub}' is a mutable object shared by every instance "
+                                               "and match")
+                return
 
     def root_name(self, node) -> Optional[str]:
         while isinstance(node, (ast.Attribute, ast.Subscript)):
             node = node.value
         return node.id if isinstance(node, ast.Name) else None
+
+    def is_shared(self, root: Optional[str]) -> bool:
+        """A module-level or imported name, or a local name bound to one."""
+        return root is not None and (root in self.alias or root in self.module_names
+                                     or any(root in frame for frame in self.shared_locals))
+
+    def _is_module_ref(self, node) -> bool:
+        path = self.canonical(node)
+        return path is not None and isinstance(_resolve_path(path), types.ModuleType)
 
     # -- imports -----------------------------------------------------------
     def _check_module(self, node, mod: str) -> bool:
@@ -263,8 +328,13 @@ class _Scanner(ast.NodeVisitor):
                 self.add(node, "dunder", f"name '{node.id}'")
             elif node.id in self.alias:
                 self.check_path(node, self.alias[node.id])
+                if isinstance(_resolve_path(self.alias[node.id]), types.ModuleType):
+                    self.add(node, "module-state", f"imported module '{node.id}' used as a value "
+                                                   "(use its attributes only)")
 
     def visit_Attribute(self, node):
+        if isinstance(node.ctx, (ast.Store, ast.Del)) and self.is_shared(self.root_name(node)):
+            self.add(node, "module-state", f"mutates module-level or imported object '{self.root_name(node)}'")
         chain, base = [], node
         while isinstance(base, ast.Attribute):
             chain.append(base.attr)
@@ -308,6 +378,10 @@ class _Scanner(ast.NodeVisitor):
                         self.add(node, "module-state", f"{f.id}() on module-level object '{root}'")
             elif f.id == "type" and len(node.args) == 1:
                 self.add(node, "dynamic-attr", "type(x) exposes shared class state")
+        if isinstance(f, ast.Attribute) and f.attr in MUTATING_METHODS:
+            root = self.root_name(f.value)
+            if self.is_shared(root) and not self._is_module_ref(f.value):
+                self.add(node, "module-state", f"'.{f.attr}()' mutates module-level or imported object '{root}'")
         if isinstance(f, ast.Attribute) and f.attr in ("format", "format_map"):
             lit = isinstance(f.value, ast.Constant) and isinstance(f.value.value, str)
             if lit and "__" in f.value.value:
@@ -320,29 +394,36 @@ class _Scanner(ast.NodeVisitor):
         self.generic_visit(node)
 
     # -- state ---------------------------------------------------------------
-    def _check_store_targets(self, node, targets):
-        for t in targets:
-            for sub in ast.walk(t):
-                if isinstance(sub, (ast.Attribute, ast.Subscript)) and isinstance(sub.ctx, (ast.Store, ast.Del)):
-                    root = self.root_name(sub)
-                    if root in self.alias or root in self.module_names:
-                        self.add(node, "module-state", f"mutates module-level object '{root}'")
-
-    def visit_Assign(self, node):
-        self._check_store_targets(node, node.targets)
+    def visit_Subscript(self, node):
+        if isinstance(node.ctx, (ast.Store, ast.Del)) and self.is_shared(self.root_name(node)):
+            self.add(node, "module-state", f"mutates module-level or imported object '{self.root_name(node)}'")
         self.generic_visit(node)
 
-    def visit_AugAssign(self, node):
-        self._check_store_targets(node, [node.target])
-        self.generic_visit(node)
+    def _function(self, node):
+        args = node.args
+        for d in list(args.defaults) + [d for d in args.kw_defaults if d is not None]:
+            if isinstance(d, ast.Lambda) or not self._is_const(d):
+                self.add(d, "module-state", "default argument is not an immutable constant (a default is "
+                                            "created once and shared by every call and instance)")
+        shared = set()                 # local names bound directly to a shared object
+        for sub in ast.walk(node):
+            if isinstance(sub, ast.Assign):
+                pairs = [(t, sub.value) for t in sub.targets]
+            elif isinstance(sub, (ast.AnnAssign, ast.NamedExpr)) and sub.value is not None:
+                pairs = [(sub.target, sub.value)]
+            else:
+                continue
+            for t, val in pairs:
+                if isinstance(t, ast.Name) and isinstance(val, (ast.Name, ast.Attribute, ast.Subscript)) \
+                        and self.is_shared(self.root_name(val)):
+                    shared.add(t.id)
+        self.shared_locals.append(shared)
+        try:
+            self.generic_visit(node)
+        finally:
+            self.shared_locals.pop()
 
-    def visit_AnnAssign(self, node):
-        self._check_store_targets(node, [node.target])
-        self.generic_visit(node)
-
-    def visit_Delete(self, node):
-        self._check_store_targets(node, node.targets)
-        self.generic_visit(node)
+    visit_FunctionDef = visit_AsyncFunctionDef = visit_Lambda = _function
 
     def visit_Global(self, node):
         self.add(node, "module-state", "'global' statement (module-level state)")
@@ -365,10 +446,34 @@ class _Scanner(ast.NodeVisitor):
         self.generic_visit(node)
 
     def _is_field_call(self, node) -> bool:
-        if not isinstance(node, ast.Call):
+        """``dataclasses.field(...)`` with a constant ``default`` and a ``default_factory`` that builds
+        a fresh object per instance."""
+        if not isinstance(node, ast.Call) or self.canonical(node.func) != "dataclasses.field" or node.args:
             return False
-        path = self.canonical(node.func)
-        return path == "dataclasses.field"
+        for kw in node.keywords:
+            if kw.arg == "default" and not self._is_const(kw.value):
+                return False
+            if kw.arg == "default_factory" and not self._is_fresh_factory(kw.value):
+                return False
+        return True
+
+    def _is_fresh_factory(self, node) -> bool:
+        if isinstance(node, ast.Name) and node.id in FRESH_FACTORIES and node.id not in self.alias:
+            return True
+        path = self.canonical(node)
+        if path in ("collections.deque", "collections.OrderedDict", "collections.Counter",
+                    "collections.defaultdict"):
+            return True
+        if isinstance(node, ast.Lambda):
+            body = node.body
+            if isinstance(body, (ast.List, ast.Dict, ast.Set, ast.Tuple, ast.ListComp, ast.DictComp,
+                                 ast.SetComp)) or self._is_const(body):
+                return True
+            if isinstance(body, ast.Call):
+                fp = self.canonical(body.func)
+                return (isinstance(body.func, ast.Name) and body.func.id in FRESH_FACTORIES) or \
+                    (fp is not None and fp.split(".")[0] in ("numpy", "collections"))
+        return False
 
     def _is_const(self, node) -> bool:
         if node is None or isinstance(node, (ast.Constant, ast.Name, ast.Lambda)):
@@ -998,6 +1103,13 @@ def _run_battery(play_fn, spec, items, rng, redraw_unconstrained=True) -> _Batte
         if inv or irv:
             bat.valid.append(f"{_label(cfg, O, role, n)}: {inv} invalid, {irv} IR violations")
         own = r1.costs if role == SELLER else r1.values
+        if (getattr(O, "meta", None) or {}).get("self_play"):
+            # Self-play: before replaying, play X vs X once more on other draws, so that state the two
+            # instances may share in-process (a covert channel) holds different values than in run 1.
+            try:
+                _play(play_fn, spec, O, role, cfg, n, _battery_seed(rng), False)
+            except Exception:  # noqa: BLE001 - reported by the runs above/below
+                pass
         for mode in (True, False) if redraw_unconstrained else (True,):
             tag = "IR-consistent" if mode else "unconstrained"
             new_ov, frac = _redraw_values(r1, opp, cfg, rng, ir_consistent=mode)
@@ -1063,7 +1175,7 @@ def check_strategy(target: Union[str, Path, StrategySpec], class_name: Optional[
                    speed_n: int = 1000, production_sizes: Sequence[int] = (2000, 10_000),
                    production_opponents=None, production_config: Optional[EnvConfig] = None,
                    hash_seeds: Sequence[int] = (0, 1729), timeout: float = 600.0, static_only: bool = False,
-                   redraw_unconstrained: bool = True) -> EligibilityReport:
+                   redraw_unconstrained: bool = True, self_play: bool = True) -> EligibilityReport:
     """Run the eligibility checks on a strategy file or a StrategySpec.
 
     ``target``: a path to a single-file strategy (with ``class_name``/``params``),
@@ -1083,6 +1195,8 @@ def check_strategy(target: Union[str, Path, StrategySpec], class_name: Optional[
     ``redraw_unconstrained``: also replay with the opponent's values redrawn
     from the whole grid (the engine counts but executes IR violations, so the
     replay is unaffected); this has more power than IR-consistent redraws alone.
+    ``self_play``: X against a second instance of itself is part of the battery
+    (its replay tests expose state the two instances share in-process).
     """
     if isinstance(target, StrategySpec):
         spec = target
@@ -1125,13 +1239,15 @@ def check_strategy(target: Union[str, Path, StrategySpec], class_name: Optional[
     prod_cfg = production_configs()[0] if production_config is None else production_config
     prod_opps = (dev_pool_specs() if production_opponents is None else list(production_opponents)) if sizes else []
     rng = np.random.default_rng(seed)
+    selfs = [StrategySpec("self-play", spec.factory, spec.family, {**(spec.meta or {}), "self_play": True})]
+    selfs = selfs if self_play else []
 
     # (b), seed independence and (d): the battery
-    items = [(cfg, O, role, n) for cfg in configs for O in opponents for role in (SELLER, BUYER)]
-    items += [(prod_cfg, O, role, m) for m in sizes for O in prod_opps for role in (SELLER, BUYER)]
+    items = [(cfg, O, role, n) for cfg in configs for O in opponents + selfs for role in (SELLER, BUYER)]
+    items += [(prod_cfg, O, role, m) for m in sizes for O in prod_opps + selfs for role in (SELLER, BUYER)]
     bat = _run_battery(play_fn, spec, items, rng, redraw_unconstrained)
     frac = float(np.mean(bat.changed)) if bat.changed else 0.0
-    scope = (f"{len(configs)} configs x {len(opponents)} opponents at n={n}"
+    scope = (f"{len(configs)} configs x {len(opponents)} opponents{' + self-play' if selfs else ''} at n={n}"
              + (f", {prod_cfg.name} x {len(prod_opps)} pool members at n={sizes}" if sizes else ""))
     checks.append(CheckResult("opponent_value_independence", not bat.indep and bat.pairings > 0, False,
                               [f"{bat.pairings} pairings x replay ({scope}); opponent values changed in "

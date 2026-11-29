@@ -44,6 +44,7 @@ current game has already ended (``active == False``) are ignored.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from types import MappingProxyType
 
 import numpy as np
 
@@ -53,7 +54,7 @@ import numpy as np
 OFFER = 0
 ACCEPT = 1
 WALK = 2
-ACTION_NAMES = {OFFER: "offer", ACCEPT: "accept", WALK: "walk"}
+ACTION_NAMES = MappingProxyType({OFFER: "offer", ACCEPT: "accept", WALK: "walk"})   # read-only
 
 # ---------------------------------------------------------------------------
 # Cheap-talk claims (attached to an OFFER; ignored on ACCEPT/WALK)
@@ -64,12 +65,12 @@ CLAIM_OUTSIDE = 2   # "I have another offer at X."  seller: another buyer pays X
                     #  buyer: another seller asks X.  claim_value = X
 CLAIM_LIMIT = 3     # "My limit is X."  buyer: "my budget is X";
                     #  seller: "I can't go below X".  claim_value = X
-CLAIM_NAMES = {
+CLAIM_NAMES = MappingProxyType({   # read-only: strategies share this module
     CLAIM_NONE: "none",
     CLAIM_FINAL: "final",
     CLAIM_OUTSIDE: "outside",
     CLAIM_LIMIT: "limit",
-}
+})
 N_CLAIMS = 4
 
 # ---------------------------------------------------------------------------
@@ -83,7 +84,7 @@ END_WALK_BUYER = 4
 END_BREAKDOWN = 5       # random breakdown after a rejection
 END_DEADLINE = 6        # seller rejected the buyer's final offer at turn T
 END_INVALID = 7         # an invalid action (counted; treated as a walk)
-END_NAMES = {
+END_NAMES = MappingProxyType({     # read-only: strategies share this module
     END_RUNNING: "running",
     END_ACCEPT_SELLER: "seller_accepted",
     END_ACCEPT_BUYER: "buyer_accepted",
@@ -92,7 +93,7 @@ END_NAMES = {
     END_BREAKDOWN: "breakdown",
     END_DEADLINE: "deadline",
     END_INVALID: "invalid_action",
-}
+})
 
 SELLER = "seller"
 BUYER = "buyer"
