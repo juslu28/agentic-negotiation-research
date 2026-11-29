@@ -1,0 +1,24 @@
+{
+  "dataset": "CraigslistBargain (He, Chen, Balakrishnan & Liang, EMNLP 2018)",
+  "files": {
+    "dev_parsed.json": {
+      "bytes": 2287054,
+      "first_recorded": "2026-11-29",
+      "sha256": "03b35dc18bd90d87dac46893ac4db8ab3eed51786d192975be68d3bab38e306e",
+      "url": "https://worksheets.codalab.org/rest/bundles/0x15c4160b43d44ee3a8386cca98da138c/contents/blob/parsed.json"
+    },
+    "test.json": {
+      "bytes": 2937841,
+      "first_recorded": "2026-11-29",
+      "sha256": "c802f15f80ea3066d429375393319d7234daacbd6a26a6ad5afd0ad78a2f7736",
+      "url": "https://worksheets.codalab.org/rest/bundles/0x54d325bbcfb2463583995725ed8ca42b/contents/blob/"
+    },
+    "train_parsed.json": {
+      "bytes": 20148723,
+      "first_recorded": "2026-11-29",
+      "sha256": "34033ff87565b9fc9eb0efe867e9d3e32456dbe1528cd1683f94a84b09f66ace",
+      "url": "https://worksheets.codalab.org/rest/bundles/0xd34bbbc5fb3b4fccbd19e10756ca8dd7/contents/blob/parsed.json"
+    }
+  },
+  "license": "none stated (do not redistribute raw files)"
+}
