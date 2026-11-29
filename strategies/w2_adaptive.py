@@ -37,7 +37,7 @@ class W2Adaptive(Strategy):
     def __init__(self, kappa_fast: float = 0.15, h1: float = 0.03, h2: float = 0.45, h3: float = 0.28,
                  margin: float = 1.0, margin_rms: float = 1.5, first_frac: float = 0.95,
                  probe: bool = True, probe_rms: float = 1.0, recip_kmax: float = 0.12, recip_tol: float = 2.0,
-                 probe_max: int = 1, probe_shade: float = 2.0, rho_cap: float = 0.0):
+                 probe_max: int = 1, probe_shade: float = 2.0, rho_cap: float = 0.0, ppo: bool = True):
         self.kappa_fast = float(kappa_fast)
         self.h1, self.h2, self.h3 = float(h1), float(h2), float(h3)
         self.margin = float(margin)
@@ -50,6 +50,7 @@ class W2Adaptive(Strategy):
         self.probe_max = int(probe_max)
         self.probe_shade = float(probe_shade)
         self.rho_cap = float(rho_cap)
+        self.ppo = bool(ppo)
 
     # ------------------------------------------------------------------ setup
     def start_game(self, start) -> None:
@@ -76,6 +77,8 @@ class W2Adaptive(Strategy):
         self.beta_probe = np.ones(self.n)
         self.rms_probe = np.zeros(self.n)
         self.retracted = np.zeros(self.n, bool)
+        self.pstage = np.zeros(self.n, np.int64)      # posted-price-opener mode: 0 off, 1 on
+        self.ptarget = np.full(self.n, self.ext, dtype=np.float64)
 
     def gain(self, p):
         return self.s * (np.asarray(p, dtype=np.float64) - self.value)
@@ -270,6 +273,32 @@ class W2Adaptive(Strategy):
                 offer = np.where(reverted & (t < T - 2), self.ext, offer).astype(np.int64)
             else:
                 active = np.zeros(n, bool)
+
+            # --- posted-price openers: the opening leaks the value (Riley-Zeckhauser) --------
+            # An opening in the posted-price range followed by a 1-2 point step (belief-based
+            # traders lower their posted price one tick at a time) -> offer the Chatterjee-
+            # Samuelson target of the decoded value and hold it.
+            if self.ppo:
+                midp = (self.lo + self.hi) / 2.0
+                a0 = opp[:, 0]
+                d1 = s * (opp[:, 1] - opp[:, 0])
+                if self.seller:          # buyer opponent: posted bid ~ (v + lo) / 2
+                    in_range = (a0 >= self.lo + self.pt) & (a0 <= midp)
+                    v_hat = 2.0 * a0 - self.lo
+                    tgt = np.floor(v_hat * 2.0 / 3.0 + self.lo / 3.0 + (self.hi - self.lo) / 12.0)
+                    tgt = np.minimum(tgt, np.floor(v_hat))
+                else:                    # seller opponent: posted ask ~ (hi + c) / 2
+                    in_range = (a0 >= midp) & (a0 <= self.hi - self.pt)
+                    c_hat = 2.0 * a0 - self.hi
+                    tgt = np.ceil(c_hat * 2.0 / 3.0 + self.lo / 3.0 + (self.hi - self.lo) / 4.0)
+                    tgt = np.maximum(tgt, np.ceil(c_hat))
+                start = (self.pstage == 0) & (m == 2) & in_range & (d1 >= self.pt) & (d1 <= 2.0 * self.pt) \
+                    & ~fast & ~moved_split
+                self.ptarget = np.where(start, tgt, self.ptarget)
+                self.pstage = np.where(start, 1, self.pstage)
+                on = (self.pstage == 1) & (s * (self.ptarget - self.res) >= 0) & (self.rstage <= 0)
+                accept = accept | (on & ir & (s * (stand - self.ptarget) >= 0))
+                offer = np.where(on, self.ptarget, offer).astype(np.int64)
         if m < 3:
             active = np.zeros(n, bool)
 
