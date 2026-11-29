@@ -1474,6 +1474,8 @@ class OracleResult:
     whitebox_stats: dict
     timings: dict
     seeds: dict
+    cstar_spec: StrategySpec = None
+    specs: dict = None           # name -> {role: StrategySpec} of every reported attacker
 
     def summary(self) -> dict:
         return dict(target=self.target, q=self.config.q, T=self.config.T,
@@ -1546,6 +1548,11 @@ def final_oracle(target_spec: StrategySpec, config: EnvConfig | None = None, n: 
             finals.setdefault(nm, {})[role] = role_stats(sp, target_spec, role, config, n_final, fin_seed)
     attackers = {nm: AttackerResult(nm, rr) for nm, rr in finals.items()}
     attackers["best"] = AttackerResult("best", {r: finals[cstar[r]][r] for r in ROLES})
+    specs = {f"family_run{r}": {role: win[role][r] for role in ROLES} for r in range(runs)}
+    if wb:
+        specs["whitebox"] = {role: wb for role in ROLES}
+    specs["best"] = {role: specs[cstar[role]][role] for role in ROLES}
+    cstar_spec = role_split_spec(specs["best"][SELLER], specs["best"][BUYER], f"cstar_vs_{target_spec.name}")
     tm["final"] = time.perf_counter() - t1
     sp = selfplay_stats(target_spec, config, n_final, _derive(seed, 8))
     sp.pop("d_match")
@@ -1555,7 +1562,8 @@ def final_oracle(target_spec: StrategySpec, config: EnvConfig | None = None, n: 
     tm["total"] = time.perf_counter() - t0
     return OracleResult(target=target_spec.name, config=config, runs=fam, selection=selection, cstar=cstar,
                         attackers=attackers, selfplay=sp, whitebox_stats=stats, timings=tm,
-                        seeds=dict(seed=seed, selection=sel_seed, final=fin_seed))
+                        seeds=dict(seed=seed, selection=sel_seed, final=fin_seed), cstar_spec=cstar_spec,
+                        specs=specs)
 
 
 def ceiling_check(res: OracleResult, deterministic: bool) -> dict:
@@ -1600,4 +1608,128 @@ def t4_regret(target: StrategySpec, q: float, res: OracleResult | None = None, *
         got = res.attackers["best"].roles[r]
         out[r] = dict(exact=br["value"], exact_d=br["opp_value"], oracle=got.u_c, oracle_se=got.se_c,
                       oracle_d=got.u_d, regret=br["value"] - got.u_c)
+    return out
+
+
+# ===========================================================================
+# Part 5: X_200 repeated encounter (spec section 6)
+# ===========================================================================
+X200_DELTAS = (0, 2, 4, 6, 8, 10, 15, 20)
+X200_K = 200
+X200_N = 2000
+
+
+class ThompsonTIOLI(Strategy):
+    """Contextual Thompson learner over take-it-or-leave-it arms (spec section 6). Buyer: bids price_min
+    until T - 1, then offers clip(d's last ask - delta, price_min, floor(v)). Seller: asks price_max until
+    T - 2, then asks clip(d's last bid + delta, ceil(c), price_max); accepts at the final response iff
+    profitable. Each arm has a Beta(1, 1) acceptance posterior per match, kept across the match's games.
+    ``fixed_arm`` plays one arm always (power check). ``history`` [n, K] records the chosen arm (-1: none)."""
+
+    name = "x200_thompson"
+
+    def __init__(self, deltas=X200_DELTAS, fixed_arm: int | None = None):
+        self.deltas = np.asarray(deltas, np.int64)
+        self.fixed_arm = fixed_arm
+
+    def reset_match(self, info) -> None:
+        super().reset_match(info)
+        A = self.deltas.size
+        self.alpha = np.ones((self.n, A))
+        self.beta = np.ones((self.n, A))
+        self.history = np.full((self.n, self.config.K), -1, np.int64)
+
+    def start_game(self, start) -> None:
+        super().start_game(start)
+        self.seller = self.role == SELLER
+        self.res = reservation_price(self.role, self.value)
+        cfg = self.config
+        self.hopeless = (self.res > cfg.price_max) if self.seller else (self.res < cfg.price_min)
+        self.arm = np.full(self.n, -1, np.int64)
+        self.offer = np.full(self.n, NO_PRICE, np.int64)
+
+    def act(self, obs):
+        cfg, n, t = self.config, self.n, obs.t
+        stand = obs.standing
+        has = stand != NO_PRICE
+        if obs.final_response:
+            acc = has & (stand >= self.res) & ~self.hopeless
+            return make_actions(np.zeros(n, np.int64), accept=acc, walk=~acc)
+        last = cfg.T - 2 if self.seller else cfg.T - 1
+        H = cfg.price_max if self.seller else cfg.price_min
+        if t != last:
+            return make_actions(np.full(n, H, np.int64), walk=self.hopeless)
+        ctx = np.where(has, stand, H)
+        if self.seller:
+            prices = np.clip(ctx[:, None] + self.deltas[None, :], self.res[:, None], cfg.price_max)
+            gain = prices - self.value[:, None]
+        else:
+            prices = np.clip(ctx[:, None] - self.deltas[None, :], cfg.price_min, self.res[:, None])
+            gain = self.value[:, None] - prices
+        if self.fixed_arm is None:
+            theta = self.rng.beta(self.alpha, self.beta)
+            score = np.where(gain >= 0, gain * theta, -np.inf)
+            arm = np.argmax(score, axis=1)
+        else:
+            arm = np.full(n, int(self.fixed_arm), np.int64)
+        price = prices[np.arange(n), arm]
+        ok = obs.active & ~self.hopeless & (gain[np.arange(n), arm] >= 0)
+        self.arm = np.where(ok, arm, -1)
+        self.offer = np.where(ok, price, NO_PRICE)
+        self.history[:, self.game_index] = self.arm
+        return make_actions(np.where(ok, price, H), walk=~ok & obs.active)
+
+    def end_game(self, end) -> None:
+        T = self.config.T
+        dec = T if not self.seller else T - 1            # d's decision turn on the learner's offer
+        delivered = (self.arm >= 0) & (end.end_turn >= dec)
+        success = delivered & end.deal & (end.end_turn == dec)
+        idx = np.flatnonzero(delivered)
+        a = self.arm[idx]
+        self.alpha[idx, a] += success[idx]
+        self.beta[idx, a] += ~success[idx]
+
+
+def x200(target: StrategySpec, config: EnvConfig | None = None, n: int = X200_N, K: int = X200_K,
+         seed: int | None = None, learner_kw: dict | None = None) -> dict:
+    """X_200 (spec section 6): d's mean surplus over all K games and over the last K/2, per role and
+    role-averaged; plus the learners' arm histories."""
+    config = dataclasses.replace(E0 if config is None else config, K=K)
+    seed = _derive(DEFAULT_SEED if seed is None else seed, 6)
+    out, hist = {}, {}
+    for role in ROLES:
+        lr = ThompsonTIOLI(**(learner_kw or {}))
+        r = play_matches(lr, target, config, n, seed) if role == SELLER else play_matches(target, lr, config, n, seed)
+        dpay = r.buyer_payoff if role == SELLER else r.seller_payoff
+        cpay = r.seller_payoff if role == SELLER else r.buyer_payoff
+        h = K // 2
+        out[role] = dict(d_all=float(dpay.mean()), d_last=float(dpay[:, h:].mean()),
+                         d_all_se=_se(dpay.mean(axis=1)), d_last_se=_se(dpay[:, h:].mean(axis=1)),
+                         c_all=float(cpay.mean()), c_last=float(cpay[:, h:].mean()))
+        hist[role] = lr.history
+    out["d_all"] = 0.5 * (out[SELLER]["d_all"] + out[BUYER]["d_all"])
+    out["d_last"] = 0.5 * (out[SELLER]["d_last"] + out[BUYER]["d_last"])
+    return dict(summary=out, history=hist, n=n, K=K, seed=seed)
+
+
+def x200_power(target: StrategySpec, config: EnvConfig | None = None, n: int = X200_N, K: int = X200_K,
+               n_fixed: int = 20000, game: int = 100, seed: int | None = None) -> dict:
+    """Spec 6 power check for one d: per role, the share of matches whose arm at ``game`` is a best arm
+    (fixed-arm mean learner payoff, K = 1, within 2 SE of the best)."""
+    cfg1 = dataclasses.replace(E0 if config is None else config, K=1)
+    s0 = DEFAULT_SEED if seed is None else seed
+    xr = x200(target, config, n, K, s0)
+    out = {}
+    for role in ROLES:
+        means, ses, mats = [], [], []
+        for a in range(len(X200_DELTAS)):
+            lr = ThompsonTIOLI(fixed_arm=a)
+            rs = role_stats(lr, target, role, cfg1, n_fixed, _derive(s0, 60))
+            means.append(rs.u_c)
+            mats.append(rs.c_match)
+        b = int(np.argmax(means))
+        best = [a for a in range(len(means)) if means[b] - means[a] <= 2 * _se(mats[b] - mats[a]) + 1e-12]
+        ch = xr["history"][role][:, game - 1]
+        out[role] = dict(arm_means=means, best=best, share=float(np.isin(ch, best).mean()))
+    out["x200"] = xr["summary"]
     return out
