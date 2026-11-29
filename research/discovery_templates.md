@@ -71,7 +71,7 @@ Philosophies (protocol Appendix A.1):
 > Discovery has stopped after generation {G} ({REASON}). Do not submit
 > anything further. Write a final summary at the end of records.md: what you
 > tried, what worked, what failed and why, and which of your strategies you
-> consider strongest. Update STATUS.md, then commit and push. End your turn
+> consider strongest. Update STATUS.md, then commit. End your turn
 > with a short report (at most 150 words).
 
 ## T6. AI challenger, black-box (one fresh agent per odd generation)
