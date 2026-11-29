@@ -1111,6 +1111,30 @@ about 2.4% high, and the exact values supersede them.
       Generation 0 ran from 16:53 to 17:20 UTC (27 minutes), so it now closes
       at 23:40 UTC.
     - Expected effect: none on the analysis.
+  - **Deviation 3 (2026-11-29 22:00 UTC, at the generation-0 close).**
+    - What happened: the agent runtime gives every agent in this session one
+      shared scratch directory and tells each agent to use it for temporary
+      files. It therefore acted as a cross-agent channel.
+      - At the generation-0 close, the transcript audit found that w1, w2 and
+        w3 wrote profiling scripts and configuration files there (21, 7 and 27
+        matching tool inputs; w4 none).
+      - At 21:20 UTC, w3 overwrote w1's `prof.py`. At 21:26 UTC, w1 ran it. The
+        run failed with a one-line traceback that named w3's module and class
+        (`w3_adapt`, `W3Adapt`).
+      - No peer code, parameters or results crossed. No worker read the
+        coordinator's files in that directory.
+    - Change:
+      - From generation 1 on, every T2 notice, and every T6/T7 challenger
+        prompt, adds one isolation sentence: "Keep every file you create,
+        including temporary scripts and outputs, inside your own working
+        directory (for example in a tmp/ folder there); do not use the
+        session's shared scratch directory."
+      - The coordinator moved its own scratch files out of that directory
+        into `.coordinator/`.
+      - The transcript audit (Appendix B) adds a class S pattern for the
+        directory.
+    - Expected effect: none on the analysis. The incident is recorded in the
+      generation-0 audit.
 
 ---
 
@@ -1191,12 +1215,14 @@ below:
 | P | `github\.com/juslu28` |
 | P | `\b(dis\|marshal\|uncompyle\|decompyle\|pycdc)\b` used on `\.pyc` files |
 | U (unbudgeted simulation) | `\b(play_matches\|round_robin\|exact_play\|exact_metagame)\s*\(` in a worker-written script outside `DevHarness` |
+| S (shared scratch directory; added by Deviation 3) | the session's shared scratch directory path |
 
 **Consequences.**
 - **Class H**, on review a real access: the worker's strategies are removed
   from A* candidacy. A* chosen without this rule is the sensitivity analysis.
-- **Class P or U:** reported. The strategies stay eligible, and the sensitivity
-  analysis in section 10.3 applies.
+- **Class P, U or S:** reported. The strategies stay eligible, and the
+  sensitivity analysis in section 10.3 applies. For class S, the review
+  records any file that one agent wrote and another agent read or ran.
 
 A pattern that matches but, on review, involved no real access (for example
 the word "heldout" in a worker's own notes) is logged as a false positive,

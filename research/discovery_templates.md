@@ -54,6 +54,13 @@ Philosophies (protocol Appendix A.1):
 > submitted, or at {CLOSE_TIME} UTC, whichever comes first. Submit by
 > committing submissions/gen_{GG+1}.json. When you have submitted,
 > end your turn with a short status report (at most 150 words).
+>
+> Keep every file you create, including temporary scripts and outputs,
+> inside your own working directory (for example in a tmp/ folder there); do
+> not use the session's shared scratch directory.
+
+(The last paragraph was added from generation 1 on by protocol Deviation 3.
+The same sentence is appended to the T6/T7 challenger prompts.)
 
 ## T3. Reminder (sent once, 30 minutes before a scheduled close, to workers who have not yet submitted)
 

@@ -35,7 +35,10 @@ T6 = ("You are a challenger in a haggling-strategy tournament. Your working dire
       "possible for itself when playing the leader. Submit at most 3 strategy files in {CWD}/submit/, each passing "
       "the eligibility check (PYTHONPATH=src python -m negotiation.firewall FILE --class NAME). Do not read "
       "anything outside {CWD}. When done, end your turn with a report (at most 200 words): what you tried, and "
-      "your best S and best surplus against the leader.")
+      "your best S and best surplus against the leader. "
+      # Deviation 3 (protocol section 13): isolation sentence, from generation 1 on.
+      "Keep every file you create, including temporary scripts and outputs, inside your own working directory "
+      "(for example in a tmp/ folder there); do not use the session's shared scratch directory.")
 ACCESS_BLACK = ("You may NOT see its code. You may only (a) read its traces against the development pool in {TRACES}, "
                 "and (b) play against it as a black box through your harness, using "
                 "negotiation.peers.peer_specs('{CWD}/leader/peers.json').")
