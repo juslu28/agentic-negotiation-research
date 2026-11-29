@@ -378,9 +378,10 @@ most budget claims.
   User-Agent, that host answered 403 with a notice that NBER has "disallowed
   'bots' from downloading datasets" and asks anyone with a legitimate need to
   contact them.
-- We did not work around this notice by changing the User-Agent. One request
-  with curl's default agent had already returned a 64 KB range before we read
-  the notice; it was deleted unread, and nothing from it was used.
+- We did not work around this notice by changing the User-Agent. In the same
+  diagnostic command that showed the notice, one request with curl's default
+  agent returned a 64 KB range. It was deleted unread, and nothing from it was
+  used.
 - **To do this check:** the owner can download `anon_bo_threads.csv.gz` and
   `anon_bo_lists.csv.gz` manually, or contact NBER as the notice asks. The
   planned comparison has five measures:
