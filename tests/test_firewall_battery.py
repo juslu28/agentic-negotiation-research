@@ -84,3 +84,40 @@ def test_full_default_battery():
     rep = fw.check_strategy(FIX / "good_linear.py")
     assert rep.passed, rep.format()
     assert "E0 x 37 pool members at n=[2000, 10000]" in rep.check("validity_ir").details[0]
+
+
+# --------------------------------------------------------------------------- speed (fix 7)
+def test_speed_check_defaults_and_any_opponent_file():
+    c = fw.check_speed(FIX / "good_linear.py")
+    assert c.passed, c.details
+    head = c.details[0]
+    assert "n=10000" in head and "E0 vs boulware" in head and "median of 3 runs" in head and "limit 0.500 s" in head
+    # any opponent: a strategy file, a pool member by name; and any strategy file as the target
+    from_file = fw.check_speed(FIX / "good_linear.py", FIX / "bad_large_batch.py", n=500)
+    assert from_file.passed and "E0 vs LargeBatchSwitch" in from_file.details[0]
+    assert "vs human-B-" in fw.check_speed(FIX / "bad_large_batch.py", fw.dev_pool_specs()[-1].name, n=500).details[0]
+    bad = fw.check_speed(FIX / "good_linear.py", "no_such_member", n=500)
+    assert not bad.passed and "unknown opponent" in bad.details[0]
+
+
+def test_speed_check_uses_process_time_and_the_median(monkeypatch):
+    durations = iter([0.1, 5.0, 0.2, 0.3, 0.3, 9.0])     # seller runs, then buyer runs
+    clock = {"t": 0.0, "start": True}
+
+    def fake_process_time():
+        if not clock["start"]:
+            clock["t"] += next(durations)
+        clock["start"] = not clock["start"]
+        return clock["t"]
+
+    monkeypatch.setattr(fw.time, "process_time", fake_process_time)
+    c = fw.check_speed(FIX / "good_linear.py", n=50)
+    assert c.passed and "seller 0.200 s, buyer 0.300 s" in c.details[0]      # medians, not maxima
+    durations = iter([0.6, 0.6, 0.6, 0.1, 0.1, 0.1])
+    assert not fw.check_speed(FIX / "good_linear.py", n=50).passed
+
+
+def test_speed_only_cli(capsys):
+    assert fw.main([str(FIX / "good_linear.py"), "--speed-only", "--speed-n", "2000"]) == 0
+    assert "PASS  speed" in capsys.readouterr().out
+    assert fw.main([str(FIX / "good_linear.py"), "--speed-only", "--speed-limit", "1e-9"]) == 1

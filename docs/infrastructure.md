@@ -94,7 +94,7 @@ eligible only if every check passes. A skipped check counts as a failure.
 | `validity_ir` | Your strategy makes no invalid actions and no individually irrational ones over the whole battery. |
 | `determinism` | The same seed gives the same actions, at the battery size and at the production sizes. It also reruns the first pairing after all the other matches, which catches state carried from one match to the next. |
 | `subprocess_isolation` | The same E0 matches (production sizes, against pool members) run in fresh interpreters that import your file, once under `PYTHONHASHSEED=0` and once under `PYTHONHASHSEED=1729` (`python -s -P` with no `PYTHON*` variables: `-I` would ignore the hash seed). All action-log hashes must agree with each other and with this interpreter's. This catches hidden dependence on interpreter state, for example the iteration order of a set of strings. |
-| `speed` | Seconds per pairing at `n=1000` (default limit 2 s). |
+| `speed` | Process time (`time.process_time`) of one pairing (one `play_matches` call) at `n=10,000` in E0 against a development-pool member (default `boulware`; `speed_opponent=` takes a strategy file, a spec or a member name), median of 3 runs per role; the slower role must take at most 0.5 s. `firewall.check_speed(path, opponent)` and `python -m negotiation.firewall file.py --speed-only [--speed-opponent X]` run it alone, for any strategy file (a candidate or an opponent). |
 
 **The battery looks like production.** Its configs are the production
 configs under their production names: E0, `S1_q0`, `S2_q10` and

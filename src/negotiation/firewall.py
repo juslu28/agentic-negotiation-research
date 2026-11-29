@@ -28,8 +28,9 @@ offers and messages exchanged so far, and what it learned in development
     action-log hash (catches dependence on interpreter state).
 (d) ``validity_ir``: no invalid actions and no individually irrational
     actions over the whole battery.
-(e) ``speed``: seconds per pairing (one ``play_matches`` call) at a standard
-    batch size, below a limit.
+(e) ``speed``: process time of one pairing (one ``play_matches`` call, n = 10,000,
+    E0, against a development-pool member), median of three runs per role, at most
+    0.5 s (:func:`check_speed`, usable on its own for any strategy file).
 
 Run ``python -m negotiation.firewall <strategy_file.py> [--class NAME]``.
 The dynamic checks call ``negotiation.engine.play_matches`` by default; any
@@ -68,7 +69,7 @@ __all__ = [
     "default_configs", "default_opponents", "ALLOWED_ROOTS", "ALLOWED_PROJECT_MODULES",
     "ProbeConcession", "ProbeRandomized", "ProbeClaimer", "ProbeHardliner", "ProbeAcceptor",
     "ProbeMemory", "DEV_POOL_BASELINES", "dev_pool_specs", "battery_opponents", "production_configs",
-    "main",
+    "check_speed", "main",
 ]
 
 # ---------------------------------------------------------------------------
@@ -1171,8 +1172,9 @@ def _determinism(play_fn, spec, reps, first_run, rng) -> CheckResult:
 def check_strategy(target: Union[str, Path, StrategySpec], class_name: Optional[str] = None,
                    params: Optional[dict] = None, *, play: Union[str, Callable] = "negotiation.engine:play_matches",
                    extra_sys_path: Sequence[str] = (), configs=None, opponents=None, n: int = 64,
-                   seed: int = 20261129, subprocess_check: bool = True, speed_limit: float = 2.0,
-                   speed_n: int = 1000, production_sizes: Sequence[int] = (2000, 10_000),
+                   seed: int = 20261129, subprocess_check: bool = True, speed_limit: float = 0.5,
+                   speed_n: int = 10_000, speed_repeats: int = 3, speed_opponent=None,
+                   production_sizes: Sequence[int] = (2000, 10_000),
                    production_opponents=None, production_config: Optional[EnvConfig] = None,
                    hash_seeds: Sequence[int] = (0, 1729), timeout: float = 600.0, static_only: bool = False,
                    redraw_unconstrained: bool = True, self_play: bool = True) -> EligibilityReport:
@@ -1280,21 +1282,55 @@ def check_strategy(target: Union[str, Path, StrategySpec], class_name: Optional[
                                         hash_seeds, timeout))
 
     # (e) speed
-    cfg = EnvConfig()
-    times = []
-    try:
-        for role in (SELLER, BUYER):
-            t0 = time.perf_counter()
-            _play(play_fn, spec, StrategySpec("probe_linear", functools.partial(ProbeConcession, 1.0)),
-                  role, cfg, speed_n, seed + 1, record=False)
-            times.append(time.perf_counter() - t0)
-        worst = max(times)
-        checks.append(CheckResult("speed", worst <= speed_limit, False,
-                                  [f"{worst:.3f} s per pairing (n={speed_n}, K={cfg.K}, T={cfg.T}); "
-                                   f"limit {speed_limit:.3f} s"]))
-    except Exception as e:  # noqa: BLE001
-        checks.append(CheckResult("speed", False, False, [f"exception {e!r}"]))
+    checks.append(check_speed(spec, speed_opponent, config=prod_cfg, n=speed_n, repeats=speed_repeats,
+                              limit=speed_limit, play=play_fn, seed=seed))
     return report
+
+
+def _speed_opponent(opponent) -> StrategySpec:
+    if opponent is None:
+        return dev_pool_specs()[0]
+    if isinstance(opponent, StrategySpec):
+        return opponent
+    if isinstance(opponent, (str, Path)) and str(opponent).endswith(".py"):
+        return load_strategy(opponent)
+    named = _named_opponents()
+    if str(opponent) not in named:
+        raise KeyError(f"unknown opponent {opponent!r}: give a strategy file, a StrategySpec, or the name of a "
+                       "probe or development-pool member")
+    return named[str(opponent)]
+
+
+def check_speed(target: Union[str, Path, StrategySpec], opponent=None, *, config: Optional[EnvConfig] = None,
+                n: int = 10_000, repeats: int = 3, limit: float = 0.5,
+                play: Union[str, Callable] = "negotiation.engine:play_matches", seed: int = 20261129,
+                class_name: Optional[str] = None, params: Optional[dict] = None) -> CheckResult:
+    """Check (e), usable on its own for any strategy file (a candidate, or an opponent such as a
+    held-out pool member): the process time (``time.process_time``) of one pairing, i.e. one
+    ``play_matches`` call of ``n`` matches in ``config`` (default E0), median of ``repeats`` runs,
+    for each role. Passes if the slower role's median is at most ``limit`` seconds. ``opponent``:
+    a StrategySpec, a strategy file, or the name of a probe or development-pool member (default:
+    the first development-pool member)."""
+    try:
+        spec = target if isinstance(target, StrategySpec) else load_strategy(target, class_name, params)
+        opp = _speed_opponent(opponent)
+        cfg = production_configs()[0] if config is None else config
+        play_fn = _resolve(play) if isinstance(play, str) else play
+        med = {}
+        for role in (SELLER, BUYER):
+            runs = []
+            for _ in range(max(1, int(repeats))):
+                t0 = time.process_time()
+                _play(play_fn, spec, opp, role, cfg, n, seed + 1, record=False)
+                runs.append(time.process_time() - t0)
+            med[role] = float(np.median(runs))
+    except Exception as e:  # noqa: BLE001
+        return CheckResult("speed", False, False, [f"exception {e!r}"])
+    worst = max(med.values())
+    return CheckResult("speed", worst <= limit, False,
+                       [f"{worst:.3f} s process time per pairing (median of {max(1, int(repeats))} runs; seller "
+                        f"{med[SELLER]:.3f} s, buyer {med[BUYER]:.3f} s; n={n}, {cfg.name} vs {opp.name}); "
+                        f"limit {limit:.3f} s"])
 
 
 _SUBPROCESS_RUNNER = (
@@ -1398,15 +1434,28 @@ def main(argv=None) -> int:
                     help="engine function as module:function")
     ap.add_argument("--sys-path", action="append", default=[], help="extra import path (repeatable)")
     ap.add_argument("--no-subprocess", action="store_true")
-    ap.add_argument("--speed-limit", type=float, default=2.0, help="seconds per pairing")
-    ap.add_argument("--speed-n", type=int, default=1000)
+    ap.add_argument("--speed-limit", type=float, default=0.5, help="process seconds per pairing")
+    ap.add_argument("--speed-n", type=int, default=10_000)
+    ap.add_argument("--speed-repeats", type=int, default=3)
+    ap.add_argument("--speed-opponent", default=None,
+                    help="opponent for the speed check: a strategy file or a probe/pool member name")
+    ap.add_argument("--speed-only", action="store_true", help="run only the speed check (any strategy file)")
     ap.add_argument("--static-only", action="store_true")
     a = ap.parse_args(argv)
+    for p in a.sys_path:
+        if p not in sys.path:
+            sys.path.insert(0, p)
+    if a.speed_only:
+        c = check_speed(a.path, a.speed_opponent, n=a.speed_n, repeats=a.speed_repeats, limit=a.speed_limit,
+                        play=a.play, seed=a.seed, class_name=a.class_name, params=json.loads(a.params))
+        print(c.line())
+        return 0 if c.passed else 1
     sizes = tuple(int(x) for x in a.production_sizes.split(",") if x.strip())
     rep = check_strategy(a.path, a.class_name, json.loads(a.params), play=a.play,
                          extra_sys_path=a.sys_path, n=a.n, seed=a.seed, production_sizes=sizes,
                          subprocess_check=not a.no_subprocess, speed_limit=a.speed_limit,
-                         speed_n=a.speed_n, static_only=a.static_only)
+                         speed_n=a.speed_n, speed_repeats=a.speed_repeats, speed_opponent=a.speed_opponent,
+                         static_only=a.static_only)
     print(rep.format())
     return 0 if rep.passed else 1
 
