@@ -235,7 +235,7 @@ reservation when the opponent's path is flat at its extreme), PonPoko 2.4,
 PP 3.8, Zeuthen 4.1, bluffer/CSB 4.2, AGD 4.3, GD 4.6 (AGD, GD, Zeuthen earn
 7.5-8.8 against me: I accept their early offers too readily).
 
-### 21:35-22:10 UTC: v2-v5 (same file, iterated)
+### 21:05-21:18 UTC: v2-v5 (same file, iterated)
 
 | Version | Change | S | L_F | H_F |
 |---|---|---|---|---|
@@ -247,3 +247,36 @@ PP 3.8, Zeuthen 4.1, bluffer/CSB 4.2, AGD 4.3, GD 4.6 (AGD, GD, Zeuthen earn
 TFT-abs 1.5 -> 6.3, TFT-rel 1.3 -> 2.7, D 1.8 -> 2.6, naive 6.7 -> 10.7.
 Aspiration is sensitive to any concession of mine ("success" raises its
 aspiration): v2's repeated probe cost it 1.1; v5 restores 6.1.
+
+### 21:18-21:45 UTC: v6-v7, generation 0 submission
+
+* Hazard sweep on H_F (96K games per point): the walk-hazard prior at the
+  opponent's 2nd offer (h2) matters most: 0.14 -> 10.93, 0.25 -> 11.23,
+  0.40 -> 11.38, 0.55 -> 11.34, 0.85 -> 11.25. h3 and h1 barely matter.
+  kappa_fast 0.10 / 0.07 / 0.05 raise H_F (11.54 / 11.63 / 11.67) but cost
+  L_F far more (S 7.44 / 7.22 / 7.09 vs 7.63): linear-path agents (naive,
+  linear, optimal stopping, aspiration) and Gahboninho become "fast".
+  Default now h2 = 0.45, kappa_fast = 0.15 (S 7.633).
+* rho_cap (cap a buyer's forecast at first bid / rho): +0.01 on H_F; off.
+* Speed: the firewall measured 0.69 s per pairing (limit 0.5). Synthetic
+  profiling of act() on fabricated observation arrays (no engine, no
+  opponent, no outcomes) showed the matmul in the fit starting BLAS threads
+  that burn process time (0.26 s vs 0.07 s single-threaded). Replaced by
+  elementwise accumulation and a closed-form RSS: 0.115-0.14 s.
+* v7: posted-price-opener mode (idea 10): an opening in the posted-price range
+  followed by a 1-2 point step (Gjerstad-Dickhaut lowers its posted price one
+  tick per rejection) -> offer the C-S target of the decoded value, hold it.
+  GD 4.54 -> 6.17. S **7.683** (L_F 5.837, H_F 11.376).
+* Erratic mode (offer the best-ever offer of an opponent that retracted twice,
+  for PonPoko): PonPoko 2.48 -> 2.42 (more deals, worse prices). Disabled.
+* Not done (analysed): AGD obstinacy exploit (bid the decoded C-S target and
+  hold) gains ~+1 vs AGD but loses ~-1.8 vs PP, which looks identical early.
+
+**Generation 0 submission:** `strategies/w2_adaptive_g0.py::W2Adaptive`
+(sha256 db909f16...e10f, an exact copy of v7 with defaults), full firewall
+PASS (speed 0.115 s). S = 7.683 on F (n 2000, seed 2026).
+
+Weak spots left: WSLS 1.8 (needs a concession pump: reward each of its
+concessions with a >= 1% raise so it keeps conceding), PonPoko 2.5, D 2.6,
+TFT-rel 2.7, PP 3.8 (near its 4.06 ceiling), Zeuthen 4.2, CSB/bluffer 4.2
+(at the deadline-TIOLI ceiling), AGD 4.3; buyer side vs human-A sellers ~8-9.

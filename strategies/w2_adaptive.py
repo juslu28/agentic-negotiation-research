@@ -37,7 +37,8 @@ class W2Adaptive(Strategy):
     def __init__(self, kappa_fast: float = 0.15, h1: float = 0.03, h2: float = 0.45, h3: float = 0.28,
                  margin: float = 1.0, margin_rms: float = 1.5, first_frac: float = 0.95,
                  probe: bool = True, probe_rms: float = 1.0, recip_kmax: float = 0.12, recip_tol: float = 2.0,
-                 probe_max: int = 1, probe_shade: float = 2.0, rho_cap: float = 0.0, ppo: bool = True):
+                 probe_max: int = 1, probe_shade: float = 2.0, rho_cap: float = 0.0, ppo: bool = True,
+                 erratic: bool = False):
         self.kappa_fast = float(kappa_fast)
         self.h1, self.h2, self.h3 = float(h1), float(h2), float(h3)
         self.margin = float(margin)
@@ -51,6 +52,7 @@ class W2Adaptive(Strategy):
         self.probe_shade = float(probe_shade)
         self.rho_cap = float(rho_cap)
         self.ppo = bool(ppo)
+        self.erratic = bool(erratic)
 
     # ------------------------------------------------------------------ setup
     def start_game(self, start) -> None:
@@ -78,6 +80,7 @@ class W2Adaptive(Strategy):
         self.rms_probe = np.zeros(self.n)
         self.retracted = np.zeros(self.n, bool)
         self.pstage = np.zeros(self.n, np.int64)      # posted-price-opener mode: 0 off, 1 on
+        self.err = np.zeros(self.n, bool)             # erratic (randomized) opponent detected
         self.ptarget = np.full(self.n, self.ext, dtype=np.float64)
 
     def gain(self, p):
@@ -299,6 +302,19 @@ class W2Adaptive(Strategy):
                 on = (self.pstage == 1) & (s * (self.ptarget - self.res) >= 0) & (self.rstage <= 0)
                 accept = accept | (on & ir & (s * (stand - self.ptarget) >= 0))
                 offer = np.where(on, self.ptarget, offer).astype(np.int64)
+
+            # --- erratic opponents (randomized bidders that accept when their threshold dips) ---
+            # Monotone agents never retract; one that retracts twice draws its offers at random.
+            # Offer its best offer so far (it accepted that level once) and take a new best.
+            if self.erratic and m >= 3:
+                retr = (s * np.diff(opp, axis=1) < 0).sum(axis=1)
+                err = (retr >= 2) & (self.rstage <= 0) & (self.pstage == 0)
+                tgt = np.maximum(best_opp, self.res) if self.seller else np.minimum(best_opp, self.res)
+                ok = s * (tgt - self.res) >= 0
+                err &= ok
+                accept = np.where(err, ir & ((s * (stand - best_opp) >= 0) | (g_now >= v_cont)), accept)
+                offer = np.where(err, tgt, offer).astype(np.int64)
+                self.err = self.err | err
         if m < 3:
             active = np.zeros(n, bool)
 

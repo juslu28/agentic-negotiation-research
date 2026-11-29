@@ -1,9 +1,9 @@
 # STATUS (w2)
 
-State: generation 0 open (closes 2026-11-29 23:40 UTC). Clone moved to
-workspace/w2 (coordinator, after an interruption). Ideas (21) and calibration
-evaluations are in records.md.
-Remaining budget: 98,896,000 games (6 calibration evaluations used 1.10M).
-Next step: implement v1 (strategies/w2_adaptive.py: hold at the extreme,
-online opponent model, forecast-based acceptance, fitted deadline TIOLI),
-evaluate on F, tune, submit submissions/gen_00.json.
+State: generation 0 SUBMITTED (submissions/gen_00.json:
+strategies/w2_adaptive_g0.py::W2Adaptive, S 7.683 on F, firewall PASS).
+Waiting for the arena results and the gen-1 notice.
+Remaining budget: 94,208,000 games (ledger.jsonl).
+Next step (gen 1): read the gen-0 arena results (peers, challengers); try the
+WSLS concession pump, D seller screening, TFT-rel; evaluate against peers
+through the harness; re-check exploitability of the final-response rule.
