@@ -66,7 +66,13 @@ def test_decode_encode():
     lo, hi = pm.decode(np.zeros(pm.DIM)), pm.decode(np.ones(pm.DIM))
     assert lo.psi == pytest.approx(0.05) and hi.psi == pytest.approx(20) and hi.walk_gap == 100
     assert [pm.decode(np.full(pm.DIM, x)).claim_kind for x in (0.0, 0.3, 0.6, 0.99, 1.0)] == [0, 1, 2, 3, 3]
-    assert pm.DIM == len(pm.PARAM_NAMES) == 16
+    # 26 (was 16): the theory benchmark appended parameters 16-25 (affine shading, final
+    # commitment, posted-price opening, TIOLI/posted end modes, obstinacy detection); 0-15 keep
+    # their meaning, defaults and unit-cube coordinates, and the new defaults switch the additions off.
+    assert pm.DIM == len(pm.PARAM_NAMES) == 26
+    assert pm.PARAM_NAMES[:16] == ("opening", "psi", "shade", "reciprocity", "split_pull", "accept_tol",
+                                   "accept_lookahead", "final_margin", "walk_time", "walk_gap", "claim_kind",
+                                   "claim_time", "claim_shade", "claim_credence", "adapt_up", "adapt_down")
     assert abs(pm.decode(pm.encode(pm.ParametricParams())).psi - 1.0) < 1e-9
     with pytest.raises(ValueError):
         pm.ParametricParams(psi=100)

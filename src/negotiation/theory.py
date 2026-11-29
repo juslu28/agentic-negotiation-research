@@ -115,7 +115,9 @@ def chatterjee_samuelson(config: EnvConfig, lo: float | None = None, hi: float |
     bid = 2.0 / 3.0 * v + lo / 3.0 + (hi - lo) / 12.0
     ask = 2.0 / 3.0 * c + lo / 3.0 + (hi - lo) / 4.0
     w = fv[:, None] * fc[None, :]
-    trade = bid[:, None] >= ask[None, :]
+    # Tolerance: on E0 bid == ask exactly when v - c = 25, but the float values can differ by an
+    # ulp, which used to drop 3 of those 75 pairs (surplus 14.1475 instead of the exact 14.155).
+    trade = bid[:, None] >= ask[None, :] - 1e-9
     price = (bid[:, None] + ask[None, :]) / 2.0
     gain = v[:, None] - c[None, :]
     tw = w * trade
