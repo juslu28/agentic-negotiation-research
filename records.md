@@ -280,3 +280,44 @@ Weak spots left: WSLS 1.8 (needs a concession pump: reward each of its
 concessions with a >= 1% raise so it keeps conceding), PonPoko 2.5, D 2.6,
 TFT-rel 2.7, PP 3.8 (near its 4.06 ceiling), Zeuthen 4.2, CSB/bluffer 4.2
 (at the deadline-TIOLI ceiling), AGD 4.3; buyer side vs human-A sellers ~8-9.
+
+## Generation 1 (opened 22:00 UTC)
+
+### Gen-0 arena results (published)
+
+Leader w1:w1_stahl S 7.413 (n 20,000 rescore); mine 7.314, paired diff
+-0.099 +- 0.013; w3 7.23 / 7.12, w4 7.11. My dev S (7.683 at n 2000, seed
+2026) was seed-optimistic: absolute S has SE ~0.2-0.3 at these n, so only
+paired comparisons on one seed are meaningful. U(peers): mine 3.15 (lowest).
+O_dev challenger (CMA-ES on the parametric family) took 9.35 from the leader.
+
+Per-opponent (published pair stats, n 5000): the leader beats me on
+optimal stopping (+1.68), WSLS (+1.31), Gahboninho (+0.98), naive (+0.49),
+Nash, bluffer, PonPoko (+0.4 each), linear, hardliner, Zeuthen, boulware,
+CSB (+0.2-0.3). I beat it on GD (-1.32), aspiration (-0.46) and on all 24
+human profiles (by 0.03-0.54), so my H_F is 10.93 vs its 10.73.
+
+Traces (public moves) showed two flaws:
+1. Reciprocity: the leader holds at 100 for 3 offers (my flat-at-extreme
+   test bids the midpoint), then concedes 2 points per turn; any move
+   "confirmed" reciprocity and stage 2 split the difference down to MY
+   reservation (sold all the surplus). Same against WSLS (a 5-point move after
+   my 48-point concession). Fix: confirm only if its response is >= 25% of my
+   concession (TFT-abs 100%, TFT-rel ~50%, WSLS ~10-20%, leader ~4%). A stage-2
+   stop rule (hold once it stops reciprocating) was tried and dropped: TFTs
+   that hit their limit stalemate (TFT-rel 2.74 -> 1.92).
+2. Probe shade: optimal stopping accepts offers worth >= ~6-8% of its room;
+   my probe was shaded 2 points, so it slipped to the deadline.
+
+### v8 (22:25 UTC)
+
+| Change | S | L_F | H_F |
+|---|---|---|---|
+| v7 + recip_ratio 0.25 (stage-1 only) | 7.685 | 5.840 | 11.376 |
+| + probe_rel 0.05 / 0.08 / 0.12 (shade = max(2 pts, rel * its room)) | 7.715 / 7.723 / 7.659 | | |
+| + probe_m 3 (probe after 3 opponent offers) | 7.720 | | |
+| probe_m 3 + rel 0.06 / 0.08 / 0.10 | 7.765 / 7.759 / 7.727 | | |
+| probe_m 2 + rel 0.08 | 7.752 | | |
+| **v8 defaults: probe_m 3, rel 0.07, probe_max 2** | **7.777** | 5.978 | 11.375 |
+
+Optimal stopping 7.27 -> 10.57, naive 10.74 -> 10.75, aspiration 6.08 -> 5.88.
