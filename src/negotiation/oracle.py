@@ -1143,7 +1143,7 @@ class WhiteBoxAttacker(Strategy):
             tol = np.where(need & (row_min <= TOL_MAX), p2, tol)
             tol = np.where(need & (row_min > TOL_MAX), np.inf, tol)                 # kind-only matching
             st["soft"] += int(np.sum(need[rows] & np.isfinite(row_min[rows])))
-            lik = (dist <= tol[mi]).astype(np.float64)
+            lik = (same & (dist <= tol[mi])).astype(np.float64)
         Lm = np.zeros((self.n, tab.G))
         np.add.at(Lm, (mi, ge), lik / P_f)
         new = self.w[rows] * Lm[rows]
@@ -1733,3 +1733,22 @@ def x200_power(target: StrategySpec, config: EnvConfig | None = None, n: int = X
         out[role] = dict(arm_means=means, best=best, share=float(np.isin(ch, best).mean()))
     out["x200"] = xr["summary"]
     return out
+
+
+def doubling_check(target: StrategySpec, config: EnvConfig | None = None, n: int = 2000, seed: int | None = None,
+                   extra_roots=(), root_specs=None) -> dict:
+    """Spec 4.6 (stochastic d): the white-box evaluation with doubled particle counts on the same seed;
+    a change in d's role-averaged payoff above 2 SE of the paired difference flags 'oracle unconverged'."""
+    config = E0 if config is None else config
+    s = _derive(DEFAULT_SEED if seed is None else seed, 5)
+    res = {}
+    for mult in (1, 2):
+        wb = whitebox_spec(target, extra_roots=extra_roots, root_specs=root_specs, mult=mult)
+        p = pair_stats(wb, target, config, n, s)
+        st = wb.meta["design"].stats
+        res[mult] = (p, dict(st, soft_rate=st["soft"] / max(st["updates"], 1), hard_rate=st["hard"] / max(st["updates"], 1)))
+    d1 = 0.5 * (res[1][0].seller.d_match + res[1][0].buyer.d_match)
+    d2 = 0.5 * (res[2][0].seller.d_match + res[2][0].buyer.d_match)
+    diff = d2 - d1
+    return dict(s_adv=res[1][0].u_d, s_adv_doubled=res[2][0].u_d, diff=float(diff.mean()), se=_se(diff),
+                unconverged=bool(abs(diff.mean()) > 2 * _se(diff)), stats=res[1][1], stats_doubled=res[2][1])
