@@ -135,8 +135,8 @@ root. Arena results are at `/home/user/agentic-negotiation-research/.published/a
    promising ones.
 2. **Generations.** Discovery runs in generations g = 0, 1, 2, ... (at most
    12). To submit, commit `submissions/gen_XX.json`: a list of at most 6
-   active strategies, each with `file`, `class` and `name`. Then push your
-   branch with `git push origin claude/discovery-wN`.
+   active strategies, each with `file`, `class` and `name`. Your clone has no
+   remote: the coordinator collects your commits.
    - A generation closes when all four workers have submitted, or 3 hours
      after it opens.
    - If you miss a close, your previous active set carries over.
@@ -150,8 +150,7 @@ root. Arena results are at `/home/user/agentic-negotiation-research/.published/a
    2026-11-30 16:00 UTC.
 5. **Records.** Keep `STATUS.md` current: state, remaining budget, next step.
    Log every idea, implementation, result and revision in `records.md`.
-   **Commit after every batch of work and push at least once per
-   generation.** Usage limits can stop you at any moment, and anything
+   **Commit after every batch of work.** Usage limits can stop you at any moment, and anything
    uncommitted is lost.
 
 ## 7. What you must not access
