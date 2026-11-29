@@ -193,3 +193,25 @@ recorded here. The full list is in `research/protocol.md` Appendix D.
   opponent's private values from its own random generator's seed. The engine
   now unlinks strategy generators from the match seed, and production seeds
   are large and secret.
+
+## D-006 — Amendments after protocol critique round 2 (2026-11-29)
+
+These amend D-002 and D-005 where the protocol (v0.4) now differs.
+- **X_20 becomes X_200.** The repeated-encounter challenger is a contextual
+  Thompson take-it-or-leave-it learner over 200 games, with a power check
+  before discovery. A 20-game bandit cannot learn when noise is this large.
+- **Primary interval.** It is a stratified cluster-level t interval with
+  Satterthwaite degrees of freedom. The hierarchical bootstrap is now a
+  sensitivity analysis, because coverage simulations favored the t interval.
+- **S excludes self-play** (leave-self-out), as D-002 first stated.
+- **Clusters.** The held-out AI stratum has 10 authors with 10 distinct sealed
+  philosophies. Within each human cell, ½ (variants A and B) + ½ variant K.
+- **Delta_clean** (on K ∪ L_R) is reported in the headline with any stratum
+  flag.
+- **Isolation.**
+  - Access to held-out or sealed material removes a worker's strategies from
+    candidacy.
+  - Workers get sanitized clones with no remote, and transcripts are audited
+    at every generation close.
+- **The oracle** is fully specified and hashed before discovery results
+  exist.

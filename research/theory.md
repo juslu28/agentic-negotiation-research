@@ -15,6 +15,15 @@ from `python -m negotiation.theory_benchmark` and are in `research/theory_tables
 Payoffs are in price points per game. "Per role" means (seller payoff + buyer
 payoff) / 2.
 
+
+> **Correction (2026-11-29, protocol v0.4).** The adapted-surplus ceiling
+> for *any* delegate is 8.4575 per role: Myerson's optimal-mechanism bound on
+> this grid, which holds at every q and in both roles. 8.3325, the best
+> deterministic posted price, bounds only deterministic delegates at q = 0.
+> Randomized code can exceed it. Wherever this document says S_adv ≤ 8.3325
+> for every delegate, the protocol's ceiling check (section 9.5) supersedes
+> it.
+
 ## 1. Benchmarks for the environment
 
 | Benchmark (exact, E0 grids) | Surplus | Per role | Efficiency | Trade rate |
