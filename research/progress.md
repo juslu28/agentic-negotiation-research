@@ -36,6 +36,27 @@ Newest entries first.
   - Run the transcript audit.
 - **Worker budgets used** (ledgers, 22:10 UTC): w1 2.4M, w2 5.8M, w3 43.0M,
   w4 3.2M of 100M each.
+- **Running in parallel (not visible to workers):**
+  - **Final-evaluation builder** (background agent, started 22:06 UTC; brief
+    in `.coordinator/briefs/final_builder.md`):
+    - worktree `build/final` (gitignored), branch `claude/final`;
+    - builds `src/negotiation/analysis.py` (section 10), `final.py` plus
+      `scripts/final.py` (the guard and crash rule), the seed accessors and
+      tests;
+    - next: two independent reviews (statistics; guard and code), then merge
+      before the freeze;
+    - after a usage limit, resume it with SendMessage "continue".
+  - **Comparator tuning** of (b) static and (c) adaptive, started 22:08 UTC
+    with `python -m negotiation.tuning --family {static,adaptive} --root tuning --processes 1 --nice 19`
+    (logs in `.coordinator/tuning_*.log`):
+    - after a container reset, re-run the same command; the ledger serves
+      repeats;
+    - output: `tuning/<family>/best.json`.
+  - **Still to build, in the 02:00 UTC window:** the A_R author base. This is a
+    sanitized mini-package: core, strategy_utils, the 9 baselines, and a
+    harness with a baselines-only pool and a 2M budget (needs a pool id in
+    `harness.resolve_pool`). Also the L_R implementer setup, the H_R fit
+    runner and `heldout/manifest_r.json` (protocol 4.2, section 8 step 6).
 - **Closing generation G:**
   1. `NEGOTIATION_SEEDS=.sealed/seeds.json python scripts/coordinator/run_generation.py --gen G --reason "..."`.
      This runs the eligibility checks, the arena, the leader rescore and
