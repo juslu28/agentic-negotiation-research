@@ -110,10 +110,15 @@ class Stahl(Strategy):
 
     name = "w1_stahl"
 
-    def __init__(self, human_cut: float = 0.5, commit: float = 0.0, h_cont: float = 0.8):
+    def __init__(self, human_cut: float = 0.5, commit: float = 0.0, h_cont: float = 0.8, lam: float = 0.85,
+                 ncand: int = 7, lam_ad: float = 0.85, stub: bool = True):
+        self.stub = bool(stub)
+        self.lam_ad = float(lam_ad)
         self.human_cut = float(human_cut)
         self.commit = float(commit)
         self.h_cont = float(h_cont)
+        self.lam = float(lam)
+        self.cand_q = tuple(float(x) for x in np.linspace(0.0, 1.0, int(ncand) + 2)[1:-1])
 
     # ------------------------------------------------------------------
     # Batch setup: opponent model tables
@@ -576,6 +581,8 @@ class Stahl(Strategy):
         self.ihi = np.full((n, M), self.NV - 1, np.int64)
         self.llh = np.zeros(n)
         self.human = np.zeros(n, bool)
+        self.hpi = np.full(n, 0.9)          # P(responsive human | human mode) vs a stubborn holder
+        self.hp_prev = np.full(n, -1.0)      # predicted acceptance prob of my previous human-mode offer
 
     def _xidx(self, p):
         """Index into the extended price axis lo-1 .. hi+1."""
@@ -707,11 +714,18 @@ class Stahl(Strategy):
         ihi_c = np.clip(ihi, 0, NV - 1)
         v_now = np.full(k, -1.0)
         p_now = np.full(k, self.e_me, np.int64)
+        # candidates: the sure price of the two heaviest models, plus the heaviest model's
+        # thresholds at quantiles of its consistent interval (posted-price style screening)
+        cands = []
         for mj in (m1, m2):
-            if so > 0:
-                pc = np.minimum(th[mj, ihi_c[kk, mj]], res)
-            else:
-                pc = np.maximum(th[mj, ilo_c[kk, mj]], res)
+            cands.append(th[mj, ihi_c[kk, mj]] if so > 0 else th[mj, ilo_c[kk, mj]])
+        lo1, hi1 = ilo_c[kk, m1], ihi_c[kk, m1]
+        for qq in self.cand_q:
+            jpos = np.rint(lo1 + (hi1 - lo1) * qq).astype(np.int64)
+            cands.append(th[m1, jpos])
+        lam_p = np.where(self.adaptive[pm], self.lam - self.lam_ad, 0.0)
+        for pc in cands:
+            pc = np.minimum(pc, res) if so > 0 else np.maximum(pc, res)
             pc = np.clip(pc, self.lo, self.hi)
             xi_p = self._xidx(pc)[pr]
             if so > 0:
@@ -722,7 +736,12 @@ class Stahl(Strategy):
                 lo_ok = np.maximum(lo_p, np.take(self.SLf[now_tau].ravel(), pm * PX + xi_p))
                 pacc = np.where(lo_ok <= hi_p, cum_bh - cum[np.clip(lo_ok, 0, NV)], 0.0) / sm_p
                 gain = pc - val
-            ev = d * gain * np.bincount(pr, weights=w_p * pacc, minlength=k)
+            P = np.bincount(pr, weights=w_p * pacc, minlength=k)
+            # if rejected, play continues roughly as if I had waited; a rejected serious offer
+            # disturbs adaptive opponents, so their continuation is discounted much more
+            dist = np.bincount(pr, weights=w_p * (1.0 - pacc) * lam_p * best, minlength=k)
+            ev = d * gain * P + (1.0 - P) * self.lam * v_wait - dist
+            ev = np.where(gain >= 0, ev, -1.0)
             better = ev > v_now
             v_now = np.where(better, ev, v_now)
             p_now = np.where(better, pc, p_now)
@@ -794,10 +813,29 @@ class Stahl(Strategy):
             ge = W[None, None, :] >= cand[:, :, None]
             pir = (lik[:, None, :] * ge).sum(axis=2) / tot[:, None]
             gain = cand - val[:, None]
+        pi = self.hpi[rows]
+        if self.stub and t >= 3:
+            # my previous offer was rejected: Bayes update of responsive (pi) vs stubborn
+            pp = self.hp_prev[rows]
+            okp = pp >= 0
+            num = pi * (1.0 - np.clip(pp, 0.0, 1.0))
+            pi = np.where(okp, num / np.maximum(num + (1.0 - pi), 1e-12), pi)
+            # the opponent's latest offer: a concession is evidence of responsiveness
+            prev_o = offers[:, t - 3] if t - 3 >= 0 else stand
+            moved = (so * (prev_o - stand) > 0) & (prev_o != NO_PRICE)
+            l_h = np.where(moved, 0.83, 0.17)
+            l_s = np.where(moved, 0.05, 0.95)
+            pi = pi * l_h / np.maximum(pi * l_h + (1.0 - pi) * l_s, 1e-12)
+            pi = np.clip(pi, 0.02, 0.98)
+            self.hpi[rows] = pi
         x = np.clip(gapc / R[:, None], 0.0, 1.0)
         pa, pw = self._logit(x, k_opp)
         pc = np.clip(1.0 - pa - pw, 0.0, 1.0)
-        nxt = stand[:, None] + self.h_kmean * (cand - stand[:, None])
+        if self.stub:
+            pa = pa * pi[:, None]
+            pc = np.clip(1.0 - pa - pw, 0.0, 1.0)
+        km = self.h_kmean * (pi if self.stub else 1.0)
+        nxt = stand[:, None] + (km[:, None] if self.stub else km) * (cand - stand[:, None])
         cont = np.maximum(val[:, None] - nxt, 0.0) if so > 0 else np.maximum(nxt - val[:, None], 0.0)
         if so > 0 and t == T - 1:     # last offer: the seller's final response accepts iff IR
             ev = d * gain * pir
@@ -816,6 +854,7 @@ class Stahl(Strategy):
         kind = np.zeros(k, np.int64)
         kind[(v_acc >= best_ev) & (v_acc >= 0)] = 1
         price = np.where(best_ev > 0, best_p, self.e_me)
+        self.hp_prev[rows] = np.where(kind == 0, pa[kk, j], -1.0)
         return kind, price
 
     # ------------------------------------------------------------------
