@@ -42,21 +42,36 @@ breakdown) but allowed; payoffs are computed as is.
 Common random numbers
 ---------------------
 Private values and the breakdown uniforms come from
-``SeedSequence([seed, 0])`` only (see :func:`draw_match_randomness`), the
-seller strategy's rng from ``SeedSequence([seed, 1])`` and the buyer's from
-``SeedSequence([seed, 2])``. The same seed therefore gives identical value
-draws and breakdown draws for every pairing. A breakdown after a rejection at
-turn ``t`` of game ``k`` happens iff ``uniforms[i, k, t] < q``.
+``SeedSequence([seed, 0])`` only (see :func:`draw_match_randomness`). The same
+seed therefore gives identical value draws and breakdown draws for every
+pairing. A breakdown after a rejection at turn ``t`` of game ``k`` happens iff
+``uniforms[i, k, t] < q``.
+
+Strategy random streams
+-----------------------
+The seller's stream has the state of ``PCG64(SeedSequence([s_seller, 1]))``
+and the buyer's that of ``PCG64(SeedSequence([s_buyer, 2]))``, where
+``strategy_seeds = (s_seller, s_buyer)`` defaults to ``(seed, seed)`` (the
+streams are unchanged from earlier versions). Passing ``strategy_seeds``
+decouples the streams from the match seed. The generator a strategy receives
+carries no link to either seed: its bit generator is a fresh ``PCG64`` whose
+``seed_seq`` is derived one-way (sha256) from the stream seed, and only its
+state is copied in (see :func:`strategy_rng`). Its state can still be read by
+code that reaches ``rng.bit_generator`` (the firewall's static scan forbids
+that), and the default state is an invertible function of ``[seed, role]``;
+production runs therefore use large secret seeds (see
+``docs/infrastructure.md``).
 
 Information firewall
 --------------------
 Strategies receive fresh copies of every array (observations, own values,
 game ends); nothing they mutate can reach engine state. They never see the
-opponent's private value.
+opponent's private value or the match seed.
 """
 from __future__ import annotations
 
 import copy
+import hashlib
 from dataclasses import dataclass
 
 import numpy as np
@@ -96,6 +111,7 @@ __all__ = [
     "ActionLog",
     "MatchResult",
     "draw_match_randomness",
+    "strategy_rng",
     "play_matches",
     "NOT_MOVED",
     "BAD_FIELD",
@@ -150,6 +166,38 @@ def _check_seed(seed) -> int:
     return seed
 
 
+_ROLE_INDEX = {SELLER: 1, BUYER: 2}
+
+
+def strategy_rng(stream_seed: int, role: str) -> np.random.Generator:
+    """The random stream handed to a strategy, with no link to ``stream_seed``.
+
+    The state equals that of ``PCG64(SeedSequence([stream_seed, 1 | 2]))``
+    (seller 1, buyer 2), so the streams match earlier engine versions. The bit
+    generator itself is a fresh ``PCG64`` seeded from a sha256 digest of the
+    stream seed: ``rng.bit_generator.seed_seq``, ``rng.spawn()`` and
+    ``bit_generator.jumped()`` expose that digest (or OS entropy), never the
+    seed. The state itself is copied in and stays readable through
+    ``bit_generator.state``; the firewall's static scan forbids that access.
+    """
+    stream_seed = _check_seed(stream_seed)
+    idx = _ROLE_INDEX[role]
+    src = np.random.PCG64(np.random.SeedSequence([stream_seed, idx]))
+    digest = hashlib.sha256(f"negotiation.engine.strategy_rng/v1/{stream_seed}/{idx}".encode()).digest()
+    bg = np.random.PCG64(np.random.SeedSequence(int.from_bytes(digest, "little")))
+    bg.state = src.state
+    return np.random.Generator(bg)
+
+
+def _check_uniforms(u, n: int, K: int, T: int) -> np.ndarray:
+    a = np.array(u, dtype=np.float64)  # copy
+    if a.shape != (n, K, T):
+        raise ValueError(f"breakdown_uniforms must have shape (n, K, T) = ({n}, {K}, {T}), got {a.shape}")
+    if not np.all((a >= 0.0) & (a < 1.0)):
+        raise ValueError("breakdown_uniforms must lie in [0, 1)")
+    return a
+
+
 # ---------------------------------------------------------------------------
 # Results
 # ---------------------------------------------------------------------------
@@ -197,12 +245,14 @@ class MatchResult:
     invalid_buyer: int = 0
     ir_violations_seller: int = 0
     ir_violations_buyer: int = 0
+    strategy_seeds: tuple | None = None     # (seller, buyer) stream seeds actually used
     # Only with record=True:
     offers: np.ndarray | None = None        # int [n, K, T]: public (delivered) offers
     claims: np.ndarray | None = None        # int8 [n, K, T]
     claim_values: np.ndarray | None = None  # int [n, K, T]
     seller_log: ActionLog | None = None
     buyer_log: ActionLog | None = None
+    uniforms: np.ndarray | None = None      # float [n, K, T]: the breakdown uniforms used
 
     @property
     def n(self) -> int:
@@ -329,20 +379,31 @@ def _coerce_int(x, n: int, name: str, default: int = 0):
 
 
 def play_matches(seller, buyer, config: EnvConfig, n: int, seed: int, record: bool = False,
-                 seller_values=None, buyer_values=None) -> MatchResult:
+                 seller_values=None, buyer_values=None, strategy_seeds=None,
+                 breakdown_uniforms=None) -> MatchResult:
     """Play ``n`` independent matches of ``config.K`` games, seller vs buyer.
 
     ``seller`` and ``buyer`` are Strategy instances or StrategySpecs (a spec
     builds a fresh instance; the same instance passed twice is deep-copied for
     the buyer). ``seller_values`` / ``buyer_values`` optionally override the
     private costs / values (float arrays [n, K]); the breakdown uniforms are
-    unchanged by an override. ``record=True`` adds the public offer record and
-    both sides' action logs to the result.
+    unchanged by an override. ``breakdown_uniforms`` (float array [n, K, T] in
+    [0, 1)) overrides the breakdown uniforms. ``strategy_seeds = (s_seller,
+    s_buyer)`` seeds the two strategy streams independently of ``seed``
+    (default ``(seed, seed)``, see :func:`strategy_rng`). ``record=True`` adds
+    the public offer record, both sides' action logs and the breakdown
+    uniforms to the result.
     """
     n = int(n)
     if n < 1:
         raise ValueError("n must be >= 1")
     seed = _check_seed(seed)
+    if strategy_seeds is None:
+        stream_seeds = (seed, seed)
+    else:
+        if len(strategy_seeds) != 2:
+            raise ValueError("strategy_seeds must be a pair (seller, buyer)")
+        stream_seeds = (_check_seed(strategy_seeds[0]), _check_seed(strategy_seeds[1]))
     if config.price_min < 0:
         raise ValueError("price_min must be >= 0 (NO_PRICE = -1 is the no-offer sentinel)")
     T, K, q = config.T, config.K, float(config.q)
@@ -359,9 +420,11 @@ def play_matches(seller, buyer, config: EnvConfig, n: int, seed: int, record: bo
         costs = _override(seller_values, n, K, "seller_values")
     if buyer_values is not None:
         values = _override(buyer_values, n, K, "buyer_values")
+    if breakdown_uniforms is not None:
+        uniforms = _check_uniforms(breakdown_uniforms, n, K, T)
 
-    s_strat.reset_match(MatchInfo(SELLER, n, config, np.random.default_rng(np.random.SeedSequence([seed, 1]))))
-    b_strat.reset_match(MatchInfo(BUYER, n, config, np.random.default_rng(np.random.SeedSequence([seed, 2]))))
+    s_strat.reset_match(MatchInfo(SELLER, n, config, strategy_rng(stream_seeds[0], SELLER)))
+    b_strat.reset_match(MatchInfo(BUYER, n, config, strategy_rng(stream_seeds[1], BUYER)))
 
     deal = np.zeros((n, K), bool)
     price_out = np.full((n, K), NO_PRICE, np.int64)
@@ -494,8 +557,10 @@ def play_matches(seller, buyer, config: EnvConfig, n: int, seed: int, record: bo
         end_turn=end_turn, end_reason=end_reason,
         invalid_seller=invalid[SELLER], invalid_buyer=invalid[BUYER],
         ir_violations_seller=ir_viol[SELLER], ir_violations_buyer=ir_viol[BUYER],
+        strategy_seeds=stream_seeds,
     )
     if record:
         res.offers, res.claims, res.claim_values = rec_offers, rec_claims, rec_cvals
         res.seller_log, res.buyer_log = logs[SELLER], logs[BUYER]
+        res.uniforms = uniforms
     return res

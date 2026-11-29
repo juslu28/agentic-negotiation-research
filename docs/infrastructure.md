@@ -23,8 +23,13 @@ scan enforces these rules:
   (a bare `import negotiation.core` binds the whole package and is
   rejected).
 - **Randomness:** only the generator the engine gives you
-  (`self.rng`, which is `info.rng`). Any `np.random.*` call (except the type
-  `np.random.Generator`) and the `random` module are rejected.
+  (`self.rng`, which is `info.rng`). Draw from it (`integers`, `random`,
+  `choice`, ..., and `spawn` for sub-streams). Any `np.random.*` call (except
+  the type `np.random.Generator`) and the `random` module are rejected, and so
+  are the generator's internals: `bit_generator`, `seed_seq`, `jumped`,
+  `random_raw`, `generate_state`, `cffi`/`ctypes` and similar names, also
+  through a literal `getattr`/`hasattr` or a `'{0.attr}'`-style format string.
+  (A generator's state can be inverted to the seed of its stream.)
 - **No state across matches.** Keep memory in instance attributes and set it in
   `reset_match`. Module-level values must be immutable constants (numbers,
   strings, tuples, `math.*`, numpy scalars). Class attributes must be constants
@@ -52,12 +57,13 @@ python -m negotiation.firewall my_strategy.py --static-only    # the fast scan o
 
 `check_strategy(path_or_spec, class_name=None, params=None, ...)` returns an
 `EligibilityReport` (`.passed`, `.check(name)`, `.format()`). A strategy is
-eligible only if all six checks pass. A skipped check counts as a failure.
+eligible only if every check passes. A skipped check counts as a failure.
 
 | Check | What it does |
 |---|---|
 | `static_scan` | Parses the source (AST) and applies the rules of section 1. Each violation comes with its line number. |
 | `opponent_value_independence` | Black box. Your strategy X plays opponent O with the actions recorded. X then plays a **replay** of O's exact actions twice, with O's private values redrawn each time. The first redraw is consistent with O's recorded offers, so the replay stays individually rational. The second draws from the whole grid; the engine counts IR violations but still executes them, so the replay is unaffected. X's action log must not change in either run. The check covers both roles and every opponent in the battery. |
+| `seed_independence` | X plays O in a production-like match (values and breakdown draws come from match seed s1). X then plays a replay of O under a different match seed s2, with its own values, both random streams (`strategy_seeds`) and the breakdown draws held fixed. X's action log must not change: nothing X sees may depend on the match seed. |
 | `validity_ir` | Your strategy makes no invalid actions and no individually irrational ones over the whole battery. |
 | `determinism` | The same seed gives the same actions. It also reruns the first pairing after all the other matches, which catches state carried from one match to the next. |
 | `subprocess_isolation` | The same match runs in a fresh `python -I` interpreter that imports your file. The two action-log hashes must agree, which catches hidden dependence on interpreter state (for example string hashing or import order). |
@@ -145,3 +151,41 @@ against `j`, averaged over roles, as in `TournamentResult.M`.
   report `rating_bounds`; a test shows a counterexample.
 - An ESS against every pure mutant can still be invaded by a *coalition* of
   mutants, so report `invasion_barrier`, not only `invasion_barrier_pure`.
+
+## 5. Seeds and random streams (for the coordinator)
+
+**What the engine derives from a seed.** `play_matches(..., seed)` draws the
+private values and the breakdown uniforms from `SeedSequence([seed, 0])`
+(common random numbers: the same seed gives the same draws in every pairing).
+Each strategy gets its own stream: the state of
+`PCG64(SeedSequence([s, 1]))` for the seller and `[s, 2]` for the buyer, with
+`s` from `strategy_seeds=(s_seller, s_buyer)`, which defaults to
+`(seed, seed)`. The generator a strategy receives has no link to the seed:
+its bit generator is a fresh `PCG64` whose `seed_seq` is a sha256 digest of
+the stream seed, and only the state is copied in (`engine.strategy_rng`).
+`spawn()` and `jumped()` expose only that digest (or OS entropy).
+
+**What is still possible, and why production seeds must be secret and large.**
+
+- A generator's state is an *invertible* function of the seed that made it:
+  from the default stream's `bit_generator.state`, four 32-bit words of
+  `[seed, role]` come back exactly (`tests/test_seed_leak.py` does it). The
+  static scan therefore rejects every access to rng internals.
+- A strategy that cannot read the state can still brute-force a *small*
+  seed: it re-implements numpy's seeding and value draws and compares the
+  result with its own values (2,000 own values identify the seed). This works
+  for any seed taken from a small or public set.
+
+So every production run (arena, selection, final evaluation, oracle)
+uses seeds that are **large secret random integers chosen by the
+coordinator** (for example `secrets.randbits(256)`), never small integers
+and never seeds derived from public constants in the repository. Commit
+their sha256 hashes in advance and reveal the seeds after use. For defence in
+depth, pass independent secret `strategy_seeds` as well, so a strategy's own
+stream carries no information about the match seed at all. Development seeds
+chosen by workers are not secret; that is acceptable because the arena and
+the final evaluation never reuse them.
+
+The firewall's `seed_independence` check guards against any other channel
+from the match seed to a strategy (it holds the strategy's own values, both
+streams and the breakdown draws fixed and changes only the seed).

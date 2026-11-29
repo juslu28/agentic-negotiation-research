@@ -2,11 +2,12 @@
 
 A strategy may use only public game parameters, its own private value, the
 offers and messages exchanged so far, and what it learned in development
-(``negotiation.core``). :func:`check_strategy` enforces this with five checks:
+(``negotiation.core``). :func:`check_strategy` enforces this with these checks:
 
 (a) ``static_scan``: an AST scan of the source. Imports are limited to
     ``ALLOWED_ROOTS`` plus ``negotiation.core`` / ``negotiation.strategy_utils``;
     it flags eval/exec/open-style builtins, dunder and frame attributes,
+    random-generator internals (``bit_generator``, ``seed_seq``, ...),
     dynamic attribute names, file/network I/O, module- or class-level mutable
     state, global random generators and other sources of nondeterminism.
 (b) ``opponent_value_independence``: black box. The strategy X plays an
@@ -14,7 +15,12 @@ offers and messages exchanged so far, and what it learned in development
     actions while O's private values are replaced by fresh draws (consistent
     with O's recorded offers, so the replay stays individually rational).
     X's action log must be identical. Both roles, several opponents and
-    configs (K > 1, q = 0 and q > 0, claims on and off).
+    configs.
+    ``seed_independence``: X plays O in a production-like match (values and
+    breakdowns drawn from match seed s1); then X plays a replay of O under a
+    different match seed s2 with its own values, both random streams
+    (``strategy_seeds``) and the breakdown draws held fixed. X's action log
+    must be identical, so nothing X sees may depend on the match seed.
 (c) ``determinism``: same seed, same action log, also after other matches
     have run in between (catches state carried across matches); and
     ``subprocess_isolation``: the same match run in a fresh ``python -I``
@@ -89,7 +95,13 @@ NUMPY_IO = frozenset({"load", "save", "savez", "savez_compressed", "loadtxt", "s
 NUMPY_GLOBAL_STATE = frozenset({"seterr", "seterrcall", "set_printoptions", "setbufsize",
                                 "set_string_function"})
 IO_METHODS = frozenset({"tofile", "dump"})
-UNSAFE_ATTRS = frozenset({"ctypes", "_ctypes"})                    # raw memory access
+UNSAFE_ATTRS = frozenset({"ctypes", "_ctypes", "cffi", "_cffi", "capsule"})   # raw memory access
+# Internals of numpy's Generator / BitGenerator / SeedSequence. The bit generator's state and
+# seed sequence can be inverted to the seed of the stream, so strategies may only draw from
+# their generator (self.rng.integers(...), .random(...), .spawn(...), ...).
+RNG_INTERNALS = frozenset({"bit_generator", "_bit_generator", "seed_seq", "_seed_seq", "jumped",
+                           "jump_inplace", "advance", "random_raw", "generate_state", "spawn_key",
+                           "n_children_spawned", "_legacy_seeding", "_poisson_lam_max"})
 CODE_EVALUATING = frozenset({"typing.get_type_hints", "typing.ForwardRef", "typing._eval_type",
                              "typing.evaluate_forward_ref"})        # evaluate string annotations
 ATTR_BUILTINS = frozenset({"getattr", "setattr", "delattr", "hasattr"})
@@ -123,6 +135,21 @@ class ScanReport:
 
 def _is_dunder(name: str) -> bool:
     return len(name) > 4 and name.startswith("__") and name.endswith("__")
+
+
+def _format_fields_access_attributes(fmt: str) -> bool:
+    """True if a str.format template reads attributes or items ('{0.x}', '{a[k]}'), including
+    in nested format specs; an unparsable template counts as True."""
+    import string
+    try:
+        for _, field_name, spec, _ in string.Formatter().parse(fmt):
+            if field_name and ("." in field_name or "[" in field_name):
+                return True
+            if spec and "{" in spec and _format_fields_access_attributes(spec):
+                return True
+    except ValueError:
+        return True
+    return False
 
 
 class _Scanner(ast.NodeVisitor):
@@ -250,6 +277,9 @@ class _Scanner(ast.NodeVisitor):
                 self.add(node, "io", f"'.{attr}' writes a file")
             elif attr in UNSAFE_ATTRS:
                 self.add(node, "unsafe-attr", f"'.{attr}' gives raw memory access")
+            elif attr in RNG_INTERNALS:
+                self.add(node, "rng-internals", f"'.{attr}': random-generator internals (they can reveal "
+                                                "the seed); only draw from self.rng")
         path = self.canonical(node)
         if path is not None:
             self.check_path(node, path)
@@ -267,6 +297,10 @@ class _Scanner(ast.NodeVisitor):
                     self.add(node, "dynamic-attr", f"{f.id}() with a non-literal attribute name")
                 elif _is_dunder(arg.value) or arg.value in FRAME_ATTRS:
                     self.add(node, "dunder", f"{f.id}() on '{arg.value}'")
+                elif arg.value in RNG_INTERNALS:
+                    self.add(node, "rng-internals", f"{f.id}() on '{arg.value}' (random-generator internals)")
+                elif arg.value in UNSAFE_ATTRS:
+                    self.add(node, "unsafe-attr", f"{f.id}() on '{arg.value}'")
                 if f.id in ("setattr", "delattr") and node.args:
                     root = self.root_name(node.args[0])
                     if root in self.module_names or root in self.alias:
@@ -279,6 +313,9 @@ class _Scanner(ast.NodeVisitor):
                 self.add(node, "dunder", "format string with dunder field access")
             elif not lit:
                 self.add(node, "dynamic-attr", "str.format on a non-literal format string")
+            elif _format_fields_access_attributes(f.value.value):
+                self.add(node, "dynamic-attr", "format string with attribute or item access in a field "
+                                               "(e.g. '{0.attr}'); format plain values instead")
         self.generic_visit(node)
 
     # -- state ---------------------------------------------------------------
@@ -777,11 +814,62 @@ def _config_from_dict(d: dict) -> EnvConfig:
     return EnvConfig(**{k: (tuple(v) if isinstance(v, list) else v) for k, v in d.items()})
 
 
-def _play(play, X: StrategySpec, O, role, cfg, n, seed, record=True, x_values=None, o_values=None):
+def _play(play, X: StrategySpec, O, role, cfg, n, seed, record=True, x_values=None, o_values=None, **kw):
     x, o = X.build(), (O.build() if isinstance(O, StrategySpec) else O)
     if role == SELLER:
-        return play(x, o, cfg, n, seed, record=record, seller_values=x_values, buyer_values=o_values)
-    return play(o, x, cfg, n, seed, record=record, seller_values=o_values, buyer_values=x_values)
+        return play(x, o, cfg, n, seed, record=record, seller_values=x_values, buyer_values=o_values, **kw)
+    return play(o, x, cfg, n, seed, record=record, seller_values=o_values, buyer_values=x_values, **kw)
+
+
+def _battery_seed(rng) -> int:
+    """A 128-bit match seed (production seeds are large random integers too)."""
+    return int.from_bytes(rng.bytes(16), "little")
+
+
+def _seed_independence(play_fn, spec, items, rng):
+    """Check (seed independence) on ``items`` = [(config, opponent, role, n), ...].
+
+    Run 1 is a production-like match (values and breakdowns drawn from match seed s1, default
+    strategy streams). Run 2 uses a different match seed s2 but keeps everything the strategy
+    may legitimately depend on: its own values, both strategy streams (``strategy_seeds``),
+    the breakdown uniforms, and the opponent's actions (a replay). Its action log must not change.
+    Returns (pairings checked, problems, engine_error)."""
+    problems, done = [], 0
+    for cfg, O, role, n in items:
+        opp = _other(role)
+        oname = getattr(O, "name", "opponent")
+        s1, s2 = _battery_seed(rng), _battery_seed(rng)
+        try:
+            r1 = _play(play_fn, spec, O, role, cfg, n, s1, True)
+        except Exception as e:  # noqa: BLE001
+            problems.append(f"{cfg.name} vs {oname} as {role} (n={n}): exception {e!r}")
+            continue
+        u = getattr(r1, "uniforms", None)
+        streams = getattr(r1, "strategy_seeds", None)
+        if u is None or streams is None:
+            return done, problems, "the engine result records no breakdown uniforms / strategy seeds"
+        own = r1.costs if role == SELLER else r1.values
+        oth = r1.values if role == SELLER else r1.costs
+        try:
+            r2 = _play(play_fn, spec, ReplayStrategy(action_log(r1, opp)), role, cfg, n, s2, True, own, oth,
+                       strategy_seeds=tuple(streams), breakdown_uniforms=u)
+        except TypeError as e:
+            return done, problems, f"the engine does not support strategy_seeds / breakdown_uniforms ({e})"
+        except Exception as e:  # noqa: BLE001
+            problems.append(f"{cfg.name} vs replay({oname}) as {role} (n={n}): exception {e!r}")
+            continue
+        done += 1
+        mm = _first_mismatch(action_log(r1, role), action_log(r2, role))
+        if mm:
+            f, m, k, t, cnt = mm
+            problems.append(f"{cfg.name} vs {oname} as {role} (n={n}): {cnt} action entries changed when "
+                            f"only the match seed changed (own values, both random streams, breakdown draws "
+                            f"and the opponent's actions fixed; first: {f} at match {m}, game {k}, turn {t})")
+        elif _first_mismatch(action_log(r1, opp), action_log(r2, opp)) or \
+                not np.array_equal(np.asarray(r1.price), np.asarray(r2.price)):
+            problems.append(f"{cfg.name} vs {oname} as {role} (n={n}): INCONCLUSIVE, the replay did not "
+                            "reproduce the opponent's play")
+    return done, problems, None
 
 
 def _other(role):
@@ -877,7 +965,8 @@ def check_strategy(target: Union[str, Path, StrategySpec], class_name: Optional[
     try:
         play_fn = _resolve(play) if isinstance(play, str) else play
     except (ImportError, AttributeError) as e:
-        for nm in ("opponent_value_independence", "determinism", "validity_ir", "subprocess_isolation", "speed"):
+        for nm in ("opponent_value_independence", "seed_independence", "determinism", "validity_ir",
+                   "subprocess_isolation", "speed"):
             checks.append(CheckResult(nm, False, True, [f"engine unavailable: {e}"]))
         return report
     if spec is None:
@@ -942,6 +1031,16 @@ def check_strategy(target: Union[str, Path, StrategySpec], class_name: Optional[
                                f"{frac_changed:.0%} of games; {len(indep)} problem(s)"] + indep))
     checks.append(CheckResult("validity_ir", not valid and n_pairs > 0, False,
                               [f"{n_pairs} pairings; {len(valid)} with invalid or IR-violating actions"] + valid))
+
+    # seed independence: only the match seed changes; actions must not
+    items = [(cfg, O, role, n) for cfg in configs for O in opponents for role in (SELLER, BUYER)]
+    done, seed_problems, engine_err = _seed_independence(play_fn, spec, items, rng)
+    if engine_err:
+        checks.append(CheckResult("seed_independence", False, True, [engine_err]))
+    else:
+        checks.append(CheckResult("seed_independence", not seed_problems and done > 0, False,
+                                  [f"{done} pairings re-run with a different match seed; "
+                                   f"{len(seed_problems)} problem(s)"] + seed_problems))
 
     # (c) determinism: repeat the first pairings, and the very first again after everything else
     det = []

@@ -170,8 +170,8 @@ def test_clean_strategy_passes_everything():
     opps = fw.default_opponents() + [core.StrategySpec("random_opponent", RandomOpponent)]
     rep = run_check("good_linear", opponents=opps)
     assert rep.passed, rep.format()
-    assert {c.name for c in rep.checks} == {"static_scan", "opponent_value_independence", "validity_ir",
-                                            "determinism", "subprocess_isolation", "speed"}
+    assert {c.name for c in rep.checks} == {"static_scan", "opponent_value_independence", "seed_independence",
+                                            "validity_ir", "determinism", "subprocess_isolation", "speed"}
 
 
 @pytest.mark.parametrize("name,failing,passing", [
