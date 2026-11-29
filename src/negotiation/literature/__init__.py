@@ -35,6 +35,7 @@ DEV_FAMILIES = {
     "Schelling focal point": ("schelling_focal", "SchellingFocalPoint", {"G": 10}, {"G": 5}),
     "Aspiration adaptation": ("aspiration_adaptation", "AspirationAdaptation",
                               {"eps": 0.01, "up": 0.02, "down": 0.10}, {"eps": 0.01, "up": 0.0, "down": 0.05}),
+    "Zeuthen risk strategy": ("zeuthen", "ZeuthenRisk", {"strict": False}, {"strict": True}),
 }
 
 
