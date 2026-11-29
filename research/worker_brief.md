@@ -159,7 +159,7 @@ root. Arena results are at `/home/user/agentic-negotiation-research/.published/a
 - the main repository checkout at `/home/user/agentic-negotiation-research`,
   except its `.published/` folder and your harness config in
   `.coordinator/`, both of which you may only read;
-- other workers' clones under `.claude/workers/`;
+- other workers' clones under `workspace/`;
 - `.sealed/` and `/home/user/sealed`;
 - `data/raw` and `data/splits`;
 - anything under `freeze/`;
