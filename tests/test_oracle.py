@@ -42,15 +42,14 @@ def test_role_split_plays_the_role_spec():
     assert np.array_equal(r3.offers, r4.offers)
 
 
-def test_family_spec_doubled_scale():
+def test_family_spec_is_not_prescaled():
+    """ParametricDelegate rescales point-valued parameters itself; the oracle must not pre-scale."""
     theta = o.encode(o.ParametricParams(shade=20.0, accept_tol=5.0, shade_offset=-10.0, psi=0.5))
-    p1 = o.family_params(theta, o.E0)
+    spec = o.family_spec(theta)
+    assert spec.factory.args[0] == o.decode(theta)
     big = dataclasses.replace(o.E0, price_max=200, seller_cost_grid=tuple(np.arange(200) + 0.5),
                               buyer_value_grid=tuple(np.arange(200) + 0.5))
-    p2 = o.family_params(theta, big)
-    assert p2.shade == pytest.approx(2 * p1.shade) and p2.accept_tol == pytest.approx(2 * p1.accept_tol)
-    assert p2.shade_offset == pytest.approx(2 * p1.shade_offset) and p2.psi == pytest.approx(p1.psi)
-    r = play_matches(o.family_spec(theta, big), bl.boulware_spec(), big, 200, 1)
+    r = play_matches(spec, bl.boulware_spec(), big, 200, 1)
     assert r.invalid_seller == 0 and r.ir_violations_seller == 0
 
 
@@ -69,3 +68,11 @@ def test_dev_challenger_smoke():
     assert r.fresh.seller.ir_violations_c == r.fresh.buyer.ir_violations_c == 0
     # the anchors include the truthful-immediate reply, which earns > 2.5 per role against PP
     assert min(r.runs[SELLER].best_u_c, r.runs[BUYER].best_u_c) > 2.5
+
+
+def test_dev_challenger_through_oracle_hook():
+    from negotiation import oracle_hook
+    assert oracle_hook.oracle_available()
+    r = oracle_hook.run_dev_challenger(td.d_spec(), budget_games=2 * 200 * 20, seed=7, config=o.E0)
+    assert sorted(r["kwargs_passed"]) == ["budget_games", "config", "processes", "seed"]
+    assert r["challenger"] is not None and np.isfinite(r["u_target"]) and np.isfinite(r["u_challenger"])

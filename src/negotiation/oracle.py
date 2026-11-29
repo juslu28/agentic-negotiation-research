@@ -11,9 +11,8 @@ Part 1 (this section): CRN payoffs, the per-role family search and O_dev.
   numbers (the same engine seed for every candidate and both role orders).
 * :class:`RoleSplit`: a challenger that plays one StrategySpec when it sells and another when it
   buys (seller-role and buyer-role challengers are searched and selected separately).
-* :func:`family_spec`: a member of the 26-parameter family (:mod:`negotiation.parametric`) for a
-  config; point-valued parameters are rescaled by ``(price_max - price_min) / 100`` when the
-  price range is not 100 points (doubled-scale configs).
+* :func:`family_spec`: a member of the 26-parameter family (:mod:`negotiation.parametric`); the
+  delegate rescales its point-valued parameters itself, so nothing is pre-scaled here.
 * :class:`CMAES`: self-contained numpy (mu/mu_w, lambda)-CMA-ES with the defaults of Hansen's
   tutorial (2016), maximizing, on the unit cube.
 * :func:`family_search`: ONE independent search run for ONE role (spec section 2).
@@ -37,7 +36,7 @@ from .parametric import DIM, THEORY_PARAMS, ParametricDelegate, ParametricParams
 __all__ = [
     "E0", "Q0", "CEILING", "CEILING_DET_Q0", "FIRST_BEST", "SECOND_BEST", "SECOND_BEST_EFFICIENCY",
     "ROLES", "PairStats", "pair_stats", "RoleStats", "role_stats", "own_surplus", "RoleSplit",
-    "role_split_spec", "clone_spec", "family_params", "family_spec", "CMAES", "anchor_points",
+    "role_split_spec", "clone_spec", "family_spec", "CMAES", "anchor_points",
     "SearchRun", "family_search", "ChallengerResult", "dev_challenger",
 ]
 
@@ -53,9 +52,6 @@ PENALTY = 10.0                   # CMA-ES box penalty, points per squared unit o
 SIGMA0 = 0.3                     # CMA-ES initial step size (unit cube)
 FRAC_RANDOM = 0.2                # share of a run's budget spent on anchors + uniform draws
 _TIE = 1e-12
-# Point-valued family parameters (rescaled with the price range; parametric.py docstring).
-POINT_PARAMS = ("shade", "accept_tol", "final_margin", "walk_gap", "claim_shade", "adapt_up", "adapt_down",
-                "shade_offset", "obst_threshold")
 
 
 def _derive(seed: int, tag: int) -> int:
@@ -198,33 +194,15 @@ def clone_spec(target: StrategySpec, name: str | None = None) -> StrategySpec:
                         meta={"clone_of": target.name})
 
 
-@dataclass(frozen=True)
-class _ScaledParams(ParametricParams):
-    """ParametricParams without range validation (point values rescaled beyond the declared ranges)."""
-
-    def __post_init__(self):
-        pass
-
-
-def family_params(theta, config: EnvConfig = E0) -> ParametricParams:
-    """decode(theta), with every point-valued parameter multiplied by (price_max - price_min) / 100."""
-    p = decode(theta)
-    scale = (config.price_max - config.price_min) / 100.0
-    if scale == 1.0:
-        return p
-    kw = p.as_dict()
-    for k in POINT_PARAMS:
-        kw[k] = kw[k] * scale
-    return _ScaledParams(**kw)
-
-
-def family_spec(theta, config: EnvConfig = E0, name: str | None = None) -> StrategySpec:
-    """StrategySpec of the family member at unit-cube point ``theta`` for ``config``."""
+def family_spec(theta, name: str | None = None) -> StrategySpec:
+    """StrategySpec of the family member at unit-cube point ``theta`` (clipped). Point-valued
+    parameters are NOT pre-scaled: ParametricDelegate rescales them by (price_max - price_min) / 100
+    itself (parametric.point_scale), so the same vector means the same tactic at any price scale."""
     theta = np.clip(np.asarray(theta, dtype=np.float64), 0.0, 1.0)
-    params = family_params(theta, config)
+    params = decode(theta)
     nm = name or "family(" + ",".join(f"{x:.4f}" for x in theta) + ")"
     return StrategySpec(name=nm, factory=functools.partial(ParametricDelegate, params), family="challenger",
-                        meta={"theta": theta.tolist(), "params": dataclasses.asdict(params)})
+                        meta={"theta": theta.tolist(), "params": params.as_dict()})
 
 
 # ---------------------------------------------------------------------------
@@ -352,7 +330,11 @@ class SearchRun:
     def spec(self, target: StrategySpec, name: str | None = None) -> StrategySpec:
         if self.best_is_clone:
             return clone_spec(target, name)
-        return family_spec(self.best_theta, self.config, name)
+        return family_spec(self.best_theta, name)
+
+    def __repr__(self) -> str:
+        return (f"SearchRun(role={self.role}, best_u_c={self.best_u_c:.4f}, best_u_d={self.best_u_d:.4f}, "
+                f"clone={self.best_is_clone}, evals={self.evals}, n={self.n})")
 
 
 def family_search(target: StrategySpec, role: str, config: EnvConfig = E0, n: int = 2000, evals: int = 1000,
@@ -396,7 +378,7 @@ def family_search(target: StrategySpec, role: str, config: EnvConfig = E0, n: in
         hit = cache.get(key)
         if hit is None:
             calls += 1
-            rs = role_stats(family_spec(clipped, config), target, role, config, n, eval_seed)
+            rs = role_stats(family_spec(clipped), target, role, config, n, eval_seed)
             hit = cache[key] = (rs.u_c, rs.u_d)
             seen[key] = (clipped, rs.u_c, rs.u_d)
         record(phase, clipped, *hit)
@@ -451,9 +433,16 @@ def family_search(target: StrategySpec, role: str, config: EnvConfig = E0, n: in
 # ---------------------------------------------------------------------------
 # O_dev (protocol 6.5)
 # ---------------------------------------------------------------------------
+DEFAULT_SEED = 20261129
+
+
 @dataclass
 class ChallengerResult:
-    """c*_dev: per-role search runs, the combined challenger and its fresh-seed re-evaluation."""
+    """c*_dev: per-role search runs, the combined challenger and its fresh-seed re-evaluation.
+
+    Attribute names follow ``negotiation.oracle_hook``: ``challenger`` (the spec), ``u_target``
+    = U(d; c*) and ``u_challenger`` = U(c*; d), both on the fresh seed at ``reeval_n``.
+    """
 
     spec: StrategySpec
     runs: dict                   # role -> SearchRun
@@ -465,12 +454,16 @@ class ChallengerResult:
     elapsed: float
 
     @property
-    def u_c(self) -> float:
-        return self.fresh.u_c
+    def challenger(self) -> StrategySpec:
+        return self.spec
 
     @property
-    def u_d(self) -> float:
+    def u_target(self) -> float:
         return self.fresh.u_d
+
+    @property
+    def u_challenger(self) -> float:
+        return self.fresh.u_c
 
     def summary(self) -> dict:
         return dict(challenger=self.spec.name, U_c=self.fresh.u_c, U_d=self.fresh.u_d, se_c=self.fresh.se_c,
@@ -482,15 +475,36 @@ class ChallengerResult:
                     n=self.n, evals=self.evals, seed=self.seed, elapsed=self.elapsed)
 
 
-def dev_challenger(target_spec: StrategySpec, config: EnvConfig = E0, n: int = 2000, evals: int = 1000,
-                   seed: int = 20261129, reeval_n: int = 20000, name: str | None = None,
-                   **search_kw) -> ChallengerResult:
-    """O_dev (protocol 6.5): one family-search run per role (``evals`` evaluations at ``n`` each,
-    the leader's clone always in the set), the per-role winners combined into one challenger,
-    re-evaluated on a fresh seed at ``reeval_n`` (X_dev uses the fresh numbers)."""
+def _search_task(args):
+    target, role, config, n, evals, seed = args
+    return family_search(target, role, config, n, evals, seed)
+
+
+def dev_challenger(target_spec: StrategySpec, config: EnvConfig | None = None, n: int = 2000, evals: int | None = None,
+                   budget_games: int | None = None, seed: int | None = None, reeval_n: int = 20000,
+                   processes: int = 1, name: str | None = None) -> ChallengerResult:
+    """O_dev (protocol 6.5; spec section 3): one family-search run per role, ``evals`` evaluations
+    at ``n`` matches each (default 1,000, or ``budget_games / (2 n)``), the leader's clone always
+    in the set; the per-role winners are combined (RoleSplit) and re-evaluated on a fresh seed at
+    ``reeval_n`` = 20,000. ``processes >= 2`` runs the two roles in parallel (fork), falling back
+    to serial if the target cannot be sent to a worker."""
     t0 = time.perf_counter()
-    runs = {role: family_search(target_spec, role, config, n, evals, _derive(seed, 10 + i), **search_kw)
-            for i, role in enumerate(ROLES)}
+    config = E0 if config is None else config
+    seed = DEFAULT_SEED if seed is None else int(seed)
+    if evals is None:
+        evals = int(budget_games // (2 * n)) if budget_games else 1000
+    tasks = [(target_spec, role, config, n, evals, _derive(seed, 10 + i)) for i, role in enumerate(ROLES)]
+    out = None
+    if processes and processes >= 2:
+        try:
+            import multiprocessing as mp
+            with mp.get_context("fork").Pool(2) as pool:
+                out = pool.map(_search_task, tasks)
+        except Exception:  # noqa: BLE001 - unpicklable target or no fork: run serially
+            out = None
+    if out is None:
+        out = [_search_task(t) for t in tasks]
+    runs = dict(zip(ROLES, out))
     nm = name or f"odev_vs_{target_spec.name}"
     spec = role_split_spec(runs[SELLER].spec(target_spec, nm + "/seller"), runs[BUYER].spec(target_spec, nm + "/buyer"),
                            nm)
