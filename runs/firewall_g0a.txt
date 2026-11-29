@@ -1,0 +1,8 @@
+Eligibility report for /home/user/agentic-negotiation-research/workspace/w3/strategies/w3_g0a.py::W3G0A: PASS  (PYTHONHASHSEED=0)
+  PASS  static_scan: 0 violation(s)
+  PASS  opponent_value_independence: 628 pairings x replay (4 configs x 54 opponents + self-play at n=64, E0 x 46 pool members at n=[2000, 10000]); opponent values changed in 100% of games; 0 problem(s)
+  PASS  seed_independence: 628 pairings re-run under a different match seed; 0 problem(s)
+  PASS  validity_ir: 628 pairings (4 configs x 54 opponents + self-play at n=64, E0 x 46 pool members at n=[2000, 10000]); 0 with invalid or IR-violating actions
+  PASS  determinism: 13 repeated runs; 0 differ
+  PASS  subprocess_isolation: 4 run(s) x 2 roles in fresh interpreters under PYTHONHASHSEED=0, 1729: hashes match this interpreter's
+  PASS  speed: 0.230 s process time per pairing (median of 3 runs; seller 0.177 s, buyer 0.230 s; n=10000, E0 vs boulware); limit 0.500 s

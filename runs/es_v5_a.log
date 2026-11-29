@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/home/user/agentic-negotiation-research/workspace/w3/w3tools/es.py", line 88, in <module>
+    main()
+    ~~~~^^
+  File "/home/user/agentic-negotiation-research/workspace/w3/w3tools/es.py", line 63, in main
+    start = clip(json.loads(a.start)) if a.start != "{}" else {}
+            ~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/agentic-negotiation-research/workspace/w3/w3tools/es.py", line 32, in clip
+    lo, hi, _ = SPACE[k]
+                ~~~~~^^^
+KeyError: 'probe'

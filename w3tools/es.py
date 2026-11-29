@@ -21,6 +21,8 @@ SPACE = {
     "fit_tol": (1.0, 5.0, "f"), "min_move": (1.0, 10.0, "f"), "sigma": (0.7, 3.0, "f"),
     "probe_margin": (0.0, 3.0, "f"), "tioli_margin": (0.0, 3.0, "f"), "ask_margin": (0.0, 3.0, "f"),
     "stall_step": (0.2, 0.8, "f"), "rp_frac": (0.2, 0.7, "f"),
+    "plan_w_exact": (0.85, 1.15, "f"), "rmse_exact": (0.3, 2.0, "f"), "gd_margin": (0.0, 4.0, "f"),
+    "gd_lo": (30.0, 55.0, "f"), "gd_lo_min": (5.0, 20.0, "f"), "open_acc": (0.1, 0.8, "f"),
 }
 
 
