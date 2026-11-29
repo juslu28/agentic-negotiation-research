@@ -449,11 +449,11 @@ counts are in the result files.
   - linear: 12 s;
   - AGD: 12 s;
   - human-bike-hi (stochastic, 64 filter particles): 108 s;
-  - a synthetic Boulware slowed to 1.69 s per pairing at
-    n = 10,000, near the 1.0 s speed limit: 315 s
-    (212 s building the tables).
+  - a synthetic Boulware slowed to 1.69 s per pairing at n = 10,000, which is 1.7 times
+    the 1.0 s speed limit: 315 s (212 s building the tables).
 
-  The 5-minute target holds except at the speed limit, where it is about 5.2 minutes.
+  The 5-minute target holds for every F member timed. The slowed Boulware takes 5.2
+  minutes; scaled to the speed limit, that is about 3 minutes.
 - White-box evaluation of a stochastic target at n = 50,000 per role: about 75 s per 1,000
   matches per role, so about 1 hour per role on one CPU. It is parallelizable over match
   chunks.
