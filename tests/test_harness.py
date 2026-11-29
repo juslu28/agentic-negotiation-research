@@ -182,3 +182,156 @@ def test_extra_opponent_specs_and_duplicate_names(tmp_path):
         h.evaluate(GOOD, opponents=["linear", "linear"])
     with pytest.raises(ValueError):
         hz.DevHarness("w", tmp_path / "x.jsonl", 10, POOL + [bl.boulware_spec()], CFG, N, SEED)
+
+
+def test_invalid_or_ir_violating_candidate_is_refused_and_charged(tmp_path):
+    h = make(tmp_path)
+    bad = FIX / "bad_loss_acceptor.py"
+    with pytest.raises(hz.InvalidPlay, match="refused"):
+        h.evaluate(bad)
+    e = json.loads(lines(h)[0])
+    assert e["refused"] and e["results"] is None and e["games_charged"] == COST and e["violations"]
+    with pytest.raises(hz.InvalidPlay):
+        h.evaluate(bad)                     # exact repeat: refused again, not re-run, not re-charged
+    st = h.budget_status()
+    assert len(lines(h)) == 1 and st["used_games"] == COST and st["refused_entries"] == 1
+    assert h.evaluate(GOOD).results["overall"]["invalid"] == 0    # a valid candidate still runs
+
+
+# --------------------------------------------------------------------------- fingerprints (fix 4)
+REPO = Path(__file__).resolve().parents[1]
+
+
+def test_full_development_pool_runs_from_any_directory(tmp_path, monkeypatch):
+    """9 distinct baselines + 4 theory delegates + 24 human profiles (variants A and B). The human
+    profiles used to record a bare file name as meta['source'] (FileNotFoundError, and one shared
+    fingerprint for all 24)."""
+    from negotiation.opponents import human  # noqa: F401  (imported before the chdir)
+    pool = fw._local_dev_pool()
+    assert len(pool) == 37 and len({hz.spec_fingerprint(s) for s in pool}) == 37
+    e0 = fw.production_configs()[0]
+    monkeypatch.chdir(tmp_path)
+    h = hz.DevHarness("w1", tmp_path / "ledger.jsonl", 10**6, pool, e0, 3, 11)
+    r = h.evaluate(GOOD)
+    assert set(r.results["per_opponent"]) == {s.name for s in pool} and r.games_charged == 3 * 37 * 2
+    assert all(Path(o["path"]).is_absolute() for o in json.loads(lines(h)[0])["opponents"])
+    again = hz.DevHarness("w1", tmp_path / "ledger.jsonl", 10**6, fw._local_dev_pool(), e0, 3, 11)
+    assert again.evaluate(GOOD).cached
+
+
+def test_human_profile_fingerprints_distinguish_profile_and_variant():
+    from negotiation.opponents import human
+    a, b = human.profile_specs(variant="A"), human.profile_specs(variant="B")
+    assert Path(a[0].meta["source"]).is_absolute() and a[0].meta["profile"] == b[0].meta["profile"]
+    assert hz.spec_fingerprint(a[0]) != hz.spec_fingerprint(b[0])
+    assert hz.spec_fingerprint(a[0]) != hz.spec_fingerprint(a[1])
+    assert hz.spec_fingerprint(a[0]) == hz.spec_fingerprint(human.profile_specs(variant="A")[0])
+    ident = hz.spec_identity(a[0])
+    assert ident["module"] == "negotiation.opponents.human" and ident["variant"] == "A"
+
+
+def test_engine_fingerprint_covers_the_whole_package_and_models():
+    rel = {f.relative_to(REPO).as_posix() for f in hz.fingerprint_files()}
+    pkg = REPO / "src" / "negotiation"
+    assert {f.relative_to(REPO).as_posix() for f in pkg.rglob("*.py") if "__pycache__" not in f.parts} <= rel
+    for must in ("src/negotiation/opponents/human.py", "src/negotiation/metagame.py",
+                 "src/negotiation/data/fit_human.py", "data/models/human_dev_profiles.json"):
+        assert must in rel
+    assert hz.engine_fingerprint() == hz.engine_fingerprint()
+
+
+# --------------------------------------------------------------------------- parametric candidates (fix 5)
+def test_parametric_candidates_have_per_lineage_ledgers(tmp_path, monkeypatch):
+    from negotiation import parametric as pm
+    rng = np.random.default_rng(3)
+    u1, u2 = rng.random(pm.DIM), rng.random(pm.DIM)
+    lin_a = hz.DevHarness("lineage-a", tmp_path / "a.jsonl", 10 * COST, POOL, CFG, N, SEED)
+    lin_b = hz.DevHarness("lineage-b", tmp_path / "b.jsonl", COST, POOL, CFG, N, SEED)
+    r1 = lin_a.evaluate(hz.ParametricCandidate(u1))
+    assert not r1.cached and r1.games_charged == COST
+    e = json.loads(lines(lin_a)[0])
+    assert e["candidate"]["kind"] == "parametric" and len(e["candidate"]["params"]["vector"]) == pm.DIM
+    assert e["candidate"]["source_sha256"] == hz._sha256_bytes(Path(pm.__file__).read_bytes())
+    # the same parameters, given as ParametricParams or as a dict, hit the same ledger entry
+    pp = pm.decode(u1)
+    assert lin_a.evaluate(hz.ParametricCandidate(pp)).cached
+    assert lin_a.evaluate(hz.ParametricCandidate(pp.as_dict(), name="other")).key == r1.key
+    # results equal direct play of parametric_spec
+    direct = engine.play_matches(pm.parametric_spec(pp), bl.boulware_spec(), CFG, N, SEED)
+    assert r1.results["per_opponent"]["boulware"]["as_seller"]["mean"] == pytest.approx(direct.seller_payoff.mean())
+    assert lin_a.evaluate(hz.ParametricCandidate(u2)).key != r1.key
+    # lineages keep separate ledgers and budgets
+    assert not lin_b.evaluate(hz.ParametricCandidate(u1)).cached
+    with pytest.raises(hz.BudgetExceeded):
+        lin_b.evaluate(hz.ParametricCandidate(u2))
+    assert lin_a.budget_status()["used_games"] == 2 * COST and lin_b.budget_status()["used_games"] == COST
+    # the key depends on parametric.py's content
+    monkeypatch.setattr(hz, "_parametric_source", lambda: (Path(pm.__file__), "0" * 64))
+    assert not lin_a.evaluate(hz.ParametricCandidate(u1)).cached
+    with pytest.raises(hz.CandidateRejected):
+        lin_a.evaluate(hz.ParametricCandidate({"psi": 1000.0}))
+    with pytest.raises(hz.CandidateRejected):
+        lin_a.evaluate(hz.ParametricCandidate(np.zeros(3)))
+
+
+# --------------------------------------------------------------------------- coordinator config, exact (fix 6)
+def _write_config(tmp_path, **worker):
+    conf = {"defaults": {"env": "E0", "n": 4, "seed": 9},
+            "workers": {"w1": {"budget_games": 10_000, "ledger": "w1/ledger.jsonl", "pool": "L_F", **worker},
+                        "w2": {"budget_games": 50, "ledger": str(tmp_path / "w2.jsonl"), "pool": "H_F", "n": 2}}}
+    path = tmp_path / "coordinator" / "budgets.json"
+    path.parent.mkdir(exist_ok=True)
+    path.write_text(json.dumps(conf))
+    return path
+
+
+def test_for_worker_reads_the_coordinators_config(tmp_path):
+    path = _write_config(tmp_path)
+    h = hz.DevHarness.for_worker("w1", path)
+    assert h.budget_games == 10_000 and h.ledger_path == path.parent / "w1" / "ledger.jsonl"
+    assert h.config.name == "E0" and not h.config.claims_enabled and (h.n, h.seed) == (4, 9)
+    assert len(h.pool) == 13 and h.pool_id == "L_F"
+    r = h.evaluate(GOOD)
+    assert r.games_charged == 4 * 13 * 2
+    e = json.loads(lines(h)[0])
+    assert e["pool_id"] == "L_F" and e["budget_config"]["sha256"] == hz._sha256_bytes(path.read_bytes())
+    w2 = hz.DevHarness.for_worker("w2", path)
+    assert len(w2.pool) == 24 and w2.n == 2 and w2.budget_games == 50
+    with pytest.raises(hz.BudgetExceeded):
+        w2.evaluate(GOOD)                                   # 2 * 24 * 2 = 96 > 50
+    # a ledger governed by the coordinator's config cannot be reused with a self-chosen budget
+    with pytest.raises(hz.BudgetExceeded, match="for_worker"):
+        hz.DevHarness("w1", h.ledger_path, 10**9, POOL, CFG, N, SEED).evaluate(GOOD)
+    with pytest.raises(KeyError):
+        hz.DevHarness.for_worker("w9", path)
+    with pytest.raises(ValueError):
+        hz.DevHarness.for_worker("w1", _write_config(tmp_path, budget=5))
+    with pytest.raises(KeyError):
+        hz.DevHarness.for_worker("w1", _write_config(tmp_path, pool="nope"))
+    assert hz.named_config("S2").name == "S2_q10" and hz.named_config("E0").q == 0.05
+
+
+def test_exact_evaluations_are_charged_as_n_10000_per_opponent_and_role(tmp_path):
+    from negotiation import parametric as pm
+    from negotiation.exact import exact_play
+    e0 = fw.production_configs()[0]
+    pool = [bl.boulware_spec(), bl.linear_spec(), bl.hardliner_spec()]
+    h = hz.DevHarness("w1", tmp_path / "ledger.jsonl", 100_000, pool, e0, 100, 1)
+    cand = hz.ParametricCandidate({"psi": 0.5, "shade": 3.0})
+    r = h.evaluate_exact(cand, opponents=["boulware", "linear"])
+    assert r.games_charged == hz.exact_cost(2) == 40_000 and not r.cached
+    spec = pm.parametric_spec(pm.ParametricParams(psi=0.5, shade=3.0))
+    direct = exact_play(spec, bl.boulware_spec(), e0)
+    got = r.results["per_opponent"]["boulware"]["as_seller"]
+    assert got["mean"] == pytest.approx(direct.seller_payoff, abs=1e-12) and got["se"] == 0.0
+    assert r.results["overall"]["exact"] and json.loads(lines(h)[0])["kind"] == "exact"
+    assert h.evaluate_exact(cand, opponents=["linear", "boulware"]).cached          # free repeat
+    assert h.evaluate(cand, opponents=["boulware", "linear"]).key != r.key           # simulation: another key
+    with pytest.raises(hz.BudgetExceeded):
+        h.evaluate_exact(cand, opponents=["boulware", "linear", "hardliner"])         # 60,000 > remaining
+    with pytest.raises(hz.CandidateRejected, match="deterministic"):
+        h.evaluate_exact(GOOD, opponents=["linear"])                                 # randomized candidate
+    with pytest.raises(hz.InvalidPlay):
+        h.evaluate_exact(FIX / "bad_large_batch.py", opponents=["linear"])            # IR violations: refused
+    with pytest.raises(ValueError):
+        h.evaluate_exact(cand, config=core.EnvConfig(K=2))

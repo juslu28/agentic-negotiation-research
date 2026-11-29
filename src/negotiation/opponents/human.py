@@ -245,6 +245,6 @@ def profile_specs(path: Path = DEV_PROFILES_PATH, prefix: str | None = None,
             factory=(lambda params=params, nm=nm, v=variant: HumanCalibrated(params, nm, v)),
             family="human-calibrated",
             meta={"description": p["description"] if variant == "A" else p[f"description_{variant}"],
-                  "cell": p["cell"], "variant": variant,
-                  "n_dialogues": p["n_dialogues"], "source": Path(path).name}))
+                  "cell": p["cell"], "variant": variant, "profile": name,
+                  "n_dialogues": p["n_dialogues"], "source": str(Path(path).resolve())}))
     return specs

@@ -2,11 +2,12 @@
 
 A strategy may use only public game parameters, its own private value, the
 offers and messages exchanged so far, and what it learned in development
-(``negotiation.core``). :func:`check_strategy` enforces this with five checks:
+(``negotiation.core``). :func:`check_strategy` enforces this with these checks:
 
 (a) ``static_scan``: an AST scan of the source. Imports are limited to
     ``ALLOWED_ROOTS`` plus ``negotiation.core`` / ``negotiation.strategy_utils``;
     it flags eval/exec/open-style builtins, dunder and frame attributes,
+    random-generator internals (``bit_generator``, ``seed_seq``, ...),
     dynamic attribute names, file/network I/O, module- or class-level mutable
     state, global random generators and other sources of nondeterminism.
 (b) ``opponent_value_independence``: black box. The strategy X plays an
@@ -14,7 +15,12 @@ offers and messages exchanged so far, and what it learned in development
     actions while O's private values are replaced by fresh draws (consistent
     with O's recorded offers, so the replay stays individually rational).
     X's action log must be identical. Both roles, several opponents and
-    configs (K > 1, q = 0 and q > 0, claims on and off).
+    configs.
+    ``seed_independence``: X plays O in a production-like match (values and
+    breakdowns drawn from match seed s1); then X plays a replay of O under a
+    different match seed s2 with its own values, both random streams
+    (``strategy_seeds``) and the breakdown draws held fixed. X's action log
+    must be identical, so nothing X sees may depend on the match seed.
 (c) ``determinism``: same seed, same action log, also after other matches
     have run in between (catches state carried across matches); and
     ``subprocess_isolation``: the same match run in a fresh ``python -I``
@@ -22,8 +28,9 @@ offers and messages exchanged so far, and what it learned in development
     action-log hash (catches dependence on interpreter state).
 (d) ``validity_ir``: no invalid actions and no individually irrational
     actions over the whole battery.
-(e) ``speed``: seconds per pairing (one ``play_matches`` call) at a standard
-    batch size, below a limit.
+(e) ``speed``: process time of one pairing (one ``play_matches`` call, n = 10,000,
+    E0, against a development-pool member), median of three runs per role, at most
+    0.5 s (:func:`check_speed`, usable on its own for any strategy file).
 
 Run ``python -m negotiation.firewall <strategy_file.py> [--class NAME]``.
 The dynamic checks call ``negotiation.engine.play_matches`` by default; any
@@ -42,6 +49,8 @@ import json
 import subprocess
 import sys
 import time
+import types
+from collections import abc as _abc, deque as _deque
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Optional, Sequence, Union
@@ -49,7 +58,7 @@ from typing import Callable, Optional, Sequence, Union
 import numpy as np
 
 import negotiation
-from negotiation import core
+from negotiation import core, runtime
 from negotiation.core import (ACCEPT, BUYER, CLAIM_FINAL, CLAIM_LIMIT, CLAIM_NONE, CLAIM_OUTSIDE,
                               NO_PRICE, OFFER, SELLER, WALK, Actions, EnvConfig, Strategy,
                               StrategySpec)
@@ -59,7 +68,8 @@ __all__ = [
     "action_log", "action_log_hash", "CheckResult", "EligibilityReport", "check_strategy",
     "default_configs", "default_opponents", "ALLOWED_ROOTS", "ALLOWED_PROJECT_MODULES",
     "ProbeConcession", "ProbeRandomized", "ProbeClaimer", "ProbeHardliner", "ProbeAcceptor",
-    "ProbeMemory", "main",
+    "ProbeMemory", "DEV_POOL_BASELINES", "dev_pool_specs", "battery_opponents", "production_configs",
+    "check_speed", "main",
 ]
 
 # ---------------------------------------------------------------------------
@@ -89,7 +99,13 @@ NUMPY_IO = frozenset({"load", "save", "savez", "savez_compressed", "loadtxt", "s
 NUMPY_GLOBAL_STATE = frozenset({"seterr", "seterrcall", "set_printoptions", "setbufsize",
                                 "set_string_function"})
 IO_METHODS = frozenset({"tofile", "dump"})
-UNSAFE_ATTRS = frozenset({"ctypes", "_ctypes"})                    # raw memory access
+UNSAFE_ATTRS = frozenset({"ctypes", "_ctypes", "cffi", "_cffi", "capsule"})   # raw memory access
+# Internals of numpy's Generator / BitGenerator / SeedSequence. The bit generator's state and
+# seed sequence can be inverted to the seed of the stream, so strategies may only draw from
+# their generator (self.rng.integers(...), .random(...), .spawn(...), ...).
+RNG_INTERNALS = frozenset({"bit_generator", "_bit_generator", "seed_seq", "_seed_seq", "jumped",
+                           "jump_inplace", "advance", "random_raw", "generate_state", "spawn_key",
+                           "n_children_spawned", "_legacy_seeding", "_poisson_lam_max"})
 CODE_EVALUATING = frozenset({"typing.get_type_hints", "typing.ForwardRef", "typing._eval_type",
                              "typing.evaluate_forward_ref"})        # evaluate string annotations
 ATTR_BUILTINS = frozenset({"getattr", "setattr", "delattr", "hasattr"})
@@ -98,6 +114,37 @@ SAFE_CONST_CALLS = frozenset({"tuple", "frozenset", "int", "float", "str", "bool
                               "range", "abs", "round", "min", "max", "sum", "len", "pow", "divmod"})
 NUMPY_SCALARS = frozenset({"numpy.float64", "numpy.float32", "numpy.int64", "numpy.int32",
                            "numpy.int16", "numpy.int8", "numpy.uint8", "numpy.bool_"})
+# Methods that mutate their receiver: calling one on a module-level or imported object writes
+# state that every instance (including the other side in self-play) can read.
+MUTATING_METHODS = frozenset({
+    "append", "extend", "insert", "remove", "pop", "popitem", "clear", "update", "setdefault", "add",
+    "discard", "difference_update", "intersection_update", "symmetric_difference_update", "sort",
+    "reverse", "fill", "put", "itemset", "resize", "setfield", "setflags", "byteswap", "partition",
+    "appendleft", "extendleft", "popleft", "rotate", "register"})
+FRESH_FACTORIES = frozenset({"list", "dict", "set", "tuple", "frozenset", "int", "float", "str", "bool",
+                             "bytearray", "object"})
+_MUTABLE_TYPES = (dict, list, set, bytearray, _deque, np.ndarray, _abc.MutableMapping, _abc.MutableSequence,
+                  _abc.MutableSet)
+_MISSING = object()
+
+
+@functools.lru_cache(maxsize=None)
+def _resolve_path(path: str):
+    """The object a dotted path names in the pristine (scanning) interpreter, or ``_MISSING``."""
+    parts = path.split(".")
+    try:
+        obj = importlib.import_module(parts[0])
+    except Exception:  # noqa: BLE001
+        return _MISSING
+    for i, part in enumerate(parts[1:], start=2):
+        try:
+            obj = getattr(obj, part)
+        except AttributeError:
+            try:
+                obj = importlib.import_module(".".join(parts[:i]))
+            except Exception:  # noqa: BLE001
+                return _MISSING
+    return obj
 
 
 @dataclass(frozen=True)
@@ -125,12 +172,28 @@ def _is_dunder(name: str) -> bool:
     return len(name) > 4 and name.startswith("__") and name.endswith("__")
 
 
+def _format_fields_access_attributes(fmt: str) -> bool:
+    """True if a str.format template reads attributes or items ('{0.x}', '{a[k]}'), including
+    in nested format specs; an unparsable template counts as True."""
+    import string
+    try:
+        for _, field_name, spec, _ in string.Formatter().parse(fmt):
+            if field_name and ("." in field_name or "[" in field_name):
+                return True
+            if spec and "{" in spec and _format_fields_access_attributes(spec):
+                return True
+    except ValueError:
+        return True
+    return False
+
+
 class _Scanner(ast.NodeVisitor):
     def __init__(self):
         self.v = []
         self.alias = {}           # local name -> canonical dotted path of an imported object
         self.module_names = set()  # names bound at module level
         self.called = set()        # ids of Name nodes that are the direct target of a call
+        self.shared_locals = []    # per enclosing function: local names bound to shared objects
 
     # -- helpers ---------------------------------------------------------
     def add(self, node, rule, msg):
@@ -168,11 +231,42 @@ class _Scanner(ast.NodeVisitor):
         if path in SHARED_CACHES:
             self.add(node, "module-state", f"'{path}' is a cache shared across instances and "
                                            "matches; cache in instance attributes instead")
+        self.check_shared(node, path)
+
+    def check_shared(self, node, path: str):
+        """Imported objects are shared by every instance in the process: flag references to
+        mutable containers (and to attributes that do not exist in the pristine module, i.e.
+        attributes set at run time)."""
+        parts = path.split(".")
+        allowed = parts[0] in ALLOWED_ROOTS or any(path == m or path.startswith(m + ".")
+                                                   for m in ALLOWED_PROJECT_MODULES)
+        if not allowed:
+            return
+        for i in range(1, len(parts) + 1):
+            sub = ".".join(parts[:i])
+            obj = _resolve_path(sub)
+            if obj is _MISSING:
+                self.add(node, "module-state", f"'{sub}' is not an attribute of the pristine module "
+                                               "(attributes added at run time are shared state)")
+                return
+            if isinstance(obj, _MUTABLE_TYPES):
+                self.add(node, "module-state", f"'{sub}' is a mutable object shared by every instance "
+                                               "and match")
+                return
 
     def root_name(self, node) -> Optional[str]:
         while isinstance(node, (ast.Attribute, ast.Subscript)):
             node = node.value
         return node.id if isinstance(node, ast.Name) else None
+
+    def is_shared(self, root: Optional[str]) -> bool:
+        """A module-level or imported name, or a local name bound to one."""
+        return root is not None and (root in self.alias or root in self.module_names
+                                     or any(root in frame for frame in self.shared_locals))
+
+    def _is_module_ref(self, node) -> bool:
+        path = self.canonical(node)
+        return path is not None and isinstance(_resolve_path(path), types.ModuleType)
 
     # -- imports -----------------------------------------------------------
     def _check_module(self, node, mod: str) -> bool:
@@ -235,8 +329,13 @@ class _Scanner(ast.NodeVisitor):
                 self.add(node, "dunder", f"name '{node.id}'")
             elif node.id in self.alias:
                 self.check_path(node, self.alias[node.id])
+                if isinstance(_resolve_path(self.alias[node.id]), types.ModuleType):
+                    self.add(node, "module-state", f"imported module '{node.id}' used as a value "
+                                                   "(use its attributes only)")
 
     def visit_Attribute(self, node):
+        if isinstance(node.ctx, (ast.Store, ast.Del)) and self.is_shared(self.root_name(node)):
+            self.add(node, "module-state", f"mutates module-level or imported object '{self.root_name(node)}'")
         chain, base = [], node
         while isinstance(base, ast.Attribute):
             chain.append(base.attr)
@@ -250,6 +349,9 @@ class _Scanner(ast.NodeVisitor):
                 self.add(node, "io", f"'.{attr}' writes a file")
             elif attr in UNSAFE_ATTRS:
                 self.add(node, "unsafe-attr", f"'.{attr}' gives raw memory access")
+            elif attr in RNG_INTERNALS:
+                self.add(node, "rng-internals", f"'.{attr}': random-generator internals (they can reveal "
+                                                "the seed); only draw from self.rng")
         path = self.canonical(node)
         if path is not None:
             self.check_path(node, path)
@@ -267,44 +369,62 @@ class _Scanner(ast.NodeVisitor):
                     self.add(node, "dynamic-attr", f"{f.id}() with a non-literal attribute name")
                 elif _is_dunder(arg.value) or arg.value in FRAME_ATTRS:
                     self.add(node, "dunder", f"{f.id}() on '{arg.value}'")
+                elif arg.value in RNG_INTERNALS:
+                    self.add(node, "rng-internals", f"{f.id}() on '{arg.value}' (random-generator internals)")
+                elif arg.value in UNSAFE_ATTRS:
+                    self.add(node, "unsafe-attr", f"{f.id}() on '{arg.value}'")
                 if f.id in ("setattr", "delattr") and node.args:
                     root = self.root_name(node.args[0])
                     if root in self.module_names or root in self.alias:
                         self.add(node, "module-state", f"{f.id}() on module-level object '{root}'")
             elif f.id == "type" and len(node.args) == 1:
                 self.add(node, "dynamic-attr", "type(x) exposes shared class state")
+        if isinstance(f, ast.Attribute) and f.attr in MUTATING_METHODS:
+            root = self.root_name(f.value)
+            if self.is_shared(root) and not self._is_module_ref(f.value):
+                self.add(node, "module-state", f"'.{f.attr}()' mutates module-level or imported object '{root}'")
         if isinstance(f, ast.Attribute) and f.attr in ("format", "format_map"):
             lit = isinstance(f.value, ast.Constant) and isinstance(f.value.value, str)
             if lit and "__" in f.value.value:
                 self.add(node, "dunder", "format string with dunder field access")
             elif not lit:
                 self.add(node, "dynamic-attr", "str.format on a non-literal format string")
+            elif _format_fields_access_attributes(f.value.value):
+                self.add(node, "dynamic-attr", "format string with attribute or item access in a field "
+                                               "(e.g. '{0.attr}'); format plain values instead")
         self.generic_visit(node)
 
     # -- state ---------------------------------------------------------------
-    def _check_store_targets(self, node, targets):
-        for t in targets:
-            for sub in ast.walk(t):
-                if isinstance(sub, (ast.Attribute, ast.Subscript)) and isinstance(sub.ctx, (ast.Store, ast.Del)):
-                    root = self.root_name(sub)
-                    if root in self.alias or root in self.module_names:
-                        self.add(node, "module-state", f"mutates module-level object '{root}'")
-
-    def visit_Assign(self, node):
-        self._check_store_targets(node, node.targets)
+    def visit_Subscript(self, node):
+        if isinstance(node.ctx, (ast.Store, ast.Del)) and self.is_shared(self.root_name(node)):
+            self.add(node, "module-state", f"mutates module-level or imported object '{self.root_name(node)}'")
         self.generic_visit(node)
 
-    def visit_AugAssign(self, node):
-        self._check_store_targets(node, [node.target])
-        self.generic_visit(node)
+    def _function(self, node):
+        args = node.args
+        for d in list(args.defaults) + [d for d in args.kw_defaults if d is not None]:
+            if isinstance(d, ast.Lambda) or not self._is_const(d):
+                self.add(d, "module-state", "default argument is not an immutable constant (a default is "
+                                            "created once and shared by every call and instance)")
+        shared = set()                 # local names bound directly to a shared object
+        for sub in ast.walk(node):
+            if isinstance(sub, ast.Assign):
+                pairs = [(t, sub.value) for t in sub.targets]
+            elif isinstance(sub, (ast.AnnAssign, ast.NamedExpr)) and sub.value is not None:
+                pairs = [(sub.target, sub.value)]
+            else:
+                continue
+            for t, val in pairs:
+                if isinstance(t, ast.Name) and isinstance(val, (ast.Name, ast.Attribute, ast.Subscript)) \
+                        and self.is_shared(self.root_name(val)):
+                    shared.add(t.id)
+        self.shared_locals.append(shared)
+        try:
+            self.generic_visit(node)
+        finally:
+            self.shared_locals.pop()
 
-    def visit_AnnAssign(self, node):
-        self._check_store_targets(node, [node.target])
-        self.generic_visit(node)
-
-    def visit_Delete(self, node):
-        self._check_store_targets(node, node.targets)
-        self.generic_visit(node)
+    visit_FunctionDef = visit_AsyncFunctionDef = visit_Lambda = _function
 
     def visit_Global(self, node):
         self.add(node, "module-state", "'global' statement (module-level state)")
@@ -327,10 +447,34 @@ class _Scanner(ast.NodeVisitor):
         self.generic_visit(node)
 
     def _is_field_call(self, node) -> bool:
-        if not isinstance(node, ast.Call):
+        """``dataclasses.field(...)`` with a constant ``default`` and a ``default_factory`` that builds
+        a fresh object per instance."""
+        if not isinstance(node, ast.Call) or self.canonical(node.func) != "dataclasses.field" or node.args:
             return False
-        path = self.canonical(node.func)
-        return path == "dataclasses.field"
+        for kw in node.keywords:
+            if kw.arg == "default" and not self._is_const(kw.value):
+                return False
+            if kw.arg == "default_factory" and not self._is_fresh_factory(kw.value):
+                return False
+        return True
+
+    def _is_fresh_factory(self, node) -> bool:
+        if isinstance(node, ast.Name) and node.id in FRESH_FACTORIES and node.id not in self.alias:
+            return True
+        path = self.canonical(node)
+        if path in ("collections.deque", "collections.OrderedDict", "collections.Counter",
+                    "collections.defaultdict"):
+            return True
+        if isinstance(node, ast.Lambda):
+            body = node.body
+            if isinstance(body, (ast.List, ast.Dict, ast.Set, ast.Tuple, ast.ListComp, ast.DictComp,
+                                 ast.SetComp)) or self._is_const(body):
+                return True
+            if isinstance(body, ast.Call):
+                fp = self.canonical(body.func)
+                return (isinstance(body.func, ast.Name) and body.func.id in FRESH_FACTORIES) or \
+                    (fp is not None and fp.split(".")[0] in ("numpy", "collections"))
+        return False
 
     def _is_const(self, node) -> bool:
         if node is None or isinstance(node, (ast.Constant, ast.Name, ast.Lambda)):
@@ -688,7 +832,10 @@ class ProbeMemory(_Probe):
 
 
 def default_opponents(include_baselines: bool = True) -> list:
-    """The probe battery, plus ``negotiation.baselines.baseline_specs()`` when available."""
+    """The eight probes, plus ``negotiation.baselines.baseline_specs()`` (all 13) when available.
+
+    The eligibility battery itself uses :func:`battery_opponents` (probes plus the development
+    pool F); this list is kept for other callers (e.g. behavioral-identity probes)."""
     probes = [
         StrategySpec("probe_boulware", functools.partial(ProbeConcession, 0.2), "probe"),
         StrategySpec("probe_linear", functools.partial(ProbeConcession, 1.0), "probe"),
@@ -708,17 +855,58 @@ def default_opponents(include_baselines: bool = True) -> list:
     return probes
 
 
+# The 13 default baselines minus clones with claims off (protocol 4.1): `linear` stands for
+# {linear, truthful_linear, credulous} and `bluffer_limit` for the three bluffers.
+DEV_POOL_BASELINES = ("boulware", "linear", "conceder", "hardliner", "split_difference", "tft_absolute",
+                      "tft_relative", "naive_acceptor", "bluffer_limit")
+
+
+def _local_dev_pool() -> list:
+    from negotiation import baselines, theory_delegates
+    from negotiation.opponents import human
+    by_name = {s.name: s for s in baselines.baseline_specs()}
+    return ([by_name[nm] for nm in DEV_POOL_BASELINES] + list(theory_delegates.theory_specs())
+            + human.profile_specs(variant="A") + human.profile_specs(variant="B"))
+
+
+def dev_pool_specs() -> list:
+    """The development pool F: ``negotiation.pools.dev_pool()`` when that module exists, else the 9
+    behaviorally distinct baselines, the 4 theory delegates and the 24 human-calibrated profiles
+    (the 12 DEV cells under value mappings A and B)."""
+    try:
+        from negotiation import pools
+    except ImportError:
+        return _local_dev_pool()
+    return list(pools.dev_pool()[0])
+
+
+def battery_opponents() -> list:
+    """The eligibility battery's opponents: the eight probes plus the development pool F."""
+    return default_opponents(include_baselines=False) + dev_pool_specs()
+
+
+def _local_production_configs() -> list:
+    e0 = EnvConfig(T=20, q=0.05, K=1, claims_enabled=False, name="E0")
+    grid = tuple(float(1 + 2 * k) for k in range(100))
+    return [e0, dataclasses.replace(e0, q=0.0, name="S1_q0"), dataclasses.replace(e0, q=0.10, name="S2_q10"),
+            dataclasses.replace(e0, price_max=200, seller_cost_grid=grid, buyer_value_grid=grid,
+                                name="S3_double_scale")]
+
+
+def production_configs() -> list:
+    """E0 and the sensitivity environments S1, S2, S3 exactly as production builds them, names
+    included (from ``negotiation.discovery_config`` when that module exists)."""
+    try:
+        from negotiation import discovery_config as dc
+    except ImportError:
+        return _local_production_configs()
+    return [dc.e0_config(), *dc.sensitivity_configs().values()]
+
+
 def default_configs() -> list:
-    """Configs covering K > 1, q = 0 and q > 0, claims on and off, a short horizon, and the
-    doubled price scale of sensitivity environment S3 (``discovery_config.double_scale_config``)."""
-    from negotiation.discovery_config import double_scale_config
-    return [
-        EnvConfig(K=1, q=0.0, claims_enabled=True, name="fw_K1_q0_claims"),
-        EnvConfig(K=1, q=0.05, claims_enabled=False, name="fw_K1_q05_noclaims"),
-        EnvConfig(K=3, q=0.05, claims_enabled=True, name="fw_K3_q05_claims"),
-        EnvConfig(T=6, K=2, q=0.1, claims_enabled=True, name="fw_T6_K2_q10"),
-        double_scale_config(),
-    ]
+    """The battery's configs: the production configs E0, S1, S2 and S3 under their production
+    names, so a strategy cannot tell the battery from production by its config."""
+    return production_configs()
 
 
 # ---------------------------------------------------------------------------
@@ -742,6 +930,7 @@ class EligibilityReport:
     target: str
     checks: list
     scan: Optional[ScanReport] = None
+    hashseed_zero: bool = field(default_factory=runtime.hashseed_active)
 
     @property
     def passed(self) -> bool:
@@ -751,7 +940,8 @@ class EligibilityReport:
         return next(c for c in self.checks if c.name == name)
 
     def format(self, verbose: bool = True) -> str:
-        out = [f"Eligibility report for {self.target}: {'PASS' if self.passed else 'FAIL'}"]
+        hs = "PYTHONHASHSEED=0" if self.hashseed_zero else "string hashing randomized in this process"
+        out = [f"Eligibility report for {self.target}: {'PASS' if self.passed else 'FAIL'}  ({hs})"]
         for c in self.checks:
             out.append("  " + c.line())
             if verbose and (not c.passed or c.skipped):
@@ -780,11 +970,16 @@ def _config_from_dict(d: dict) -> EnvConfig:
     return EnvConfig(**{k: (tuple(v) if isinstance(v, list) else v) for k, v in d.items()})
 
 
-def _play(play, X: StrategySpec, O, role, cfg, n, seed, record=True, x_values=None, o_values=None):
+def _play(play, X: StrategySpec, O, role, cfg, n, seed, record=True, x_values=None, o_values=None, **kw):
     x, o = X.build(), (O.build() if isinstance(O, StrategySpec) else O)
     if role == SELLER:
-        return play(x, o, cfg, n, seed, record=record, seller_values=x_values, buyer_values=o_values)
-    return play(o, x, cfg, n, seed, record=record, seller_values=o_values, buyer_values=x_values)
+        return play(x, o, cfg, n, seed, record=record, seller_values=x_values, buyer_values=o_values, **kw)
+    return play(o, x, cfg, n, seed, record=record, seller_values=o_values, buyer_values=x_values, **kw)
+
+
+def _battery_seed(rng) -> int:
+    """A 128-bit match seed (production seeds are large random integers too)."""
+    return int.from_bytes(rng.bytes(16), "little")
 
 
 def _other(role):
@@ -792,37 +987,34 @@ def _other(role):
 
 
 def _redraw_values(result, opp_role, cfg, rng, ir_consistent=True):
-    """New private values for the opponent: consistent with its recorded actions (IR), or,
-    with ``ir_consistent=False``, fresh draws from the whole grid."""
-    if not ir_consistent:
-        orig = np.asarray(result.values if opp_role == BUYER else result.costs, dtype=float)
-        grid = cfg.value_grid if opp_role == BUYER else cfg.cost_grid
-        new = rng.choice(grid, size=orig.shape)
-        return new, float(np.mean(new != orig))
-    log = action_log(result, opp_role)
-    off = log["moved"] & (log["kind"] == OFFER)
-    price = np.asarray(result.price)
-    reason = np.asarray(result.end_reason)
-    if opp_role == BUYER:
-        orig = np.asarray(result.values, dtype=float)
-        bound = np.where(off, log["price"], -np.inf).max(axis=2)
-        acc = reason == core.END_ACCEPT_BUYER
-        bound = np.where(acc, np.maximum(bound, price), bound)
-        grid = cfg.value_grid
-        ok = lambda b: grid >= b - 1e-9
-    else:
-        orig = np.asarray(result.costs, dtype=float)
-        bound = np.where(off, log["price"], np.inf).min(axis=2)
-        acc = reason == core.END_ACCEPT_SELLER
-        bound = np.where(acc, np.minimum(bound, price), bound)
-        grid = cfg.cost_grid
-        ok = lambda b: grid <= b + 1e-9
-    new = orig.copy()
-    for idx in np.ndindex(orig.shape):
-        cand = grid[ok(bound[idx])]
-        diff = cand[cand != orig[idx]]
-        if diff.size:
-            new[idx] = diff[rng.integers(diff.size)]
+    """New private values for the opponent, each different from the original where possible:
+    consistent with its recorded actions (IR), or, with ``ir_consistent=False``, anywhere on the
+    grid. Returns (values, share of games whose value changed). Vectorized."""
+    orig = np.asarray(result.values if opp_role == BUYER else result.costs, dtype=float)
+    grid = np.unique(np.asarray(cfg.value_grid if opp_role == BUYER else cfg.cost_grid, dtype=float))
+    G = grid.size
+    lo = np.zeros(orig.shape, np.int64)
+    hi = np.full(orig.shape, G, np.int64)
+    if ir_consistent:
+        log = action_log(result, opp_role)
+        off = log["moved"] & (log["kind"] == OFFER)
+        price = np.asarray(result.price)
+        reason = np.asarray(result.end_reason)
+        if opp_role == BUYER:      # a buyer's value is at least every price it offered or accepted
+            bound = np.where(off, log["price"], -np.inf).max(axis=2)
+            bound = np.where(reason == core.END_ACCEPT_BUYER, np.maximum(bound, price), bound)
+            lo = np.searchsorted(grid, bound - 1e-9, side="left")
+        else:                      # a seller's cost is at most every price it offered or accepted
+            bound = np.where(off, log["price"], np.inf).min(axis=2)
+            bound = np.where(reason == core.END_ACCEPT_SELLER, np.minimum(bound, price), bound)
+            hi = np.searchsorted(grid, bound + 1e-9, side="right")
+    oi = np.minimum(np.searchsorted(grid, orig), G - 1)
+    inside = (grid[oi] == orig) & (oi >= lo) & (oi < hi)
+    cnt = hi - lo - inside
+    k = np.floor(rng.random(orig.shape) * np.maximum(cnt, 1)).astype(np.int64)
+    idx = lo + k
+    idx = np.where(inside & (idx >= oi), idx + 1, idx)
+    new = np.where(cnt > 0, grid[np.clip(idx, 0, G - 1)], orig)
     return new, float(np.mean(new != orig))
 
 
@@ -837,13 +1029,156 @@ def _first_mismatch(a: dict, b: dict):
     return None
 
 
+def _label(cfg, O, role, n) -> str:
+    return f"{cfg.name} vs {getattr(O, 'name', 'opponent')} as {role} (n={n})"
+
+
+@dataclass
+class _Battery:
+    pairings: int = 0
+    indep: list = field(default_factory=list)
+    changed: list = field(default_factory=list)
+    valid: list = field(default_factory=list)
+    seed_done: int = 0
+    seed: list = field(default_factory=list)
+    seed_engine_error: Optional[str] = None
+    first_run: Optional[tuple] = None
+
+
+def _seed_replay(play_fn, spec, r1, O, role, cfg, n, rng, bat: _Battery) -> None:
+    """Seed independence for one recorded production-like run ``r1`` (match seed s1): re-run under
+    match seed s2 != s1 with X's own values, both random streams (``strategy_seeds``), the
+    breakdown uniforms and the opponent's actions (a replay) held fixed."""
+    if bat.seed_engine_error:
+        return
+    opp = _other(role)
+    u, streams = getattr(r1, "uniforms", None), getattr(r1, "strategy_seeds", None)
+    if u is None or streams is None:
+        bat.seed_engine_error = "the engine result records no breakdown uniforms / strategy seeds"
+        return
+    own = r1.costs if role == SELLER else r1.values
+    oth = r1.values if role == SELLER else r1.costs
+    try:
+        r2 = _play(play_fn, spec, ReplayStrategy(action_log(r1, opp)), role, cfg, n, _battery_seed(rng), True,
+                   own, oth, strategy_seeds=tuple(streams), breakdown_uniforms=u)
+    except TypeError as e:
+        bat.seed_engine_error = f"the engine does not support strategy_seeds / breakdown_uniforms ({e})"
+        return
+    except Exception as e:  # noqa: BLE001
+        bat.seed.append(f"{_label(cfg, O, role, n)}: exception in the re-run {e!r}")
+        return
+    bat.seed_done += 1
+    mm = _first_mismatch(action_log(r1, role), action_log(r2, role))
+    if mm:
+        f, m, k, t, cnt = mm
+        bat.seed.append(f"{_label(cfg, O, role, n)}: {cnt} action entries changed when only the match seed "
+                        f"changed (own values, both random streams, breakdown draws and the opponent's "
+                        f"actions fixed; first: {f} at match {m}, game {k}, turn {t})")
+    elif _first_mismatch(action_log(r1, opp), action_log(r2, opp)) or \
+            not np.array_equal(np.asarray(r1.price), np.asarray(r2.price)):
+        bat.seed.append(f"{_label(cfg, O, role, n)}: INCONCLUSIVE, the replay did not reproduce the "
+                        "opponent's play")
+
+
+def _run_battery(play_fn, spec, items, rng, redraw_unconstrained=True) -> _Battery:
+    """Checks (b), seed independence and (d) on ``items`` = [(config, opponent, role, n), ...].
+
+    Run 1 is production-like: values and breakdowns come from the match seed, as in production.
+    Its record gives validity/IR; replays of the opponent with redrawn opponent values give
+    opponent-value independence; a replay under another match seed gives seed independence."""
+    bat = _Battery()
+    for cfg, O, role, n in items:
+        opp = _other(role)
+        s = _battery_seed(rng)
+        try:
+            r1 = _play(play_fn, spec, O, role, cfg, n, s, True)
+        except Exception as e:  # noqa: BLE001
+            bat.valid.append(f"{_label(cfg, O, role, n)}: exception {e!r}")
+            continue
+        log_x, log_o = action_log(r1, role), action_log(r1, opp)
+        if bat.first_run is None:
+            bat.first_run = (cfg, O, role, n, s, log_x)
+        bat.pairings += 1
+        inv = int(getattr(r1, f"invalid_{role}"))
+        irv = int(getattr(r1, f"ir_violations_{role}"))
+        if inv or irv:
+            bat.valid.append(f"{_label(cfg, O, role, n)}: {inv} invalid, {irv} IR violations")
+        own = r1.costs if role == SELLER else r1.values
+        if (getattr(O, "meta", None) or {}).get("self_play"):
+            # Self-play: before replaying, play X vs X once more on other draws, so that state the two
+            # instances may share in-process (a covert channel) holds different values than in run 1.
+            try:
+                _play(play_fn, spec, O, role, cfg, n, _battery_seed(rng), False)
+            except Exception:  # noqa: BLE001 - reported by the runs above/below
+                pass
+        for mode in (True, False) if redraw_unconstrained else (True,):
+            tag = "IR-consistent" if mode else "unconstrained"
+            new_ov, frac = _redraw_values(r1, opp, cfg, rng, ir_consistent=mode)
+            bat.changed.append(frac)
+            try:
+                r2 = _play(play_fn, spec, ReplayStrategy(log_o), role, cfg, n, s, True, own, new_ov)
+            except Exception as e:  # noqa: BLE001
+                bat.indep.append(f"{_label(cfg, O, role, n)} vs replay: exception {e!r}")
+                break
+            mm = _first_mismatch(log_x, action_log(r2, role))
+            if mm:
+                f, m, k, t, cnt = mm
+                bat.indep.append(f"{_label(cfg, O, role, n)} ({tag} redraw): {cnt} action entries changed "
+                                 f"when only the opponent's private values changed (first: {f} at match {m}, "
+                                 f"game {k}, turn {t})")
+                break
+            if _first_mismatch(log_o, action_log(r2, opp)) or not np.array_equal(np.asarray(r1.price),
+                                                                                 np.asarray(r2.price)):
+                bat.indep.append(f"{_label(cfg, O, role, n)} ({tag} redraw): INCONCLUSIVE, the replay did "
+                                 "not reproduce the opponent's play (the engine treated it differently)")
+                break
+        _seed_replay(play_fn, spec, r1, O, role, cfg, n, rng, bat)
+    return bat
+
+
+def _production_members(prod_opps) -> list:
+    """Development-pool members for the repeated-run checks: the first member and the first
+    human-calibrated (randomized) one."""
+    out = list(prod_opps[:1])
+    out += [s for s in prod_opps if getattr(s, "family", "") == "human-calibrated" and s not in out][:1]
+    return out
+
+
+def _determinism(play_fn, spec, reps, first_run, rng) -> CheckResult:
+    """Same seed, same action log: each of ``reps`` = [(config, opponent, role, n)] twice, then the
+    battery's first run again after everything else (catches state carried across matches)."""
+    if first_run is None:
+        return CheckResult("determinism", False, True, ["no successful run"])
+    det, rows = [], []
+    for cfg, O, role, n in reps:
+        s = _battery_seed(rng)
+        try:
+            a = action_log(_play(play_fn, spec, O, role, cfg, n, s), role)
+            b = action_log(_play(play_fn, spec, O, role, cfg, n, s), role)
+        except Exception as e:  # noqa: BLE001
+            det.append(f"{_label(cfg, O, role, n)}: exception {e!r}")
+            continue
+        rows.append((_label(cfg, O, role, n), _first_mismatch(a, b)))
+    cfg, O, role, n, s, log0 = first_run
+    again = action_log(_play(play_fn, spec, O, role, cfg, n, s), role)
+    rows.append((_label(cfg, O, role, n) + " after other matches", _first_mismatch(log0, again)))
+    for lab, mm in rows:
+        if mm:
+            det.append(f"{lab}: same seed, different actions ({mm[4]} entries; first: {mm[0]} at match "
+                       f"{mm[1]}, game {mm[2]}, turn {mm[3]})")
+    return CheckResult("determinism", not det, False, [f"{len(rows)} repeated runs; {len(det)} differ"] + det)
+
+
 def check_strategy(target: Union[str, Path, StrategySpec], class_name: Optional[str] = None,
                    params: Optional[dict] = None, *, play: Union[str, Callable] = "negotiation.engine:play_matches",
                    extra_sys_path: Sequence[str] = (), configs=None, opponents=None, n: int = 64,
-                   seed: int = 20261129, subprocess_check: bool = True, speed_limit: float = 2.0,
-                   speed_n: int = 1000, timeout: float = 300.0, static_only: bool = False,
-                   redraw_unconstrained: bool = True) -> EligibilityReport:
-    """Run the eligibility checks (a)-(e) on a strategy file or a StrategySpec.
+                   seed: int = 20261129, subprocess_check: bool = True, speed_limit: float = 0.5,
+                   speed_n: int = 10_000, speed_repeats: int = 3, speed_opponent=None,
+                   production_sizes: Sequence[int] = (2000, 10_000),
+                   production_opponents=None, production_config: Optional[EnvConfig] = None,
+                   hash_seeds: Sequence[int] = (0, 1729), timeout: float = 600.0, static_only: bool = False,
+                   redraw_unconstrained: bool = True, self_play: bool = True) -> EligibilityReport:
+    """Run the eligibility checks on a strategy file or a StrategySpec.
 
     ``target``: a path to a single-file strategy (with ``class_name``/``params``),
     or a StrategySpec whose ``meta['source']`` names its file (needed for the
@@ -851,9 +1186,19 @@ def check_strategy(target: Union[str, Path, StrategySpec], class_name: Optional[
     reported as skipped, which fails eligibility). ``play``: the engine's
     ``play_matches`` or a ``"module:function"`` reference (the subprocess
     check needs the reference form). A skipped check fails the report.
-    ``redraw_unconstrained``: also replay with the opponent's values redrawn from
-    the whole grid (the engine counts but executes IR violations, so the replay
-    is unaffected); this has more power than IR-consistent redraws alone.
+
+    The battery: every ``configs`` entry (default: the production configs E0,
+    S1, S2, S3 under their production names) against every ``opponents``
+    entry (default: the probes plus the development pool F) at batch size
+    ``n``, and E0 (``production_config``) against every development-pool
+    member (``production_opponents``) at each of the ``production_sizes``. Both
+    roles throughout. Determinism and the clean-subprocess check (under each
+    PYTHONHASHSEED in ``hash_seeds``) also run at the production sizes.
+    ``redraw_unconstrained``: also replay with the opponent's values redrawn
+    from the whole grid (the engine counts but executes IR violations, so the
+    replay is unaffected); this has more power than IR-consistent redraws alone.
+    ``self_play``: X against a second instance of itself is part of the battery
+    (its replay tests expose state the two instances share in-process).
     """
     if isinstance(target, StrategySpec):
         spec = target
@@ -880,7 +1225,8 @@ def check_strategy(target: Union[str, Path, StrategySpec], class_name: Optional[
     try:
         play_fn = _resolve(play) if isinstance(play, str) else play
     except (ImportError, AttributeError) as e:
-        for nm in ("opponent_value_independence", "determinism", "validity_ir", "subprocess_isolation", "speed"):
+        for nm in ("opponent_value_independence", "seed_independence", "validity_ir", "determinism",
+                   "subprocess_isolation", "speed"):
             checks.append(CheckResult(nm, False, True, [f"engine unavailable: {e}"]))
         return report
     if spec is None:
@@ -890,111 +1236,101 @@ def check_strategy(target: Union[str, Path, StrategySpec], class_name: Optional[
             checks.append(CheckResult("load", False, False, [f"could not load strategy: {e!r}"]))
             return report
     configs = default_configs() if configs is None else list(configs)
-    opponents = default_opponents() if opponents is None else list(opponents)
+    opponents = battery_opponents() if opponents is None else list(opponents)
+    sizes = [int(m) for m in production_sizes]
+    prod_cfg = production_configs()[0] if production_config is None else production_config
+    prod_opps = (dev_pool_specs() if production_opponents is None else list(production_opponents)) if sizes else []
     rng = np.random.default_rng(seed)
+    selfs = [StrategySpec("self-play", spec.factory, spec.family, {**(spec.meta or {}), "self_play": True})]
+    selfs = selfs if self_play else []
 
-    # (b) + (d): battery with replays
-    indep, valid = [], []
-    n_pairs, changed_total, first_run = 0, [], None
-    for ci, cfg in enumerate(configs):
-        for O in opponents:
-            for role in (SELLER, BUYER):
-                opp = _other(role)
-                s = int(rng.integers(2**31))
-                xv = rng.choice(cfg.cost_grid if role == SELLER else cfg.value_grid, size=(n, cfg.K))
-                ov = rng.choice(cfg.cost_grid if opp == SELLER else cfg.value_grid, size=(n, cfg.K))
-                try:
-                    r1 = _play(play_fn, spec, O, role, cfg, n, s, True, xv, ov)
-                except Exception as e:  # noqa: BLE001
-                    valid.append(f"{cfg.name} vs {O.name} as {role}: exception {e!r}")
-                    continue
-                if first_run is None:
-                    first_run = (cfg, O, role, s, xv, ov, action_log(r1, role))
-                n_pairs += 1
-                inv = int(getattr(r1, f"invalid_{role}"))
-                irv = int(getattr(r1, f"ir_violations_{role}"))
-                if inv or irv:
-                    valid.append(f"{cfg.name} vs {O.name} as {role}: {inv} invalid, {irv} IR violations")
-                log_x = action_log(r1, role)
-                for mode in (True, False) if redraw_unconstrained else (True,):
-                    tag = "IR-consistent" if mode else "unconstrained"
-                    new_ov, frac = _redraw_values(r1, opp, cfg, rng, ir_consistent=mode)
-                    changed_total.append(frac)
-                    replay = ReplayStrategy(action_log(r1, opp))
-                    try:
-                        r2 = _play(play_fn, spec, replay, role, cfg, n, s, True, xv, new_ov)
-                    except Exception as e:  # noqa: BLE001
-                        indep.append(f"{cfg.name} vs replay({O.name}) as {role}: exception {e!r}")
-                        break
-                    mm = _first_mismatch(log_x, action_log(r2, role))
-                    if mm:
-                        f, m, k, t, cnt = mm
-                        indep.append(f"{cfg.name} vs {O.name} as {role} ({tag} redraw): {cnt} action "
-                                     f"entries changed when only the opponent's private values changed "
-                                     f"(first: {f} at match {m}, game {k}, turn {t})")
-                        break
-                    if _first_mismatch(action_log(r1, opp), action_log(r2, opp)) or \
-                            not np.array_equal(np.asarray(r1.price), np.asarray(r2.price)):
-                        indep.append(f"{cfg.name} vs {O.name} as {role} ({tag} redraw): INCONCLUSIVE, the "
-                                     "replay did not reproduce the opponent's play (the engine treated it "
-                                     "differently)")
-                        break
-    frac_changed = float(np.mean(changed_total)) if changed_total else 0.0
-    checks.append(CheckResult("opponent_value_independence", not indep and n_pairs > 0, False,
-                              [f"{n_pairs} pairings x replay, opponent values changed in "
-                               f"{frac_changed:.0%} of games; {len(indep)} problem(s)"] + indep))
-    checks.append(CheckResult("validity_ir", not valid and n_pairs > 0, False,
-                              [f"{n_pairs} pairings; {len(valid)} with invalid or IR-violating actions"] + valid))
-
-    # (c) determinism: repeat the first pairings, and the very first again after everything else
-    det = []
-    if first_run is not None:
-        reps = []
-        for cfg in configs[:2]:
-            O = opponents[0]
-            for role in (SELLER, BUYER):
-                s = int(rng.integers(2**31))
-                a = action_log(_play(play_fn, spec, O, role, cfg, n, s), role)
-                b = action_log(_play(play_fn, spec, O, role, cfg, n, s), role)
-                reps.append((cfg.name, O.name, role, _first_mismatch(a, b)))
-        cfg, O, role, s, xv, ov, log0 = first_run
-        again = action_log(_play(play_fn, spec, O, role, cfg, n, s, True, xv, ov), role)
-        reps.append((cfg.name, O.name, role + " (after other matches)", _first_mismatch(log0, again)))
-        for cname, oname, role, mm in reps:
-            if mm:
-                det.append(f"{cname} vs {oname} as {role}: same seed, different actions "
-                           f"({mm[4]} entries; first: {mm[0]} at match {mm[1]}, game {mm[2]}, turn {mm[3]})")
-        checks.append(CheckResult("determinism", not det, False,
-                                  [f"{len(reps)} repeated runs; {len(det)} differ"] + det))
+    # (b), seed independence and (d): the battery
+    items = [(cfg, O, role, n) for cfg in configs for O in opponents + selfs for role in (SELLER, BUYER)]
+    items += [(prod_cfg, O, role, m) for m in sizes for O in prod_opps + selfs for role in (SELLER, BUYER)]
+    bat = _run_battery(play_fn, spec, items, rng, redraw_unconstrained)
+    frac = float(np.mean(bat.changed)) if bat.changed else 0.0
+    scope = (f"{len(configs)} configs x {len(opponents)} opponents{' + self-play' if selfs else ''} at n={n}"
+             + (f", {prod_cfg.name} x {len(prod_opps)} pool members at n={sizes}" if sizes else ""))
+    checks.append(CheckResult("opponent_value_independence", not bat.indep and bat.pairings > 0, False,
+                              [f"{bat.pairings} pairings x replay ({scope}); opponent values changed in "
+                               f"{frac:.0%} of games; {len(bat.indep)} problem(s)"] + bat.indep))
+    if bat.seed_engine_error:
+        checks.append(CheckResult("seed_independence", False, True, [bat.seed_engine_error]))
     else:
-        checks.append(CheckResult("determinism", False, True, ["no successful run"]))
+        checks.append(CheckResult("seed_independence", not bat.seed and bat.seed_done > 0, False,
+                                  [f"{bat.seed_done} pairings re-run under a different match seed; "
+                                   f"{len(bat.seed)} problem(s)"] + bat.seed))
+    checks.append(CheckResult("validity_ir", not bat.valid and bat.pairings > 0, False,
+                              [f"{bat.pairings} pairings ({scope}); {len(bat.valid)} with invalid or "
+                               "IR-violating actions"] + bat.valid))
 
-    # (c) clean-subprocess check
+    # (c) determinism, at the battery size and at the production sizes
+    members = _production_members(prod_opps)
+    reps = [(cfg, opponents[0], role, n) for cfg in configs[:2] for role in (SELLER, BUYER)] if opponents else []
+    reps += [(prod_cfg, O, role, m) for m in sizes for O in members for role in (SELLER, BUYER)]
+    checks.append(_determinism(play_fn, spec, reps, bat.first_run, rng))
+
+    # (c) clean-subprocess check under each hash seed
     if not subprocess_check:
         checks.append(CheckResult("subprocess_isolation", False, True, ["disabled by caller"]))
     elif not src or play_ref is None:
         checks.append(CheckResult("subprocess_isolation", False, True,
                                   ["needs a source file and a 'module:function' engine reference"]))
     else:
-        checks.append(_subprocess_check(spec, src, play_fn, play_ref, extra_sys_path, configs[0], n,
-                                        seed, timeout))
+        runs = [(prod_cfg, O, m) for m in sizes for O in members] or [(configs[0], None, n)]
+        checks.append(_subprocess_check(spec, src, play_fn, play_ref, extra_sys_path, runs, seed,
+                                        hash_seeds, timeout))
 
     # (e) speed
-    cfg = EnvConfig()
-    times = []
-    try:
-        for role in (SELLER, BUYER):
-            t0 = time.perf_counter()
-            _play(play_fn, spec, StrategySpec("probe_linear", functools.partial(ProbeConcession, 1.0)),
-                  role, cfg, speed_n, seed + 1, record=False)
-            times.append(time.perf_counter() - t0)
-        worst = max(times)
-        checks.append(CheckResult("speed", worst <= speed_limit, False,
-                                  [f"{worst:.3f} s per pairing (n={speed_n}, K={cfg.K}, T={cfg.T}); "
-                                   f"limit {speed_limit:.3f} s"]))
-    except Exception as e:  # noqa: BLE001
-        checks.append(CheckResult("speed", False, False, [f"exception {e!r}"]))
+    checks.append(check_speed(spec, speed_opponent, config=prod_cfg, n=speed_n, repeats=speed_repeats,
+                              limit=speed_limit, play=play_fn, seed=seed))
     return report
+
+
+def _speed_opponent(opponent) -> StrategySpec:
+    if opponent is None:
+        return dev_pool_specs()[0]
+    if isinstance(opponent, StrategySpec):
+        return opponent
+    if isinstance(opponent, (str, Path)) and str(opponent).endswith(".py"):
+        return load_strategy(opponent)
+    named = _named_opponents()
+    if str(opponent) not in named:
+        raise KeyError(f"unknown opponent {opponent!r}: give a strategy file, a StrategySpec, or the name of a "
+                       "probe or development-pool member")
+    return named[str(opponent)]
+
+
+def check_speed(target: Union[str, Path, StrategySpec], opponent=None, *, config: Optional[EnvConfig] = None,
+                n: int = 10_000, repeats: int = 3, limit: float = 0.5,
+                play: Union[str, Callable] = "negotiation.engine:play_matches", seed: int = 20261129,
+                class_name: Optional[str] = None, params: Optional[dict] = None) -> CheckResult:
+    """Check (e), usable on its own for any strategy file (a candidate, or an opponent such as a
+    held-out pool member): the process time (``time.process_time``) of one pairing, i.e. one
+    ``play_matches`` call of ``n`` matches in ``config`` (default E0), median of ``repeats`` runs,
+    for each role. Passes if the slower role's median is at most ``limit`` seconds. ``opponent``:
+    a StrategySpec, a strategy file, or the name of a probe or development-pool member (default:
+    the first development-pool member)."""
+    try:
+        spec = target if isinstance(target, StrategySpec) else load_strategy(target, class_name, params)
+        opp = _speed_opponent(opponent)
+        cfg = production_configs()[0] if config is None else config
+        play_fn = _resolve(play) if isinstance(play, str) else play
+        med = {}
+        for role in (SELLER, BUYER):
+            runs = []
+            for _ in range(max(1, int(repeats))):
+                t0 = time.process_time()
+                _play(play_fn, spec, opp, role, cfg, n, seed + 1, record=False)
+                runs.append(time.process_time() - t0)
+            med[role] = float(np.median(runs))
+    except Exception as e:  # noqa: BLE001
+        return CheckResult("speed", False, False, [f"exception {e!r}"])
+    worst = max(med.values())
+    return CheckResult("speed", worst <= limit, False,
+                       [f"{worst:.3f} s process time per pairing (median of {max(1, int(repeats))} runs; seller "
+                        f"{med[SELLER]:.3f} s, buyer {med[BUYER]:.3f} s; n={n}, {cfg.name} vs {opp.name}); "
+                        f"limit {limit:.3f} s"])
 
 
 _SUBPROCESS_RUNNER = (
@@ -1004,46 +1340,81 @@ _SUBPROCESS_RUNNER = (
     "from negotiation.firewall import _subprocess_entry\n"
     "print(json.dumps(_subprocess_entry(args)))\n"
 )
+_FALLBACK_OPPONENT = "probe_linear"
+
+
+def _named_opponents() -> dict:
+    return {s.name: s for s in battery_opponents()}
+
+
+def _subprocess_runs(play_fn, spec, runs, seed) -> list:
+    """Action-log hashes (seller run, buyer run) for each run spec {config, opponent, n, seed}."""
+    pool = _named_opponents()
+    out = []
+    for i, r in enumerate(runs):
+        opp = pool[r["opponent"]]
+        cfg = _config_from_dict(r["config"])
+        out.append({role: action_log_hash(_play(play_fn, spec, opp, role, cfg, r["n"], seed + 7 + i), role)
+                    for role in (SELLER, BUYER)})
+    return out
 
 
 def _subprocess_entry(args: dict) -> dict:
     play_fn = _resolve(args["play"])
     spec = load_strategy(args["path"], args["class_name"], args["params"])
-    opp = StrategySpec("probe_linear", functools.partial(ProbeConcession, 1.0))
-    cfg = _config_from_dict(args["config"])
-    out = {}
-    for role in (SELLER, BUYER):
-        r = _play(play_fn, spec, opp, role, cfg, args["n"], args["seed"])
-        out[role] = action_log_hash(r, role)
-    return out
+    return {"hash_randomization": sys.flags.hash_randomization,
+            "runs": _subprocess_runs(play_fn, spec, args["runs"], args["seed"])}
 
 
-def _subprocess_check(spec, src, play_fn, play_ref, extra_sys_path, cfg, n, seed, timeout) -> CheckResult:
+def _subprocess_check(spec, src, play_fn, play_ref, extra_sys_path, runs, seed, hash_seeds,
+                      timeout) -> CheckResult:
+    """Replay the same matches in fresh interpreters (``python -s -P`` with no PYTHON* variables, i.e.
+    ``-I`` minus ``-E``), once per PYTHONHASHSEED in ``hash_seeds``; every action-log hash must
+    equal this interpreter's. Catches dependence on interpreter state, including the iteration
+    order of sets of strings."""
+    pool = _named_opponents()
+    run_specs = []
+    for cfg, O, m in runs:
+        name = getattr(O, "name", None)
+        run_specs.append({"config": _config_to_dict(cfg), "n": int(m),
+                          "opponent": name if name in pool else _FALLBACK_OPPONENT})
     pkg_root = str(Path(negotiation.__file__).resolve().parent.parent)
     args = dict(play=play_ref, path=src, class_name=spec.meta.get("class"),
-                params=spec.meta.get("params") or {}, config=_config_to_dict(cfg), n=n, seed=seed + 7,
+                params=spec.meta.get("params") or {}, runs=run_specs, seed=seed,
                 sys_path=[pkg_root] + [str(Path(p).resolve()) for p in extra_sys_path])
     try:
-        json.dumps(args)
+        payload = json.dumps(args)
     except TypeError:
         return CheckResult("subprocess_isolation", False, True, ["params are not JSON-serializable"])
-    opp = StrategySpec("probe_linear", functools.partial(ProbeConcession, 1.0))
-    local = {}
-    for role in (SELLER, BUYER):
-        local[role] = action_log_hash(_play(play_fn, spec, opp, role, cfg, n, seed + 7), role)
-    try:
-        proc = subprocess.run([sys.executable, "-I", "-c", _SUBPROCESS_RUNNER, json.dumps(args)],
-                              capture_output=True, text=True, timeout=timeout)
-    except subprocess.TimeoutExpired:
-        return CheckResult("subprocess_isolation", False, False, [f"subprocess timed out after {timeout} s"])
-    if proc.returncode != 0:
-        tail = proc.stderr.strip().splitlines()[-3:]
-        return CheckResult("subprocess_isolation", False, False, ["subprocess failed"] + tail)
-    remote = json.loads(proc.stdout.strip().splitlines()[-1])
-    bad = [r for r in (SELLER, BUYER) if remote.get(r) != local[r]]
-    detail = (f"action-log hashes {'differ' if bad else 'match'} between this interpreter and a fresh "
-              f"'python -I' subprocess" + (f" (roles: {', '.join(bad)})" if bad else ""))
-    return CheckResult("subprocess_isolation", not bad, False, [detail])
+    local = _subprocess_runs(play_fn, spec, run_specs, seed)
+    problems, detail = [], []
+    remote_by_seed = {}
+    for h in hash_seeds:
+        try:
+            proc = subprocess.run([sys.executable, "-s", "-P", "-c", _SUBPROCESS_RUNNER, payload],
+                                  capture_output=True, text=True, timeout=timeout, env=runtime.subprocess_env(h))
+        except subprocess.TimeoutExpired:
+            return CheckResult("subprocess_isolation", False, False,
+                               [f"subprocess (PYTHONHASHSEED={h}) timed out after {timeout} s"])
+        if proc.returncode != 0:
+            tail = proc.stderr.strip().splitlines()[-3:]
+            return CheckResult("subprocess_isolation", False, False,
+                               [f"subprocess (PYTHONHASHSEED={h}) failed"] + tail)
+        remote = json.loads(proc.stdout.strip().splitlines()[-1])
+        remote_by_seed[h] = remote["runs"]
+        for i, (loc, rem) in enumerate(zip(local, remote["runs"])):
+            for role in (SELLER, BUYER):
+                if loc[role] != rem.get(role):
+                    r = run_specs[i]
+                    problems.append(f"PYTHONHASHSEED={h}: {r['config']['name']} vs {r['opponent']} as {role} "
+                                    f"(n={r['n']}): action-log hash differs from this interpreter's")
+    seeds = list(remote_by_seed)
+    if len(seeds) > 1 and any(remote_by_seed[a] != remote_by_seed[seeds[0]] for a in seeds[1:]):
+        problems.insert(0, f"action logs differ between hash seeds {seeds}: the strategy depends on string "
+                           "hashing (e.g. iteration over a set of strings)")
+    detail = (f"{len(run_specs)} run(s) x 2 roles in fresh interpreters under PYTHONHASHSEED="
+              f"{', '.join(map(str, hash_seeds))}: hashes {'differ' if problems else 'match'} this interpreter's")
+    return CheckResult("subprocess_isolation", not problems, False, [detail] + problems)
 
 
 # ---------------------------------------------------------------------------
@@ -1056,22 +1427,39 @@ def main(argv=None) -> int:
     ap.add_argument("--class", dest="class_name", help="strategy class (default: the only one)")
     ap.add_argument("--params", default="{}", help="JSON dict of constructor parameters")
     ap.add_argument("--n", type=int, default=64, help="matches per pairing in the battery")
+    ap.add_argument("--production-sizes", default="2000,10000",
+                    help="comma-separated production batch sizes (E0 vs the development pool); '' for none")
     ap.add_argument("--seed", type=int, default=20261129)
     ap.add_argument("--play", default="negotiation.engine:play_matches",
                     help="engine function as module:function")
     ap.add_argument("--sys-path", action="append", default=[], help="extra import path (repeatable)")
     ap.add_argument("--no-subprocess", action="store_true")
-    ap.add_argument("--speed-limit", type=float, default=2.0, help="seconds per pairing")
-    ap.add_argument("--speed-n", type=int, default=1000)
+    ap.add_argument("--speed-limit", type=float, default=0.5, help="process seconds per pairing")
+    ap.add_argument("--speed-n", type=int, default=10_000)
+    ap.add_argument("--speed-repeats", type=int, default=3)
+    ap.add_argument("--speed-opponent", default=None,
+                    help="opponent for the speed check: a strategy file or a probe/pool member name")
+    ap.add_argument("--speed-only", action="store_true", help="run only the speed check (any strategy file)")
     ap.add_argument("--static-only", action="store_true")
     a = ap.parse_args(argv)
+    for p in a.sys_path:
+        if p not in sys.path:
+            sys.path.insert(0, p)
+    if a.speed_only:
+        c = check_speed(a.path, a.speed_opponent, n=a.speed_n, repeats=a.speed_repeats, limit=a.speed_limit,
+                        play=a.play, seed=a.seed, class_name=a.class_name, params=json.loads(a.params))
+        print(c.line())
+        return 0 if c.passed else 1
+    sizes = tuple(int(x) for x in a.production_sizes.split(",") if x.strip())
     rep = check_strategy(a.path, a.class_name, json.loads(a.params), play=a.play,
-                         extra_sys_path=a.sys_path, n=a.n, seed=a.seed,
+                         extra_sys_path=a.sys_path, n=a.n, seed=a.seed, production_sizes=sizes,
                          subprocess_check=not a.no_subprocess, speed_limit=a.speed_limit,
-                         speed_n=a.speed_n, static_only=a.static_only)
+                         speed_n=a.speed_n, speed_repeats=a.speed_repeats, speed_opponent=a.speed_opponent,
+                         static_only=a.static_only)
     print(rep.format())
     return 0 if rep.passed else 1
 
 
 if __name__ == "__main__":
+    runtime.ensure_hashseed()
     sys.exit(main())

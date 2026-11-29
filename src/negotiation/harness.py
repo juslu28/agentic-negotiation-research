@@ -7,10 +7,12 @@ random numbers: the same seed for every opponent and role) and is identified
 by a key: sha256 over
 
 * the candidate (source-file sha256, class name, params),
-* the sorted opponent names with their source fingerprints,
+* the sorted opponent names with their fingerprints (:func:`spec_fingerprint`:
+  the module defining the opponent plus a hash of its parameters and variant),
 * the config, ``n``, ``seed``,
-* the play function, and the ENGINE FINGERPRINT (sha256 over ``engine.py``,
-  ``core.py``, ``strategy_utils.py`` and ``baselines.py``).
+* the play function, and the ENGINE FINGERPRINT (sha256 over every
+  ``src/negotiation/**/*.py`` and ``data/models/*.json``, by path relative to
+  the repository root).
 
 An exact repeat is served from the ledger and costs nothing. Otherwise the
 cost ``n * K * n_opponents * 2`` games is checked against the remaining
@@ -22,9 +24,19 @@ torn last line from a crash during the write is detected on load, moved to a
 ``.partial-*`` side file and never counted. Entries made under a different
 engine fingerprint are never served and are reported as stale; their games
 still count against the budget. Candidates must be single self-contained files
-that pass the firewall's static scan, so their source hash is well defined.
+that pass the firewall's static scan, so their source hash is well defined, or
+points of the parametric family (:class:`ParametricCandidate`, keyed by the
+sha256 of ``parametric.py`` and the parameter vector).
 
-CLI: ``python -m negotiation.harness status <ledger.jsonl>``.
+An evaluation in which the candidate makes an invalid action or an IR
+violation is refused (:class:`InvalidPlay`): the games are charged, the ledger
+line records the violations, and no results are returned. Workers build their
+harness with :meth:`DevHarness.for_worker` from the coordinator's budget file;
+exact (enumerated) evaluations go through :meth:`DevHarness.evaluate_exact` and
+are charged as n = 10,000 per opponent per role.
+
+CLI: ``python -m negotiation.harness status <ledger.jsonl>`` (re-executes itself
+with ``PYTHONHASHSEED=0``).
 """
 from __future__ import annotations
 
@@ -48,18 +60,53 @@ from typing import Callable, Optional, Sequence, Union
 import numpy as np
 
 import negotiation
-from negotiation import firewall
+from negotiation import firewall, runtime
 from negotiation.core import EnvConfig, StrategySpec
+from negotiation.engine import InvalidPlay
 
-__all__ = ["Candidate", "DevHarness", "EvalResult", "BudgetExceeded", "CandidateRejected",
-           "EngineChanged", "LedgerCorrupt", "engine_fingerprint", "spec_fingerprint",
-           "read_ledger", "ledger_status", "main", "FINGERPRINT_FILES"]
+__all__ = ["Candidate", "ParametricCandidate", "DevHarness", "EXACT_CHARGE_N", "exact_cost", "resolve_pool",
+           "named_config", "POOL_IDS", "EvalResult", "BudgetExceeded", "CandidateRejected",
+           "EngineChanged", "InvalidPlay", "LedgerCorrupt", "engine_fingerprint", "fingerprint_files",
+           "spec_fingerprint", "spec_identity", "read_ledger", "ledger_status", "main", "FINGERPRINT_FILES"]
 
-FINGERPRINT_FILES = ("engine.py", "core.py", "strategy_utils.py", "baselines.py")
+# What the engine fingerprint covers (relative to the repository root).
+FINGERPRINT_FILES = ("src/negotiation/**/*.py", "data/models/*.json")
 
 
 class BudgetExceeded(RuntimeError):
     pass
+
+
+EXACT_CHARGE_N = 10_000      # an exact evaluation is charged as n = 10,000 per opponent per role
+
+
+def exact_cost(n_opponents: int) -> int:
+    """Games charged for one exact (enumerated) evaluation against ``n_opponents`` opponents."""
+    return EXACT_CHARGE_N * int(n_opponents) * 2
+
+
+POOL_IDS = ("F", "L_F", "H_F")
+
+
+def resolve_pool(pool_id: str) -> list:
+    """Opponent pool by id: ``F`` (the development pool, ``firewall.dev_pool_specs()``), ``L_F``
+    (its classic stratum) or ``H_F`` (its human-calibrated stratum)."""
+    specs = firewall.dev_pool_specs()
+    if pool_id == "F":
+        return specs
+    if pool_id == "H_F":
+        return [s for s in specs if s.family == "human-calibrated"]
+    if pool_id == "L_F":
+        return [s for s in specs if s.family != "human-calibrated"]
+    raise KeyError(f"unknown pool id {pool_id!r} (known: {', '.join(POOL_IDS)})")
+
+
+def named_config(name: str) -> EnvConfig:
+    """A production config by name ('E0', 'S1_q0', ...; 'S1'/'S2'/'S3' also work)."""
+    for c in firewall.production_configs():
+        if c.name == name or c.name.split("_")[0] == name:
+            return c
+    raise KeyError(f"unknown config {name!r}")
 
 
 class CandidateRejected(ValueError):
@@ -84,6 +131,26 @@ class Candidate:
 
 
 @dataclass
+class ParametricCandidate:
+    """A point of the 26-parameter family of :mod:`negotiation.parametric`: a ``ParametricParams``,
+    a dict of natural parameters, or a unit-cube vector of length ``parametric.DIM`` (decoded).
+
+    Its ledger identity is (sha256 of ``parametric.py``, the natural parameter vector in
+    ``PARAM_NAMES`` order), so equal parameters share a key however they were given. The
+    family is trusted package code (no static scan); its imports are covered by the engine
+    fingerprint. Search lineages and tuned baselines use one harness (ledger) per lineage."""
+
+    params: object
+    name: Optional[str] = None
+
+
+def _parametric_source():
+    from negotiation import parametric
+    path = Path(parametric.__file__).resolve()
+    return path, _sha256_bytes(path.read_bytes())
+
+
+@dataclass
 class EvalResult:
     key: str
     cached: bool
@@ -102,15 +169,29 @@ def _sha256_bytes(b: bytes) -> str:
     return hashlib.sha256(b).hexdigest()
 
 
+def _repo_root() -> Path:
+    return Path(negotiation.__file__).resolve().parents[2]
+
+
+def fingerprint_files() -> list:
+    """Every ``src/negotiation/**/*.py`` and ``data/models/*.json``, sorted."""
+    pkg = Path(negotiation.__file__).resolve().parent
+    files = sorted(f for f in pkg.rglob("*.py") if "__pycache__" not in f.parts)
+    return files + sorted((_repo_root() / "data" / "models").glob("*.json"))
+
+
 def engine_fingerprint(files: Optional[Sequence[Union[str, Path]]] = None) -> str:
-    """sha256 over the engine-defining source files (a missing file counts as 'MISSING')."""
+    """sha256 over the engine-defining files (default :func:`fingerprint_files`: the whole package and
+    the fitted models), each named by its path relative to the repository root, so the fingerprint
+    does not depend on where the checkout lives. A missing file counts as 'MISSING'."""
+    root = None
     if files is None:
-        pkg = Path(negotiation.__file__).resolve().parent
-        files = [pkg / f for f in FINGERPRINT_FILES]
+        files, root = fingerprint_files(), _repo_root()
     h = hashlib.sha256()
     for f in files:
         f = Path(f)
-        h.update(f.name.encode() + b"\0")
+        name = f.resolve().relative_to(root).as_posix() if root is not None else f.name
+        h.update(name.encode() + b"\0")
         h.update(_sha256_bytes(f.read_bytes()).encode() if f.exists() else b"MISSING")
         h.update(b"\n")
     return h.hexdigest()
@@ -129,31 +210,74 @@ def _json_params(params) -> dict:
     return params
 
 
-def spec_fingerprint(spec: StrategySpec) -> str:
-    """Fingerprint of an opponent: its source file hash plus class/params, or, for a factory
-    without ``meta['source']``, the hash of the file defining it plus its arguments."""
+def _param_default(o):
+    """JSON stand-ins for parameter values (numpy values, dataclasses, types, functions, ...)."""
+    if isinstance(o, np.generic):
+        return o.item()
+    if isinstance(o, np.ndarray):
+        return {"ndarray": o.dtype.str, "shape": list(o.shape), "data": o.tolist()}
+    if dataclasses.is_dataclass(o) and not isinstance(o, type):
+        return {"dataclass": type(o).__qualname__, "fields": dataclasses.asdict(o)}
+    if isinstance(o, (set, frozenset)):
+        return sorted(repr(x) for x in o)
+    if hasattr(o, "keys") and hasattr(o, "items"):
+        return dict(o.items())
+    if isinstance(o, functools.partial):
+        return {"partial": o.func, "args": list(o.args), "kwargs": dict(o.keywords)}
+    if callable(o) and hasattr(o, "__qualname__"):
+        return f"{getattr(o, '__module__', '?')}.{o.__qualname__}"
+    r = repr(o)
+    return f"<{type(o).__module__}.{type(o).__qualname__}>" if " at 0x" in r else r
+
+
+def _params_sha256(obj) -> str:
+    return _sha256_bytes(json.dumps(obj, sort_keys=True, separators=(",", ":"), default=_param_default).encode())
+
+
+def spec_identity(spec: StrategySpec) -> dict:
+    """What identifies an opponent (independent of the working directory):
+
+    * a strategy file from ``firewall.load_strategy`` (``meta['source_sha256']``):
+      the file's sha256 (re-read when the file exists), class and params;
+    * any other spec: the module that defines its factory (dotted name, the file's
+      absolute path and sha256), the factory's qualified name, a sha256 of its
+      parameters (``functools.partial`` arguments, defaults, closure, ``meta['params']``)
+      and ``meta['variant']``.
+
+    ``path`` is recorded for traceability; :func:`spec_fingerprint` leaves it out, so
+    ledger keys survive moving the checkout.
+    """
     meta = spec.meta or {}
-    if meta.get("source"):
-        src = _sha256_bytes(Path(meta["source"]).read_bytes())
-        return _sha256_bytes(_canon({"src": src, "class": meta.get("class"),
-                                     "params": meta.get("params") or {}}).encode())
-    f, args, kwargs = spec.factory, (), {}
-    if isinstance(f, functools.partial):
-        f, args, kwargs = f.func, f.args, dict(f.keywords or {})
-    try:
-        srcfile = inspect.getsourcefile(f)
-    except TypeError:
-        srcfile = None
-    if not srcfile or not Path(srcfile).exists():
-        raise ValueError(f"opponent {spec.name!r}: cannot locate its source; set meta['source']")
-    extra = {"qualname": getattr(f, "__qualname__", repr(f)), "args": repr(args),
-             "kwargs": repr(sorted(kwargs.items())),
-             "defaults": repr(getattr(f, "__defaults__", None)),
-             "kwdefaults": repr(sorted((getattr(f, "__kwdefaults__", None) or {}).items()))}
-    cl = getattr(f, "__closure__", None)
-    if cl:
-        extra["closure"] = repr([c.cell_contents for c in cl])
-    return _sha256_bytes(_canon({"src": _sha256_bytes(Path(srcfile).read_bytes()), **extra}).encode())
+    if meta.get("source_sha256"):
+        src = Path(meta.get("source") or "")
+        digest = _sha256_bytes(src.read_bytes()) if src.is_file() else meta["source_sha256"]
+        return {"kind": "file", "sha256": digest, "class": meta.get("class"),
+                "params": meta.get("params") or {}, "path": str(src)}
+    f, args, kwargs = spec.factory, [], {}
+    while isinstance(f, functools.partial):
+        args = list(f.args) + args
+        kwargs = {**dict(f.keywords or {}), **kwargs}
+        f = f.func
+    mod_name = getattr(f, "__module__", None)
+    mod = sys.modules.get(mod_name) if mod_name else None
+    path = getattr(mod, "__file__", None)
+    if not path or not Path(path).is_file():
+        raise ValueError(f"opponent {spec.name!r}: cannot locate the module defining its factory; "
+                         "load it with firewall.load_strategy or set meta['source_sha256']")
+    path = Path(path).resolve()
+    params = {"args": args, "kwargs": kwargs, "defaults": getattr(f, "__defaults__", None),
+              "kwdefaults": getattr(f, "__kwdefaults__", None),
+              "closure": [c.cell_contents for c in (getattr(f, "__closure__", None) or ())],
+              "meta_params": meta.get("params")}
+    return {"kind": "module", "module": mod_name, "path": str(path), "file_sha256": _sha256_bytes(path.read_bytes()),
+            "qualname": getattr(f, "__qualname__", repr(f)), "params_sha256": _params_sha256(params),
+            "variant": meta.get("variant")}
+
+
+def spec_fingerprint(spec: StrategySpec) -> str:
+    """sha256 of :func:`spec_identity` without the location-dependent ``path``."""
+    ident = {k: v for k, v in spec_identity(spec).items() if k != "path"}
+    return _sha256_bytes(_canon(ident).encode())
 
 
 def _config_record(cfg: EnvConfig) -> dict:
@@ -223,6 +347,7 @@ def ledger_status(path: Union[str, Path], fingerprint: Optional[str] = None,
         "stale_entries": int(sum(stale.values())),
         "stale_fingerprints": stale,
         "duplicate_keys": len(keys) - len(set(keys)),
+        "refused_entries": sum(1 for e in entries if e.get("refused")),
         "partial_tail_bytes": len(partial),
         "last_timestamp": entries[-1].get("timestamp") if entries else None,
     }
@@ -274,6 +399,26 @@ def _role_summary(own: np.ndarray, opp: np.ndarray, deal: np.ndarray, r, role: s
             "ir_violations": int(getattr(r, f"ir_violations_{role}"))}
 
 
+def _violations(results: dict) -> dict:
+    """{opponent: {role: {invalid, ir_violations}}} for every pairing in which the candidate made an
+    invalid action or an individual-rationality violation."""
+    out = {}
+    for name, p in results["per_opponent"].items():
+        for r in ("as_seller", "as_buyer"):
+            inv, ir = int(p[r]["invalid"]), int(p[r]["ir_violations"])
+            if inv or ir:
+                out.setdefault(name, {})[r] = {"invalid": inv, "ir_violations": ir}
+    return out
+
+
+def _refusal_message(worker, entry: dict) -> str:
+    rows = [f"{o} {r}: {c['invalid']} invalid, {c['ir_violations']} IR violations"
+            for o, d in sorted(entry["violations"].items()) for r, c in sorted(d.items())]
+    return (f"worker {worker}: evaluation {entry['key'][:12]} refused ({entry['games_charged']} games charged, "
+            "results withheld): the candidate made invalid or individually irrational actions\n  "
+            + "\n  ".join(rows))
+
+
 # ---------------------------------------------------------------------------
 # The harness
 # ---------------------------------------------------------------------------
@@ -305,10 +450,47 @@ class DevHarness:
         self._play_fn = None
         self.fingerprint_files = fingerprint_files
         self.engine_fingerprint = engine_fingerprint(fingerprint_files)
+        self.pool_id = None             # set by for_worker
+        self.budget_config = None       # {"path", "sha256"} of the coordinator's config (for_worker)
         self._entries, self._index, self._loaded_size = [], {}, -1
         self.repaired_partial = False
         with _Lock(self.ledger_path):
             self._reload(force=True)
+
+    @classmethod
+    def for_worker(cls, worker_id: str, config_path: Union[str, Path], **kw) -> "DevHarness":
+        """The harness of ``worker_id`` as the coordinator configured it.
+
+        ``config_path`` is a JSON file the coordinator owns::
+
+            {"defaults": {"env": "E0", "n": 2000, "seed": 1},          (optional)
+             "workers": {"w1": {"budget_games": 100000000,
+                                "ledger": "w1/ledger.jsonl",            (relative to the file)
+                                "pool": "F"}, ...}}
+
+        ``pool`` is a pool id (:func:`resolve_pool`: ``F``, ``L_F`` or ``H_F``), ``env`` a
+        production config name (:func:`named_config`). Every ledger entry records the pool id
+        and the config file's path and sha256; once a ledger holds such entries, a harness
+        built without the config is refused."""
+        path = Path(config_path).resolve()
+        raw = path.read_bytes()
+        conf = json.loads(raw)
+        workers = conf.get("workers") or {}
+        if str(worker_id) not in workers:
+            raise KeyError(f"worker {worker_id!r} is not configured in {path}")
+        w = {**(conf.get("defaults") or {}), **workers[str(worker_id)]}
+        unknown = set(w) - {"budget_games", "ledger", "pool", "env", "n", "seed"}
+        missing = {"budget_games", "ledger", "pool"} - set(w)
+        if unknown or missing:
+            raise ValueError(f"{path}: worker {worker_id!r}: unknown keys {sorted(unknown)}, "
+                             f"missing keys {sorted(missing)}")
+        ledger = Path(w["ledger"])
+        ledger = ledger if ledger.is_absolute() else path.parent / ledger
+        h = cls(str(worker_id), ledger, int(w["budget_games"]), resolve_pool(w["pool"]),
+                named_config(w.get("env", "E0")), int(w.get("n", 2000)), int(w.get("seed", 0)), **kw)
+        h.pool_id = str(w["pool"])
+        h.budget_config = {"path": str(path), "sha256": _sha256_bytes(raw)}
+        return h
 
     # -- ledger state ----------------------------------------------------------
     def _reload(self, force: bool = False):
@@ -351,7 +533,29 @@ class DevHarness:
             return self._play
         return f"{getattr(self._play, '__module__', '?')}:{getattr(self._play, '__qualname__', '?')}"
 
+    def _parametric_candidate(self, candidate: ParametricCandidate):
+        from negotiation import parametric as pm
+        p = candidate.params
+        try:
+            if isinstance(p, pm.ParametricParams):
+                pp = p
+            elif isinstance(p, dict):
+                pp = pm.ParametricParams(**p)
+            else:
+                pp = pm.decode(np.asarray(p, dtype=np.float64))
+        except (TypeError, ValueError) as e:
+            raise CandidateRejected(f"invalid parametric candidate: {e}") from None
+        path, digest = _parametric_source()
+        vector = [getattr(pp, k) for k in pm.PARAM_NAMES]
+        spec = pm.parametric_spec(pp, name=candidate.name or "parametric_candidate")
+        info = {"kind": "parametric", "path": str(path), "class": "ParametricDelegate",
+                "params": {"vector": vector}, "source_sha256": digest,
+                "unit_vector": [float(x) for x in pm.encode(pp)]}
+        return spec, info
+
     def _candidate(self, candidate):
+        if isinstance(candidate, ParametricCandidate):
+            return self._parametric_candidate(candidate)
         if isinstance(candidate, StrategySpec):
             meta = candidate.meta or {}
             if not meta.get("source"):
@@ -392,7 +596,11 @@ class DevHarness:
         if not specs or len(set(names)) != len(names):
             raise ValueError("need at least one opponent, with unique names")
         specs.sort(key=lambda s: s.name)
-        return specs, [{"name": s.name, "fingerprint": spec_fingerprint(s)} for s in specs]
+        info = []
+        for s in specs:
+            ident = spec_identity(s)
+            info.append({"name": s.name, "fingerprint": spec_fingerprint(s), "path": ident["path"]})
+        return specs, info
 
     # -- evaluation ---------------------------------------------------------------
     def evaluate(self, candidate, opponents=None, config: Optional[EnvConfig] = None,
@@ -406,21 +614,52 @@ class DevHarness:
             raise ValueError("n must be >= 1")
         spec, cand = self._candidate(candidate)
         opp_specs, opp_info = self._opponents(opponents)
+        ident = {"candidate": {k: cand[k] for k in ("source_sha256", "class", "params")},
+                 "opponents": [{k: o[k] for k in ("name", "fingerprint")} for o in opp_info],
+                 "config": dataclasses.asdict(cfg), "n": n, "seed": seed, "play": self._play_ref()}
+        record = {"candidate": cand, "opponents": opp_info, "config": _config_record(cfg), "n": n,
+                  "seed": seed, "play": self._play_ref()}
+        cost = n * cfg.K * len(opp_specs) * 2
+        return self._ledgered(ident, record, cost, lambda: self._run(spec, opp_specs, cfg, n, seed))
+
+    def evaluate_exact(self, candidate, opponents=None, config: Optional[EnvConfig] = None) -> EvalResult:
+        """EXACT evaluation (:func:`negotiation.exact.exact_play`: enumeration over all type pairs,
+        K = 1, deterministic candidate and opponents) against ``opponents`` in both roles.
+
+        Charged like a simulation with n = ``EXACT_CHARGE_N`` (10,000) per opponent per role
+        (:func:`exact_cost`), ledgered, and served free on exact repeats. Results hold exact
+        expected payoffs (``se`` 0)."""
+        cfg = self.config if config is None else config
+        if cfg.K != 1:
+            raise ValueError("exact evaluations need K = 1")
+        spec, cand = self._candidate(candidate)
+        opp_specs, opp_info = self._opponents(opponents)
+        play = "negotiation.exact:exact_play"
+        ident = {"kind": "exact", "candidate": {k: cand[k] for k in ("source_sha256", "class", "params")},
+                 "opponents": [{k: o[k] for k in ("name", "fingerprint")} for o in opp_info],
+                 "config": dataclasses.asdict(cfg), "play": play}
+        record = {"kind": "exact", "candidate": cand, "opponents": opp_info, "config": _config_record(cfg),
+                  "n": EXACT_CHARGE_N, "seed": None, "play": play}
+        return self._ledgered(ident, record, exact_cost(len(opp_specs)),
+                              lambda: self._run_exact(spec, opp_specs, cfg))
+
+    def _ledgered(self, ident: dict, record: dict, cost: int, run) -> EvalResult:
         if engine_fingerprint(self.fingerprint_files) != self.engine_fingerprint:
             raise EngineChanged("engine files changed since this harness was created; start a new "
                                 "process so the loaded code matches the fingerprint")
-        cfg_full = dataclasses.asdict(cfg)
-        ident = {"candidate": {k: cand[k] for k in ("source_sha256", "class", "params")},
-                 "opponents": opp_info, "config": cfg_full, "n": n, "seed": seed, "play": self._play_ref()}
         key_nofp = _sha256_bytes(_canon(ident).encode())
         key = _sha256_bytes(_canon({**ident, "engine": self.engine_fingerprint}).encode())
-        cost = n * cfg.K * len(opp_specs) * 2
         with _Lock(self.ledger_path):
             self._reload()
+            if self.budget_config is None and any(e.get("budget_config") for e in self._entries):
+                raise BudgetExceeded(f"{self.ledger_path} is governed by a coordinator config; "
+                                     "build the harness with DevHarness.for_worker")
             stale = sum(1 for e in self._entries if e.get("key_nofp") == key_nofp
                         and e.get("engine_fingerprint") != self.engine_fingerprint)
             hit = self._index.get(key)
             if hit is not None and hit.get("engine_fingerprint") == self.engine_fingerprint:
+                if hit.get("refused"):
+                    raise InvalidPlay(_refusal_message(self.worker_id, hit))
                 used = self.used_games
                 return EvalResult(key, True, 0, used, self.budget_games - used, hit["results"], hit, stale)
             used = self.used_games
@@ -428,21 +667,51 @@ class DevHarness:
                 raise BudgetExceeded(f"worker {self.worker_id}: evaluation costs {cost} games, "
                                      f"{self.budget_games - used} of {self.budget_games} remain")
             t0 = time.perf_counter()
-            results = self._run(spec, opp_specs, cfg, n, seed)
+            results = run()
             results["wall_seconds"] = round(time.perf_counter() - t0, 3)
-            entry = {
-                "key": key, "key_nofp": key_nofp, "worker": self.worker_id,
-                "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-                "candidate": cand, "opponents": opp_info, "config": _config_record(cfg),
-                "n": n, "seed": seed, "play": self._play_ref(), "games_charged": cost,
-                "cumulative_games": used + cost, "budget_games": self.budget_games,
-                "engine_fingerprint": self.engine_fingerprint, "results": results,
-            }
+            violations = _violations(results)
+            entry = {"key": key, "key_nofp": key_nofp, "worker": self.worker_id,
+                     "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"), **record,
+                     "games_charged": cost, "cumulative_games": used + cost, "budget_games": self.budget_games,
+                     "engine_fingerprint": self.engine_fingerprint, "results": results}
+            if self.pool_id is not None:
+                entry["pool_id"] = self.pool_id
+            if self.budget_config is not None:
+                entry["budget_config"] = self.budget_config
+            if violations:        # refused: the games are charged, the results are withheld
+                entry.update(refused="invalid actions or IR violations", violations=violations, results=None)
             self._write(entry)
             self._entries.append(entry)
             self._index.setdefault(key, entry)
             self._loaded_size = self.ledger_path.stat().st_size
+        if violations:
+            raise InvalidPlay(_refusal_message(self.worker_id, entry))
         return EvalResult(key, False, cost, used + cost, self.budget_games - used - cost, results, entry, stale)
+
+    def _run_exact(self, spec, opp_specs, cfg) -> dict:
+        from negotiation.exact import exact_play
+        per, means = {}, []
+        for o in opp_specs:
+            try:
+                rs = exact_play(spec, o, cfg, check_determinism=True)     # candidate sells
+                rb = exact_play(o, spec, cfg, check_determinism=True)     # candidate buys
+            except ValueError as e:
+                raise CandidateRejected(f"exact evaluation vs {o.name}: {e}") from None
+            both = 0.5 * (rs.seller_payoff + rb.buyer_payoff)
+            per[o.name] = {
+                "as_seller": {"mean": _f(rs.seller_payoff), "se": 0.0, "deal_rate": _f(rs.deal_rate),
+                              "opp_mean": _f(rs.buyer_payoff), "invalid": int(rs.invalid_seller),
+                              "ir_violations": int(rs.ir_violations_seller)},
+                "as_buyer": {"mean": _f(rb.buyer_payoff), "se": 0.0, "deal_rate": _f(rb.deal_rate),
+                             "opp_mean": _f(rb.seller_payoff), "invalid": int(rb.invalid_buyer),
+                             "ir_violations": int(rb.ir_violations_buyer)},
+                "mean": _f(both), "se": 0.0}
+            means.append(both)
+        return {"per_opponent": per,
+                "overall": {"mean": _f(np.mean(means)), "se_sim": 0.0, "n_opponents": len(means), "exact": True,
+                            "invalid": int(sum(p[r]["invalid"] for p in per.values() for r in ("as_seller", "as_buyer"))),
+                            "ir_violations": int(sum(p[r]["ir_violations"] for p in per.values()
+                                                     for r in ("as_seller", "as_buyer")))}}
 
     def _write(self, entry: dict) -> None:
         _append_line(self.ledger_path, entry)
@@ -491,11 +760,14 @@ def main(argv=None) -> int:
     if a.json:
         print(json.dumps(s, indent=2))
         return 0
+    print(f"python   {'PYTHONHASHSEED=0' if runtime.hashseed_active() else 'string hashing randomized'}")
     print(f"ledger   {s['ledger']}  (workers: {', '.join(s['workers']) or '-'})")
     print(f"entries  {s['entries']}  last: {s['last_timestamp']}")
     print(f"budget   used {s['used_games']} of {s['budget_games']} games; remaining {s['remaining_games']}")
     print(f"engine   current fingerprint {s['current_fingerprint'][:12]}...: "
           f"{s['entries_current_fingerprint']} entries; stale (other fingerprints): {s['stale_entries']}")
+    if s["refused_entries"]:
+        print(f"refused  {s['refused_entries']} evaluations (invalid or IR-violating candidates; charged)")
     if s["duplicate_keys"]:
         print(f"WARNING  {s['duplicate_keys']} duplicate keys")
     if s["partial_tail_bytes"]:
@@ -505,4 +777,5 @@ def main(argv=None) -> int:
 
 
 if __name__ == "__main__":
+    runtime.ensure_hashseed()
     sys.exit(main())

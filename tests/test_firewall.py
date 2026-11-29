@@ -161,8 +161,13 @@ def test_probes_are_valid_and_individually_rational():
 
 
 # --------------------------------------------------------------------------- full checks
+SMALL_POOL = [baselines.boulware_spec(), fw.dev_pool_specs()[-1]]     # a baseline and a human profile
+
+
 def run_check(name, **kw):
     kw.setdefault("n", 24)
+    kw.setdefault("production_sizes", (300,))
+    kw.setdefault("production_opponents", SMALL_POOL)
     return fw.check_strategy(FIX / f"{name}.py", play=PLAY, **kw)
 
 
@@ -170,8 +175,8 @@ def test_clean_strategy_passes_everything():
     opps = fw.default_opponents() + [core.StrategySpec("random_opponent", RandomOpponent)]
     rep = run_check("good_linear", opponents=opps)
     assert rep.passed, rep.format()
-    assert {c.name for c in rep.checks} == {"static_scan", "opponent_value_independence", "validity_ir",
-                                            "determinism", "subprocess_isolation", "speed"}
+    assert {c.name for c in rep.checks} == {"static_scan", "opponent_value_independence", "seed_independence",
+                                            "validity_ir", "determinism", "subprocess_isolation", "speed"}
 
 
 @pytest.mark.parametrize("name,failing,passing", [
@@ -196,17 +201,17 @@ def test_speed_limit_and_skips():
     assert not rep.check("speed").passed
     assert rep.check("subprocess_isolation").skipped and not rep.passed
     spec = core.StrategySpec("nosrc", fw.ProbeAcceptor)
-    rep = fw.check_strategy(spec, play=PLAY, n=8, configs=fw.default_configs()[:1])
+    rep = fw.check_strategy(spec, play=PLAY, n=8, configs=fw.default_configs()[:1], production_sizes=())
     assert rep.check("static_scan").skipped and rep.check("validity_ir").passed and not rep.passed
 
 
 def test_cli(capsys):
-    args = ["--n", "16"]
+    args = ["--n", "16", "--production-sizes", "200"]
     assert fw.main([str(FIX / "good_linear.py")] + args) == 0
     assert "PASS" in capsys.readouterr().out
     assert fw.main([str(FIX / "bad_global_random.py"), "--static-only"]) == 1
     assert "global-random" in capsys.readouterr().out
-    assert fw.main([str(FIX / "good_linear.py"), "--play", "no_such_module:play"]) == 1
+    assert fw.main([str(FIX / "good_linear.py"), "--play", "no_such_module:play", "--production-sizes", ""]) == 1
     assert "engine unavailable" in capsys.readouterr().out
 
 
@@ -217,6 +222,6 @@ def test_baselines_pass_dynamic_checks(spec):
     K > 1, claims, both roles (static and subprocess checks need a source file: skipped)."""
     opps = fw.default_opponents(include_baselines=False) + [core.StrategySpec("random_opponent", RandomOpponent)]
     rep = fw.check_strategy(spec, play=PLAY, n=16, configs=[fw.default_configs()[2]], opponents=opps,
-                            subprocess_check=False)
+                            subprocess_check=False, production_sizes=())
     for c in ("opponent_value_independence", "validity_ir", "determinism", "speed"):
         assert rep.check(c).passed, rep.format()

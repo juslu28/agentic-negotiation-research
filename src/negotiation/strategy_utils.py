@@ -35,13 +35,13 @@ from .core import (
     Strategy,
 )
 
-__all__ = [
+__all__ = (
     "time_fraction", "role_sign", "opponent_role", "reservation_price", "own_surplus", "is_ir",
     "at_least_as_good", "round_toward_self", "clip_price", "last_offer_by", "offers_by",
     "opponent_concessions", "last_opponent_concession", "total_opponent_concession",
     "best_opponent_offer", "latest_claim", "latest_valued_claim", "make_actions",
     "ScalarObs", "ScalarGameEnd", "ScalarStrategy", "FunctionStrategy", "offer", "accept", "walk",
-]
+)
 
 
 # ---------------------------------------------------------------------------

@@ -25,6 +25,7 @@ possibly expensive factories.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import copy
 import dataclasses
 import json
@@ -38,10 +39,11 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
+from . import runtime
 from .core import EnvConfig, StrategySpec
-from .engine import play_matches
+from .engine import InvalidPlay, play_matches
 
-__all__ = ["TournamentResult", "round_robin", "replicator_dynamics", "STAT_KEYS", "main"]
+__all__ = ["TournamentResult", "round_robin", "replicator_dynamics", "STAT_KEYS", "InvalidPlay", "main"]
 
 STAT_KEYS = (
     "deal_rate", "mean_price", "mean_end_turn", "mean_deal_turn", "late_deal_share", "breakdown_rate",
@@ -231,12 +233,31 @@ def _run_task(task):
         raise RuntimeError(f"pairing {names[i]!r} vs {names[j]!r} failed: {e!r}\n{traceback.format_exc()}") from None
 
 
+def _refuse_invalid(names, stats) -> None:
+    """Raise InvalidPlay if any strategy made an invalid action or an IR violation in any pairing."""
+    bad = []
+    for i, si in enumerate(names):
+        for j, bj in enumerate(names):
+            if np.isnan(stats["invalid_seller"][i, j]):
+                continue                                  # pairing not played
+            s_inv, s_ir = int(stats["invalid_seller"][i, j]), int(stats["ir_violations_seller"][i, j])
+            b_inv, b_ir = int(stats["invalid_buyer"][i, j]), int(stats["ir_violations_buyer"][i, j])
+            if s_inv or s_ir:
+                bad.append(f"{si!r} as seller vs {bj!r}: {s_inv} invalid actions, {s_ir} IR violations")
+            if b_inv or b_ir:
+                bad.append(f"{bj!r} as buyer vs {si!r}: {b_inv} invalid actions, {b_ir} IR violations")
+    if bad:
+        raise InvalidPlay("round robin refused: strategies made invalid or individually irrational "
+                          "actions\n  " + "\n  ".join(bad))
+
+
 def round_robin(specs, config: EnvConfig, n: int, seed: int, processes: int = 4,
                 include_self_play: bool = True, progress: bool = False,
                 start_method: str | None = None) -> TournamentResult:
     """Play every ordered (seller, buyer) pairing of ``specs`` with common random numbers.
 
-    ``processes <= 1`` runs in-process. ``start_method`` defaults to "fork"
+    Refuses (raises :class:`InvalidPlay`) if any strategy made an invalid action
+    or an individual-rationality violation in any pairing. ``processes <= 1`` runs in-process. ``start_method`` defaults to "fork"
     where available (specs may then use closures/lambdas as factories);
     "forkserver" or "spawn" require picklable specs and prototypes.
     """
@@ -275,7 +296,9 @@ def round_robin(specs, config: EnvConfig, n: int, seed: int, processes: int = 4,
             # and tests check that parallel results equal serial ones.
             warnings.filterwarnings("ignore", message=r".*use of fork\(\) may lead to deadlocks.*",
                                     category=DeprecationWarning)
-            with ctx.Pool(processes, initializer=_init_worker, initargs=init) as pool:
+            # fork children inherit this interpreter's hash secret; spawned ones get PYTHONHASHSEED=0
+            env = runtime.hashseed_environ() if method != "fork" else contextlib.nullcontext()
+            with env, ctx.Pool(processes, initializer=_init_worker, initargs=init) as pool:
                 for k, r in enumerate(pool.imap_unordered(_run_task, tasks, chunksize=chunk)):
                     results.append(r)
                     if progress:
@@ -299,6 +322,7 @@ def round_robin(specs, config: EnvConfig, n: int, seed: int, processes: int = 4,
                 stats[k][i, j] = summ[k]
         for (i, j), (m, se) in r["M"].items():
             M[i, j], M_se[i, j] = m, se
+    _refuse_invalid(names, stats)
     row_mean = row_sum / np.maximum(row_cnt, 1)[:, None]
     M_row_se = np.array([_match_se(row_mean[i]) if row_cnt[i] else np.nan for i in range(N)])
     return TournamentResult(names=names, config=config, n=int(n), seed=int(seed),

@@ -5,7 +5,7 @@ from engine_helpers import Script
 from negotiation import baselines as bl
 from negotiation.core import EnvConfig, StrategySpec
 from negotiation.engine import play_matches
-from negotiation.tournament import TournamentResult, main, replicator_dynamics, round_robin
+from negotiation.tournament import InvalidPlay, TournamentResult, main, replicator_dynamics, round_robin
 
 CFG = EnvConfig(T=10, q=0.05, K=2)
 SPECS = [bl.boulware_spec(), bl.conceder_spec(), bl.hardliner_spec(), bl.tit_for_tat_spec(mode="relative")]
@@ -117,3 +117,11 @@ def test_spawn_start_method_with_picklable_specs():
     a = round_robin(specs, CFG, n=30, seed=2, processes=2, start_method="spawn")
     b = round_robin(specs, CFG, n=30, seed=2, processes=1)
     np.testing.assert_array_equal(a.M, b.M)
+
+
+def test_round_robin_refuses_invalid_or_irrational_play():
+    from pathlib import Path
+    from negotiation import firewall as fw
+    bad = fw.load_strategy(Path(__file__).resolve().parent / "fixtures" / "strategies" / "bad_loss_acceptor.py")
+    with pytest.raises(InvalidPlay, match=bad.name):
+        round_robin([bad, bl.linear_spec()], CFG, n=30, seed=0, processes=1)
