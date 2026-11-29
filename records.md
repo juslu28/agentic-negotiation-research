@@ -219,3 +219,26 @@ Results (n = 400, seed 11 unless noted):
   S 7.339 (L 5.526, H 10.964) on seed 51, n = 2000. Weak cells (seed 51):
   WSLS 1.80, PonPoko 2.41, D 2.57, TFT-relative 3.05, aspiration 3.69, PP 3.79,
   bluffer 4.0, CSB 4.09, AGD 4.09, Zeuthen 4.17, GD 4.97.
+- v5 (`strategies/w3a_v5.py`): (a) separate planner weight for exact fits
+  (RMS <= 1 point and >= 3 off-extreme offers: deterministic opponents)
+  so deterministic curve-followers get plan_w ~ 1 while noisy (human) fits keep
+  the ES-tuned plan_w ~ 0.85; (b) idea 4, expected-value acceptors: from GD's
+  code, its first bid ~ r/2 implies it accepts asks >= r - (1-q) * max EV
+  (~ r - 0.95 r^2/400). As seller, ask that at t = 2 when 10 <= b1 <= ~48.
+  Same-seed (51) test: gd_sell +0.031 (GD 4.97 -> 6.64, Zeuthen 4.17 -> 4.57,
+  H -0.08), exact branch +0.022 (linear 5.94 -> 6.23, conceder +0.24), both
+  7.391 vs 7.341. Without the lower bound on b1, gd_sell wrecked `linear`
+  (its first bid floor(r/19) looks like r/2 of a tiny r): 5.94 -> 2.90.
+  The buyer-side analogue (first bid at the GD threshold implied by the
+  opening) gains +2.6 on GD but costs H -0.36 (human-B sellers concede less
+  to a higher first bid): left off.
+- v6 (last-turn acceptance only by the final-offer value): no gain
+  (7.382 vs 7.392); WSLS unchanged at 1.81. Ablations vs WSLS only: removing
+  the threshold/stall acceptance raises it 1.81 -> 2.36; probe off raises the
+  buyer role 1.98 -> 3.14 but lowers the seller role. WSLS still takes most of
+  the surplus (opp_mean 6.5 when I buy): open problem for generation 1.
+- ES on v5 (6 x 14, n = 1000, seed 61): 7.420 -> 7.452. Fresh seed 71,
+  n = 2000: W3G0A-equivalent 7.220, v5 start 7.286, v5top1 7.318, top2 7.318,
+  top3 7.312.
+- Sensitivity configs (v5top1, n = 500, seed 93): E0 7.18, S1 (q = 0) 10.09,
+  S2 (q = 0.10) 5.98, S3 (double scale) 14.92 = 2.08 x E0 (scale-invariant).

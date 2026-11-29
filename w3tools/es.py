@@ -29,6 +29,9 @@ SPACE = {
 def clip(params):
     out = {}
     for k, v in params.items():
+        if k not in SPACE:          # fixed (not searched)
+            out[k] = v
+            continue
         lo, hi, _ = SPACE[k]
         out[k] = float(min(max(v, lo), hi))
     return out
