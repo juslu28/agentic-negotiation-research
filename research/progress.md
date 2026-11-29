@@ -2,7 +2,40 @@
 
 Newest entries first.
 
-## CURRENT STATE (2026-11-29 11:05 UTC): protocol critique round 1 + discovery infrastructure
+## CURRENT STATE (2026-11-29 16:15 UTC): protocol v0.4 done; infrastructure builders finishing
+
+- **Protocol v0.4** (`research/protocol.md`, e2045d8). Critique rounds 1 and 2
+  are done (Appendices D and E). It still needs three hashes in section 13,
+  then gets fixed at a commit:
+  - the sealed full literature library;
+  - the control code and its hyperparameters;
+  - `oracle.py` and `docs/oracle_spec.md`.
+- **Decisions:** D-005 and D-006 record the design changes.
+- **Sealed material** (`.sealed/`, gitignored, plus `/home/user/sealed/human_k`):
+  - held-out author prompts (hash `9edc2509…`, 10 distinct philosophies);
+  - secret seeds (`65eaea7a…`);
+  - human model class K (`0e0ca1fd…`);
+  - the full literature library (hash pending).
+- **Builders running (resumed 16:03 UTC):**
+  - `claude/arena`: pools, arena, control, selection, tuning;
+  - `claude/hardening`: firewall and harness fixes, including the seed-leak
+    fix;
+  - `claude/oracle`: O_dev, O_B, X_200, positive controls;
+  - `claude/litlib`: the dev half of the literature library.
+- **Usage limits:** they hit at about 12:15 UTC (the 11:00 window lasted
+  about 75 minutes with 9 agents). The next wake-up is at 21:02 UTC.
+- **Next steps:**
+  1. Merge the four builders and run the full test suite.
+  2. Rebuild the sanitized base:
+     `python scripts/coordinator/setup_discovery.py base`, then run its tests
+     in a clone.
+  3. Record the three hashes in section 13 and fix the protocol at a commit.
+  4. Run `setup_discovery.py clones w1 w2 w3 w4`, then publish
+     `.published/arena/ai/`.
+  5. Launch the four workers with template T1 (research/discovery_templates.md);
+     generation 0 starts.
+
+## Earlier state (2026-11-29 11:05 UTC): protocol critique round 1 + discovery infrastructure
 
 - **Done and merged** (integration branch at 53b4151; 410 fast tests pass):
   - D-002 (question), D-003 (environment: E0, q = 0.05, K = 1, claims off),
