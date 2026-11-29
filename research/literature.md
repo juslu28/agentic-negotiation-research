@@ -51,3 +51,54 @@ Two design lessons follow. Margins at the top are tiny, so the primary contrast
 needs uncertainty at the opponent level. And plain parameter search is a strong,
 cheap competitor, so the non-AI control must be a serious search at a matched
 budget, not a fixed baseline.
+
+## 2. Bargaining theory: what a robust delegate should look like
+
+**Mover advantage.** With complete information, infinite-horizon alternating
+offers have a unique subgame-perfect equilibrium with immediate agreement, and
+shares depend on patience (Rubinstein 1982). Ståhl's (1972) finite-horizon
+version is solved backwards: with a hard deadline the last proposer takes almost
+everything, and with a breakdown risk q after each rejection the first
+proposer's share oscillates toward Rubinstein's 1/(2 − q). In E0 (20 offers,
+seller first, q = 0.05) the seller's equilibrium share is about one third. The
+protocol alone favours one role, so every delegate must play both.
+
+**Unavoidable inefficiency.** When the buyer's value and the seller's cost are
+private and their ranges overlap, no incentive-compatible, individually rational,
+budget-balanced mechanism is always efficient (Myerson and Satterthwaite 1983).
+By the revelation principle the bound holds for every bargaining protocol played
+in Bayesian equilibrium. With uniform values, the linear equilibrium of
+Chatterjee and Samuelson's (1983) sealed-bid double auction attains this second
+best, but the same game also has far worse equilibria, including no trade at all
+(Leininger, Linhart and Radner 1989). In E0 the second best is 85.2% of the
+first-best surplus. So some failed deals are unavoidable, deal rate alone is a
+misleading metric, and code pairs that beat the bound in self-play are out of
+equilibrium and therefore exploitable. Linking many decisions can relax such
+incentive constraints (Jackson and Sonnenschein 2007), one reason E0 plays one
+game per match (D-003).
+
+**Commitment and obstinacy.** Schelling (1956) recast bargaining as a contest to
+commit: a party that credibly binds itself to a demand forces the other to accept
+it, and delegating to an agent with tied hands is one way to bind. Observable
+delegation contracts can support any Pareto-optimal outcome (Fershtman, Judd and
+Kalai 1991), and incompatible commitments cause disagreement (Crawford 1982).
+Abreu and Gul (2000) add a small chance of obstinate types to alternating offers;
+the unique equilibrium becomes a war of attrition in which rational players
+concede at a rate set by the demands and the priors. A frozen code delegate is
+such a commitment type. Outside options neutralise obstinacy (Compte and Jehiel
+2002), and evolution can favour obstinate demands (Ellingsen 1997). What
+commitment can buy is capped. A seller who can commit and meets buyers with
+private values does best by posting a take-it-or-leave-it price and holding firm
+(Riley and Zeckhauser 1983), so against a best-responding opponent the optimal
+posted price is the ceiling on the gains from toughness. Unverifiable claims,
+by contrast, are cheap talk: every cheap-talk game has an uninformative
+equilibrium, and claims that every type wants believed carry no information
+(Crawford and Sobel 1982). This is why claims are off in E0 (D-003).
+
+**The toughness social dilemma.** Toughness wins each match but destroys surplus
+when both sides are tough. In E0, Boulware takes about 90% of the realised gains
+against a Conceder and is the unique evolutionarily stable strategy of a
+three-strategy meta-game. Yet with q = 0.05, an all-Boulware population earns
+3.46 points per game against 7.11 for all-Conceder. A robust delegate must trade
+the gains from toughness against breakdowns, and the right balance depends on the
+opponents, which is what the project measures.
