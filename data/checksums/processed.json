@@ -1,0 +1,7 @@
+{
+  "craigslist_dev.jsonl": {
+    "dialogues": 3389,
+    "schema": "negotiation.data.craigslist.Dialogue",
+    "sha256": "a6908a084f07149c6d8f7b1120eb36d755b1f985294bfc6beb1bdb122e9bf758"
+  }
+}
