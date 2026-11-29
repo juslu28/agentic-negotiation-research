@@ -563,6 +563,70 @@ def moves_stats(move_lists) -> dict:
 
 
 # ---------------------------------------------------------------------------
+# Claim-use calibration (task: upper-bound keyword rates, DEV only)
+# ---------------------------------------------------------------------------
+def claim_rates(dialogues) -> dict:
+    """Per-role keyword rates in DEV: per dialogue, per message, per price
+    proposal (first vs later), timing within the dialogue, and the E0 claim
+    probabilities the human model uses. Keyword matches over-count real claims
+    (spot checks in the scoping report: about 50-70% precise), so every rate
+    here is an UPPER BOUND on the rate of genuine claims."""
+    tags = cl.CLAIM_TAGS
+    out = {"note": "upper-bound keyword rates; DEV posts only; regexes in "
+                   "negotiation.data.craigslist.CLAIM_PATTERNS",
+           "n_dialogues": len(dialogues), "by_role": {}}
+    for role in ("buyer", "seller"):
+        msgs = dial_hits = 0
+        hit_msgs, hit_dial = Counter(), Counter()
+        prop = {"first": Counter(), "later": Counter()}
+        nprop = Counter()
+        quart = {t: Counter() for t in tags}
+        for d in dialogues:
+            mm = [e for e in d.events if e.action == "message"]
+            seen = set()
+            k = 0
+            for i, e in enumerate(mm):
+                if e.role != role:
+                    continue
+                msgs += 1
+                for t in e.claims:
+                    hit_msgs[t] += 1
+                    seen.add(t)
+                    quart[t][min(int(4 * i / len(mm)), 3)] += 1
+                if e.is_price_proposal:
+                    pos = "first" if k == 0 else "later"
+                    nprop[pos] += 1
+                    for t in e.claims:
+                        prop[pos][t] += 1
+                    k += 1
+            for t in seen:
+                hit_dial[t] += 1
+            dial_hits += 1
+        out["by_role"][role] = {
+            "messages": msgs,
+            "price_proposals": dict(nprop),
+            "tags": {t: {
+                "per_dialogue": hit_dial[t] / max(dial_hits, 1),
+                "per_message": hit_msgs[t] / max(msgs, 1),
+                "per_first_proposal": prop["first"][t] / max(nprop["first"], 1),
+                "per_later_proposal": prop["later"][t] / max(nprop["later"], 1),
+                "position_quartile_shares": [quart[t][q] / max(sum(quart[t].values()), 1)
+                                             for q in range(4)],
+            } for t in tags}}
+    hd = haggling_dialogues(dialogues)
+    rec = records([e0_moves(d) for d in hd])
+    out["e0_claim_probabilities"] = {
+        role: {pos: {c: rec[role][f"claims_{pos}"][c] / max(rec[role][f"n_{pos}"], 1)
+                     for c in CLAIM_MAP} | {"n_offers": rec[role][f"n_{pos}"]}
+               for pos in ("first", "later")} for role in ("buyer", "seller")}
+    out["e0_claim_map"] = {k: list(v) for k, v in CLAIM_MAP.items()}
+    out["e0_attachment_rule"] = ("a message's claim attaches to the speaker's offer in the same "
+                                 "message, else to its standing offer if unanswered, else to its "
+                                 "next offer; priority outside > final > limit")
+    return out
+
+
+# ---------------------------------------------------------------------------
 # Grouped K-fold cross-validation by post within DEV
 # ---------------------------------------------------------------------------
 CV_SALT = "anr-cv-fold-v1"
@@ -677,12 +741,17 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Fit human-calibrated profiles (DEV).")
     ap.add_argument("--cv", action="store_true", help="also run grouped K-fold CV")
     ap.add_argument("--folds", type=int, default=5)
+    ap.add_argument("--claims", action="store_true", help="also write the claim calibration")
     args = ap.parse_args(argv)
     rec = fit_dev_profiles()
     print(f"wrote {DEV_PROFILES.relative_to(ROOT)}: {len(rec['profiles'])} profiles, "
           f"{rec['meta']['n_haggling_dialogues']} haggling dialogues")
     for name, p in rec["profiles"].items():
         print(f"  {name:16s} n={p['n_dialogues']:4d}  {p['description']}")
+    if args.claims:
+        cr = claim_rates(cl.load_dialogues("dev"))
+        _write(cr, AGG_DIR / "claim_rates_dev.json")
+        print(json.dumps(cr["e0_claim_probabilities"], indent=1))
     if args.cv:
         cv = cross_validate(args.folds)
         _write({"k": cv["k"], "n_sim": cv["n_sim"], "summary": cv["summary"],
