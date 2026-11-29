@@ -10,3 +10,142 @@
 - No paid APIs, and no LLM calls inside simulations.
 
 **Reason.** The owner chose the hybrid approach and set the budget to $0.
+
+## D-002 — The single research question (2026-11-29)
+
+**Question.** *When AI research agents co-evolve haggling delegates in a
+tournament, does the delegate they select earn its user more surplus against
+opponents that no designer has seen than the best delegate available without
+AI designers at the same evaluation budget, and how much of that surplus
+survives when challengers are built to exploit it?*
+
+Plain version for the owner: *can AI-invented haggling bots beat what automated
+search and textbook theory already give us, against opponents they have never
+met, and can they be exploited?*
+
+**Primary metric.** The delegate's mean surplus for its user per game, in price
+points (no deal = 0), averaged over the two roles, against a held-out opponent
+pool. Strata get equal weight, and opponents get equal weight within a
+stratum. The strata are human-calibrated profiles, unseen AI-written
+strategies from several isolated authors, and held-out literature agents.
+Uncertainty is reported at the opponent level (hierarchical bootstrap).
+
+**Primary contrast.** The paired difference, per held-out opponent, between
+the AI winner and the strongest non-AI comparator. Both are chosen by the same
+pre-specified rule on development data that excludes self-play and same-author
+cells. The non-AI comparators are:
+- a matched-budget automated co-evolution (search over a pre-specified
+  parameter family);
+- tuned static and tuned adaptive baselines;
+- delegates derived from bargaining theory, written before discovery.
+
+A pre-specified equivalence margin makes "no better than search" a reportable
+result. The automated control is repeated over several seeds. The AI process
+is one run, so it is reported as a case study of one discovery process.
+
+**Key secondary: exploitability, consumer-centric.** A fixed-budget oracle
+builds challengers that maximize their own surplus against the frozen delegate
+d. The adapted surplus S_adv(d) is d's surplus against the best challenger.
+Exploitability is X(d) = U(d; held-out) - S_adv(d). It is always reported
+with the level metrics, because a never-trade delegate has X = 0. There is
+also a repeated-encounter variant: a learning challenger meets d for 20 games.
+
+**Explanatory analyses.** "Why the winner wins" is limited to at most three
+pre-specified ablation hypotheses, Holm-corrected. The toughness-and-welfare
+mechanism (C2/C3: self-play efficiency against the 85.2% second-best bound)
+is reported as explanation, not as a separate question. Everything else is
+labeled exploratory.
+
+**How the question was chosen.** Three independent agents critiqued the
+coordinator's recommendation (brief section 2):
+- **Scorer.** The recommendation ranked first under every weighting tried
+  (4.15 on a 5-point scale). The toughness arms race came second (3.85) and
+  is nested inside it as the explanation. Bluffing (C1) came fourth (3.50).
+  It was not a coin-flip.
+- **Design refuter.** Verdict: adopt with changes. The question as worded
+  was ill-posed ("stays on top", "beaten" and "robust" were undefined, and
+  plausible definitions crown different strategies) and lacked a primary
+  contrast. Both are fixed above.
+- **Novelty refuter.** Verdict: partially answered (next paragraph).
+
+**Novelty, corrected.** The brief's claim that the method has no precedent is
+refuted:
+- Code-Space Response Oracles (Hennes et al. 2026) has an LLM write best
+  responses as code inside PSRO, tested against held-out bots.
+- Digital Red Queen (Kumar et al. 2026) co-evolves LLM-written programs and
+  tests their generality against held-out human-written programs.
+- CodeClash (2025) has coding agents revise code across tournament rounds.
+
+All three are zero-sum. The defensible claim is narrower, and it must be
+re-checked in the literature review: to our knowledge, this is the first study
+to co-evolve AI-written code delegates for general-sum, private-value price
+bargaining, with the frozen winner tested under a pre-specified protocol
+against held-out pools and post-freeze best-response challengers, alongside a
+matched-budget non-AI search control. The open scientific question is whether
+the zero-sum finding (LLM code search converges toward general,
+hard-to-exploit strategies) carries over to bargaining. In bargaining,
+exploitability has no natural zero, and toughness trades off against
+breakdowns.
+
+**Alternatives rejected.**
+- **C1 (bluffing) as the single question.** Its answer is largely fixed by
+  design: cheap, unverifiable claims are babble in theory, and binding claims
+  are obstinacy, whose cost is set by the revocation cost. It needs an
+  outside-option variable that E0 lacks, has no human grounding, and repeats
+  the owner's previous cheap-talk project.
+- **C2/C3 and Gap 3 as separate questions.** They are nested as explanations
+  (the welfare cost of robustness; the worst-case versus average-case
+  frontier).
+
+## D-003 — Primary environment (2026-11-29)
+
+**Decision.** The primary environment is E0 with:
+- one game per match (K = 1);
+- breakdown probability q = 0.05 after each rejection;
+- T = 20 alternating offers, with the seller opening;
+- every delegate playing both roles;
+- **cheap-talk claims disabled.**
+
+Natural language in the demo is rendered from behavior: openings, counters,
+repeated prices ("insist"), concessions, acceptances, walk-aways and
+breakdowns. q = 0 serves as the theory-validation environment and as a
+sensitivity analysis.
+
+**Reasons.**
+- **q = 0** makes strategies collapse to end-game take-it-or-leave-it
+  thresholds. A last-offer take-it-or-leave-it delegate is a symmetric
+  Bayes-Nash equilibrium there.
+- **K = 1** is the everyday one-shot haggle. It keeps the human calibration
+  and the per-game theory instruments valid; linking games can beat the
+  Myerson–Satterthwaite bound (Jackson & Sonnenschein 2007). Repeated
+  encounters enter through the exploitability measurement instead.
+- **Claims off.** In one-shot E0, claims have no consequence and can never be
+  verified, so theory predicts babbling and any claim-responsive delegate is
+  exploitable. Claims would add design freedom, an uncalibrated human
+  response, and a kin-recognition channel (exact claim values as handshakes),
+  without a real mechanism.
+
+**Owner flag.** This departs from the coordinator's recommendation to include
+claims in the move space, which was made to enrich the demo. The owner may
+reverse it, but only before discovery starts. Illustrative in-session
+transcripts with claims remain possible as labeled demo material (D-001).
+
+## D-004 — Engineering choices from the stage-3 builders (2026-11-29)
+
+- **Common random numbers.** Values, costs and breakdown draws depend only on
+  the seed, so every pairing faces identical draws. Strategy random streams
+  come from `SeedSequence([seed, 1])` (seller) and `[seed, 2]` (buyer).
+- **Claim values.** An OUTSIDE or LIMIT claim value must be a valid integer
+  price, or the action is invalid. FINAL and NONE values are stored as 0,
+  which closes a covert channel.
+- **Relative tit-for-tat.** Faratin's price-ratio formula is undefined at
+  price 0, so the baseline implements gap-fraction reciprocity instead.
+- **Default baseline set:** 13 strategies (`baseline_specs()`).
+- **Human-calibrated opponents.** There are 12 DEV profiles (item category x
+  buyer-target band). They are fitted on DEV posts only and validated with
+  grouped cross-validation by post. The HELDOUT data and profiles are locked
+  until `freeze/manifest.json` exists. The mapping assumptions A1–A10 are in
+  `research/data_audit.md`.
+- **eBay Best Offer check: not possible.** NBER's server now refuses automated
+  downloads (403, "disallowed bots"). It was not circumvented, and it is
+  reported as a limitation. The owner could download the data by hand.
