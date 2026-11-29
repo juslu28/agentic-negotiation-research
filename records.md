@@ -222,3 +222,15 @@ path to a library of concession shapes; classify "fast" (relative concession
 count, "split" (exact midpoints), else schedule; accept iff the standing
 offer beats the forecast continuation value; deadline: fitted TIOLI (buyer),
 ask the predicted last bid at T-2 (seller), accept any IR offer at T.
+
+### 21:20 UTC: v1 `strategies/w2_adaptive.py::W2Adaptive` (defaults)
+
+S = **7.158** (L_F 5.244, H_F 10.986), n = 2000, seed 2026, all of F.
+Strong: split 12.6, Nash 8.5, conceder 8.1, humans 8.8-13.1 (seller side
+~10-12, buyer vs human-B ~13-14, buyer vs human-A ~8), schedule agents
+6.3-6.7 (boulware, linear, aspiration, Gahboninho, optimal stopping, naive).
+Weak: TFT abs/rel 1.5/1.3 (my holding freezes them: TFT buyers bid 5 or 10
+to the end), WSLS 1.8, D 1.8 (as seller 0.06: my T-2 ask collapses to my
+reservation when the opponent's path is flat at its extreme), PonPoko 2.4,
+PP 3.8, Zeuthen 4.1, bluffer/CSB 4.2, AGD 4.3, GD 4.6 (AGD, GD, Zeuthen earn
+7.5-8.8 against me: I accept their early offers too readily).
