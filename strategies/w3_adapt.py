@@ -45,6 +45,11 @@ DEFAULTS = (
     ("commit", 0.0),        # seller's final response: accept iff surplus >= commit * room
     ("open_acc", 0.35),     # buyer at t = 1: accept a non-extreme opening if surplus >= open_acc * room
     ("thr_trust", 0.0),     # 1: the threshold rule also applies when the curve fit is trusted
+    ("rp_turn", 6.0),       # reciprocity probe: earliest turn, if the opponent sat at its extreme
+    ("rp_frac", 0.4),       # probe concession as a fraction of the gap
+    ("rp_mirror", 0.5),     # mirror detected if the opponent answers with >= this share of my concession
+    ("w_fit", 0.7),         # buyer's final bid: weight of the curve-fit belief vs the truncated prior
+    ("s_first", 0.9),       # seller at t = 2: accept the first bid if surplus >= s_first * room
 )
 
 
@@ -94,6 +99,11 @@ class W3Adapt(Strategy):
         self.hopeless = (self.r > self.pmax) if self.seller else (self.r < self.pmin)
         self.room = np.maximum(self.s * (self.e - v), 1e-9)
         self.last_my = np.full(self.n, self.e, np.int64)
+        self.rp = np.zeros(self.n, np.int64)          # 0 none, 1 probing, 2 mirror, 3 no mirror
+        self.probed = np.zeros(self.n, bool)
+        self.rp_conc = np.zeros(self.n)
+        self.rp_opp = np.zeros(self.n)
+        self.rp_hold = np.full(self.n, self.e, np.int64)
 
     # -- helpers -----------------------------------------------------------------
     def u(self, price):
@@ -134,6 +144,18 @@ class W3Adapt(Strategy):
         obj = np.where((gain >= 0) & feas, gain * cdf / norm, -1.0)
         idx = obj.argmax(axis=1)
         return self.prices[idx], obj.max(axis=1)
+
+    def final_bid(self, bound, fit_thr, wf):
+        """Buyer's last bid: argmax_p (v - p) * [wf * 1(p >= fit_thr) + (1 - wf) * P(r_s <= p | r_s <= bound)]."""
+        P = self.prices.astype(np.float64)[None, :]
+        bi = np.clip(np.asarray(bound, dtype=np.int64) - self.pmin, 0, self.prices.size - 1)
+        norm = np.maximum(self.cdf[bi], 1e-12)[:, None]
+        pri = np.minimum(self.cdf[None, :] / norm, 1.0)
+        acc = wf[:, None] * (P >= fit_thr[:, None]) + (1.0 - wf[:, None]) * pri
+        gain = self.v[:, None] - P
+        obj = np.where((gain >= 0) & (P <= np.asarray(bound)[:, None]), gain * acc, -1.0)
+        idx = obj.argmax(axis=1)
+        return self.prices[idx], np.maximum(obj.max(axis=1), 0.0)
 
     # -- policy ------------------------------------------------------------------
     def act(self, obs):
@@ -204,11 +226,11 @@ class W3Adapt(Strategy):
 
         # buyer's final take-it-or-leave-it
         if not self.seller:
-            bid_fit = self.ir_clip(self.opp_round(R_hat + p["tioli_margin"] * self.sc))
             bound = np.clip(O.min(axis=1).astype(np.int64), self.pmin, self.pmax)
-            bid_pri, val_pri = self.prior_tioli(bound)
-            bid_fin = np.where(trust, bid_fit, bid_pri)
-            V_fin = np.where(trust, self.u(bid_fin), val_pri) * self.surv ** (T - t)
+            fit_thr = self.opp_round(R_hat + p["tioli_margin"] * self.sc)
+            wf = np.where(trust, p["w_fit"], 0.0)
+            bid_fin, val_fin = self.final_bid(bound, fit_thr, wf)
+            V_fin = val_fin * self.surv ** (T - t)
             V_fut = np.maximum(V_fut, V_fin)
         else:
             bid_fin = None
@@ -236,9 +258,35 @@ class W3Adapt(Strategy):
                 use_match = np.zeros(n, bool)
             if p["probe"] > 0:      # an offer at the inferred reservation (acceptors take it)
                 pr = self.opp_round(R_hat - s * p["probe_margin"] * self.sc)
-                offer = np.where(trust & ~use_match, pr, offer)
+                do_pr = trust & ~use_match
+                if p["probe"] >= 2:     # once per game (repeated concessions reset aspiration-type opponents)
+                    do_pr &= ~self.probed
+                self.probed |= do_pr
+                offer = np.where(do_pr, pr, offer)
             meet = self.own_round(self.last_my + p["stall_step"] * (stand - self.last_my))
             offer = np.where(stall2 & ~trust & has, meet, offer)
+        # ---- reciprocity probe (opponent sat at its extreme) -----------------------
+        if t < T - 2:
+            toward = s * (O[:, -1] - self.rp_opp)                # opponent's move toward me since the probe
+            judged = self.rp == 1
+            mirror = judged & (toward >= p["rp_mirror"] * self.rp_conc)
+            self.rp = np.where(judged, np.where(mirror, 2, 3), self.rp)
+            back = judged & ~mirror
+            offer = np.where(back, self.rp_hold, offer)          # no mirror: retract (free vs non-reactive types)
+            stuck = (n_inf == 0) & (m >= 2)
+            do = (self.rp == 0) & stuck & (t >= p["rp_turn"]) & has
+            pr_off = self.own_round(self.last_my + p["rp_frac"] * (stand - self.last_my))
+            self.rp_hold = np.where(do, self.last_my, self.rp_hold)
+            self.rp_conc = np.where(do, np.abs(pr_off - self.last_my), self.rp_conc)
+            self.rp_opp = np.where(do, O[:, -1], self.rp_opp)
+            self.rp = np.where(do, 1, self.rp)
+            offer = np.where(do, pr_off, offer)
+            mm = self.rp == 2                                    # mirror mode: meet halfway, close small gaps
+            meet2 = self.own_round(self.last_my + 0.5 * (stand - self.last_my))
+            offer = np.where(mm & has, meet2, offer)
+            acc |= mm & (np.abs(stand - self.last_my) <= 2.0 * self.sc) & (u_st >= 0)
+        if self.seller and t == 2:
+            acc |= u_st >= p["s_first"] * self.room
         # never offer something worse for me than the standing offer I could accept
         acc |= has & (s * (stand - offer) >= 0)
         acc &= ir_st
