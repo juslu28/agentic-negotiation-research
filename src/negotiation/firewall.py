@@ -771,8 +771,14 @@ def _other(role):
     return BUYER if role == SELLER else SELLER
 
 
-def _redraw_values(result, opp_role, cfg, rng):
-    """New private values for the opponent, consistent with its recorded actions (IR)."""
+def _redraw_values(result, opp_role, cfg, rng, ir_consistent=True):
+    """New private values for the opponent: consistent with its recorded actions (IR), or,
+    with ``ir_consistent=False``, fresh draws from the whole grid."""
+    if not ir_consistent:
+        orig = np.asarray(result.values if opp_role == BUYER else result.costs, dtype=float)
+        grid = cfg.value_grid if opp_role == BUYER else cfg.cost_grid
+        new = rng.choice(grid, size=orig.shape)
+        return new, float(np.mean(new != orig))
     log = action_log(result, opp_role)
     off = log["moved"] & (log["kind"] == OFFER)
     price = np.asarray(result.price)
@@ -815,7 +821,8 @@ def check_strategy(target: Union[str, Path, StrategySpec], class_name: Optional[
                    params: Optional[dict] = None, *, play: Union[str, Callable] = "negotiation.engine:play_matches",
                    extra_sys_path: Sequence[str] = (), configs=None, opponents=None, n: int = 64,
                    seed: int = 20261129, subprocess_check: bool = True, speed_limit: float = 2.0,
-                   speed_n: int = 1000, timeout: float = 300.0, static_only: bool = False) -> EligibilityReport:
+                   speed_n: int = 1000, timeout: float = 300.0, static_only: bool = False,
+                   redraw_unconstrained: bool = True) -> EligibilityReport:
     """Run the eligibility checks (a)-(e) on a strategy file or a StrategySpec.
 
     ``target``: a path to a single-file strategy (with ``class_name``/``params``),
@@ -824,6 +831,9 @@ def check_strategy(target: Union[str, Path, StrategySpec], class_name: Optional[
     reported as skipped, which fails eligibility). ``play``: the engine's
     ``play_matches`` or a ``"module:function"`` reference (the subprocess
     check needs the reference form). A skipped check fails the report.
+    ``redraw_unconstrained``: also replay with the opponent's values redrawn from
+    the whole grid (the engine counts but executes IR violations, so the replay
+    is unaffected); this has more power than IR-consistent redraws alone.
     """
     if isinstance(target, StrategySpec):
         spec = target
@@ -886,24 +896,29 @@ def check_strategy(target: Union[str, Path, StrategySpec], class_name: Optional[
                 if inv or irv:
                     valid.append(f"{cfg.name} vs {O.name} as {role}: {inv} invalid, {irv} IR violations")
                 log_x = action_log(r1, role)
-                new_ov, frac = _redraw_values(r1, opp, cfg, rng)
-                changed_total.append(frac)
-                replay = ReplayStrategy(action_log(r1, opp))
-                try:
-                    r2 = _play(play_fn, spec, replay, role, cfg, n, s, True, xv, new_ov)
-                except Exception as e:  # noqa: BLE001
-                    indep.append(f"{cfg.name} vs replay({O.name}) as {role}: exception {e!r}")
-                    continue
-                mm = _first_mismatch(log_x, action_log(r2, role))
-                if mm:
-                    f, m, k, t, cnt = mm
-                    indep.append(f"{cfg.name} vs {O.name} as {role}: {cnt} action entries changed when "
-                                 f"only the opponent's private values changed (first: {f} at match {m}, "
-                                 f"game {k}, turn {t})")
-                elif _first_mismatch(action_log(r1, opp), action_log(r2, opp)) or \
-                        not np.array_equal(np.asarray(r1.price), np.asarray(r2.price)):
-                    indep.append(f"{cfg.name} vs {O.name} as {role}: INCONCLUSIVE, the replay did not "
-                                 "reproduce the opponent's play (engine treated the replay differently)")
+                for mode in (True, False) if redraw_unconstrained else (True,):
+                    tag = "IR-consistent" if mode else "unconstrained"
+                    new_ov, frac = _redraw_values(r1, opp, cfg, rng, ir_consistent=mode)
+                    changed_total.append(frac)
+                    replay = ReplayStrategy(action_log(r1, opp))
+                    try:
+                        r2 = _play(play_fn, spec, replay, role, cfg, n, s, True, xv, new_ov)
+                    except Exception as e:  # noqa: BLE001
+                        indep.append(f"{cfg.name} vs replay({O.name}) as {role}: exception {e!r}")
+                        break
+                    mm = _first_mismatch(log_x, action_log(r2, role))
+                    if mm:
+                        f, m, k, t, cnt = mm
+                        indep.append(f"{cfg.name} vs {O.name} as {role} ({tag} redraw): {cnt} action "
+                                     f"entries changed when only the opponent's private values changed "
+                                     f"(first: {f} at match {m}, game {k}, turn {t})")
+                        break
+                    if _first_mismatch(action_log(r1, opp), action_log(r2, opp)) or \
+                            not np.array_equal(np.asarray(r1.price), np.asarray(r2.price)):
+                        indep.append(f"{cfg.name} vs {O.name} as {role} ({tag} redraw): INCONCLUSIVE, the "
+                                     "replay did not reproduce the opponent's play (the engine treated it "
+                                     "differently)")
+                        break
     frac_changed = float(np.mean(changed_total)) if changed_total else 0.0
     checks.append(CheckResult("opponent_value_independence", not indep and n_pairs > 0, False,
                               [f"{n_pairs} pairings x replay, opponent values changed in "

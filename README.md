@@ -23,7 +23,12 @@ python -m pytest -q                      # all tests, incl. the N=20,000 regress
 python -m pytest -q -m "not slow"        # skip the long Monte Carlo regression tests
 python -m negotiation.tournament --demo  # baseline meta-game on E0 (q=0.05); --help for options
 python scripts/bench_engine.py           # engine speed (seconds per pairing)
+python -m negotiation.firewall my_strategy.py [--class Name]   # eligibility checks (firewall)
+python -m negotiation.harness status ledger.jsonl              # dev-evaluation budget and ledger health
 ```
+
+Discovery workers: see `docs/infrastructure.md` (firewall rules, dev harness,
+meta-game tools).
 
 ## Package (`src/negotiation/`)
 
@@ -34,3 +39,6 @@ python scripts/bench_engine.py           # engine speed (seconds per pairing)
 - `parametric.py`: `ParametricDelegate`, a 16-parameter BOA-style family with a unit-cube `decode` for automated search.
 - `theory.py`: first-best, Myerson–Satterthwaite second-best (exact LP), Chatterjee–Samuelson, Ståhl shares.
 - `tournament.py`: `round_robin` (CRN, match-level standard errors, JSON) and replicator dynamics.
+- `metagame.py`: meta-game analysis: exploitability, replicator dynamics and basins, alpha-Rank, Nash averaging (max-entropy Nash, rating bounds), symmetric Nash equilibria, ESS and invasion barriers, bootstrap.
+- `firewall.py`: eligibility checks for strategy files: AST source scan, opponent-value replay test, determinism, clean-subprocess check, validity/IR, speed.
+- `harness.py`: `DevHarness`, budgeted development evaluations with a per-worker JSONL ledger, cached exact repeats, crash safety, and an engine fingerprint.
