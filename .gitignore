@@ -21,3 +21,4 @@ data/processed/
 .claude/workers/
 .coordinator/
 .published/
+arena/**/traces.json
