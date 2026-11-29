@@ -26,6 +26,8 @@ _DIR = Path(__file__).resolve().parent
 DEV_FAMILIES = {
     "Win-stay lose-shift": ("win_stay_lose_shift", "WinStayLoseShift",
                             {"delta": 0.1, "eps": 0.01}, {"delta": 0.2, "eps": 0.01}),
+    "Gjerstad-Dickhaut belief trader": ("gjerstad_dickhaut", "GjerstadDickhautTrader",
+                                        {"kappa": 2.0}, {"kappa": 0.5}),
 }
 
 
