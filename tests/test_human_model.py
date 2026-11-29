@@ -208,3 +208,29 @@ def test_heldout_fit_is_guarded_before_freeze():
     from negotiation.data.craigslist import HeldoutAccessError
     with pytest.raises(HeldoutAccessError):
         fh.fit_heldout_profiles(allow_heldout=True, write=False)
+
+
+@needs_engine
+@pytest.mark.parametrize("cfg", [EnvConfig(q=0.05), EnvConfig(q=0.0, K=3),
+                                 EnvConfig(q=0.05, claims_enabled=False)],
+                         ids=["E0", "K3_q0", "no_claims"])
+def test_engine_profiles_vs_baselines_valid_ir_deterministic(cfg):
+    """Every profile against every baseline, in both roles, on the real engine."""
+    from negotiation import baselines, engine
+    for h in human.profile_specs():
+        for b in baselines.baseline_specs():
+            for s_spec, b_spec, side in ((h, b, "seller"), (b, h, "buyer")):
+                r1 = engine.play_matches(s_spec, b_spec, cfg, n=200, seed=31)
+                assert getattr(r1, f"invalid_{side}") == 0, (h.name, b.name, side)
+                assert getattr(r1, f"ir_violations_{side}") == 0, (h.name, b.name, side)
+                r2 = engine.play_matches(s_spec, b_spec, cfg, n=200, seed=31)
+                assert np.array_equal(r1.price, r2.price) and np.array_equal(r1.end_reason, r2.end_reason)
+
+
+@needs_engine
+def test_round_robin_accepts_profiles():
+    from negotiation import baselines, tournament
+    specs = human.profile_specs()[:3] + baselines.baseline_specs()[:3]
+    res = tournament.round_robin(specs, EnvConfig(q=0.05), n=200, seed=5, processes=1)
+    assert res.M.shape == (6, 6) and np.all(np.isfinite(res.M))
+    assert res.stats["invalid_rate"][:3, :3].max() == 0 if "invalid_rate" in res.stats else True

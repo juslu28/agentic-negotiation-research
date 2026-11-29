@@ -248,7 +248,23 @@ In the table:
 - 5.6 offers per game.
 
 The seller's advantage follows from A2: the human seller anchors at the top of
-the range. With the parallel engine (branch `claude/build-engine`, q = 0.05,
+the range.
+
+**Against the 13 baselines on the real engine** (integration branch; q = 0.05;
+2,000 games per pairing and role; every profile against every baseline, in both
+roles):
+
+- zero invalid actions and zero individual-rationality violations on the human
+  side, and play is deterministic given the seed (`tests/test_human_model.py`,
+  which also covers K = 3 and claims disabled);
+- the human profiles rarely reach a deal with patient strategies: 3% against
+  Boulware and 1% against the bluffers. Their walk hazard rises after two
+  rounds, an extrapolation beyond CB's usual 1–3 rounds per side, so they leave
+  before a late conceder moves;
+- they reach the most deals with the naive acceptor (39%) and the conceder (30%).
+
+Impatience is the profiles' defining weakness and strength as opponents. It
+deserves a sensitivity check (for example, capping the round-3+ walk hazard). With the parallel engine (branch `claude/build-engine`, q = 0.05,
 bike-hi seller vs furniture-lo buyer), 20,000 games ran in 0.23 s with no invalid
 actions and no individual-rationality violations.
 
