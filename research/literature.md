@@ -187,3 +187,42 @@ Comparisons between evolutionary searches are fragile: method rankings change
 with how a fixed budget is split between seeds and iterations (Oved et al. 2026,
 preprint†). This supports a matched-budget, multi-seed non-AI control and
 treating the single AI run as a case study (D-002).
+
+## 5. LLM negotiators and AI delegates
+
+Most of this literature is in 2025–2026 preprints. In a competition of more than
+180,000 negotiations between prompt-designed LLM agents, warmth was consistently
+linked to better outcomes, dominance helped claim value, and AI-specific tactics
+such as prompt injection appeared (Vaccaro et al. 2025, preprint†). Warmth
+winning reverses the ANAC lesson that toughness pays, which again points to
+dependence on the opponent population. Separating strategy from language helps.
+LLM buyers did poorly on real product prices, and a deterministic offer generator
+paired with an LLM that only wrote the messages raised the buyer's deal rate from
+26.7% to 88.9% (Xia et al. 2024). Bergemann et al. (2026, preprint†) also
+separate binding offers from free text, in bilateral trade with private
+information: strong LLM strategies price-discriminated through sequential offers,
+and fine-tuning roughly doubled surplus share but lowered deal rates.
+
+For delegation, agent-to-agent deal-making is "inherently imbalanced": agents
+achieve very different deals for their users and sometimes overspend or accept
+unreasonable deals (Zhu et al. 2025, preprint†). In a simulated marketplace
+every model showed a strong first-proposal bias (Bansal et al. 2025, preprint),
+and LLMs made cautious offers while Bayesian agents extracted more surplus but
+were rejected more often (Qian et al. 2025, preprint). A tournament of rule-based,
+search, optimisation, imitation-learning, reinforcement-learning and LLM
+negotiators in a freight market found no architecture leading in every condition
+and role. One learned agent's match rate fell from 62% to 16% when the scarce
+side flipped, and nine LLMs lost to the two strongest engines in 32 of 36
+comparisons (de Avila-Armenta et al. 2026, preprint†). This is the closest prior
+work in evaluation style, but none of its agents is AI-designed and no
+challenger is built against them.
+
+LLM negotiators are also exploitable. In an empirical meta-game of LLM
+bargaining, a rigid "Tough" heuristic exposed weaknesses in some models
+(Smithline et al. 2025, workshop†). LLM negotiators over-concede and follow
+anchors under strategic pressure (Dakhmouche 2026, workshop†). An opponent
+trained only to maximise its own profit consistently exploited agents that
+looked strong against static baselines, and discovered anchoring and deceptive
+commitments unprompted (Wang et al. 2026, preprint†). That profit-driven
+challenger is the consumer-centric exploitability test of D-002, applied there to
+LLM agents rather than frozen code.
