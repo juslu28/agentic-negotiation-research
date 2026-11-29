@@ -138,8 +138,8 @@ last own offer turn: T − 2 as seller, T − 1 as buyer.
   - for the composites: d's acceptance threshold at T on pi's path (buyer), or d's
     response at T − 1 to the ask H (seller).
 
-  The threshold comes from a snapshot of d taken before its decision turn, then 8
-  bisection probes over [price_min, price_max]. These probes assume that d's
+  The threshold comes from a replay of d on the recorded path up to its decision turn,
+  then 8 bisection probes over [price_min, price_max]. These probes assume that d's
   acceptance is monotone in the price. This assumption is checked on F in the tests.
 - **Composite take-it-or-leave-it price.**
   - Deterministic d: the price p maximizing sum_{e in C} prior_e × 1[theta_e ≤ p] ×
@@ -222,8 +222,9 @@ from turn t.
 - **Seller's final response:** accept iff profitable.
 
 **Choice rule.** Take the highest value. Ties (within 1e-9) go, in order, to accept, the
-current plan's offer (H, x or pi's action), the other offers by increasing distance from
-the plan's price, and walk. Hopeless types (no IR price) walk. Every action is valid and
+current plan's offer (H, x or pi's action), a root policy (first own turn, in menu order:
+plain policies before composites), the other offers by increasing distance from the plan's
+price, and walk. Hopeless types (no IR price) walk. Every action is valid and
 IR by construction. A root policy's action is sanitized: non-IR or invalid becomes H, or
 walk at the final response.
 
