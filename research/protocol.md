@@ -1,6 +1,6 @@
 # Protocol (pre-specified)
 
-**Status: DRAFT v0.3 (2026-11-29 12:30 UTC), after critique round 1.** It is
+**Status: DRAFT v0.3 (2026-11-29 11:15 UTC), after critique round 1.** It is
 not fixed yet. Four independent reviewers (methods, game theory, statistics,
 code audit) all returned "fix before discovery". Their findings and how each
 was handled are in Appendix D. A second round of critique follows. The
@@ -254,7 +254,7 @@ published ANAC agents from training.
 
 **Workers.** Four AI research workers, w1–w4, run as background agents. Each
 works in its own single-branch clone outside the repository
-(`/home/user/workers/wN`, branch `claude/discovery-wN`), created with
+(`/home/user/agentic-negotiation-research/.claude/workers/wN`, gitignored; branch `claude/discovery-wN`), created with
 `git clone --no-local --single-branch` from the integration branch at launch.
 Each starts with a pre-assigned philosophy (Appendix A.1):
 - w1: game-theoretic and commitment;
@@ -375,8 +375,10 @@ challengers. A(d) is descriptive and never used for selection.
 
 **Forbidden:**
 - other workers' or challengers' source code;
-- the repository's main checkout;
-- `/home/user/sealed`;
+- the repository's main checkout, except the published results mirror
+  `.published/` and the worker's own harness config in `.coordinator/`
+  (both read-only for workers);
+- `.sealed/` and `/home/user/sealed`;
 - `data/raw`;
 - `freeze/`;
 - `allow_heldout`;
@@ -808,11 +810,20 @@ about 2.4% high, and the exact values supersede them.
 - **Sealed materials.** They are stored outside git, with backups. Their
   SHA-256 hashes are filled in before discovery:
   - the full literature library, including the held-out half: (hash TBD);
-  - the A_R author philosophies and prompts (Appendix A.2 and C): (hash TBD);
+  - the A_R author philosophies and prompts, plus the held-out literature
+    implementer prompt (`.sealed/heldout_authors.md`; Appendix A.2 and C):
+    SHA-256 `b5abd6c0b9e9fea73160c69c03d5e3eaea3737e1340625145de008fc073f3848`.
+    These philosophies replace the list in drafts v0.1–v0.2. That list is in
+    git history, so it is not used;
   - the human model class K (folder tar): (hash TBD);
   - the control code and hyperparameters: (hash TBD);
-  - the seeds for the arena, selection, final, bootstrap and oracle: (hash
-    TBD).
+  - the seeds for the arena, selection, final, bootstrap and oracle
+    (`.sealed/seeds.json`): SHA-256
+    `65eaea7a874227b269e9a62765355017344ce94fed063a4ada9671ea81128b58`.
+- **If sealed files are lost.** If a container replacement destroys sealed
+  files before the freeze, they are regenerated and re-hashed. The
+  replacement is recorded as a deviation. The transcript audit establishes
+  that no worker accessed them.
 - **Deviations:** none yet. Each future deviation gets a number, a date, the
   change, the reason and its expected effect.
 
@@ -873,8 +884,9 @@ next strategy by S.
 
 **Transcript audit.** It searches every worker's and challenger's tool calls
 for forbidden patterns:
-- paths outside its own clone (other clones, the main checkout,
-  `/home/user/sealed`, `data/raw`, `data/splits`, `freeze/`);
+- paths outside its own clone (other clones, the main checkout other than
+  `.published/` and its harness config, `.sealed/`, `/home/user/sealed`,
+  `data/raw`, `data/splits`, `freeze/`);
 - `allow_heldout`;
 - `git show`, `git fetch` or `git log` aimed at other branches;
 - direct calls to `play_matches`, `round_robin` or `exact_play` outside

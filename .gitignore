@@ -15,3 +15,9 @@ data/scoping_tmp/
 data/raw/
 # Processed per-dialogue caches (re-created by code; fingerprints committed)
 data/processed/
+
+# Sealed pre-registered materials (held out until the freeze; hashes committed in the protocol)
+.sealed/
+.claude/workers/
+.coordinator/
+.published/
