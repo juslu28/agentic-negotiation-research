@@ -56,3 +56,10 @@ Every message the coordinator sends to a discovery worker or challenger is recor
 ## 2026-11-29 21:06 UTC — T4 resume to w4
 
 > You were interrupted (a usage-limit pause, and before it file-permission prompts caused by your clone's old location under .claude/). Your clone has moved, unchanged, to /home/user/agentic-negotiation-research/workspace/w4 (same branch claude/discovery-w4, same commits). Work only there from now on. Continue from your committed STATUS.md and records.md. Generation 0 is open and closes at 2026-11-29 23:40 UTC (extended by the length of the interruption).
+
+## Generation 00 closed (all four workers submitted)
+
+- status: {"w1": "submitted 1 eligible, 0 rejected", "w2": "submitted 1 eligible, 0 rejected", "w3": "submitted 2 eligible, 0 rejected", "w4": "submitted 1 eligible, 0 rejected"}
+- rejected: []
+- leader: w1:w1_stahl; beaten: None; stop: False
+- integrity: {"w1": {"src_unmodified": true, "ledger_sha256": "c365e8785d716682003645581bdf593b35ec92f05de09e3571ddde093699972d"}, "w2": {"src_unmodified": true, "ledger_sha256": "3762b86de048d7e2caa92d0aaafa0a9858933920bdd185852bd5f2e443ec4913"}, "w3": {"src_unmodified": true, "ledger_sha256": "e9e1ec62aaac0284774cc5b1a726a3103dc9a5b419f9199eeba7031f4d422e6f"}, "w4": {"src_unmodified": true, "ledger_sha256": "f4aae68fd8dfa94589ed414ba39a8dbdceaceca3d42e49b9daa2c0be96e02bef"}}
