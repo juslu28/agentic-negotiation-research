@@ -175,3 +175,25 @@ alternates CONCEDE/HOLD when I do not move), TFT abs/rel ~1.5 (seller role 0: TF
 my zero concession, so it bids 0 forever), PonPoko 1.40, D 2.64, PP 3.86, AGD 3.93
 (opponent gets 9.7), CSB 4.37, bluffer 4.33.
 An evaluation takes ~2 s wall: the 100M budget (~540 full evals at n = 2000) is binding.
+
+### 21:20-21:45 UTC: probe_v1 (sweeps at n = 1000, seed 2026, paired)
+Human-parameter sweep on H_F (probe_v0): seller gains from larger gaps / higher accept
+thresholds (g25/a60: 11.08 vs 10.69), buyer from readier acceptance (a25: 10.67 vs 10.50).
+`strategies/probe_v1.py::ProbeV1` adds:
+- role-specific non-mover rule: buyer accepts a serious ask repeated twice (a human at its
+  cost floor repeats ceil(c): accept at once; H_buy 10.50 vs 10.14 with 3 repeats), but not
+  asks >= 88% of the range (WSLS's first CONCEDE step); seller needs 3 equal bids (WSLS
+  buyers alternate CONCEDE/HOLD, 2-equal acceptance sold at 0.2 r_B);
+- WSLS seller detection (offers e, x1, x1, x2, x2 with equal steps): no non-mover
+  acceptance; buyer TIOLI at T-1 at the reservation implied by y = 1 - 0.1 j (idea 13/21
+  style inference). WSLS buyer-role 1.56 -> 3.17;
+- buyer probe2 (b_probe2 = 0.5): if the seller has not moved by its first counter, bid 0.5 v
+  once (human sellers that insisted once get a serious bid instead of a second lowball,
+  which carries a ~26% walk risk at their round 2); naive +2.1, TFT-abs +3.6, Gahboninho -3.0
+  (its compromise target anchors on my best bid);
+- late seller probe (s_probe = 0.5 at t = 6, only for buyers whose bids are all price_min,
+  only those routed to FAST on a >= 15-point jump): TFT-abs seller role 0 -> 6.2, TFT-rel
+  0 -> 1.9. An early probe at t = 2 was net negative (anchors Gahboninho at my best offer,
+  misroutes linear buyers, slows splitters).
+Results (n = 1000): v1 base 7.101 -> p2 7.229 -> p2+hum 7.300 -> +WSLS 7.300 -> + late
+probe with flag (sp6flag) **7.423** (L 5.726, H 10.818).

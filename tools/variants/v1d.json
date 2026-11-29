@@ -1,0 +1,4 @@
+[
+ {"label": "sp6flag", "params": {"b_probe2": 0.5, "s_probe": 0.5, "s_probe_t": 6, "s_gap": [20,12,8,4], "s_acc": [50,30,15,0], "b_gap": [15,10,6,3], "b_acc": [25,15,8,0]}},
+ {"label": "sp4flag", "params": {"b_probe2": 0.5, "s_probe": 0.5, "s_probe_t": 4, "s_gap": [20,12,8,4], "s_acc": [50,30,15,0], "b_gap": [15,10,6,3], "b_acc": [25,15,8,0]}}
+]

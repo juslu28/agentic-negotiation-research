@@ -1,0 +1,8 @@
+[
+ {"label": "v1 default", "params": {}},
+ {"label": "stuck2", "params": {"stuck_min": 2}},
+ {"label": "probe50", "params": {"s_probe": 0.5}},
+ {"label": "probe2_.5", "params": {"b_probe2": 0.5}},
+ {"label": "probe2_.65", "params": {"b_probe2": 0.65}},
+ {"label": "both", "params": {"s_probe": 0.5, "b_probe2": 0.5}}
+]

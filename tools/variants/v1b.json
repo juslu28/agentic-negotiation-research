@@ -1,0 +1,7 @@
+[
+ {"label": "v1b default", "params": {}},
+ {"label": "p2", "params": {"b_probe2": 0.5}},
+ {"label": "p2+sp", "params": {"b_probe2": 0.5, "s_probe": 0.5}},
+ {"label": "p2+sp+hum", "params": {"b_probe2": 0.5, "s_probe": 0.5, "s_gap": [20,12,8,4], "s_acc": [50,30,15,0], "b_gap": [15,10,6,3], "b_acc": [25,15,8,0]}},
+ {"label": "p2+hum", "params": {"b_probe2": 0.5, "s_gap": [20,12,8,4], "s_acc": [50,30,15,0], "b_gap": [15,10,6,3], "b_acc": [25,15,8,0]}}
+]
