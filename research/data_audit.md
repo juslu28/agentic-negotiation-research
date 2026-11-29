@@ -182,6 +182,57 @@ module docstring of `src/negotiation/data/fit_human.py`.
     left out, which is why the modeled deal rate is about 92%, against 75% for
     all of CB.
 
+### Variant B: a second mapping for the same fitted dynamics
+
+Two choices in variant A drive its most consequential behavior in E0:
+
+- the human seller opens at the top of the price range (A2), so it takes most
+  of the surplus;
+- the round-3 walk hazard applies to every later round and to every gap (A7),
+  so humans leave patient opponents early.
+
+Variant B replaces exactly these two pieces (B1, B2). Openings as ratios,
+concession fractions, reciprocity and acceptance stay as fitted. Variant A
+remains the default and is unchanged: its parameters and cross-validation
+results are bit-identical to before.
+
+- **B1. Cost-anchored seller opening.**
+  - A seller never sells below its reservation, so the low tail of accepted
+    prices bounds the reservation from above.
+  - We take theta, the 10th percentile of CB deal price / listing, as the
+    reservation's share of the listing. Pooled over DEV haggling deals it is
+    0.63 (n = 1,928); per profile it is shrunk toward the pooled value with 50
+    pseudo-observations, giving 0.55–0.75.
+  - A seller with cost c "lists" at c / theta, at most price_max, and opens at
+    omega × that listing (omega as in A2).
+  - Why the 10th percentile and not the minimum: the extreme low tail is parser
+    and role-play noise.
+  - Why a ratio: like every CB price ratio, it carries across price scales.
+  - Caveat: theta is lower in "lo" cells, because buyers there push prices
+    down. It is an upper bound on the reservation share, tighter where buyers
+    push harder.
+  - Consequence: the opening reveals the cost. Human buyers counter at a
+    fraction of the ask and capture most of the surplus in human-vs-human play.
+    This is the mirror image of A.
+- **B2. Patient extrapolation of walking.**
+  - In CB, walking rises with rounds (round = the side's offers made so far).
+    The per-decision walk share is 1.1% / 2.4% (seller / buyer) at round 1,
+    5.9% / 9.0% at round 2, and 25% / 26% at round 3+.
+  - Round-3+ decisions are few (99 seller, 38 buyer) and come at small gaps
+    (median 0.07 / 0.09 of the opening).
+  - Variant A applies the round-3 hazard to every later round and extrapolates
+    it to large gaps, reaching about 50–60% per decision against a stubborn
+    opponent.
+  - Variant B caps the walk probability after the side's third offer at its
+    round-3 level. That level is the profile's fitted round-3 walk probability
+    at the median round-3 gap of pooled DEV (0.19 seller, 0.24 buyer pooled;
+    0.13–0.46 across profiles).
+  - Probability freed by the cap goes to continuing (an offer), not to
+    accepting.
+  - In A's parameterization the round effect is already flat after round 3.
+    So "cap after round 3 at the round-3 level" bites through the gap: it
+    removes the large-gap escalation, which the data never show at late rounds.
+
 ## 7. The opponent model and the profiles
 
 **Implementation.** `src/negotiation/opponents/human.py`, `HumanCalibrated(Strategy)`:
@@ -191,6 +242,12 @@ module docstring of `src/negotiation/data/fit_human.py`.
   deterministic given the seed.
 - `profile_specs()` returns one `StrategySpec` per profile, with family
   `human-calibrated`.
+- `HumanCalibrated(params, name, variant="A")` and
+  `profile_specs(variant="A" | "B")` select the mapping. Variant A is the
+  default, with names `human-<cell>`; variant B is named `human-B-<cell>`.
+- With claims off (`claims_enabled=False`, the primary environment of D-003),
+  both variants attach no claims and ignore the claim record entirely. A test
+  feeds random claim arrays and checks that the actions are unchanged.
 
 **Fitting.** `src/negotiation/data/fit_human.py`:
 
@@ -201,9 +258,14 @@ module docstring of `src/negotiation/data/fit_human.py`.
 - Fitted parameters are in `data/models/human_dev_profiles.json`, along with a
   pooled reference profile.
 - A test checks that re-fitting reproduces the committed file exactly.
+- Variant B's extra parameters live in the same file, per role under
+  `variant_B`: theta, the walk cap, the round it applies from, and the gap
+  where the cap is evaluated. Each profile also has a `description_B`.
 - After the freeze, `fit_heldout_profiles(allow_heldout=True)` fits the same
   cells on HELDOUT posts, with the HELDOUT pooled fit as the prior, and writes
-  `human_heldout_profiles.json`. It has not been run.
+  `human_heldout_profiles.json`. That one guarded call produces both
+  variants, so the held-out human stratum has 24 profiles (12 cells × 2
+  mappings). It has not been run.
 
 **Profiles.** There are 12, one per item category × buyer-target band. The band
 is "lo" when the buyer target is at most 0.7 of the listing, and "hi" above that.
@@ -263,10 +325,82 @@ roles):
   before a late conceder moves;
 - they reach the most deals with the naive acceptor (39%) and the conceder (30%).
 
-Impatience is the profiles' defining weakness and strength as opponents. It
-deserves a sensitivity check (for example, capping the round-3+ walk hazard). With the parallel engine (branch `claude/build-engine`, q = 0.05,
-bike-hi seller vs furniture-lo buyer), 20,000 games ran in 0.23 s with no invalid
-actions and no individual-rationality violations.
+Impatience is the profiles' defining weakness and strength as opponents.
+Variant B (section 6) is the patient sensitivity variant. The comparison follows.
+
+**Variant A vs variant B against the 13 baselines and in self-play.** The setup:
+
+- E0 with claims off (D-003), at q = 0.05 and q = 0;
+- 20,000 games per pairing, with the same seed for every pairing (common
+  random numbers);
+- every profile plays every baseline in both roles, and itself;
+- baselines that play identically with claims off (bit-identical outcomes
+  everywhere) share one row.
+
+The columns are:
+
+- "sells" / "buys": the human profile's mean payoff in points as seller / as
+  buyer, averaged over the 12 profiles;
+- "deal": the deal rate, averaged over both roles;
+- "opp.": the baseline's role-averaged payoff against the human;
+- self-play rows: seller payoff, buyer payoff, deal rate, and efficiency
+  (share of first-best surplus).
+
+Results are in `data/aggregates/human_variants_vs_baselines.json`
+(`scripts/human_variants_table.py`).
+
+**q = 0.05** (claims off; n = 20,000 games per pairing; means over 12 profiles)
+
+| Opponent | A: sells | A: buys | A: deal | A: opp. | B: sells | B: buys | B: deal | B: opp. |
+|---|---|---|---|---|---|---|---|---|
+| boulware | 0.02 | 0.02 | 0.03 | 1.45 | 0.03 | 0.03 | 0.05 | 2.19 |
+| linear = truthful_linear = credulous | 0.59 | 0.57 | 0.14 | 6.26 | 0.15 | 0.57 | 0.18 | 8.36 |
+| conceder | 5.42 | 4.46 | 0.30 | 7.51 | 2.16 | 4.46 | 0.37 | 11.50 |
+| hardliner | 4.24 | 4.66 | 0.17 | 4.41 | 2.11 | 4.69 | 0.22 | 8.09 |
+| split_difference | 2.35 | 1.75 | 0.23 | 6.90 | 0.14 | 1.75 | 0.22 | 7.39 |
+| tft_absolute | 3.50 | 0.85 | 0.20 | 6.22 | 0.00 | 0.86 | 0.08 | 3.15 |
+| tft_relative | 1.20 | 0.28 | 0.09 | 3.41 | 0.00 | 0.28 | 0.04 | 1.71 |
+| naive_acceptor | 5.76 | 6.28 | 0.40 | 8.11 | 3.83 | 6.28 | 0.45 | 10.95 |
+| bluffer_limit = bluffer_final = bluffer_outside | 0.01 | 0.02 | 0.02 | 1.28 | 0.02 | 0.02 | 0.04 | 1.95 |
+| self-play (profile vs itself) | 8.67 | 2.75 | 0.30 | eff. 0.68 | 2.21 | 11.21 | 0.38 | eff. 0.80 |
+
+**q = 0.0** (claims off; n = 20,000 games per pairing; means over 12 profiles)
+
+| Opponent | A: sells | A: buys | A: deal | A: opp. | B: sells | B: buys | B: deal | B: opp. |
+|---|---|---|---|---|---|---|---|---|
+| boulware | 0.04 | 0.04 | 0.06 | 2.78 | 0.06 | 0.06 | 0.11 | 4.34 |
+| linear = truthful_linear = credulous | 0.84 | 0.74 | 0.20 | 8.54 | 0.19 | 0.75 | 0.26 | 10.88 |
+| conceder | 6.72 | 4.95 | 0.37 | 8.65 | 2.33 | 4.96 | 0.42 | 12.41 |
+| hardliner | 5.17 | 5.58 | 0.21 | 5.34 | 2.20 | 5.63 | 0.25 | 8.69 |
+| split_difference | 3.15 | 2.16 | 0.31 | 9.14 | 0.21 | 2.16 | 0.30 | 10.05 |
+| tft_absolute | 4.23 | 1.06 | 0.24 | 7.64 | 0.00 | 1.08 | 0.11 | 4.17 |
+| tft_relative | 1.60 | 0.37 | 0.13 | 4.74 | 0.00 | 0.39 | 0.07 | 2.68 |
+| naive_acceptor | 6.53 | 6.68 | 0.44 | 8.92 | 3.86 | 6.69 | 0.48 | 11.35 |
+| bluffer_limit = bluffer_final = bluffer_outside | 0.03 | 0.04 | 0.05 | 2.52 | 0.04 | 0.05 | 0.09 | 3.94 |
+| self-play (profile vs itself) | 10.22 | 3.16 | 0.36 | eff. 0.80 | 2.48 | 12.61 | 0.43 | eff. 0.90 |
+
+**What the comparison shows.**
+
+- **Claims-off duplicates.** With claims off, 13 baselines collapse to 9
+  distinct behaviors: linear = truthful_linear = credulous, and the three
+  bluffers are identical.
+- **The surplus split flips.** In self-play, A gives sellers 8.7 and buyers 2.8
+  points per game at q = 0.05; B gives 2.2 and 11.2. B also makes more deals
+  (0.38 against 0.30) and is more efficient (0.80 against 0.68 of first-best).
+  As a seller, B earns far less against every baseline, because its opening
+  reveals its cost. As a buyer, B and A are nearly identical. Baselines earn
+  more against B (the "opp." columns).
+- **B's patience barely changes the result against patient strategies.** The
+  deal rate is 5% against Boulware (A 3%) and 4% against the bluffers (A 2%) at
+  q = 0.05; it is 11% and 9% at q = 0. The cap removes only the large-gap
+  escalation. The round-3 walk level that CB actually shows, about 20% per
+  decision, still ends most games long before Boulware concedes (turn 15 or
+  later). Impatience is therefore a feature of the data, not only an artifact
+  of the extrapolation.
+- **A more patient alternative, explored but not implemented.** Holding walking
+  at its round-2 level from round 3 on would contradict the observed round-3
+  walk rate. With the pooled profile, it raised the Boulware deal rate to about
+  13% at q = 0.05 and 29% at q = 0.
 
 ## 8. Validation: grouped 5-fold cross-validation by post within DEV
 
@@ -324,6 +458,38 @@ held-out values. The MAE columns compare the profile model with the pooled model
 | Buyer offers per game | 0.62 | 0.103 | 0.138 |
 | Final position (median) | 0.60 | 0.081 | 0.102 |
 | Deal rate | 0.53 | 0.047 | 0.056 |
+
+**Variant B in cross-validation** (same folds; pooled fits).
+
+B differs from A in two places: the opening level (B1), which has no CB
+counterpart because CB has no costs, and walking after round 3 (B2). The
+closest CB analogue puts the seller's cost at the reservation proxy, theta of
+the training folds × listing. B1 then lists at exactly price_max, and
+individual rationality binds at theta, which CB never imposes.
+
+| Statistic (mean of 5 folds) | Held-out CB | A | B |
+|---|---|---|---|
+| Deal rate | 0.918 | 0.928 | 0.913 |
+| Final price / opening (median) | 0.859 | 0.853 | 0.860 |
+| Final position between the openings (median) | 0.270 | 0.279 | 0.336 |
+| Seller counters per game (mean) | 0.771 | 0.784 | 0.893 |
+| Seller insist share | 0.141 | 0.164 | 0.197 |
+| Walk rate: buyer / seller | 0.038 / 0.043 | 0.034 / 0.038 | 0.044 / 0.043 |
+| Deals below theta | 10.2% (by construction) | — | 0% (IR) |
+
+**Decision level.** Overall held-out log-loss is unchanged: seller 0.647 under
+A and 0.648 under B; buyer 0.723 under both. The cap does have a cost on the
+137 observed round-3+ decisions:
+
+- predicted walk probability: seller 0.176 under B against 0.249 under A and
+  0.253 observed; buyer 0.229 under B against 0.273 under A and 0.263
+  observed;
+- round-3+ log-loss: seller 0.994 under B against 0.972 under A; buyer 1.055
+  against 1.052.
+
+So B trades a slightly worse fit where CB has data for patience where it has
+none. Its main departure from CB is the binding reservation, which forbids the
+lowest 10% of CB deal prices.
 
 **Where the model fails or is untested.**
 
@@ -443,6 +609,10 @@ most budget claims.
 - **The coordinator saw full-corpus aggregates during scoping**, before the
   split. So did this import check (it recomputed exactly those numbers). No new
   statistic was computed on HELDOUT.
+- **Two mappings, not one truth.** Variants A and B bracket the unidentified
+  surplus split. In human-vs-human play A favors sellers and B favors buyers
+  (section 7). Conclusions should hold under both. Neither is validated
+  against real reservation prices.
 - **Cells are coarse.** Profiles differ mainly in the buyer's opening. The
   12 profiles are distinct opponent units, but they are not 12 independent
   human populations.
@@ -457,6 +627,7 @@ python scripts/download_craigslist.py                 # download or verify (chec
 python -m negotiation.data.split --check              # verify the committed post split
 python -m negotiation.data.craigslist --write-processed   # import check + processed DEV cache
 python -m negotiation.data.fit_human --claims --cv    # DEV profiles, claim rates, 5-fold CV
+python scripts/human_variants_table.py                # variants A/B vs 13 baselines (n = 20,000)
 python -m pytest -q                                   # includes replication + refit tests
 ```
 

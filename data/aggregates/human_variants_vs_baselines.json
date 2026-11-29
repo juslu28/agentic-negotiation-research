@@ -1,0 +1,4873 @@
+{
+ "n_per_pairing": 20000,
+ "seed": 2026,
+ "claims_enabled": false,
+ "profiles_per_variant": 12,
+ "q": {
+  "0.05": {
+   "groups": [
+    [
+     "boulware"
+    ],
+    [
+     "linear",
+     "truthful_linear",
+     "credulous"
+    ],
+    [
+     "conceder"
+    ],
+    [
+     "hardliner"
+    ],
+    [
+     "split_difference"
+    ],
+    [
+     "tft_absolute"
+    ],
+    [
+     "tft_relative"
+    ],
+    [
+     "naive_acceptor"
+    ],
+    [
+     "bluffer_limit",
+     "bluffer_final",
+     "bluffer_outside"
+    ]
+   ],
+   "rows": [
+    {
+     "baselines": [
+      "boulware"
+     ],
+     "A": {
+      "human_sells": 0.017812500000000002,
+      "human_buys": 0.022027083333333333,
+      "deal": 0.030156249999999996,
+      "opp_avg": 1.4527614583333335,
+      "human_avg_profile_range": [
+       0.009625,
+       0.0266
+      ],
+      "per_profile": [
+       {
+        "profile": "human-bike-hi",
+        "human_sells": 0.026125,
+        "human_buys": 0.027075,
+        "opp_buys": 1.716625,
+        "opp_sells": 2.235425,
+        "deal_human_sells": 0.03685,
+        "deal_human_buys": 0.04765
+       },
+       {
+        "profile": "human-bike-lo",
+        "human_sells": 0.018275,
+        "human_buys": 0.014175,
+        "opp_buys": 1.099375,
+        "opp_sells": 1.173675,
+        "deal_human_sells": 0.02295,
+        "deal_human_buys": 0.02265
+       },
+       {
+        "profile": "human-car-hi",
+        "human_sells": 0.005725,
+        "human_buys": 0.019,
+        "opp_buys": 0.370425,
+        "opp_sells": 1.63745,
+        "deal_human_sells": 0.00725,
+        "deal_human_buys": 0.0331
+       },
+       {
+        "profile": "human-car-lo",
+        "human_sells": 0.013275,
+        "human_buys": 0.005975,
+        "opp_buys": 0.920575,
+        "opp_sells": 0.456825,
+        "deal_human_sells": 0.01835,
+        "deal_human_buys": 0.00825
+       },
+       {
+        "profile": "human-electronics-hi",
+        "human_sells": 0.014625,
+        "human_buys": 0.01745,
+        "opp_buys": 0.956625,
+        "opp_sells": 1.514,
+        "deal_human_sells": 0.01915,
+        "deal_human_buys": 0.0302
+       },
+       {
+        "profile": "human-electronics-lo",
+        "human_sells": 0.0295,
+        "human_buys": 0.018325,
+        "opp_buys": 1.5062,
+        "opp_sells": 1.424625,
+        "deal_human_sells": 0.0324,
+        "deal_human_buys": 0.02865
+       },
+       {
+        "profile": "human-furniture-hi",
+        "human_sells": 0.02125,
+        "human_buys": 0.025175,
+        "opp_buys": 1.3965,
+        "opp_sells": 2.109525,
+        "deal_human_sells": 0.0294,
+        "deal_human_buys": 0.04455
+       },
+       {
+        "profile": "human-furniture-lo",
+        "human_sells": 0.0168,
+        "human_buys": 0.033225,
+        "opp_buys": 0.98835,
+        "opp_sells": 2.486275,
+        "deal_human_sells": 0.02,
+        "deal_human_buys": 0.05495
+       },
+       {
+        "profile": "human-housing-hi",
+        "human_sells": 0.0115,
+        "human_buys": 0.0209,
+        "opp_buys": 0.7922,
+        "opp_sells": 1.8222,
+        "deal_human_sells": 0.0157,
+        "deal_human_buys": 0.0377
+       },
+       {
+        "profile": "human-housing-lo",
+        "human_sells": 0.01815,
+        "human_buys": 0.024975,
+        "opp_buys": 0.99795,
+        "opp_sells": 2.130275,
+        "deal_human_sells": 0.0201,
+        "deal_human_buys": 0.04425
+       },
+       {
+        "profile": "human-phone-hi",
+        "human_sells": 0.019225,
+        "human_buys": 0.02415,
+        "opp_buys": 1.315325,
+        "opp_sells": 2.1512,
+        "deal_human_sells": 0.02705,
+        "deal_human_buys": 0.0439
+       },
+       {
+        "profile": "human-phone-lo",
+        "human_sells": 0.0193,
+        "human_buys": 0.0339,
+        "opp_buys": 1.0717,
+        "opp_sells": 2.59295,
+        "deal_human_sells": 0.022,
+        "deal_human_buys": 0.0567
+       }
+      ]
+     },
+     "B": {
+      "human_sells": 0.026400000000000003,
+      "human_buys": 0.02886666666666667,
+      "deal": 0.05159166666666667,
+      "opp_avg": 2.1852916666666666,
+      "human_avg_profile_range": [
+       0.0147625,
+       0.0376375
+      ],
+      "per_profile": [
+       {
+        "profile": "human-B-bike-hi",
+        "human_sells": 0.0406,
+        "human_buys": 0.034675,
+        "opp_buys": 3.20255,
+        "opp_sells": 2.671375,
+        "deal_human_sells": 0.0812,
+        "deal_human_buys": 0.06215
+       },
+       {
+        "profile": "human-B-bike-lo",
+        "human_sells": 0.026675,
+        "human_buys": 0.018625,
+        "opp_buys": 2.183325,
+        "opp_sells": 1.449025,
+        "deal_human_sells": 0.05335,
+        "deal_human_buys": 0.03065
+       },
+       {
+        "profile": "human-B-car-hi",
+        "human_sells": 0.00905,
+        "human_buys": 0.023875,
+        "opp_buys": 0.83145,
+        "opp_sells": 1.937175,
+        "deal_human_sells": 0.0181,
+        "deal_human_buys": 0.04255
+       },
+       {
+        "profile": "human-B-car-lo",
+        "human_sells": 0.0225,
+        "human_buys": 0.007025,
+        "opp_buys": 1.88485,
+        "opp_sells": 0.539725,
+        "deal_human_sells": 0.045,
+        "deal_human_buys": 0.01015
+       },
+       {
+        "profile": "human-B-electronics-hi",
+        "human_sells": 0.023225,
+        "human_buys": 0.022175,
+        "opp_buys": 1.927025,
+        "opp_sells": 1.793575,
+        "deal_human_sells": 0.04645,
+        "deal_human_buys": 0.03925
+       },
+       {
+        "profile": "human-B-electronics-lo",
+        "human_sells": 0.040475,
+        "human_buys": 0.02525,
+        "opp_buys": 3.203825,
+        "opp_sells": 1.84095,
+        "deal_human_sells": 0.08095,
+        "deal_human_buys": 0.0407
+       },
+       {
+        "profile": "human-B-furniture-hi",
+        "human_sells": 0.032825,
+        "human_buys": 0.032075,
+        "opp_buys": 2.642275,
+        "opp_sells": 2.510825,
+        "deal_human_sells": 0.06565,
+        "deal_human_buys": 0.05795
+       },
+       {
+        "profile": "human-B-furniture-lo",
+        "human_sells": 0.023575,
+        "human_buys": 0.043225,
+        "opp_buys": 1.958275,
+        "opp_sells": 3.006725,
+        "deal_human_sells": 0.04715,
+        "deal_human_buys": 0.07255
+       },
+       {
+        "profile": "human-B-housing-hi",
+        "human_sells": 0.018275,
+        "human_buys": 0.02695,
+        "opp_buys": 1.554925,
+        "opp_sells": 2.17765,
+        "deal_human_sells": 0.03655,
+        "deal_human_buys": 0.0489
+       },
+       {
+        "profile": "human-B-housing-lo",
+        "human_sells": 0.02395,
+        "human_buys": 0.0346,
+        "opp_buys": 2.0039,
+        "opp_sells": 2.68115,
+        "deal_human_sells": 0.0479,
+        "deal_human_buys": 0.0622
+       },
+       {
+        "profile": "human-B-phone-hi",
+        "human_sells": 0.03,
+        "human_buys": 0.032325,
+        "opp_buys": 2.4414,
+        "opp_sells": 2.612025,
+        "deal_human_sells": 0.06,
+        "deal_human_buys": 0.05945
+       },
+       {
+        "profile": "human-B-phone-lo",
+        "human_sells": 0.02565,
+        "human_buys": 0.0456,
+        "opp_buys": 2.1429,
+        "opp_sells": 3.2501,
+        "deal_human_sells": 0.0513,
+        "deal_human_buys": 0.0781
+       }
+      ]
+     }
+    },
+    {
+     "baselines": [
+      "linear",
+      "truthful_linear",
+      "credulous"
+     ],
+     "A": {
+      "human_sells": 0.5915833333333335,
+      "human_buys": 0.5665625,
+      "deal": 0.13949999999999999,
+      "opp_avg": 6.263187500000001,
+      "human_avg_profile_range": [
+       0.4818125,
+       0.6594625000000001
+      ],
+      "per_profile": [
+       {
+        "profile": "human-bike-hi",
+        "human_sells": 0.683675,
+        "human_buys": 0.537,
+        "opp_buys": 6.040775,
+        "opp_sells": 8.4086,
+        "deal_human_sells": 0.14365,
+        "deal_human_buys": 0.1869
+       },
+       {
+        "profile": "human-bike-lo",
+        "human_sells": 0.611025,
+        "human_buys": 0.59135,
+        "opp_buys": 4.915475,
+        "opp_sells": 6.6449,
+        "deal_human_sells": 0.11345,
+        "deal_human_buys": 0.1406
+       },
+       {
+        "profile": "human-car-hi",
+        "human_sells": 0.451,
+        "human_buys": 0.512625,
+        "opp_buys": 3.72355,
+        "opp_sells": 7.897975,
+        "deal_human_sells": 0.0775,
+        "deal_human_buys": 0.16745
+       },
+       {
+        "profile": "human-car-lo",
+        "human_sells": 0.5528,
+        "human_buys": 0.5291,
+        "opp_buys": 4.71225,
+        "opp_sells": 5.73375,
+        "deal_human_sells": 0.1057,
+        "deal_human_buys": 0.1136
+       },
+       {
+        "profile": "human-electronics-hi",
+        "human_sells": 0.538,
+        "human_buys": 0.534475,
+        "opp_buys": 4.57415,
+        "opp_sells": 7.695725,
+        "deal_human_sells": 0.1033,
+        "deal_human_buys": 0.16295
+       },
+       {
+        "profile": "human-electronics-lo",
+        "human_sells": 0.6882,
+        "human_buys": 0.630725,
+        "opp_buys": 5.2393,
+        "opp_sells": 6.732975,
+        "deal_human_sells": 0.127,
+        "deal_human_buys": 0.14705
+       },
+       {
+        "profile": "human-furniture-hi",
+        "human_sells": 0.643175,
+        "human_buys": 0.522175,
+        "opp_buys": 5.563725,
+        "opp_sells": 8.336125,
+        "deal_human_sells": 0.12985,
+        "deal_human_buys": 0.18315
+       },
+       {
+        "profile": "human-furniture-lo",
+        "human_sells": 0.589,
+        "human_buys": 0.7046,
+        "opp_buys": 4.79045,
+        "opp_sells": 7.76245,
+        "deal_human_sells": 0.1082,
+        "deal_human_buys": 0.1805
+       },
+       {
+        "profile": "human-housing-hi",
+        "human_sells": 0.538475,
+        "human_buys": 0.4957,
+        "opp_buys": 4.560325,
+        "opp_sells": 8.18125,
+        "deal_human_sells": 0.10165,
+        "deal_human_buys": 0.1756
+       },
+       {
+        "profile": "human-housing-lo",
+        "human_sells": 0.592575,
+        "human_buys": 0.578175,
+        "opp_buys": 4.462225,
+        "opp_sells": 7.829325,
+        "deal_human_sells": 0.10445,
+        "deal_human_buys": 0.17455
+       },
+       {
+        "profile": "human-phone-hi",
+        "human_sells": 0.612,
+        "human_buys": 0.501625,
+        "opp_buys": 5.40035,
+        "opp_sells": 8.322375,
+        "deal_human_sells": 0.1245,
+        "deal_human_buys": 0.18065
+       },
+       {
+        "profile": "human-phone-lo",
+        "human_sells": 0.599075,
+        "human_buys": 0.6612,
+        "opp_buys": 4.870025,
+        "opp_sells": 7.91845,
+        "deal_human_sells": 0.11155,
+        "deal_human_buys": 0.1842
+       }
+      ]
+     },
+     "B": {
+      "human_sells": 0.14502916666666668,
+      "human_buys": 0.5741062499999999,
+      "deal": 0.18148125,
+      "opp_avg": 8.360048958333334,
+      "human_avg_profile_range": [
+       0.3039875,
+       0.45326249999999996
+      ],
+      "per_profile": [
+       {
+        "profile": "human-B-bike-hi",
+        "human_sells": 0.132725,
+        "human_buys": 0.54235,
+        "opp_buys": 9.676025,
+        "opp_sells": 8.55845,
+        "deal_human_sells": 0.21325,
+        "deal_human_buys": 0.1947
+       },
+       {
+        "profile": "human-B-bike-lo",
+        "human_sells": 0.160225,
+        "human_buys": 0.599,
+        "opp_buys": 8.973975,
+        "opp_sells": 6.77895,
+        "deal_human_sells": 0.19165,
+        "deal_human_buys": 0.1465
+       },
+       {
+        "profile": "human-B-car-hi",
+        "human_sells": 0.098425,
+        "human_buys": 0.516925,
+        "opp_buys": 7.897725,
+        "opp_sells": 8.010925,
+        "deal_human_sells": 0.15045,
+        "deal_human_buys": 0.17365
+       },
+       {
+        "profile": "human-B-car-lo",
+        "human_sells": 0.1464,
+        "human_buys": 0.5355,
+        "opp_buys": 8.8337,
+        "opp_sells": 5.79955,
+        "deal_human_sells": 0.1849,
+        "deal_human_buys": 0.1161
+       },
+       {
+        "profile": "human-B-electronics-hi",
+        "human_sells": 0.12975,
+        "human_buys": 0.540175,
+        "opp_buys": 8.75045,
+        "opp_sells": 7.817325,
+        "deal_human_sells": 0.1825,
+        "deal_human_buys": 0.16925
+       },
+       {
+        "profile": "human-B-electronics-lo",
+        "human_sells": 0.193825,
+        "human_buys": 0.64185,
+        "opp_buys": 9.473525,
+        "opp_sells": 6.90525,
+        "deal_human_sells": 0.21215,
+        "deal_human_buys": 0.155
+       },
+       {
+        "profile": "human-B-furniture-hi",
+        "human_sells": 0.12215,
+        "human_buys": 0.527325,
+        "opp_buys": 9.3211,
+        "opp_sells": 8.486025,
+        "deal_human_sells": 0.2007,
+        "deal_human_buys": 0.19085
+       },
+       {
+        "profile": "human-B-furniture-lo",
+        "human_sells": 0.1919,
+        "human_buys": 0.714625,
+        "opp_buys": 8.7679,
+        "opp_sells": 7.966375,
+        "deal_human_sells": 0.185,
+        "deal_human_buys": 0.19035
+       },
+       {
+        "profile": "human-B-housing-hi",
+        "human_sells": 0.106425,
+        "human_buys": 0.50155,
+        "opp_buys": 8.680075,
+        "opp_sells": 8.32735,
+        "deal_human_sells": 0.17545,
+        "deal_human_buys": 0.183
+       },
+       {
+        "profile": "human-B-housing-lo",
+        "human_sells": 0.135775,
+        "human_buys": 0.587675,
+        "opp_buys": 8.848925,
+        "opp_sells": 8.020375,
+        "deal_human_sells": 0.18445,
+        "deal_human_buys": 0.18475
+       },
+       {
+        "profile": "human-B-phone-hi",
+        "human_sells": 0.12015,
+        "human_buys": 0.508425,
+        "opp_buys": 9.24055,
+        "opp_sells": 8.504725,
+        "deal_human_sells": 0.197,
+        "deal_human_buys": 0.18985
+       },
+       {
+        "profile": "human-B-phone-lo",
+        "human_sells": 0.2026,
+        "human_buys": 0.673875,
+        "opp_buys": 8.86175,
+        "opp_sells": 8.140175,
+        "deal_human_sells": 0.1886,
+        "deal_human_buys": 0.19545
+       }
+      ]
+     }
+    },
+    {
+     "baselines": [
+      "conceder"
+     ],
+     "A": {
+      "human_sells": 5.416325,
+      "human_buys": 4.456710416666666,
+      "deal": 0.3046270833333334,
+      "opp_avg": 7.506409375,
+      "human_avg_profile_range": [
+       4.2015125,
+       5.4248875
+      ],
+      "per_profile": [
+       {
+        "profile": "human-bike-hi",
+        "human_sells": 5.865075,
+        "human_buys": 3.851025,
+        "opp_buys": 5.670525,
+        "opp_sells": 10.905625,
+        "deal_human_sells": 0.28755,
+        "deal_human_buys": 0.37005
+       },
+       {
+        "profile": "human-bike-lo",
+        "human_sells": 5.483175,
+        "human_buys": 5.21225,
+        "opp_buys": 5.025225,
+        "opp_sells": 8.7413,
+        "deal_human_sells": 0.25585,
+        "deal_human_buys": 0.3358
+       },
+       {
+        "profile": "human-car-hi",
+        "human_sells": 4.722925,
+        "human_buys": 3.6801,
+        "opp_buys": 4.308475,
+        "opp_sells": 10.99465,
+        "deal_human_sells": 0.20845,
+        "deal_human_buys": 0.3604
+       },
+       {
+        "profile": "human-car-lo",
+        "human_sells": 5.307075,
+        "human_buys": 4.96935,
+        "opp_buys": 5.029375,
+        "opp_sells": 8.71865,
+        "deal_human_sells": 0.24995,
+        "deal_human_buys": 0.3167
+       },
+       {
+        "profile": "human-electronics-hi",
+        "human_sells": 5.283775,
+        "human_buys": 3.97145,
+        "opp_buys": 5.083075,
+        "opp_sells": 10.6851,
+        "deal_human_sells": 0.25005,
+        "deal_human_buys": 0.3594
+       },
+       {
+        "profile": "human-electronics-lo",
+        "human_sells": 5.6724,
+        "human_buys": 5.177375,
+        "opp_buys": 5.37175,
+        "opp_sells": 8.565275,
+        "deal_human_sells": 0.2723,
+        "deal_human_buys": 0.33295
+       },
+       {
+        "profile": "human-furniture-hi",
+        "human_sells": 5.71325,
+        "human_buys": 3.744425,
+        "opp_buys": 5.4054,
+        "opp_sells": 11.004425,
+        "deal_human_sells": 0.2751,
+        "deal_human_buys": 0.36835
+       },
+       {
+        "profile": "human-furniture-lo",
+        "human_sells": 5.3826,
+        "human_buys": 5.41975,
+        "opp_buys": 5.16815,
+        "opp_sells": 8.68415,
+        "deal_human_sells": 0.2535,
+        "deal_human_buys": 0.3511
+       },
+       {
+        "profile": "human-housing-hi",
+        "human_sells": 5.258575,
+        "human_buys": 3.439175,
+        "opp_buys": 4.944675,
+        "opp_sells": 11.293825,
+        "deal_human_sells": 0.24345,
+        "deal_human_buys": 0.36615
+       },
+       {
+        "profile": "human-housing-lo",
+        "human_sells": 5.185475,
+        "human_buys": 4.9718,
+        "opp_buys": 4.667325,
+        "opp_sells": 9.26225,
+        "deal_human_sells": 0.23885,
+        "deal_human_buys": 0.3552
+       },
+       {
+        "profile": "human-phone-hi",
+        "human_sells": 5.672675,
+        "human_buys": 3.8718,
+        "opp_buys": 5.479225,
+        "opp_sells": 10.77375,
+        "deal_human_sells": 0.27495,
+        "deal_human_buys": 0.3673
+       },
+       {
+        "profile": "human-phone-lo",
+        "human_sells": 5.4489,
+        "human_buys": 5.172025,
+        "opp_buys": 5.23885,
+        "opp_sells": 9.132775,
+        "deal_human_sells": 0.2582,
+        "deal_human_buys": 0.35945
+       }
+      ]
+     },
+     "B": {
+      "human_sells": 2.1561291666666667,
+      "human_buys": 4.458545833333333,
+      "deal": 0.36579166666666674,
+      "opp_avg": 11.503468750000001,
+      "human_avg_profile_range": [
+       2.498825,
+       4.178275
+      ],
+      "per_profile": [
+       {
+        "profile": "human-B-bike-hi",
+        "human_sells": 1.74185,
+        "human_buys": 3.852125,
+        "opp_buys": 13.8565,
+        "opp_sells": 10.906475,
+        "deal_human_sells": 0.3954,
+        "deal_human_buys": 0.37025
+       },
+       {
+        "profile": "human-B-bike-lo",
+        "human_sells": 2.615575,
+        "human_buys": 5.216425,
+        "opp_buys": 12.451475,
+        "opp_sells": 8.744475,
+        "deal_human_sells": 0.37185,
+        "deal_human_buys": 0.33655
+       },
+       {
+        "profile": "human-B-car-hi",
+        "human_sells": 1.5481,
+        "human_buys": 3.680625,
+        "opp_buys": 13.76655,
+        "opp_sells": 10.995625,
+        "deal_human_sells": 0.3691,
+        "deal_human_buys": 0.36065
+       },
+       {
+        "profile": "human-B-car-lo",
+        "human_sells": 2.44845,
+        "human_buys": 4.9704,
+        "opp_buys": 12.6836,
+        "opp_sells": 8.7204,
+        "deal_human_sells": 0.3717,
+        "deal_human_buys": 0.3169
+       },
+       {
+        "profile": "human-B-electronics-hi",
+        "human_sells": 1.8382,
+        "human_buys": 3.973025,
+        "opp_buys": 13.5385,
+        "opp_sells": 10.686475,
+        "deal_human_sells": 0.3806,
+        "deal_human_buys": 0.35975
+       },
+       {
+        "profile": "human-B-electronics-lo",
+        "human_sells": 2.566225,
+        "human_buys": 5.180675,
+        "opp_buys": 12.630575,
+        "opp_sells": 8.567975,
+        "deal_human_sells": 0.38005,
+        "deal_human_buys": 0.33365
+       },
+       {
+        "profile": "human-B-furniture-hi",
+        "human_sells": 1.69755,
+        "human_buys": 3.745725,
+        "opp_buys": 13.86465,
+        "opp_sells": 11.005925,
+        "deal_human_sells": 0.3917,
+        "deal_human_buys": 0.36875
+       },
+       {
+        "profile": "human-B-furniture-lo",
+        "human_sells": 2.93425,
+        "human_buys": 5.4223,
+        "opp_buys": 11.90485,
+        "opp_sells": 8.6883,
+        "deal_human_sells": 0.361,
+        "deal_human_buys": 0.3518
+       },
+       {
+        "profile": "human-B-housing-hi",
+        "human_sells": 1.558025,
+        "human_buys": 3.439625,
+        "opp_buys": 13.920075,
+        "opp_sells": 11.294725,
+        "deal_human_sells": 0.38175,
+        "deal_human_buys": 0.36635
+       },
+       {
+        "profile": "human-B-housing-lo",
+        "human_sells": 2.19595,
+        "human_buys": 4.97495,
+        "opp_buys": 13.018,
+        "opp_sells": 9.266,
+        "deal_human_sells": 0.3744,
+        "deal_human_buys": 0.3558
+       },
+       {
+        "profile": "human-B-phone-hi",
+        "human_sells": 1.772975,
+        "human_buys": 3.872125,
+        "opp_buys": 13.745325,
+        "opp_sells": 10.775475,
+        "deal_human_sells": 0.38945,
+        "deal_human_buys": 0.36775
+       },
+       {
+        "profile": "human-B-phone-lo",
+        "human_sells": 2.9564,
+        "human_buys": 5.17455,
+        "opp_buys": 11.914,
+        "opp_sells": 9.1373,
+        "deal_human_sells": 0.3633,
+        "deal_human_buys": 0.3605
+       }
+      ]
+     }
+    },
+    {
+     "baselines": [
+      "hardliner"
+     ],
+     "A": {
+      "human_sells": 4.243189583333334,
+      "human_buys": 4.657543749999999,
+      "deal": 0.17295000000000002,
+      "opp_avg": 4.4113958333333345,
+      "human_avg_profile_range": [
+       3.8061499999999997,
+       4.956975
+      ],
+      "per_profile": [
+       {
+        "profile": "human-bike-hi",
+        "human_sells": 4.78545,
+        "human_buys": 5.1285,
+        "opp_buys": 4.62315,
+        "opp_sells": 5.26065,
+        "deal_human_sells": 0.1813,
+        "deal_human_buys": 0.2063
+       },
+       {
+        "profile": "human-bike-lo",
+        "human_sells": 4.224825,
+        "human_buys": 3.959775,
+        "opp_buys": 4.030275,
+        "opp_sells": 4.083825,
+        "deal_human_sells": 0.15805,
+        "deal_human_buys": 0.16015
+       },
+       {
+        "profile": "human-car-hi",
+        "human_sells": 3.21915,
+        "human_buys": 4.92285,
+        "opp_buys": 2.9733,
+        "opp_sells": 5.03625,
+        "deal_human_sells": 0.1166,
+        "deal_human_buys": 0.1975
+       },
+       {
+        "profile": "human-car-lo",
+        "human_sells": 4.11675,
+        "human_buys": 3.49555,
+        "opp_buys": 3.9117,
+        "opp_sells": 3.5904,
+        "deal_human_sells": 0.1534,
+        "deal_human_buys": 0.1408
+       },
+       {
+        "profile": "human-electronics-hi",
+        "human_sells": 4.236875,
+        "human_buys": 4.876975,
+        "opp_buys": 4.067775,
+        "opp_sells": 4.986525,
+        "deal_human_sells": 0.15875,
+        "deal_human_buys": 0.19555
+       },
+       {
+        "profile": "human-electronics-lo",
+        "human_sells": 4.70235,
+        "human_buys": 3.99905,
+        "opp_buys": 4.47525,
+        "opp_sells": 4.1106,
+        "deal_human_sells": 0.1755,
+        "deal_human_buys": 0.1612
+       },
+       {
+        "profile": "human-furniture-hi",
+        "human_sells": 4.5098,
+        "human_buys": 5.063575,
+        "opp_buys": 4.33245,
+        "opp_sells": 5.210925,
+        "deal_human_sells": 0.1699,
+        "deal_human_buys": 0.20435
+       },
+       {
+        "profile": "human-furniture-lo",
+        "human_sells": 4.306,
+        "human_buys": 4.516725,
+        "opp_buys": 4.0939,
+        "opp_sells": 4.639725,
+        "deal_human_sells": 0.1603,
+        "deal_human_buys": 0.18195
+       },
+       {
+        "profile": "human-housing-hi",
+        "human_sells": 4.03475,
+        "human_buys": 5.11035,
+        "opp_buys": 3.82505,
+        "opp_sells": 5.26065,
+        "deal_human_sells": 0.15,
+        "deal_human_buys": 0.2063
+       },
+       {
+        "profile": "human-housing-lo",
+        "human_sells": 3.807825,
+        "human_buys": 4.731125,
+        "opp_buys": 3.601425,
+        "opp_sells": 4.846275,
+        "deal_human_sells": 0.14115,
+        "deal_human_buys": 0.19005
+       },
+       {
+        "profile": "human-phone-hi",
+        "human_sells": 4.582375,
+        "human_buys": 5.3079,
+        "opp_buys": 4.405125,
+        "opp_sells": 5.45445,
+        "deal_human_sells": 0.17275,
+        "deal_human_buys": 0.2139
+       },
+       {
+        "profile": "human-phone-lo",
+        "human_sells": 4.392125,
+        "human_buys": 4.77815,
+        "opp_buys": 4.157825,
+        "opp_sells": 4.896,
+        "deal_human_sells": 0.16305,
+        "deal_human_buys": 0.192
+       }
+      ]
+     },
+     "B": {
+      "human_sells": 2.1140666666666665,
+      "human_buys": 4.688170833333333,
+      "deal": 0.22472083333333334,
+      "opp_avg": 8.092822916666668,
+      "human_avg_profile_range": [
+       2.94155,
+       3.8103499999999997
+      ],
+      "per_profile": [
+       {
+        "profile": "human-B-bike-hi",
+        "human_sells": 1.80315,
+        "human_buys": 5.140725,
+        "opp_buys": 11.9785,
+        "opp_sells": 5.282325,
+        "deal_human_sells": 0.2691,
+        "deal_human_buys": 0.20715
+       },
+       {
+        "profile": "human-B-bike-lo",
+        "human_sells": 2.478875,
+        "human_buys": 4.00505,
+        "opp_buys": 10.778175,
+        "opp_sells": 4.13355,
+        "deal_human_sells": 0.25425,
+        "deal_human_buys": 0.1621
+       },
+       {
+        "profile": "human-B-car-hi",
+        "human_sells": 1.5876,
+        "human_buys": 4.9367,
+        "opp_buys": 12.04625,
+        "opp_sells": 5.05665,
+        "deal_human_sells": 0.2639,
+        "deal_human_buys": 0.1983
+       },
+       {
+        "profile": "human-B-car-lo",
+        "human_sells": 2.360925,
+        "human_buys": 3.522175,
+        "opp_buys": 10.949725,
+        "opp_sells": 3.617175,
+        "deal_human_sells": 0.25555,
+        "deal_human_buys": 0.14185
+       },
+       {
+        "profile": "human-B-electronics-hi",
+        "human_sells": 1.851225,
+        "human_buys": 4.89115,
+        "opp_buys": 11.815825,
+        "opp_sells": 5.00565,
+        "deal_human_sells": 0.26555,
+        "deal_human_buys": 0.1963
+       },
+       {
+        "profile": "human-B-electronics-lo",
+        "human_sells": 2.49415,
+        "human_buys": 4.06105,
+        "opp_buys": 10.9834,
+        "opp_sells": 4.182,
+        "deal_human_sells": 0.2606,
+        "deal_human_buys": 0.164
+       },
+       {
+        "profile": "human-B-furniture-hi",
+        "human_sells": 1.74785,
+        "human_buys": 5.07695,
+        "opp_buys": 12.02595,
+        "opp_sells": 5.23005,
+        "deal_human_sells": 0.2688,
+        "deal_human_buys": 0.2051
+       },
+       {
+        "profile": "human-B-furniture-lo",
+        "human_sells": 2.74665,
+        "human_buys": 4.581125,
+        "opp_buys": 10.2589,
+        "opp_sells": 4.703475,
+        "deal_human_sells": 0.2478,
+        "deal_human_buys": 0.18445
+       },
+       {
+        "profile": "human-B-housing-hi",
+        "human_sells": 1.599,
+        "human_buys": 5.124775,
+        "opp_buys": 12.133,
+        "opp_sells": 5.279775,
+        "deal_human_sells": 0.2674,
+        "deal_human_buys": 0.20705
+       },
+       {
+        "profile": "human-B-housing-lo",
+        "human_sells": 2.086225,
+        "human_buys": 4.763075,
+        "opp_buys": 11.271575,
+        "opp_sells": 4.881975,
+        "deal_human_sells": 0.25645,
+        "deal_human_buys": 0.19145
+       },
+       {
+        "profile": "human-B-phone-hi",
+        "human_sells": 1.819225,
+        "human_buys": 5.3285,
+        "opp_buys": 11.924325,
+        "opp_sells": 5.46975,
+        "deal_human_sells": 0.26795,
+        "deal_human_buys": 0.2145
+       },
+       {
+        "profile": "human-B-phone-lo",
+        "human_sells": 2.793925,
+        "human_buys": 4.826775,
+        "opp_buys": 10.263825,
+        "opp_sells": 4.955925,
+        "deal_human_sells": 0.24935,
+        "deal_human_buys": 0.19435
+       }
+      ]
+     }
+    },
+    {
+     "baselines": [
+      "split_difference"
+     ],
+     "A": {
+      "human_sells": 2.3525895833333332,
+      "human_buys": 1.7486874999999997,
+      "deal": 0.22913541666666667,
+      "opp_avg": 6.897480208333334,
+      "human_avg_profile_range": [
+       1.3612250000000001,
+       2.7312624999999997
+      ],
+      "per_profile": [
+       {
+        "profile": "human-bike-hi",
+        "human_sells": 2.598425,
+        "human_buys": 1.232,
+        "opp_buys": 6.110875,
+        "opp_sells": 9.3588,
+        "deal_human_sells": 0.22675,
+        "deal_human_buys": 0.2747
+       },
+       {
+        "profile": "human-bike-lo",
+        "human_sells": 2.46945,
+        "human_buys": 2.31345,
+        "opp_buys": 5.21835,
+        "opp_sells": 7.99775,
+        "deal_human_sells": 0.1948,
+        "deal_human_buys": 0.2615
+       },
+       {
+        "profile": "human-car-hi",
+        "human_sells": 1.61625,
+        "human_buys": 1.1062,
+        "opp_buys": 3.50015,
+        "opp_sells": 8.6436,
+        "deal_human_sells": 0.1235,
+        "deal_human_buys": 0.2471
+       },
+       {
+        "profile": "human-car-lo",
+        "human_sells": 2.264725,
+        "human_buys": 1.9498,
+        "opp_buys": 5.026225,
+        "opp_sells": 6.98895,
+        "deal_human_sells": 0.18345,
+        "deal_human_buys": 0.2171
+       },
+       {
+        "profile": "human-electronics-hi",
+        "human_sells": 2.334375,
+        "human_buys": 1.253825,
+        "opp_buys": 5.006925,
+        "opp_sells": 8.550975,
+        "deal_human_sells": 0.18515,
+        "deal_human_buys": 0.24825
+       },
+       {
+        "profile": "human-electronics-lo",
+        "human_sells": 3.0185,
+        "human_buys": 2.444025,
+        "opp_buys": 5.62885,
+        "opp_sells": 8.059475,
+        "deal_human_sells": 0.2259,
+        "deal_human_buys": 0.27045
+       },
+       {
+        "profile": "human-furniture-hi",
+        "human_sells": 2.4325,
+        "human_buys": 1.158625,
+        "opp_buys": 5.85255,
+        "opp_sells": 9.141475,
+        "deal_human_sells": 0.2132,
+        "deal_human_buys": 0.26595
+       },
+       {
+        "profile": "human-furniture-lo",
+        "human_sells": 2.338775,
+        "human_buys": 2.692925,
+        "opp_buys": 5.037975,
+        "opp_sells": 8.741625,
+        "deal_human_sells": 0.18505,
+        "deal_human_buys": 0.30255
+       },
+       {
+        "profile": "human-housing-hi",
+        "human_sells": 2.0924,
+        "human_buys": 0.96855,
+        "opp_buys": 4.7861,
+        "opp_sells": 8.83775,
+        "deal_human_sells": 0.1714,
+        "deal_human_buys": 0.2507
+       },
+       {
+        "profile": "human-housing-lo",
+        "human_sells": 2.289575,
+        "human_buys": 2.1801,
+        "opp_buys": 4.641875,
+        "opp_sells": 8.9775,
+        "deal_human_sells": 0.17635,
+        "deal_human_buys": 0.2922
+       },
+       {
+        "profile": "human-phone-hi",
+        "human_sells": 2.319775,
+        "human_buys": 1.2247,
+        "opp_buys": 5.892825,
+        "opp_sells": 9.39065,
+        "deal_human_sells": 0.20935,
+        "deal_human_buys": 0.275
+       },
+       {
+        "profile": "human-phone-lo",
+        "human_sells": 2.456325,
+        "human_buys": 2.46005,
+        "opp_buys": 5.136775,
+        "opp_sells": 9.0115,
+        "deal_human_sells": 0.19245,
+        "deal_human_buys": 0.3064
+       }
+      ]
+     },
+     "B": {
+      "human_sells": 0.13910416666666667,
+      "human_buys": 1.7494208333333334,
+      "deal": 0.21635833333333332,
+      "opp_avg": 7.3894416666666665,
+      "human_avg_profile_range": [
+       0.5213,
+       1.4613875
+      ],
+      "per_profile": [
+       {
+        "profile": "human-B-bike-hi",
+        "human_sells": 0.115325,
+        "human_buys": 1.23205,
+        "opp_buys": 7.091875,
+        "opp_sells": 9.35925,
+        "deal_human_sells": 0.19375,
+        "deal_human_buys": 0.2748
+       },
+       {
+        "profile": "human-B-bike-lo",
+        "human_sells": 0.165325,
+        "human_buys": 2.314025,
+        "opp_buys": 6.453325,
+        "opp_sells": 7.997975,
+        "deal_human_sells": 0.17345,
+        "deal_human_buys": 0.26165
+       },
+       {
+        "profile": "human-B-car-hi",
+        "human_sells": 0.05965,
+        "human_buys": 1.10625,
+        "opp_buys": 4.03405,
+        "opp_sells": 8.64405,
+        "deal_human_sells": 0.1004,
+        "deal_human_buys": 0.2472
+       },
+       {
+        "profile": "human-B-car-lo",
+        "human_sells": 0.111275,
+        "human_buys": 1.950175,
+        "opp_buys": 5.990175,
+        "opp_sells": 6.989475,
+        "deal_human_sells": 0.15855,
+        "deal_human_buys": 0.21725
+       },
+       {
+        "profile": "human-B-electronics-hi",
+        "human_sells": 0.108175,
+        "human_buys": 1.25385,
+        "opp_buys": 5.910375,
+        "opp_sells": 8.551,
+        "deal_human_sells": 0.15675,
+        "deal_human_buys": 0.2483
+       },
+       {
+        "profile": "human-B-electronics-lo",
+        "human_sells": 0.2306,
+        "human_buys": 2.446175,
+        "opp_buys": 7.46595,
+        "opp_sells": 8.061025,
+        "deal_human_sells": 0.2082,
+        "deal_human_buys": 0.27095
+       },
+       {
+        "profile": "human-B-furniture-hi",
+        "human_sells": 0.1036,
+        "human_buys": 1.158825,
+        "opp_buys": 6.5789,
+        "opp_sells": 9.141625,
+        "deal_human_sells": 0.1785,
+        "deal_human_buys": 0.26605
+       },
+       {
+        "profile": "human-B-furniture-lo",
+        "human_sells": 0.22905,
+        "human_buys": 2.693725,
+        "opp_buys": 6.28025,
+        "opp_sells": 8.741725,
+        "deal_human_sells": 0.1688,
+        "deal_human_buys": 0.30275
+       },
+       {
+        "profile": "human-B-housing-hi",
+        "human_sells": 0.073975,
+        "human_buys": 0.968625,
+        "opp_buys": 5.186325,
+        "opp_sells": 8.838225,
+        "deal_human_sells": 0.13605,
+        "deal_human_buys": 0.25085
+       },
+       {
+        "profile": "human-B-housing-lo",
+        "human_sells": 0.11655,
+        "human_buys": 2.181125,
+        "opp_buys": 5.83595,
+        "opp_sells": 8.977725,
+        "deal_human_sells": 0.157,
+        "deal_human_buys": 0.29245
+       },
+       {
+        "profile": "human-B-phone-hi",
+        "human_sells": 0.09025,
+        "human_buys": 1.22475,
+        "opp_buys": 6.3363,
+        "opp_sells": 9.3909,
+        "deal_human_sells": 0.1698,
+        "deal_human_buys": 0.2751
+       },
+       {
+        "profile": "human-B-phone-lo",
+        "human_sells": 0.265475,
+        "human_buys": 2.463475,
+        "opp_buys": 6.478475,
+        "opp_sells": 9.011675,
+        "deal_human_sells": 0.17725,
+        "deal_human_buys": 0.30675
+       }
+      ]
+     }
+    },
+    {
+     "baselines": [
+      "tft_absolute"
+     ],
+     "A": {
+      "human_sells": 3.5032979166666665,
+      "human_buys": 0.8511916666666668,
+      "deal": 0.19715625,
+      "opp_avg": 6.217292708333333,
+      "human_avg_profile_range": [
+       1.7948499999999998,
+       2.4078749999999998
+      ],
+      "per_profile": [
+       {
+        "profile": "human-bike-hi",
+        "human_sells": 3.773325,
+        "human_buys": 0.638975,
+        "opp_buys": 6.711125,
+        "opp_sells": 6.119725,
+        "deal_human_sells": 0.25805,
+        "deal_human_buys": 0.14985
+       },
+       {
+        "profile": "human-bike-lo",
+        "human_sells": 3.6328,
+        "human_buys": 1.0902,
+        "opp_buys": 6.1485,
+        "opp_sells": 6.236,
+        "deal_human_sells": 0.2374,
+        "deal_human_buys": 0.166
+       },
+       {
+        "profile": "human-car-hi",
+        "human_sells": 3.0479,
+        "human_buys": 0.5418,
+        "opp_buys": 6.3702,
+        "opp_sells": 5.60735,
+        "deal_human_sells": 0.2257,
+        "deal_human_buys": 0.1332
+       },
+       {
+        "profile": "human-car-lo",
+        "human_sells": 3.237925,
+        "human_buys": 0.962275,
+        "opp_buys": 6.310775,
+        "opp_sells": 5.756025,
+        "deal_human_sells": 0.23115,
+        "deal_human_buys": 0.14955
+       },
+       {
+        "profile": "human-electronics-hi",
+        "human_sells": 3.2728,
+        "human_buys": 0.65785,
+        "opp_buys": 6.01935,
+        "opp_sells": 5.868,
+        "deal_human_sells": 0.2254,
+        "deal_human_buys": 0.142
+       },
+       {
+        "profile": "human-electronics-lo",
+        "human_sells": 3.611125,
+        "human_buys": 1.204625,
+        "opp_buys": 6.000475,
+        "opp_sells": 6.092325,
+        "deal_human_sells": 0.23455,
+        "deal_human_buys": 0.16525
+       },
+       {
+        "profile": "human-furniture-hi",
+        "human_sells": 3.88295,
+        "human_buys": 0.602375,
+        "opp_buys": 6.4433,
+        "opp_sells": 5.985375,
+        "deal_human_sells": 0.2519,
+        "deal_human_buys": 0.14495
+       },
+       {
+        "profile": "human-furniture-lo",
+        "human_sells": 3.466425,
+        "human_buys": 1.268575,
+        "opp_buys": 6.309175,
+        "opp_sells": 6.922825,
+        "deal_human_sells": 0.23555,
+        "deal_human_buys": 0.18965
+       },
+       {
+        "profile": "human-housing-hi",
+        "human_sells": 3.528975,
+        "human_buys": 0.506025,
+        "opp_buys": 6.237375,
+        "opp_sells": 5.566025,
+        "deal_human_sells": 0.23705,
+        "deal_human_buys": 0.13225
+       },
+       {
+        "profile": "human-housing-lo",
+        "human_sells": 3.2688,
+        "human_buys": 1.0069,
+        "opp_buys": 5.972,
+        "opp_sells": 6.72345,
+        "deal_human_sells": 0.2218,
+        "deal_human_buys": 0.1768
+       },
+       {
+        "profile": "human-phone-hi",
+        "human_sells": 3.81655,
+        "human_buys": 0.636525,
+        "opp_buys": 6.4942,
+        "opp_sells": 6.273475,
+        "deal_human_sells": 0.2519,
+        "deal_human_buys": 0.15335
+       },
+       {
+        "profile": "human-phone-lo",
+        "human_sells": 3.5,
+        "human_buys": 1.098175,
+        "opp_buys": 6.21855,
+        "opp_sells": 6.829425,
+        "deal_human_sells": 0.2357,
+        "deal_human_buys": 0.18275
+       }
+      ]
+     },
+     "B": {
+      "human_sells": 0.0,
+      "human_buys": 0.85825,
+      "deal": 0.08178333333333335,
+      "opp_avg": 3.1544041666666662,
+      "human_avg_profile_range": [
+       0.2550125,
+       0.63985
+      ],
+      "per_profile": [
+       {
+        "profile": "human-B-bike-hi",
+        "human_sells": 0.0,
+        "human_buys": 0.6447,
+        "opp_buys": 0.0,
+        "opp_sells": 6.3204,
+        "deal_human_sells": 0.0,
+        "deal_human_buys": 0.1587
+       },
+       {
+        "profile": "human-B-bike-lo",
+        "human_sells": 0.0,
+        "human_buys": 1.097975,
+        "opp_buys": 0.0,
+        "opp_sells": 6.319425,
+        "deal_human_sells": 0.0,
+        "deal_human_buys": 0.16925
+       },
+       {
+        "profile": "human-B-car-hi",
+        "human_sells": 0.0,
+        "human_buys": 0.546025,
+        "opp_buys": 0.0,
+        "opp_sells": 5.735625,
+        "deal_human_sells": 0.0,
+        "deal_human_buys": 0.13855
+       },
+       {
+        "profile": "human-B-car-lo",
+        "human_sells": 0.0,
+        "human_buys": 0.966625,
+        "opp_buys": 0.0,
+        "opp_sells": 5.776025,
+        "deal_human_sells": 0.0,
+        "deal_human_buys": 0.15035
+       },
+       {
+        "profile": "human-B-electronics-hi",
+        "human_sells": 0.0,
+        "human_buys": 0.6621,
+        "opp_buys": 0.0,
+        "opp_sells": 5.9888,
+        "deal_human_sells": 0.0,
+        "deal_human_buys": 0.1471
+       },
+       {
+        "profile": "human-B-electronics-lo",
+        "human_sells": 0.0,
+        "human_buys": 1.2158,
+        "opp_buys": 0.0,
+        "opp_sells": 6.1954,
+        "deal_human_sells": 0.0,
+        "deal_human_buys": 0.1702
+       },
+       {
+        "profile": "human-B-furniture-hi",
+        "human_sells": 0.0,
+        "human_buys": 0.606575,
+        "opp_buys": 0.0,
+        "opp_sells": 6.148175,
+        "deal_human_sells": 0.0,
+        "deal_human_buys": 0.15225
+       },
+       {
+        "profile": "human-B-furniture-lo",
+        "human_sells": 0.0,
+        "human_buys": 1.2797,
+        "opp_buys": 0.0,
+        "opp_sells": 7.0774,
+        "deal_human_sells": 0.0,
+        "deal_human_buys": 0.1974
+       },
+       {
+        "profile": "human-B-housing-hi",
+        "human_sells": 0.0,
+        "human_buys": 0.510025,
+        "opp_buys": 0.0,
+        "opp_sells": 5.729375,
+        "deal_human_sells": 0.0,
+        "deal_human_buys": 0.13885
+       },
+       {
+        "profile": "human-B-housing-lo",
+        "human_sells": 0.0,
+        "human_buys": 1.0142,
+        "opp_buys": 0.0,
+        "opp_sells": 6.90725,
+        "deal_human_sells": 0.0,
+        "deal_human_buys": 0.185
+       },
+       {
+        "profile": "human-B-phone-hi",
+        "human_sells": 0.0,
+        "human_buys": 0.640775,
+        "opp_buys": 0.0,
+        "opp_sells": 6.452275,
+        "deal_human_sells": 0.0,
+        "deal_human_buys": 0.16155
+       },
+       {
+        "profile": "human-B-phone-lo",
+        "human_sells": 0.0,
+        "human_buys": 1.1145,
+        "opp_buys": 0.0,
+        "opp_sells": 7.05555,
+        "deal_human_sells": 0.0,
+        "deal_human_buys": 0.1936
+       }
+      ]
+     }
+    },
+    {
+     "baselines": [
+      "tft_relative"
+     ],
+     "A": {
+      "human_sells": 1.2029583333333331,
+      "human_buys": 0.27725,
+      "deal": 0.09154166666666667,
+      "opp_avg": 3.4134124999999997,
+      "human_avg_profile_range": [
+       0.4865625,
+       0.8779125
+      ],
+      "per_profile": [
+       {
+        "profile": "human-bike-hi",
+        "human_sells": 1.401125,
+        "human_buys": 0.185525,
+        "opp_buys": 4.291575,
+        "opp_sells": 3.127175,
+        "deal_human_sells": 0.12745,
+        "deal_human_buys": 0.07295
+       },
+       {
+        "profile": "human-bike-lo",
+        "human_sells": 1.25425,
+        "human_buys": 0.361025,
+        "opp_buys": 3.63005,
+        "opp_sells": 3.256175,
+        "deal_human_sells": 0.1096,
+        "deal_human_buys": 0.07635
+       },
+       {
+        "profile": "human-car-hi",
+        "human_sells": 0.8317,
+        "human_buys": 0.141425,
+        "opp_buys": 2.68525,
+        "opp_sells": 2.494075,
+        "deal_human_sells": 0.0772,
+        "deal_human_buys": 0.05505
+       },
+       {
+        "profile": "human-car-lo",
+        "human_sells": 1.134875,
+        "human_buys": 0.275825,
+        "opp_buys": 3.401075,
+        "opp_sells": 2.462625,
+        "deal_human_sells": 0.10125,
+        "deal_human_buys": 0.05615
+       },
+       {
+        "profile": "human-electronics-hi",
+        "human_sells": 1.0913,
+        "human_buys": 0.169575,
+        "opp_buys": 3.34445,
+        "opp_sells": 2.601825,
+        "deal_human_sells": 0.0993,
+        "deal_human_buys": 0.05865
+       },
+       {
+        "profile": "human-electronics-lo",
+        "human_sells": 1.34155,
+        "human_buys": 0.414275,
+        "opp_buys": 3.9561,
+        "opp_sells": 3.533825,
+        "deal_human_sells": 0.1193,
+        "deal_human_buys": 0.08415
+       },
+       {
+        "profile": "human-furniture-hi",
+        "human_sells": 1.38195,
+        "human_buys": 0.169175,
+        "opp_buys": 4.1015,
+        "opp_sells": 2.941775,
+        "deal_human_sells": 0.1228,
+        "deal_human_buys": 0.06755
+       },
+       {
+        "profile": "human-furniture-lo",
+        "human_sells": 1.182425,
+        "human_buys": 0.48895,
+        "opp_buys": 3.545075,
+        "opp_sells": 4.4315,
+        "deal_human_sells": 0.10575,
+        "deal_human_buys": 0.1088
+       },
+       {
+        "profile": "human-housing-hi",
+        "human_sells": 1.15345,
+        "human_buys": 0.129275,
+        "opp_buys": 3.429,
+        "opp_sells": 2.494175,
+        "deal_human_sells": 0.1018,
+        "deal_human_buys": 0.05655
+       },
+       {
+        "profile": "human-housing-lo",
+        "human_sells": 1.08255,
+        "human_buys": 0.3696,
+        "opp_buys": 3.1615,
+        "opp_sells": 3.90285,
+        "deal_human_sells": 0.0955,
+        "deal_human_buys": 0.0926
+       },
+       {
+        "profile": "human-phone-hi",
+        "human_sells": 1.386325,
+        "human_buys": 0.190925,
+        "opp_buys": 4.116875,
+        "opp_sells": 3.086225,
+        "deal_human_sells": 0.12375,
+        "deal_human_buys": 0.07155
+       },
+       {
+        "profile": "human-phone-lo",
+        "human_sells": 1.194,
+        "human_buys": 0.431425,
+        "opp_buys": 3.59235,
+        "opp_sells": 4.334875,
+        "deal_human_sells": 0.1071,
+        "deal_human_buys": 0.10585
+       }
+      ]
+     },
+     "B": {
+      "human_sells": 0.0,
+      "human_buys": 0.283475,
+      "deal": 0.04173333333333334,
+      "opp_avg": 1.7106541666666668,
+      "human_avg_profile_range": [
+       0.0672125,
+       0.248975
+      ],
+      "per_profile": [
+       {
+        "profile": "human-B-bike-hi",
+        "human_sells": 0.0,
+        "human_buys": 0.191275,
+        "opp_buys": 0.0,
+        "opp_sells": 3.394025,
+        "deal_human_sells": 0.0,
+        "deal_human_buys": 0.08345
+       },
+       {
+        "profile": "human-B-bike-lo",
+        "human_sells": 0.0,
+        "human_buys": 0.367225,
+        "opp_buys": 0.0,
+        "opp_sells": 3.357875,
+        "deal_human_sells": 0.0,
+        "deal_human_buys": 0.08025
+       },
+       {
+        "profile": "human-B-car-hi",
+        "human_sells": 0.0,
+        "human_buys": 0.145175,
+        "opp_buys": 0.0,
+        "opp_sells": 2.657875,
+        "deal_human_sells": 0.0,
+        "deal_human_buys": 0.06135
+       },
+       {
+        "profile": "human-B-car-lo",
+        "human_sells": 0.0,
+        "human_buys": 0.278175,
+        "opp_buys": 0.0,
+        "opp_sells": 2.501175,
+        "deal_human_sells": 0.0,
+        "deal_human_buys": 0.05725
+       },
+       {
+        "profile": "human-B-electronics-hi",
+        "human_sells": 0.0,
+        "human_buys": 0.172975,
+        "opp_buys": 0.0,
+        "opp_sells": 2.750925,
+        "deal_human_sells": 0.0,
+        "deal_human_buys": 0.06445
+       },
+       {
+        "profile": "human-B-electronics-lo",
+        "human_sells": 0.0,
+        "human_buys": 0.4226,
+        "opp_buys": 0.0,
+        "opp_sells": 3.6748,
+        "deal_human_sells": 0.0,
+        "deal_human_buys": 0.09
+       },
+       {
+        "profile": "human-B-furniture-hi",
+        "human_sells": 0.0,
+        "human_buys": 0.174675,
+        "opp_buys": 0.0,
+        "opp_sells": 3.193425,
+        "deal_human_sells": 0.0,
+        "deal_human_buys": 0.07695
+       },
+       {
+        "profile": "human-B-furniture-lo",
+        "human_sells": 0.0,
+        "human_buys": 0.49795,
+        "opp_buys": 0.0,
+        "opp_sells": 4.67735,
+        "deal_human_sells": 0.0,
+        "deal_human_buys": 0.1196
+       },
+       {
+        "profile": "human-B-housing-hi",
+        "human_sells": 0.0,
+        "human_buys": 0.134425,
+        "opp_buys": 0.0,
+        "opp_sells": 2.717725,
+        "deal_human_sells": 0.0,
+        "deal_human_buys": 0.06515
+       },
+       {
+        "profile": "human-B-housing-lo",
+        "human_sells": 0.0,
+        "human_buys": 0.3772,
+        "opp_buys": 0.0,
+        "opp_sells": 4.1517,
+        "deal_human_sells": 0.0,
+        "deal_human_buys": 0.1027
+       },
+       {
+        "profile": "human-B-phone-hi",
+        "human_sells": 0.0,
+        "human_buys": 0.197425,
+        "opp_buys": 0.0,
+        "opp_sells": 3.337675,
+        "deal_human_sells": 0.0,
+        "deal_human_buys": 0.08135
+       },
+       {
+        "profile": "human-B-phone-lo",
+        "human_sells": 0.0,
+        "human_buys": 0.4426,
+        "opp_buys": 0.0,
+        "opp_sells": 4.64115,
+        "deal_human_sells": 0.0,
+        "deal_human_buys": 0.1191
+       }
+      ]
+     }
+    },
+    {
+     "baselines": [
+      "naive_acceptor"
+     ],
+     "A": {
+      "human_sells": 5.7618479166666665,
+      "human_buys": 6.277970833333334,
+      "deal": 0.39534375000000005,
+      "opp_avg": 8.113234375,
+      "human_avg_profile_range": [
+       5.0566625,
+       6.79495
+      ],
+      "per_profile": [
+       {
+        "profile": "human-bike-hi",
+        "human_sells": 5.59185,
+        "human_buys": 5.307,
+        "opp_buys": 7.51065,
+        "opp_sells": 10.4144,
+        "deal_human_sells": 0.3664,
+        "deal_human_buys": 0.4498
+       },
+       {
+        "profile": "human-bike-lo",
+        "human_sells": 5.727275,
+        "human_buys": 7.4772,
+        "opp_buys": 6.898525,
+        "opp_sells": 7.83335,
+        "deal_human_sells": 0.34795,
+        "deal_human_buys": 0.4256
+       },
+       {
+        "profile": "human-car-hi",
+        "human_sells": 5.04815,
+        "human_buys": 5.065175,
+        "opp_buys": 7.31535,
+        "opp_sells": 10.672675,
+        "deal_human_sells": 0.3409,
+        "deal_human_buys": 0.44955
+       },
+       {
+        "profile": "human-car-lo",
+        "human_sells": 6.041425,
+        "human_buys": 7.201875,
+        "opp_buys": 6.820375,
+        "opp_sells": 8.201225,
+        "deal_human_sells": 0.35265,
+        "deal_human_buys": 0.42705
+       },
+       {
+        "profile": "human-electronics-hi",
+        "human_sells": 5.5165,
+        "human_buys": 5.464475,
+        "opp_buys": 6.85335,
+        "opp_sells": 10.244275,
+        "deal_human_sells": 0.3404,
+        "deal_human_buys": 0.44745
+       },
+       {
+        "profile": "human-electronics-lo",
+        "human_sells": 6.049425,
+        "human_buys": 7.484,
+        "opp_buys": 6.433975,
+        "opp_sells": 7.6417,
+        "deal_human_sells": 0.34295,
+        "deal_human_buys": 0.4209
+       },
+       {
+        "profile": "human-furniture-hi",
+        "human_sells": 5.747675,
+        "human_buys": 5.1227,
+        "opp_buys": 7.297475,
+        "opp_sells": 10.5749,
+        "deal_human_sells": 0.36325,
+        "deal_human_buys": 0.4493
+       },
+       {
+        "profile": "human-furniture-lo",
+        "human_sells": 5.8255,
+        "human_buys": 7.7644,
+        "opp_buys": 7.026,
+        "opp_sells": 7.54675,
+        "deal_human_sells": 0.3544,
+        "deal_human_buys": 0.4286
+       },
+       {
+        "profile": "human-housing-hi",
+        "human_sells": 5.6988,
+        "human_buys": 4.678375,
+        "opp_buys": 7.06975,
+        "opp_sells": 10.989975,
+        "deal_human_sells": 0.3524,
+        "deal_human_buys": 0.44925
+       },
+       {
+        "profile": "human-housing-lo",
+        "human_sells": 6.0945,
+        "human_buys": 7.0893,
+        "opp_buys": 6.61165,
+        "opp_sells": 8.27405,
+        "deal_human_sells": 0.349,
+        "deal_human_buys": 0.4327
+       },
+       {
+        "profile": "human-phone-hi",
+        "human_sells": 6.135725,
+        "human_buys": 5.3421,
+        "opp_buys": 7.163275,
+        "opp_sells": 10.2371,
+        "deal_human_sells": 0.36965,
+        "deal_human_buys": 0.4453
+       },
+       {
+        "profile": "human-phone-lo",
+        "human_sells": 5.66535,
+        "human_buys": 7.33905,
+        "opp_buys": 6.9924,
+        "opp_sells": 8.09445,
+        "deal_human_sells": 0.3489,
+        "deal_human_buys": 0.4339
+       }
+      ]
+     },
+     "B": {
+      "human_sells": 3.8306645833333337,
+      "human_buys": 6.2817291666666675,
+      "deal": 0.45350625,
+      "opp_avg": 10.945015625000002,
+      "human_avg_profile_range": [
+       3.9074124999999995,
+       6.1889
+      ],
+      "per_profile": [
+       {
+        "profile": "human-B-bike-hi",
+        "human_sells": 3.419525,
+        "human_buys": 5.30875,
+        "opp_buys": 13.206925,
+        "opp_sells": 10.4164,
+        "deal_human_sells": 0.47545,
+        "deal_human_buys": 0.4502
+       },
+       {
+        "profile": "human-B-bike-lo",
+        "human_sells": 4.314425,
+        "human_buys": 7.48225,
+        "opp_buys": 12.045475,
+        "opp_sells": 7.8384,
+        "deal_human_sells": 0.46115,
+        "deal_human_buys": 0.4267
+       },
+       {
+        "profile": "human-B-car-hi",
+        "human_sells": 3.1334,
+        "human_buys": 5.06625,
+        "opp_buys": 13.49975,
+        "opp_sells": 10.67405,
+        "deal_human_sells": 0.4739,
+        "deal_human_buys": 0.4499
+       },
+       {
+        "profile": "human-B-car-lo",
+        "human_sells": 4.281725,
+        "human_buys": 7.20665,
+        "opp_buys": 12.176175,
+        "opp_sells": 8.20735,
+        "deal_human_sells": 0.46635,
+        "deal_human_buys": 0.4279
+       },
+       {
+        "profile": "human-B-electronics-hi",
+        "human_sells": 3.4822,
+        "human_buys": 5.466525,
+        "opp_buys": 13.08045,
+        "opp_sells": 10.246225,
+        "deal_human_sells": 0.4702,
+        "deal_human_buys": 0.44795
+       },
+       {
+        "profile": "human-B-electronics-lo",
+        "human_sells": 4.32975,
+        "human_buys": 7.49065,
+        "opp_buys": 12.0476,
+        "opp_sells": 7.6476,
+        "deal_human_sells": 0.4613,
+        "deal_human_buys": 0.4223
+       },
+       {
+        "profile": "human-B-furniture-hi",
+        "human_sells": 3.30895,
+        "human_buys": 5.124,
+        "opp_buys": 13.3239,
+        "opp_sells": 10.57675,
+        "deal_human_sells": 0.4759,
+        "deal_human_buys": 0.4497
+       },
+       {
+        "profile": "human-B-furniture-lo",
+        "human_sells": 4.60645,
+        "human_buys": 7.77135,
+        "opp_buys": 11.6259,
+        "opp_sells": 7.5522,
+        "deal_human_sells": 0.456,
+        "deal_human_buys": 0.4298
+       },
+       {
+        "profile": "human-B-housing-hi",
+        "human_sells": 3.135525,
+        "human_buys": 4.6793,
+        "opp_buys": 13.518575,
+        "opp_sells": 10.9918,
+        "deal_human_sells": 0.47665,
+        "deal_human_buys": 0.4496
+       },
+       {
+        "profile": "human-B-housing-lo",
+        "human_sells": 3.888775,
+        "human_buys": 7.093975,
+        "opp_buys": 12.622425,
+        "opp_sells": 8.279725,
+        "deal_human_sells": 0.46845,
+        "deal_human_buys": 0.43375
+       },
+       {
+        "profile": "human-B-phone-hi",
+        "human_sells": 3.4194,
+        "human_buys": 5.3429,
+        "opp_buys": 13.21905,
+        "opp_sells": 10.2389,
+        "deal_human_sells": 0.4769,
+        "deal_human_buys": 0.4455
+       },
+       {
+        "profile": "human-B-phone-lo",
+        "human_sells": 4.64785,
+        "human_buys": 7.34815,
+        "opp_buys": 11.54215,
+        "opp_sells": 8.1026,
+        "deal_human_sells": 0.4532,
+        "deal_human_buys": 0.4354
+       }
+      ]
+     }
+    },
+    {
+     "baselines": [
+      "bluffer_limit",
+      "bluffer_final",
+      "bluffer_outside"
+     ],
+     "A": {
+      "human_sells": 0.012756249999999997,
+      "human_buys": 0.018258333333333335,
+      "deal": 0.024552083333333335,
+      "opp_avg": 1.2792197916666666,
+      "human_avg_profile_range": [
+       0.00695,
+       0.020999999999999998
+      ],
+      "per_profile": [
+       {
+        "profile": "human-bike-hi",
+        "human_sells": 0.01885,
+        "human_buys": 0.0228,
+        "opp_buys": 1.54465,
+        "opp_sells": 2.0224,
+        "deal_human_sells": 0.0287,
+        "deal_human_buys": 0.0411
+       },
+       {
+        "profile": "human-bike-lo",
+        "human_sells": 0.012925,
+        "human_buys": 0.011075,
+        "opp_buys": 0.957125,
+        "opp_sells": 1.008375,
+        "deal_human_sells": 0.01765,
+        "deal_human_buys": 0.01795
+       },
+       {
+        "profile": "human-car-hi",
+        "human_sells": 0.003825,
+        "human_buys": 0.015875,
+        "opp_buys": 0.287725,
+        "opp_sells": 1.470275,
+        "deal_human_sells": 0.00495,
+        "deal_human_buys": 0.02795
+       },
+       {
+        "profile": "human-car-lo",
+        "human_sells": 0.0096,
+        "human_buys": 0.0043,
+        "opp_buys": 0.7991,
+        "opp_sells": 0.3739,
+        "deal_human_sells": 0.0142,
+        "deal_human_buys": 0.0062
+       },
+       {
+        "profile": "human-electronics-hi",
+        "human_sells": 0.010025,
+        "human_buys": 0.01415,
+        "opp_buys": 0.812775,
+        "opp_sells": 1.33725,
+        "deal_human_sells": 0.01455,
+        "deal_human_buys": 0.0249
+       },
+       {
+        "profile": "human-electronics-lo",
+        "human_sells": 0.022375,
+        "human_buys": 0.014275,
+        "opp_buys": 1.346425,
+        "opp_sells": 1.216525,
+        "deal_human_sells": 0.02525,
+        "deal_human_buys": 0.02255
+       },
+       {
+        "profile": "human-furniture-hi",
+        "human_sells": 0.01555,
+        "human_buys": 0.0209,
+        "opp_buys": 1.2172,
+        "opp_sells": 1.89065,
+        "deal_human_sells": 0.0226,
+        "deal_human_buys": 0.0379
+       },
+       {
+        "profile": "human-furniture-lo",
+        "human_sells": 0.0119,
+        "human_buys": 0.02855,
+        "opp_buys": 0.8504,
+        "opp_sells": 2.233,
+        "deal_human_sells": 0.0154,
+        "deal_human_buys": 0.0476
+       },
+       {
+        "profile": "human-housing-hi",
+        "human_sells": 0.008125,
+        "human_buys": 0.017425,
+        "opp_buys": 0.655925,
+        "opp_sells": 1.603475,
+        "deal_human_sells": 0.01155,
+        "deal_human_buys": 0.03135
+       },
+       {
+        "profile": "human-housing-lo",
+        "human_sells": 0.01245,
+        "human_buys": 0.021075,
+        "opp_buys": 0.8497,
+        "opp_sells": 1.909025,
+        "deal_human_sells": 0.0153,
+        "deal_human_buys": 0.03785
+       },
+       {
+        "profile": "human-phone-hi",
+        "human_sells": 0.013975,
+        "human_buys": 0.02015,
+        "opp_buys": 1.147775,
+        "opp_sells": 1.90745,
+        "deal_human_sells": 0.02085,
+        "deal_human_buys": 0.0372
+       },
+       {
+        "profile": "human-phone-lo",
+        "human_sells": 0.013475,
+        "human_buys": 0.028525,
+        "opp_buys": 0.923725,
+        "opp_sells": 2.336425,
+        "deal_human_sells": 0.01685,
+        "deal_human_buys": 0.04885
+       }
+      ]
+     },
+     "B": {
+      "human_sells": 0.019422916666666665,
+      "human_buys": 0.02445,
+      "deal": 0.041264583333333334,
+      "opp_avg": 1.9464552083333337,
+      "human_avg_profile_range": [
+       0.0112375,
+       0.0294125
+      ],
+      "per_profile": [
+       {
+        "profile": "human-B-bike-hi",
+        "human_sells": 0.029275,
+        "human_buys": 0.029475,
+        "opp_buys": 2.814825,
+        "opp_sells": 2.411725,
+        "deal_human_sells": 0.05855,
+        "deal_human_buys": 0.05425
+       },
+       {
+        "profile": "human-B-bike-lo",
+        "human_sells": 0.019925,
+        "human_buys": 0.01485,
+        "opp_buys": 1.973475,
+        "opp_sells": 1.23595,
+        "deal_human_sells": 0.03985,
+        "deal_human_buys": 0.0249
+       },
+       {
+        "profile": "human-B-car-hi",
+        "human_sells": 0.00615,
+        "human_buys": 0.02025,
+        "opp_buys": 0.66385,
+        "opp_sells": 1.7419,
+        "deal_human_sells": 0.0123,
+        "deal_human_buys": 0.0367
+       },
+       {
+        "profile": "human-B-car-lo",
+        "human_sells": 0.017175,
+        "human_buys": 0.0053,
+        "opp_buys": 1.705825,
+        "opp_sells": 0.4628,
+        "deal_human_sells": 0.03435,
+        "deal_human_buys": 0.0081
+       },
+       {
+        "profile": "human-B-electronics-hi",
+        "human_sells": 0.017175,
+        "human_buys": 0.018325,
+        "opp_buys": 1.727675,
+        "opp_sells": 1.589075,
+        "deal_human_sells": 0.03435,
+        "deal_human_buys": 0.03325
+       },
+       {
+        "profile": "human-B-electronics-lo",
+        "human_sells": 0.0291,
+        "human_buys": 0.02075,
+        "opp_buys": 2.8167,
+        "opp_sells": 1.6015,
+        "deal_human_sells": 0.0582,
+        "deal_human_buys": 0.034
+       },
+       {
+        "profile": "human-B-furniture-hi",
+        "human_sells": 0.0241,
+        "human_buys": 0.0273,
+        "opp_buys": 2.35015,
+        "opp_sells": 2.2885,
+        "deal_human_sells": 0.0482,
+        "deal_human_buys": 0.0507
+       },
+       {
+        "profile": "human-B-furniture-lo",
+        "human_sells": 0.01765,
+        "human_buys": 0.03765,
+        "opp_buys": 1.7516,
+        "opp_sells": 2.7357,
+        "deal_human_sells": 0.0353,
+        "deal_human_buys": 0.0643
+       },
+       {
+        "profile": "human-B-housing-hi",
+        "human_sells": 0.01355,
+        "human_buys": 0.022675,
+        "opp_buys": 1.35515,
+        "opp_sells": 1.931575,
+        "deal_human_sells": 0.0271,
+        "deal_human_buys": 0.04185
+       },
+       {
+        "profile": "human-B-housing-lo",
+        "human_sells": 0.017575,
+        "human_buys": 0.03015,
+        "opp_buys": 1.760425,
+        "opp_sells": 2.4415,
+        "deal_human_sells": 0.03515,
+        "deal_human_buys": 0.0552
+       },
+       {
+        "profile": "human-B-phone-hi",
+        "human_sells": 0.021875,
+        "human_buys": 0.027375,
+        "opp_buys": 2.160975,
+        "opp_sells": 2.327325,
+        "deal_human_sells": 0.04375,
+        "deal_human_buys": 0.05155
+       },
+       {
+        "profile": "human-B-phone-lo",
+        "human_sells": 0.019525,
+        "human_buys": 0.0393,
+        "opp_buys": 1.927775,
+        "opp_sells": 2.93895,
+        "deal_human_sells": 0.03905,
+        "deal_human_buys": 0.0694
+       }
+      ]
+     }
+    }
+   ],
+   "self_play": {
+    "A": {
+     "seller": 8.67326875,
+     "buyer": 2.745410416666667,
+     "deal": 0.3019875,
+     "efficiency": 0.6790729265164446,
+     "per_profile": [
+      {
+       "profile": "human-bike-hi",
+       "seller": 10.02905,
+       "buyer": 2.4372,
+       "deal": 0.338,
+       "efficiency": 0.7413723379581447
+      },
+      {
+       "profile": "human-bike-lo",
+       "seller": 7.887575,
+       "buyer": 3.136975,
+       "deal": 0.29055,
+       "efficiency": 0.6556339242704473
+      },
+      {
+       "profile": "human-car-hi",
+       "seller": 8.35495,
+       "buyer": 1.9065,
+       "deal": 0.263,
+       "efficiency": 0.6102520948433253
+      },
+      {
+       "profile": "human-car-lo",
+       "seller": 7.540975,
+       "buyer": 3.016375,
+       "deal": 0.27325,
+       "efficiency": 0.627849373479789
+      },
+      {
+       "profile": "human-electronics-hi",
+       "seller": 9.03065,
+       "buyer": 2.4316,
+       "deal": 0.3017,
+       "efficiency": 0.6816640995295894
+      },
+      {
+       "profile": "human-electronics-lo",
+       "seller": 7.9221,
+       "buyer": 3.4254,
+       "deal": 0.3,
+       "efficiency": 0.6748398760637759
+      },
+      {
+       "profile": "human-furniture-hi",
+       "seller": 9.881575,
+       "buyer": 2.253875,
+       "deal": 0.32505,
+       "efficiency": 0.7216995438623618
+      },
+      {
+       "profile": "human-furniture-lo",
+       "seller": 7.74475,
+       "buyer": 3.6248,
+       "deal": 0.3019,
+       "efficiency": 0.6761511974356382
+      },
+      {
+       "profile": "human-housing-hi",
+       "seller": 9.461,
+       "buyer": 1.94065,
+       "deal": 0.3005,
+       "efficiency": 0.6780601958953559
+      },
+      {
+       "profile": "human-housing-lo",
+       "seller": 8.138175,
+       "buyer": 2.885825,
+       "deal": 0.28925,
+       "efficiency": 0.655601215574097
+      },
+      {
+       "profile": "human-phone-hi",
+       "seller": 9.855475,
+       "buyer": 2.407575,
+       "deal": 0.33025,
+       "efficiency": 0.7292879614156323
+      },
+      {
+       "profile": "human-phone-lo",
+       "seller": 8.23295,
+       "buyer": 3.47815,
+       "deal": 0.3104,
+       "efficiency": 0.696463297869177
+      }
+     ]
+    },
+    "B": {
+     "seller": 2.2115520833333338,
+     "buyer": 11.207739583333334,
+     "deal": 0.3807541666666667,
+     "efficiency": 0.7980500661112134,
+     "per_profile": [
+      {
+       "profile": "human-B-bike-hi",
+       "seller": 1.99525,
+       "buyer": 12.1383,
+       "deal": 0.4087,
+       "efficiency": 0.8405272641851669
+      },
+      {
+       "profile": "human-B-bike-lo",
+       "seller": 2.28345,
+       "buyer": 10.4806,
+       "deal": 0.3579,
+       "efficiency": 0.7590826102729094
+      },
+      {
+       "profile": "human-B-car-hi",
+       "seller": 1.7467,
+       "buyer": 11.6363,
+       "deal": 0.3818,
+       "efficiency": 0.7958917877384017
+      },
+      {
+       "profile": "human-B-car-lo",
+       "seller": 2.15685,
+       "buyer": 10.36885,
+       "deal": 0.3467,
+       "efficiency": 0.7449078506818276
+      },
+      {
+       "profile": "human-B-electronics-hi",
+       "seller": 2.139575,
+       "buyer": 11.546375,
+       "deal": 0.39035,
+       "efficiency": 0.8139083323917193
+      },
+      {
+       "profile": "human-B-electronics-lo",
+       "seller": 2.210225,
+       "buyer": 10.474725,
+       "deal": 0.35905,
+       "efficiency": 0.7543785050341657
+      },
+      {
+       "profile": "human-B-furniture-hi",
+       "seller": 1.99315,
+       "buyer": 11.99945,
+       "deal": 0.403,
+       "efficiency": 0.8321449173659389
+      },
+      {
+       "profile": "human-B-furniture-lo",
+       "seller": 2.786275,
+       "buyer": 10.416275,
+       "deal": 0.36695,
+       "efficiency": 0.7851603618176519
+      },
+      {
+       "profile": "human-B-housing-hi",
+       "seller": 1.918325,
+       "buyer": 11.887225,
+       "deal": 0.39715,
+       "efficiency": 0.8210209870889854
+      },
+      {
+       "profile": "human-B-housing-lo",
+       "seller": 2.056475,
+       "buyer": 10.962075,
+       "deal": 0.36965,
+       "efficiency": 0.7742178161295501
+      },
+      {
+       "profile": "human-B-phone-hi",
+       "seller": 2.1562,
+       "buyer": 12.10075,
+       "deal": 0.4107,
+       "efficiency": 0.8478659062390351
+      },
+      {
+       "profile": "human-B-phone-lo",
+       "seller": 3.09615,
+       "buyer": 10.48195,
+       "deal": 0.3771,
+       "efficiency": 0.8074944543892096
+      }
+     ]
+    }
+   }
+  },
+  "0.0": {
+   "groups": [
+    [
+     "boulware"
+    ],
+    [
+     "linear",
+     "truthful_linear",
+     "credulous"
+    ],
+    [
+     "conceder"
+    ],
+    [
+     "hardliner"
+    ],
+    [
+     "split_difference"
+    ],
+    [
+     "tft_absolute"
+    ],
+    [
+     "tft_relative"
+    ],
+    [
+     "naive_acceptor"
+    ],
+    [
+     "bluffer_limit",
+     "bluffer_final",
+     "bluffer_outside"
+    ]
+   ],
+   "rows": [
+    {
+     "baselines": [
+      "boulware"
+     ],
+     "A": {
+      "human_sells": 0.036116666666666665,
+      "human_buys": 0.044968749999999995,
+      "deal": 0.06114791666666666,
+      "opp_avg": 2.7754718749999996,
+      "human_avg_profile_range": [
+       0.01845,
+       0.055537500000000004
+      ],
+      "per_profile": [
+       {
+        "profile": "human-bike-hi",
+        "human_sells": 0.054625,
+        "human_buys": 0.05645,
+        "opp_buys": 3.395775,
+        "opp_sells": 4.3598,
+        "deal_human_sells": 0.07685,
+        "deal_human_buys": 0.0998
+       },
+       {
+        "profile": "human-bike-lo",
+        "human_sells": 0.037225,
+        "human_buys": 0.02735,
+        "opp_buys": 2.142675,
+        "opp_sells": 2.0882,
+        "deal_human_sells": 0.04695,
+        "deal_human_buys": 0.0426
+       },
+       {
+        "profile": "human-car-hi",
+        "human_sells": 0.011875,
+        "human_buys": 0.03865,
+        "opp_buys": 0.753275,
+        "opp_sells": 3.0745,
+        "deal_human_sells": 0.01465,
+        "deal_human_buys": 0.0663
+       },
+       {
+        "profile": "human-car-lo",
+        "human_sells": 0.02655,
+        "human_buys": 0.01035,
+        "opp_buys": 1.77955,
+        "opp_sells": 0.8079,
+        "deal_human_sells": 0.0367,
+        "deal_human_buys": 0.0152
+       },
+       {
+        "profile": "human-electronics-hi",
+        "human_sells": 0.029225,
+        "human_buys": 0.03505,
+        "opp_buys": 1.810525,
+        "opp_sells": 2.81635,
+        "deal_human_sells": 0.03815,
+        "deal_human_buys": 0.0599
+       },
+       {
+        "profile": "human-electronics-lo",
+        "human_sells": 0.059875,
+        "human_buys": 0.037575,
+        "opp_buys": 2.992425,
+        "opp_sells": 2.574075,
+        "deal_human_sells": 0.06805,
+        "deal_human_buys": 0.05585
+       },
+       {
+        "profile": "human-furniture-hi",
+        "human_sells": 0.044775,
+        "human_buys": 0.051175,
+        "opp_buys": 2.770475,
+        "opp_sells": 4.054075,
+        "deal_human_sells": 0.06085,
+        "deal_human_buys": 0.09095
+       },
+       {
+        "profile": "human-furniture-lo",
+        "human_sells": 0.0333,
+        "human_buys": 0.070875,
+        "opp_buys": 1.914,
+        "opp_sells": 4.748675,
+        "deal_human_sells": 0.0404,
+        "deal_human_buys": 0.11225
+       },
+       {
+        "profile": "human-housing-hi",
+        "human_sells": 0.023925,
+        "human_buys": 0.04245,
+        "opp_buys": 1.562525,
+        "opp_sells": 3.498,
+        "deal_human_sells": 0.03215,
+        "deal_human_buys": 0.0764
+       },
+       {
+        "profile": "human-housing-lo",
+        "human_sells": 0.03615,
+        "human_buys": 0.050025,
+        "opp_buys": 1.96145,
+        "opp_sells": 3.984525,
+        "deal_human_sells": 0.0424,
+        "deal_human_buys": 0.08865
+       },
+       {
+        "profile": "human-phone-hi",
+        "human_sells": 0.039175,
+        "human_buys": 0.047975,
+        "opp_buys": 2.538225,
+        "opp_sells": 4.012625,
+        "deal_human_sells": 0.05435,
+        "deal_human_buys": 0.08845
+       },
+       {
+        "profile": "human-phone-lo",
+        "human_sells": 0.0367,
+        "human_buys": 0.0717,
+        "opp_buys": 2.06075,
+        "opp_sells": 4.91095,
+        "deal_human_sells": 0.0448,
+        "deal_human_buys": 0.1149
+       }
+      ]
+     },
+     "B": {
+      "human_sells": 0.057664583333333345,
+      "human_buys": 0.06207291666666667,
+      "deal": 0.11112916666666667,
+      "opp_avg": 4.340904166666667,
+      "human_avg_profile_range": [
+       0.031100000000000003,
+       0.0817625
+      ],
+      "per_profile": [
+       {
+        "profile": "human-B-bike-hi",
+        "human_sells": 0.088075,
+        "human_buys": 0.07545,
+        "opp_buys": 6.424375,
+        "opp_sells": 5.39965,
+        "deal_human_sells": 0.17615,
+        "deal_human_buys": 0.1363
+       },
+       {
+        "profile": "human-B-bike-lo",
+        "human_sells": 0.0589,
+        "human_buys": 0.038325,
+        "opp_buys": 4.43185,
+        "opp_sells": 2.703075,
+        "deal_human_sells": 0.1178,
+        "deal_human_buys": 0.06115
+       },
+       {
+        "profile": "human-B-car-hi",
+        "human_sells": 0.017675,
+        "human_buys": 0.050775,
+        "opp_buys": 1.538375,
+        "opp_sells": 3.782025,
+        "deal_human_sells": 0.03535,
+        "deal_human_buys": 0.08955
+       },
+       {
+        "profile": "human-B-car-lo",
+        "human_sells": 0.049175,
+        "human_buys": 0.013025,
+        "opp_buys": 3.793925,
+        "opp_sells": 0.978475,
+        "deal_human_sells": 0.09835,
+        "deal_human_buys": 0.01965
+       },
+       {
+        "profile": "human-B-electronics-hi",
+        "human_sells": 0.050625,
+        "human_buys": 0.046375,
+        "opp_buys": 3.862075,
+        "opp_sells": 3.480475,
+        "deal_human_sells": 0.10125,
+        "deal_human_buys": 0.08165
+       },
+       {
+        "profile": "human-B-electronics-lo",
+        "human_sells": 0.089975,
+        "human_buys": 0.0544,
+        "opp_buys": 6.543675,
+        "opp_sells": 3.50185,
+        "deal_human_sells": 0.17985,
+        "deal_human_buys": 0.0841
+       },
+       {
+        "profile": "human-B-furniture-hi",
+        "human_sells": 0.072225,
+        "human_buys": 0.067875,
+        "opp_buys": 5.327925,
+        "opp_sells": 4.984425,
+        "deal_human_sells": 0.14445,
+        "deal_human_buys": 0.12385
+       },
+       {
+        "profile": "human-B-furniture-lo",
+        "human_sells": 0.051775,
+        "human_buys": 0.098625,
+        "opp_buys": 4.000475,
+        "opp_sells": 6.051975,
+        "deal_human_sells": 0.10355,
+        "deal_human_buys": 0.15685
+       },
+       {
+        "profile": "human-B-housing-hi",
+        "human_sells": 0.039775,
+        "human_buys": 0.05685,
+        "opp_buys": 3.109225,
+        "opp_sells": 4.3163,
+        "deal_human_sells": 0.07955,
+        "deal_human_buys": 0.1038
+       },
+       {
+        "profile": "human-B-housing-lo",
+        "human_sells": 0.051475,
+        "human_buys": 0.072775,
+        "opp_buys": 3.942675,
+        "opp_sells": 5.213825,
+        "deal_human_sells": 0.10295,
+        "deal_human_buys": 0.13165
+       },
+       {
+        "profile": "human-B-phone-hi",
+        "human_sells": 0.065625,
+        "human_buys": 0.067,
+        "opp_buys": 4.899525,
+        "opp_sells": 5.0497,
+        "deal_human_sells": 0.13125,
+        "deal_human_buys": 0.1255
+       },
+       {
+        "profile": "human-B-phone-lo",
+        "human_sells": 0.056675,
+        "human_buys": 0.1034,
+        "opp_buys": 4.364475,
+        "opp_sells": 6.48135,
+        "deal_human_sells": 0.11325,
+        "deal_human_buys": 0.1693
+       }
+      ]
+     }
+    },
+    {
+     "baselines": [
+      "linear",
+      "truthful_linear",
+      "credulous"
+     ],
+     "A": {
+      "human_sells": 0.8351624999999999,
+      "human_buys": 0.73793125,
+      "deal": 0.20301458333333333,
+      "opp_avg": 8.535251041666667,
+      "human_avg_profile_range": [
+       0.6382375,
+       0.91215
+      ],
+      "per_profile": [
+       {
+        "profile": "human-bike-hi",
+        "human_sells": 0.95255,
+        "human_buys": 0.6925,
+        "opp_buys": 8.5463,
+        "opp_sells": 11.2147,
+        "deal_human_sells": 0.2175,
+        "deal_human_buys": 0.2692
+       },
+       {
+        "profile": "human-bike-lo",
+        "human_sells": 0.86435,
+        "human_buys": 0.7699,
+        "opp_buys": 6.92545,
+        "opp_sells": 8.76905,
+        "deal_human_sells": 0.1694,
+        "deal_human_buys": 0.1951
+       },
+       {
+        "profile": "human-car-hi",
+        "human_sells": 0.62135,
+        "human_buys": 0.655125,
+        "opp_buys": 5.11385,
+        "opp_sells": 10.378125,
+        "deal_human_sells": 0.1107,
+        "deal_human_buys": 0.23495
+       },
+       {
+        "profile": "human-car-lo",
+        "human_sells": 0.778825,
+        "human_buys": 0.68075,
+        "opp_buys": 6.581575,
+        "opp_sells": 7.4422,
+        "deal_human_sells": 0.15595,
+        "deal_human_buys": 0.1522
+       },
+       {
+        "profile": "human-electronics-hi",
+        "human_sells": 0.77085,
+        "human_buys": 0.688675,
+        "opp_buys": 6.4343,
+        "opp_sells": 10.127775,
+        "deal_human_sells": 0.1541,
+        "deal_human_buys": 0.22805
+       },
+       {
+        "profile": "human-electronics-lo",
+        "human_sells": 0.9889,
+        "human_buys": 0.8354,
+        "opp_buys": 7.5426,
+        "opp_sells": 9.05275,
+        "deal_human_sells": 0.1956,
+        "deal_human_buys": 0.2098
+       },
+       {
+        "profile": "human-furniture-hi",
+        "human_sells": 0.9062,
+        "human_buys": 0.669775,
+        "opp_buys": 7.8623,
+        "opp_sells": 11.061925,
+        "deal_human_sells": 0.1961,
+        "deal_human_buys": 0.26155
+       },
+       {
+        "profile": "human-furniture-lo",
+        "human_sells": 0.8338,
+        "human_buys": 0.942475,
+        "opp_buys": 6.7009,
+        "opp_sells": 10.658875,
+        "deal_human_sells": 0.1602,
+        "deal_human_buys": 0.26835
+       },
+       {
+        "profile": "human-housing-hi",
+        "human_sells": 0.751725,
+        "human_buys": 0.629475,
+        "opp_buys": 6.327025,
+        "opp_sells": 10.781875,
+        "deal_human_sells": 0.14855,
+        "deal_human_buys": 0.24815
+       },
+       {
+        "profile": "human-housing-lo",
+        "human_sells": 0.849725,
+        "human_buys": 0.758325,
+        "opp_buys": 6.348725,
+        "opp_sells": 10.568025,
+        "deal_human_sells": 0.15735,
+        "deal_human_buys": 0.25295
+       },
+       {
+        "profile": "human-phone-hi",
+        "human_sells": 0.849025,
+        "human_buys": 0.64355,
+        "opp_buys": 7.628725,
+        "opp_sells": 11.0295,
+        "deal_human_sells": 0.18785,
+        "deal_human_buys": 0.2576
+       },
+       {
+        "profile": "human-phone-lo",
+        "human_sells": 0.85465,
+        "human_buys": 0.889225,
+        "opp_buys": 6.8581,
+        "opp_sells": 10.891375,
+        "deal_human_sells": 0.1665,
+        "deal_human_buys": 0.27465
+       }
+      ]
+     },
+     "B": {
+      "human_sells": 0.19255,
+      "human_buys": 0.7517187499999999,
+      "deal": 0.25775624999999996,
+      "opp_avg": 10.875640625,
+      "human_avg_profile_range": [
+       0.39007499999999995,
+       0.6045375000000001
+      ],
+      "per_profile": [
+       {
+        "profile": "human-B-bike-hi",
+        "human_sells": 0.185775,
+        "human_buys": 0.7031,
+        "opp_buys": 12.448475,
+        "opp_sells": 11.50515,
+        "deal_human_sells": 0.30665,
+        "deal_human_buys": 0.2855
+       },
+       {
+        "profile": "human-B-bike-lo",
+        "human_sells": 0.21085,
+        "human_buys": 0.785,
+        "opp_buys": 11.3546,
+        "opp_sells": 8.99625,
+        "deal_human_sells": 0.2666,
+        "deal_human_buys": 0.2062
+       },
+       {
+        "profile": "human-B-car-hi",
+        "human_sells": 0.123425,
+        "human_buys": 0.662825,
+        "opp_buys": 9.519175,
+        "opp_sells": 10.603925,
+        "deal_human_sells": 0.19145,
+        "deal_human_buys": 0.24785
+       },
+       {
+        "profile": "human-B-car-lo",
+        "human_sells": 0.19115,
+        "human_buys": 0.690875,
+        "opp_buys": 11.1073,
+        "opp_sells": 7.560025,
+        "deal_human_sells": 0.2535,
+        "deal_human_buys": 0.15705
+       },
+       {
+        "profile": "human-B-electronics-hi",
+        "human_sells": 0.173525,
+        "human_buys": 0.69825,
+        "opp_buys": 11.011875,
+        "opp_sells": 10.3651,
+        "deal_human_sells": 0.25205,
+        "deal_human_buys": 0.2407
+       },
+       {
+        "profile": "human-B-electronics-lo",
+        "human_sells": 0.2638,
+        "human_buys": 0.856275,
+        "opp_buys": 12.3227,
+        "opp_sells": 9.351475,
+        "deal_human_sells": 0.3083,
+        "deal_human_buys": 0.22585
+       },
+       {
+        "profile": "human-B-furniture-hi",
+        "human_sells": 0.1693,
+        "human_buys": 0.679525,
+        "opp_buys": 11.87755,
+        "opp_sells": 11.342775,
+        "deal_human_sells": 0.2842,
+        "deal_human_buys": 0.27715
+       },
+       {
+        "profile": "human-B-furniture-lo",
+        "human_sells": 0.24725,
+        "human_buys": 0.961825,
+        "opp_buys": 11.08245,
+        "opp_sells": 11.028325,
+        "deal_human_sells": 0.2547,
+        "deal_human_buys": 0.28825
+       },
+       {
+        "profile": "human-B-housing-hi",
+        "human_sells": 0.14055,
+        "human_buys": 0.6396,
+        "opp_buys": 10.7872,
+        "opp_sells": 11.05725,
+        "deal_human_sells": 0.2368,
+        "deal_human_buys": 0.2635
+       },
+       {
+        "profile": "human-B-housing-lo",
+        "human_sells": 0.18045,
+        "human_buys": 0.7774,
+        "opp_buys": 11.19595,
+        "opp_sells": 10.90545,
+        "deal_human_sells": 0.2559,
+        "deal_human_buys": 0.273
+       },
+       {
+        "profile": "human-B-phone-hi",
+        "human_sells": 0.1633,
+        "human_buys": 0.65495,
+        "opp_buys": 11.71965,
+        "opp_sells": 11.34115,
+        "deal_human_sells": 0.2763,
+        "deal_human_buys": 0.276
+       },
+       {
+        "profile": "human-B-phone-lo",
+        "human_sells": 0.261225,
+        "human_buys": 0.911,
+        "opp_buys": 11.246425,
+        "opp_sells": 11.28515,
+        "deal_human_sells": 0.26155,
+        "deal_human_buys": 0.2971
+       }
+      ]
+     }
+    },
+    {
+     "baselines": [
+      "conceder"
+     ],
+     "A": {
+      "human_sells": 6.723964583333334,
+      "human_buys": 4.95289375,
+      "deal": 0.37210833333333326,
+      "opp_avg": 8.645079166666667,
+      "human_avg_profile_range": [
+       4.9332125,
+       6.4529125
+      ],
+      "per_profile": [
+       {
+        "profile": "human-bike-hi",
+        "human_sells": 7.23355,
+        "human_buys": 4.22165,
+        "opp_buys": 6.9276,
+        "opp_sells": 12.0474,
+        "deal_human_sells": 0.3701,
+        "deal_human_buys": 0.4328
+       },
+       {
+        "profile": "human-bike-lo",
+        "human_sells": 6.818975,
+        "human_buys": 5.8499,
+        "opp_buys": 6.180275,
+        "opp_sells": 9.83835,
+        "deal_human_sells": 0.32895,
+        "deal_human_buys": 0.3961
+       },
+       {
+        "profile": "human-car-hi",
+        "human_sells": 5.8361,
+        "human_buys": 4.030325,
+        "opp_buys": 5.27965,
+        "opp_sells": 12.101225,
+        "deal_human_sells": 0.2646,
+        "deal_human_buys": 0.41855
+       },
+       {
+        "profile": "human-car-lo",
+        "human_sells": 6.58185,
+        "human_buys": 5.55775,
+        "opp_buys": 6.14575,
+        "opp_sells": 9.73155,
+        "deal_human_sells": 0.3179,
+        "deal_human_buys": 0.3675
+       },
+       {
+        "profile": "human-electronics-hi",
+        "human_sells": 6.531925,
+        "human_buys": 4.359575,
+        "opp_buys": 6.203775,
+        "opp_sells": 11.784725,
+        "deal_human_sells": 0.31915,
+        "deal_human_buys": 0.41785
+       },
+       {
+        "profile": "human-electronics-lo",
+        "human_sells": 7.0698,
+        "human_buys": 5.836025,
+        "opp_buys": 6.5885,
+        "opp_sells": 9.678025,
+        "deal_human_sells": 0.3532,
+        "deal_human_buys": 0.39635
+       },
+       {
+        "profile": "human-furniture-hi",
+        "human_sells": 7.08955,
+        "human_buys": 4.1022,
+        "opp_buys": 6.62975,
+        "opp_sells": 12.14025,
+        "deal_human_sells": 0.3543,
+        "deal_human_buys": 0.43
+       },
+       {
+        "profile": "human-furniture-lo",
+        "human_sells": 6.66105,
+        "human_buys": 6.128475,
+        "opp_buys": 6.3,
+        "opp_sells": 9.877125,
+        "deal_human_sells": 0.3237,
+        "deal_human_buys": 0.42465
+       },
+       {
+        "profile": "human-housing-hi",
+        "human_sells": 6.515475,
+        "human_buys": 3.751725,
+        "opp_buys": 6.053575,
+        "opp_sells": 12.406875,
+        "deal_human_sells": 0.31045,
+        "deal_human_buys": 0.42435
+       },
+       {
+        "profile": "human-housing-lo",
+        "human_sells": 6.560225,
+        "human_buys": 5.5416,
+        "opp_buys": 5.805675,
+        "opp_sells": 10.4182,
+        "deal_human_sells": 0.31255,
+        "deal_human_buys": 0.4224
+       },
+       {
+        "profile": "human-phone-hi",
+        "human_sells": 7.022175,
+        "human_buys": 4.23955,
+        "opp_buys": 6.699975,
+        "opp_sells": 11.91985,
+        "deal_human_sells": 0.35225,
+        "deal_human_buys": 0.4296
+       },
+       {
+        "profile": "human-phone-lo",
+        "human_sells": 6.7669,
+        "human_buys": 5.81595,
+        "opp_buys": 6.404,
+        "opp_sells": 10.3198,
+        "deal_human_sells": 0.3315,
+        "deal_human_buys": 0.4318
+       }
+      ]
+     },
+     "B": {
+      "human_sells": 2.3298895833333333,
+      "human_buys": 4.9550625,
+      "deal": 0.4198354166666667,
+      "opp_avg": 12.409184375,
+      "human_avg_profile_range": [
+       2.7042875,
+       4.67575
+      ],
+      "per_profile": [
+       {
+        "profile": "human-B-bike-hi",
+        "human_sells": 1.85505,
+        "human_buys": 4.222875,
+        "opp_buys": 14.5397,
+        "opp_sells": 12.049075,
+        "deal_human_sells": 0.4439,
+        "deal_human_buys": 0.43325
+       },
+       {
+        "profile": "human-B-bike-lo",
+        "human_sells": 2.85115,
+        "human_buys": 5.854925,
+        "opp_buys": 13.1875,
+        "opp_sells": 9.843025,
+        "deal_human_sells": 0.4205,
+        "deal_human_buys": 0.39705
+       },
+       {
+        "profile": "human-B-car-hi",
+        "human_sells": 1.64135,
+        "human_buys": 4.031075,
+        "opp_buys": 14.33115,
+        "opp_sells": 12.102425,
+        "deal_human_sells": 0.4006,
+        "deal_human_buys": 0.41895
+       },
+       {
+        "profile": "human-B-car-lo",
+        "human_sells": 2.654625,
+        "human_buys": 5.558975,
+        "opp_buys": 13.384025,
+        "opp_sells": 9.733875,
+        "deal_human_sells": 0.41665,
+        "deal_human_buys": 0.36785
+       },
+       {
+        "profile": "human-B-electronics-hi",
+        "human_sells": 1.9671,
+        "human_buys": 4.36125,
+        "opp_buys": 14.17685,
+        "opp_sells": 11.78695,
+        "deal_human_sells": 0.423,
+        "deal_human_buys": 0.4184
+       },
+       {
+        "profile": "human-B-electronics-lo",
+        "human_sells": 2.804325,
+        "human_buys": 5.8396,
+        "opp_buys": 13.393375,
+        "opp_sells": 9.68145,
+        "deal_human_sells": 0.43485,
+        "deal_human_buys": 0.3973
+       },
+       {
+        "profile": "human-B-furniture-hi",
+        "human_sells": 1.805575,
+        "human_buys": 4.10365,
+        "opp_buys": 14.512225,
+        "opp_sells": 12.1425,
+        "deal_human_sells": 0.43695,
+        "deal_human_buys": 0.4306
+       },
+       {
+        "profile": "human-B-furniture-lo",
+        "human_sells": 3.2197,
+        "human_buys": 6.1318,
+        "opp_buys": 12.66485,
+        "opp_sells": 9.88295,
+        "deal_human_sells": 0.4101,
+        "deal_human_buys": 0.4259
+       },
+       {
+        "profile": "human-B-housing-hi",
+        "human_sells": 1.656325,
+        "human_buys": 3.75225,
+        "opp_buys": 14.537025,
+        "opp_sells": 12.40795,
+        "deal_human_sells": 0.42025,
+        "deal_human_buys": 0.4247
+       },
+       {
+        "profile": "human-B-housing-lo",
+        "human_sells": 2.378925,
+        "human_buys": 5.544925,
+        "opp_buys": 13.713175,
+        "opp_sells": 10.422525,
+        "deal_human_sells": 0.42015,
+        "deal_human_buys": 0.42335
+       },
+       {
+        "profile": "human-B-phone-hi",
+        "human_sells": 1.886375,
+        "human_buys": 4.239925,
+        "opp_buys": 14.402275,
+        "opp_sells": 11.922025,
+        "deal_human_sells": 0.43425,
+        "deal_human_buys": 0.43015
+       },
+       {
+        "profile": "human-B-phone-lo",
+        "human_sells": 3.238175,
+        "human_buys": 5.8195,
+        "opp_buys": 12.676475,
+        "opp_sells": 10.32705,
+        "deal_human_sells": 0.41385,
+        "deal_human_buys": 0.4335
+       }
+      ]
+     }
+    },
+    {
+     "baselines": [
+      "hardliner"
+     ],
+     "A": {
+      "human_sells": 5.1677437500000005,
+      "human_buys": 5.578875,
+      "deal": 0.20947708333333334,
+      "opp_avg": 5.342836458333333,
+      "human_avg_profile_range": [
+       4.6258875,
+       5.9605250000000005
+      ],
+      "per_profile": [
+       {
+        "profile": "human-bike-hi",
+        "human_sells": 5.8036,
+        "human_buys": 6.11745,
+        "opp_buys": 5.68395,
+        "opp_sells": 6.2373,
+        "deal_human_sells": 0.2229,
+        "deal_human_buys": 0.2446
+       },
+       {
+        "profile": "human-bike-lo",
+        "human_sells": 5.1804,
+        "human_buys": 4.8226,
+        "opp_buys": 5.00565,
+        "opp_sells": 4.9419,
+        "deal_human_sells": 0.1963,
+        "deal_human_buys": 0.1938
+       },
+       {
+        "profile": "human-car-hi",
+        "human_sells": 3.959175,
+        "human_buys": 5.873275,
+        "opp_buys": 3.701325,
+        "opp_sells": 5.975925,
+        "deal_human_sells": 0.14515,
+        "deal_human_buys": 0.23435
+       },
+       {
+        "profile": "human-car-lo",
+        "human_sells": 5.05455,
+        "human_buys": 4.197225,
+        "opp_buys": 4.87305,
+        "opp_sells": 4.280175,
+        "deal_human_sells": 0.1911,
+        "deal_human_buys": 0.16785
+       },
+       {
+        "profile": "human-electronics-hi",
+        "human_sells": 5.117725,
+        "human_buys": 5.771275,
+        "opp_buys": 4.978125,
+        "opp_sells": 5.889225,
+        "deal_human_sells": 0.19445,
+        "deal_human_buys": 0.23095
+       },
+       {
+        "profile": "human-electronics-lo",
+        "human_sells": 5.663625,
+        "human_buys": 4.9106,
+        "opp_buys": 5.473575,
+        "opp_sells": 5.0031,
+        "deal_human_sells": 0.21465,
+        "deal_human_buys": 0.1962
+       },
+       {
+        "profile": "human-furniture-hi",
+        "human_sells": 5.539075,
+        "human_buys": 6.0154,
+        "opp_buys": 5.381775,
+        "opp_sells": 6.1557,
+        "deal_human_sells": 0.21105,
+        "deal_human_buys": 0.2414
+       },
+       {
+        "profile": "human-furniture-lo",
+        "human_sells": 5.1873,
+        "human_buys": 5.540075,
+        "opp_buys": 5.00425,
+        "opp_sells": 5.667375,
+        "deal_human_sells": 0.196,
+        "deal_human_buys": 0.22225
+       },
+       {
+        "profile": "human-housing-hi",
+        "human_sells": 4.93005,
+        "human_buys": 6.019775,
+        "opp_buys": 4.7354,
+        "opp_sells": 6.164625,
+        "deal_human_sells": 0.1857,
+        "deal_human_buys": 0.24175
+       },
+       {
+        "profile": "human-housing-lo",
+        "human_sells": 4.748975,
+        "human_buys": 5.6997,
+        "opp_buys": 4.550025,
+        "opp_sells": 5.81655,
+        "deal_human_sells": 0.17835,
+        "deal_human_buys": 0.2281
+       },
+       {
+        "profile": "human-phone-hi",
+        "human_sells": 5.5611,
+        "human_buys": 6.180025,
+        "opp_buys": 5.40345,
+        "opp_sells": 6.325275,
+        "deal_human_sells": 0.2119,
+        "deal_human_buys": 0.24805
+       },
+       {
+        "profile": "human-phone-lo",
+        "human_sells": 5.26735,
+        "human_buys": 5.7991,
+        "opp_buys": 5.07455,
+        "opp_sells": 5.9058,
+        "deal_human_sells": 0.199,
+        "deal_human_buys": 0.2316
+       }
+      ]
+     },
+     "B": {
+      "human_sells": 2.197420833333333,
+      "human_buys": 5.6271625,
+      "deal": 0.24833333333333332,
+      "opp_avg": 8.694941666666667,
+      "human_avg_profile_range": [
+       3.3534375,
+       4.4124
+      ],
+      "per_profile": [
+       {
+        "profile": "human-B-bike-hi",
+        "human_sells": 1.8491,
+        "human_buys": 6.136225,
+        "opp_buys": 12.17995,
+        "opp_sells": 6.269175,
+        "deal_human_sells": 0.277,
+        "deal_human_buys": 0.24585
+       },
+       {
+        "profile": "human-B-bike-lo",
+        "human_sells": 2.600825,
+        "human_buys": 4.88975,
+        "opp_buys": 11.127525,
+        "opp_sells": 5.02095,
+        "deal_human_sells": 0.26795,
+        "deal_human_buys": 0.1969
+       },
+       {
+        "profile": "human-B-car-hi",
+        "human_sells": 1.62515,
+        "human_buys": 5.892325,
+        "opp_buys": 12.2171,
+        "opp_sells": 6.006525,
+        "deal_human_sells": 0.2706,
+        "deal_human_buys": 0.23555
+       },
+       {
+        "profile": "human-B-car-lo",
+        "human_sells": 2.46725,
+        "human_buys": 4.239625,
+        "opp_buys": 11.2672,
+        "opp_sells": 4.323525,
+        "deal_human_sells": 0.268,
+        "deal_human_buys": 0.16955
+       },
+       {
+        "profile": "human-B-electronics-hi",
+        "human_sells": 1.90395,
+        "human_buys": 5.7915,
+        "opp_buys": 12.02365,
+        "opp_sells": 5.91855,
+        "deal_human_sells": 0.2737,
+        "deal_human_buys": 0.2321
+       },
+       {
+        "profile": "human-B-electronics-lo",
+        "human_sells": 2.60165,
+        "human_buys": 5.0075,
+        "opp_buys": 11.30215,
+        "opp_sells": 5.11785,
+        "deal_human_sells": 0.2731,
+        "deal_human_buys": 0.2007
+       },
+       {
+        "profile": "human-B-furniture-hi",
+        "human_sells": 1.79365,
+        "human_buys": 6.0338,
+        "opp_buys": 12.2223,
+        "opp_sells": 6.18375,
+        "deal_human_sells": 0.2765,
+        "deal_human_buys": 0.2425
+       },
+       {
+        "profile": "human-B-furniture-lo",
+        "human_sells": 2.900925,
+        "human_buys": 5.6526,
+        "opp_buys": 10.650325,
+        "opp_sells": 5.7732,
+        "deal_human_sells": 0.26315,
+        "deal_human_buys": 0.2264
+       },
+       {
+        "profile": "human-B-housing-hi",
+        "human_sells": 1.641225,
+        "human_buys": 6.038375,
+        "opp_buys": 12.317875,
+        "opp_sells": 6.192675,
+        "deal_human_sells": 0.27465,
+        "deal_human_buys": 0.24285
+       },
+       {
+        "profile": "human-B-housing-lo",
+        "human_sells": 2.1676,
+        "human_buys": 5.761575,
+        "opp_buys": 11.55335,
+        "opp_sells": 5.884125,
+        "deal_human_sells": 0.2675,
+        "deal_human_buys": 0.23075
+       },
+       {
+        "profile": "human-B-phone-hi",
+        "human_sells": 1.8691,
+        "human_buys": 6.2065,
+        "opp_buys": 12.12705,
+        "opp_sells": 6.34695,
+        "deal_human_sells": 0.2759,
+        "deal_human_buys": 0.2489
+       },
+       {
+        "profile": "human-B-phone-lo",
+        "human_sells": 2.948625,
+        "human_buys": 5.876175,
+        "opp_buys": 10.656525,
+        "opp_sells": 5.996325,
+        "deal_human_sells": 0.26475,
+        "deal_human_buys": 0.23515
+       }
+      ]
+     }
+    },
+    {
+     "baselines": [
+      "split_difference"
+     ],
+     "A": {
+      "human_sells": 3.1452270833333333,
+      "human_buys": 2.1585895833333333,
+      "deal": 0.3126625,
+      "opp_avg": 9.14301875,
+      "human_avg_profile_range": [
+       1.7867625,
+       3.5296624999999997
+      ],
+      "per_profile": [
+       {
+        "profile": "human-bike-hi",
+        "human_sells": 3.440275,
+        "human_buys": 1.53565,
+        "opp_buys": 8.562125,
+        "opp_sells": 12.2367,
+        "deal_human_sells": 0.32435,
+        "deal_human_buys": 0.3722
+       },
+       {
+        "profile": "human-bike-lo",
+        "human_sells": 3.290675,
+        "human_buys": 2.8386,
+        "opp_buys": 7.317225,
+        "opp_sells": 10.01815,
+        "deal_human_sells": 0.27865,
+        "deal_human_buys": 0.3353
+       },
+       {
+        "profile": "human-car-hi",
+        "human_sells": 2.1939,
+        "human_buys": 1.379625,
+        "opp_buys": 4.87275,
+        "opp_sells": 11.219525,
+        "deal_human_sells": 0.1738,
+        "deal_human_buys": 0.33205
+       },
+       {
+        "profile": "human-car-lo",
+        "human_sells": 3.03325,
+        "human_buys": 2.395575,
+        "opp_buys": 7.00445,
+        "opp_sells": 8.703975,
+        "deal_human_sells": 0.2606,
+        "deal_human_buys": 0.27555
+       },
+       {
+        "profile": "human-electronics-hi",
+        "human_sells": 3.12,
+        "human_buys": 1.559725,
+        "opp_buys": 6.94905,
+        "opp_sells": 11.012225,
+        "deal_human_sells": 0.2627,
+        "deal_human_buys": 0.33095
+       },
+       {
+        "profile": "human-electronics-lo",
+        "human_sells": 4.046175,
+        "human_buys": 3.01315,
+        "opp_buys": 7.869625,
+        "opp_sells": 10.2194,
+        "deal_human_sells": 0.32205,
+        "deal_human_buys": 0.3512
+       },
+       {
+        "profile": "human-furniture-hi",
+        "human_sells": 3.2303,
+        "human_buys": 1.44775,
+        "opp_buys": 8.11035,
+        "opp_sells": 11.939,
+        "deal_human_sells": 0.3026,
+        "deal_human_buys": 0.3595
+       },
+       {
+        "profile": "human-furniture-lo",
+        "human_sells": 3.12685,
+        "human_buys": 3.316375,
+        "opp_buys": 7.0359,
+        "opp_sells": 11.108725,
+        "deal_human_sells": 0.2643,
+        "deal_human_buys": 0.39575
+       },
+       {
+        "profile": "human-housing-hi",
+        "human_sells": 2.801475,
+        "human_buys": 1.217175,
+        "opp_buys": 6.645425,
+        "opp_sells": 11.589425,
+        "deal_human_sells": 0.24255,
+        "deal_human_buys": 0.34025
+       },
+       {
+        "profile": "human-housing-lo",
+        "human_sells": 3.1138,
+        "human_buys": 2.651075,
+        "opp_buys": 6.58665,
+        "opp_sells": 11.409275,
+        "deal_human_sells": 0.2546,
+        "deal_human_buys": 0.38215
+       },
+       {
+        "profile": "human-phone-hi",
+        "human_sells": 3.073575,
+        "human_buys": 1.5055,
+        "opp_buys": 8.159875,
+        "opp_sells": 12.14555,
+        "deal_human_sells": 0.29685,
+        "deal_human_buys": 0.3669
+       },
+       {
+        "profile": "human-phone-lo",
+        "human_sells": 3.27245,
+        "human_buys": 3.042875,
+        "opp_buys": 7.1804,
+        "opp_sells": 11.536675,
+        "deal_human_sells": 0.2747,
+        "deal_human_buys": 0.40435
+       }
+      ]
+     },
+     "B": {
+      "human_sells": 0.21161041666666666,
+      "human_buys": 2.159485416666667,
+      "deal": 0.3032458333333334,
+      "opp_avg": 10.045964583333333,
+      "human_avg_profile_range": [
+       0.6653375,
+       1.8310875
+      ],
+      "per_profile": [
+       {
+        "profile": "human-B-bike-hi",
+        "human_sells": 0.180225,
+        "human_buys": 1.536075,
+        "opp_buys": 10.636125,
+        "opp_sells": 12.239025,
+        "deal_human_sells": 0.30385,
+        "deal_human_buys": 0.37255
+       },
+       {
+        "profile": "human-B-bike-lo",
+        "human_sells": 0.252425,
+        "human_buys": 2.8392,
+        "opp_buys": 9.351725,
+        "opp_sells": 10.0184,
+        "deal_human_sells": 0.26425,
+        "deal_human_buys": 0.3355
+       },
+       {
+        "profile": "human-B-car-hi",
+        "human_sells": 0.087725,
+        "human_buys": 1.379725,
+        "opp_buys": 5.688475,
+        "opp_sells": 11.221025,
+        "deal_human_sells": 0.14705,
+        "deal_human_buys": 0.33225
+       },
+       {
+        "profile": "human-B-car-lo",
+        "human_sells": 0.17115,
+        "human_buys": 2.395975,
+        "opp_buys": 8.7291,
+        "opp_sells": 8.704775,
+        "deal_human_sells": 0.2417,
+        "deal_human_buys": 0.27575
+       },
+       {
+        "profile": "human-B-electronics-hi",
+        "human_sells": 0.1645,
+        "human_buys": 1.560025,
+        "opp_buys": 8.66525,
+        "opp_sells": 11.012275,
+        "deal_human_sells": 0.2407,
+        "deal_human_buys": 0.33105
+       },
+       {
+        "profile": "human-B-electronics-lo",
+        "human_sells": 0.3475,
+        "human_buys": 3.01575,
+        "opp_buys": 10.98055,
+        "opp_sells": 10.22135,
+        "deal_human_sells": 0.3186,
+        "deal_human_buys": 0.3519
+       },
+       {
+        "profile": "human-B-furniture-hi",
+        "human_sells": 0.1606,
+        "human_buys": 1.448,
+        "opp_buys": 9.81625,
+        "opp_sells": 11.9395,
+        "deal_human_sells": 0.277,
+        "deal_human_buys": 0.3597
+       },
+       {
+        "profile": "human-B-furniture-lo",
+        "human_sells": 0.344975,
+        "human_buys": 3.3172,
+        "opp_buys": 8.996375,
+        "opp_sells": 11.10885,
+        "deal_human_sells": 0.25405,
+        "deal_human_buys": 0.396
+       },
+       {
+        "profile": "human-B-housing-hi",
+        "human_sells": 0.113375,
+        "human_buys": 1.2173,
+        "opp_buys": 7.638725,
+        "opp_sells": 11.5909,
+        "deal_human_sells": 0.20825,
+        "deal_human_buys": 0.3405
+       },
+       {
+        "profile": "human-B-housing-lo",
+        "human_sells": 0.1772,
+        "human_buys": 2.65245,
+        "opp_buys": 8.6444,
+        "opp_sells": 11.4096,
+        "deal_human_sells": 0.2406,
+        "deal_human_buys": 0.3825
+       },
+       {
+        "profile": "human-B-phone-hi",
+        "human_sells": 0.142375,
+        "human_buys": 1.50555,
+        "opp_buys": 9.470925,
+        "opp_sells": 12.1458,
+        "deal_human_sells": 0.26505,
+        "deal_human_buys": 0.367
+       },
+       {
+        "profile": "human-B-phone-lo",
+        "human_sells": 0.397275,
+        "human_buys": 3.046575,
+        "opp_buys": 9.336675,
+        "opp_sells": 11.537075,
+        "deal_human_sells": 0.26725,
+        "deal_human_buys": 0.40485
+       }
+      ]
+     }
+    },
+    {
+     "baselines": [
+      "tft_absolute"
+     ],
+     "A": {
+      "human_sells": 4.2284875,
+      "human_buys": 1.060535416666667,
+      "deal": 0.24456875,
+      "opp_avg": 7.640848958333334,
+      "human_avg_profile_range": [
+       2.1568,
+       2.9510750000000003
+      ],
+      "per_profile": [
+       {
+        "profile": "human-bike-hi",
+        "human_sells": 4.5416,
+        "human_buys": 0.79695,
+        "opp_buys": 7.8223,
+        "opp_sells": 8.09775,
+        "deal_human_sells": 0.3062,
+        "deal_human_buys": 0.205
+       },
+       {
+        "profile": "human-bike-lo",
+        "human_sells": 4.3948,
+        "human_buys": 1.36535,
+        "opp_buys": 7.192,
+        "opp_sells": 7.8452,
+        "deal_human_sells": 0.2828,
+        "deal_human_buys": 0.2109
+       },
+       {
+        "profile": "human-car-hi",
+        "human_sells": 3.639775,
+        "human_buys": 0.673825,
+        "opp_buys": 7.351975,
+        "opp_sells": 7.200525,
+        "deal_human_sells": 0.26425,
+        "deal_human_buys": 0.17495
+       },
+       {
+        "profile": "human-car-lo",
+        "human_sells": 3.953925,
+        "human_buys": 1.182025,
+        "opp_buys": 7.401125,
+        "opp_sells": 7.078025,
+        "deal_human_sells": 0.27645,
+        "deal_human_buys": 0.18535
+       },
+       {
+        "profile": "human-electronics-hi",
+        "human_sells": 3.93215,
+        "human_buys": 0.81735,
+        "opp_buys": 7.00415,
+        "opp_sells": 7.42725,
+        "deal_human_sells": 0.2666,
+        "deal_human_buys": 0.1835
+       },
+       {
+        "profile": "human-electronics-lo",
+        "human_sells": 4.403025,
+        "human_buys": 1.499125,
+        "opp_buys": 7.110175,
+        "opp_sells": 7.754075,
+        "deal_human_sells": 0.28245,
+        "deal_human_buys": 0.21325
+       },
+       {
+        "profile": "human-furniture-hi",
+        "human_sells": 4.65525,
+        "human_buys": 0.7483,
+        "opp_buys": 7.5161,
+        "opp_sells": 7.8216,
+        "deal_human_sells": 0.2989,
+        "deal_human_buys": 0.1949
+       },
+       {
+        "profile": "human-furniture-lo",
+        "human_sells": 4.187,
+        "human_buys": 1.599625,
+        "opp_buys": 7.3599,
+        "opp_sells": 9.112175,
+        "deal_human_sells": 0.28,
+        "deal_human_buys": 0.25645
+       },
+       {
+        "profile": "human-housing-hi",
+        "human_sells": 4.23985,
+        "human_buys": 0.62635,
+        "opp_buys": 7.24605,
+        "opp_sells": 7.2384,
+        "deal_human_sells": 0.2802,
+        "deal_human_buys": 0.1768
+       },
+       {
+        "profile": "human-housing-lo",
+        "human_sells": 4.000875,
+        "human_buys": 1.2481,
+        "opp_buys": 7.058575,
+        "opp_sells": 8.69165,
+        "deal_human_sells": 0.26695,
+        "deal_human_buys": 0.2324
+       },
+       {
+        "profile": "human-phone-hi",
+        "human_sells": 4.579725,
+        "human_buys": 0.7829,
+        "opp_buys": 7.578925,
+        "opp_sells": 8.1305,
+        "deal_human_sells": 0.29845,
+        "deal_human_buys": 0.2035
+       },
+       {
+        "profile": "human-phone-lo",
+        "human_sells": 4.213875,
+        "human_buys": 1.386525,
+        "opp_buys": 7.253425,
+        "opp_sells": 9.088525,
+        "deal_human_sells": 0.27975,
+        "deal_human_buys": 0.24965
+       }
+      ]
+     },
+     "B": {
+      "human_sells": 0.0,
+      "human_buys": 1.0754875000000002,
+      "deal": 0.11237916666666668,
+      "opp_avg": 4.169447916666667,
+      "human_avg_profile_range": [
+       0.31785,
+       0.812325
+      ],
+      "per_profile": [
+       {
+        "profile": "human-B-bike-hi",
+        "human_sells": 0.0,
+        "human_buys": 0.8101,
+        "opp_buys": 0.0,
+        "opp_sells": 8.5949,
+        "deal_human_sells": 0.0,
+        "deal_human_buys": 0.228
+       },
+       {
+        "profile": "human-B-bike-lo",
+        "human_sells": 0.0,
+        "human_buys": 1.378025,
+        "opp_buys": 0.0,
+        "opp_sells": 8.046725,
+        "deal_human_sells": 0.0,
+        "deal_human_buys": 0.21935
+       },
+       {
+        "profile": "human-B-car-hi",
+        "human_sells": 0.0,
+        "human_buys": 0.683025,
+        "opp_buys": 0.0,
+        "opp_sells": 7.502375,
+        "deal_human_sells": 0.0,
+        "deal_human_buys": 0.18855
+       },
+       {
+        "profile": "human-B-car-lo",
+        "human_sells": 0.0,
+        "human_buys": 1.188125,
+        "opp_buys": 0.0,
+        "opp_sells": 7.121625,
+        "deal_human_sells": 0.0,
+        "deal_human_buys": 0.18725
+       },
+       {
+        "profile": "human-B-electronics-hi",
+        "human_sells": 0.0,
+        "human_buys": 0.8268,
+        "opp_buys": 0.0,
+        "opp_sells": 7.7305,
+        "deal_human_sells": 0.0,
+        "deal_human_buys": 0.1965
+       },
+       {
+        "profile": "human-B-electronics-lo",
+        "human_sells": 0.0,
+        "human_buys": 1.5176,
+        "opp_buys": 0.0,
+        "opp_sells": 8.03735,
+        "deal_human_sells": 0.0,
+        "deal_human_buys": 0.2269
+       },
+       {
+        "profile": "human-B-furniture-hi",
+        "human_sells": 0.0,
+        "human_buys": 0.759025,
+        "opp_buys": 0.0,
+        "opp_sells": 8.254275,
+        "deal_human_sells": 0.0,
+        "deal_human_buys": 0.21475
+       },
+       {
+        "profile": "human-B-furniture-lo",
+        "human_sells": 0.0,
+        "human_buys": 1.62465,
+        "opp_buys": 0.0,
+        "opp_sells": 9.5931,
+        "deal_human_sells": 0.0,
+        "deal_human_buys": 0.2796
+       },
+       {
+        "profile": "human-B-housing-hi",
+        "human_sells": 0.0,
+        "human_buys": 0.6357,
+        "opp_buys": 0.0,
+        "opp_sells": 7.61605,
+        "deal_human_sells": 0.0,
+        "deal_human_buys": 0.193
+       },
+       {
+        "profile": "human-B-housing-lo",
+        "human_sells": 0.0,
+        "human_buys": 1.2659,
+        "opp_buys": 0.0,
+        "opp_sells": 9.20465,
+        "deal_human_sells": 0.0,
+        "deal_human_buys": 0.2564
+       },
+       {
+        "profile": "human-B-phone-hi",
+        "human_sells": 0.0,
+        "human_buys": 0.795425,
+        "opp_buys": 0.0,
+        "opp_sells": 8.619375,
+        "deal_human_sells": 0.0,
+        "deal_human_buys": 0.22595
+       },
+       {
+        "profile": "human-B-phone-lo",
+        "human_sells": 0.0,
+        "human_buys": 1.421475,
+        "opp_buys": 0.0,
+        "opp_sells": 9.745825,
+        "deal_human_sells": 0.0,
+        "deal_human_buys": 0.28085
+       }
+      ]
+     }
+    },
+    {
+     "baselines": [
+      "tft_relative"
+     ],
+     "A": {
+      "human_sells": 1.59525625,
+      "human_buys": 0.37347499999999995,
+      "deal": 0.12858958333333334,
+      "opp_avg": 4.742332291666666,
+      "human_avg_profile_range": [
+       0.6542375,
+       1.1684125
+      ],
+      "per_profile": [
+       {
+        "profile": "human-bike-hi",
+        "human_sells": 1.836425,
+        "human_buys": 0.255225,
+        "opp_buys": 5.440475,
+        "opp_sells": 5.025475,
+        "deal_human_sells": 0.16375,
+        "deal_human_buys": 0.12165
+       },
+       {
+        "profile": "human-bike-lo",
+        "human_sells": 1.67665,
+        "human_buys": 0.478725,
+        "opp_buys": 4.67115,
+        "opp_sells": 4.474375,
+        "deal_human_sells": 0.1426,
+        "deal_human_buys": 0.10685
+       },
+       {
+        "profile": "human-car-hi",
+        "human_sells": 1.11435,
+        "human_buys": 0.194125,
+        "opp_buys": 3.47715,
+        "opp_sells": 3.799275,
+        "deal_human_sells": 0.1003,
+        "deal_human_buys": 0.08745
+       },
+       {
+        "profile": "human-car-lo",
+        "human_sells": 1.528825,
+        "human_buys": 0.360275,
+        "opp_buys": 4.403225,
+        "opp_sells": 3.216725,
+        "deal_human_sells": 0.13255,
+        "deal_human_buys": 0.07415
+       },
+       {
+        "profile": "human-electronics-hi",
+        "human_sells": 1.4366,
+        "human_buys": 0.2292,
+        "opp_buys": 4.2911,
+        "opp_sells": 3.85425,
+        "deal_human_sells": 0.1282,
+        "deal_human_buys": 0.0897
+       },
+       {
+        "profile": "human-electronics-lo",
+        "human_sells": 1.781325,
+        "human_buys": 0.5555,
+        "opp_buys": 5.119625,
+        "opp_sells": 5.0178,
+        "deal_human_sells": 0.15595,
+        "deal_human_buys": 0.1232
+       },
+       {
+        "profile": "human-furniture-hi",
+        "human_sells": 1.813125,
+        "human_buys": 0.231025,
+        "opp_buys": 5.226925,
+        "opp_sells": 4.665875,
+        "deal_human_sells": 0.15795,
+        "deal_human_buys": 0.11175
+       },
+       {
+        "profile": "human-furniture-lo",
+        "human_sells": 1.5681,
+        "human_buys": 0.6617,
+        "opp_buys": 4.5219,
+        "opp_sells": 6.7629,
+        "deal_human_sells": 0.1365,
+        "deal_human_buys": 0.1735
+       },
+       {
+        "profile": "human-housing-hi",
+        "human_sells": 1.520075,
+        "human_buys": 0.178825,
+        "opp_buys": 4.375725,
+        "opp_sells": 3.959675,
+        "deal_human_sells": 0.13105,
+        "deal_human_buys": 0.09335
+       },
+       {
+        "profile": "human-housing-lo",
+        "human_sells": 1.479875,
+        "human_buys": 0.495025,
+        "opp_buys": 4.140075,
+        "opp_sells": 5.868475,
+        "deal_human_sells": 0.12585,
+        "deal_human_buys": 0.14365
+       },
+       {
+        "profile": "human-phone-hi",
+        "human_sells": 1.8096,
+        "human_buys": 0.2562,
+        "opp_buys": 5.25525,
+        "opp_sells": 4.87325,
+        "deal_human_sells": 0.159,
+        "deal_human_buys": 0.1169
+       },
+       {
+        "profile": "human-phone-lo",
+        "human_sells": 1.578125,
+        "human_buys": 0.585875,
+        "opp_buys": 4.587475,
+        "opp_sells": 6.787825,
+        "deal_human_sells": 0.13805,
+        "deal_human_buys": 0.17225
+       }
+      ]
+     },
+     "B": {
+      "human_sells": 0.0,
+      "human_buys": 0.3877770833333334,
+      "deal": 0.06946875000000001,
+      "opp_avg": 2.683482291666667,
+      "human_avg_profile_range": [
+       0.0949125,
+       0.341875
+      ],
+      "per_profile": [
+       {
+        "profile": "human-B-bike-hi",
+        "human_sells": 0.0,
+        "human_buys": 0.269625,
+        "opp_buys": 0.0,
+        "opp_sells": 5.689675,
+        "deal_human_sells": 0.0,
+        "deal_human_buys": 0.14835
+       },
+       {
+        "profile": "human-B-bike-lo",
+        "human_sells": 0.0,
+        "human_buys": 0.490725,
+        "opp_buys": 0.0,
+        "opp_sells": 4.742675,
+        "deal_human_sells": 0.0,
+        "deal_human_buys": 0.11715
+       },
+       {
+        "profile": "human-B-car-hi",
+        "human_sells": 0.0,
+        "human_buys": 0.203575,
+        "opp_buys": 0.0,
+        "opp_sells": 4.214925,
+        "deal_human_sells": 0.0,
+        "deal_human_buys": 0.10415
+       },
+       {
+        "profile": "human-B-car-lo",
+        "human_sells": 0.0,
+        "human_buys": 0.36445,
+        "opp_buys": 0.0,
+        "opp_sells": 3.289,
+        "deal_human_sells": 0.0,
+        "deal_human_buys": 0.0765
+       },
+       {
+        "profile": "human-B-electronics-hi",
+        "human_sells": 0.0,
+        "human_buys": 0.2384,
+        "opp_buys": 0.0,
+        "opp_sells": 4.2276,
+        "deal_human_sells": 0.0,
+        "deal_human_buys": 0.1051
+       },
+       {
+        "profile": "human-B-electronics-lo",
+        "human_sells": 0.0,
+        "human_buys": 0.5729,
+        "opp_buys": 0.0,
+        "opp_sells": 5.4306,
+        "deal_human_sells": 0.0,
+        "deal_human_buys": 0.1402
+       },
+       {
+        "profile": "human-B-furniture-hi",
+        "human_sells": 0.0,
+        "human_buys": 0.24425,
+        "opp_buys": 0.0,
+        "opp_sells": 5.2807,
+        "deal_human_sells": 0.0,
+        "deal_human_buys": 0.1356
+       },
+       {
+        "profile": "human-B-furniture-lo",
+        "human_sells": 0.0,
+        "human_buys": 0.68375,
+        "opp_buys": 0.0,
+        "opp_sells": 7.4142,
+        "deal_human_sells": 0.0,
+        "deal_human_buys": 0.2026
+       },
+       {
+        "profile": "human-B-housing-hi",
+        "human_sells": 0.0,
+        "human_buys": 0.189825,
+        "opp_buys": 0.0,
+        "opp_sells": 4.473625,
+        "deal_human_sells": 0.0,
+        "deal_human_buys": 0.11365
+       },
+       {
+        "profile": "human-B-housing-lo",
+        "human_sells": 0.0,
+        "human_buys": 0.512725,
+        "opp_buys": 0.0,
+        "opp_sells": 6.537375,
+        "deal_human_sells": 0.0,
+        "deal_human_buys": 0.17235
+       },
+       {
+        "profile": "human-B-phone-hi",
+        "human_sells": 0.0,
+        "human_buys": 0.27115,
+        "opp_buys": 0.0,
+        "opp_sells": 5.51975,
+        "deal_human_sells": 0.0,
+        "deal_human_buys": 0.1435
+       },
+       {
+        "profile": "human-B-phone-lo",
+        "human_sells": 0.0,
+        "human_buys": 0.61195,
+        "opp_buys": 0.0,
+        "opp_sells": 7.58345,
+        "deal_human_sells": 0.0,
+        "deal_human_buys": 0.2081
+       }
+      ]
+     }
+    },
+    {
+     "baselines": [
+      "naive_acceptor"
+     ],
+     "A": {
+      "human_sells": 6.533141666666666,
+      "human_buys": 6.683387499999999,
+      "deal": 0.4416625,
+      "opp_avg": 8.921883333333334,
+      "human_avg_profile_range": [
+       5.5385124999999995,
+       7.4609875
+      ],
+      "per_profile": [
+       {
+        "profile": "human-bike-hi",
+        "human_sells": 6.362125,
+        "human_buys": 5.625475,
+        "opp_buys": 8.575425,
+        "opp_sells": 11.082325,
+        "deal_human_sells": 0.42265,
+        "deal_human_buys": 0.48725
+       },
+       {
+        "profile": "human-bike-lo",
+        "human_sells": 6.51925,
+        "human_buys": 7.976375,
+        "opp_buys": 7.8634,
+        "opp_sells": 8.458825,
+        "deal_human_sells": 0.4009,
+        "deal_human_buys": 0.46815
+       },
+       {
+        "profile": "human-car-hi",
+        "human_sells": 5.710825,
+        "human_buys": 5.3662,
+        "opp_buys": 8.320225,
+        "opp_sells": 11.3435,
+        "deal_human_sells": 0.39015,
+        "deal_human_buys": 0.4859
+       },
+       {
+        "profile": "human-car-lo",
+        "human_sells": 6.848375,
+        "human_buys": 7.679275,
+        "opp_buys": 7.774025,
+        "opp_sells": 8.818375,
+        "deal_human_sells": 0.40535,
+        "deal_human_buys": 0.46775
+       },
+       {
+        "profile": "human-electronics-hi",
+        "human_sells": 6.246425,
+        "human_buys": 5.794475,
+        "opp_buys": 7.790625,
+        "opp_sells": 10.899875,
+        "deal_human_sells": 0.39055,
+        "deal_human_buys": 0.48465
+       },
+       {
+        "profile": "human-electronics-lo",
+        "human_sells": 6.899375,
+        "human_buys": 8.004025,
+        "opp_buys": 7.383375,
+        "opp_sells": 8.238375,
+        "deal_human_sells": 0.39825,
+        "deal_human_buys": 0.46365
+       },
+       {
+        "profile": "human-furniture-hi",
+        "human_sells": 6.50885,
+        "human_buys": 5.42665,
+        "opp_buys": 8.31285,
+        "opp_sells": 11.24705,
+        "deal_human_sells": 0.4177,
+        "deal_human_buys": 0.4862
+       },
+       {
+        "profile": "human-furniture-lo",
+        "human_sells": 6.611175,
+        "human_buys": 8.3108,
+        "opp_buys": 7.985175,
+        "opp_sells": 8.1755,
+        "deal_human_sells": 0.40675,
+        "deal_human_buys": 0.4745
+       },
+       {
+        "profile": "human-housing-hi",
+        "human_sells": 6.4608,
+        "human_buys": 4.953725,
+        "opp_buys": 8.0425,
+        "opp_sells": 11.666625,
+        "deal_human_sells": 0.4044,
+        "deal_human_buys": 0.48435
+       },
+       {
+        "profile": "human-housing-lo",
+        "human_sells": 6.88375,
+        "human_buys": 7.5573,
+        "opp_buys": 7.5196,
+        "opp_sells": 8.89985,
+        "deal_human_sells": 0.4,
+        "deal_human_buys": 0.4748
+       },
+       {
+        "profile": "human-phone-hi",
+        "human_sells": 6.89985,
+        "human_buys": 5.6628,
+        "opp_buys": 8.14375,
+        "opp_sells": 10.9004,
+        "deal_human_sells": 0.4231,
+        "deal_human_buys": 0.4827
+       },
+       {
+        "profile": "human-phone-lo",
+        "human_sells": 6.4469,
+        "human_buys": 7.84355,
+        "opp_buys": 7.94685,
+        "opp_sells": 8.7367,
+        "deal_human_sells": 0.4016,
+        "deal_human_buys": 0.4786
+       }
+      ]
+     },
+     "B": {
+      "human_sells": 3.8576604166666666,
+      "human_buys": 6.688547916666667,
+      "deal": 0.4815958333333334,
+      "opp_avg": 11.347695833333333,
+      "human_avg_profile_range": [
+       4.0498625,
+       6.4933125
+      ],
+      "per_profile": [
+       {
+        "profile": "human-B-bike-hi",
+        "human_sells": 3.430275,
+        "human_buys": 5.627675,
+        "opp_buys": 13.314575,
+        "opp_sells": 11.084475,
+        "deal_human_sells": 0.48865,
+        "deal_human_buys": 0.48775
+       },
+       {
+        "profile": "human-B-bike-lo",
+        "human_sells": 4.347025,
+        "human_buys": 7.982025,
+        "opp_buys": 12.262375,
+        "opp_sells": 8.464975,
+        "deal_human_sells": 0.48015,
+        "deal_human_buys": 0.46945
+       },
+       {
+        "profile": "human-B-car-hi",
+        "human_sells": 3.1427,
+        "human_buys": 5.367725,
+        "opp_buys": 13.57865,
+        "opp_sells": 11.345075,
+        "deal_human_sells": 0.4851,
+        "deal_human_buys": 0.48635
+       },
+       {
+        "profile": "human-B-car-lo",
+        "human_sells": 4.320425,
+        "human_buys": 7.6841,
+        "opp_buys": 12.360075,
+        "opp_sells": 8.825,
+        "deal_human_sells": 0.48415,
+        "deal_human_buys": 0.4687
+       },
+       {
+        "profile": "human-B-electronics-hi",
+        "human_sells": 3.497275,
+        "human_buys": 5.797,
+        "opp_buys": 13.191375,
+        "opp_sells": 10.90225,
+        "deal_human_sells": 0.48355,
+        "deal_human_buys": 0.4853
+       },
+       {
+        "profile": "human-B-electronics-lo",
+        "human_sells": 4.376525,
+        "human_buys": 8.01365,
+        "opp_buys": 12.261325,
+        "opp_sells": 8.2462,
+        "deal_human_sells": 0.48145,
+        "deal_human_buys": 0.4654
+       },
+       {
+        "profile": "human-B-furniture-hi",
+        "human_sells": 3.318625,
+        "human_buys": 5.428225,
+        "opp_buys": 13.422625,
+        "opp_sells": 11.248975,
+        "deal_human_sells": 0.48825,
+        "deal_human_buys": 0.48665
+       },
+       {
+        "profile": "human-B-furniture-lo",
+        "human_sells": 4.6644,
+        "human_buys": 8.322225,
+        "opp_buys": 11.90585,
+        "opp_sells": 8.184575,
+        "deal_human_sells": 0.4786,
+        "deal_human_buys": 0.47635
+       },
+       {
+        "profile": "human-B-housing-hi",
+        "human_sells": 3.144675,
+        "human_buys": 4.95505,
+        "opp_buys": 13.600925,
+        "opp_sells": 11.6688,
+        "deal_human_sells": 0.48795,
+        "deal_human_buys": 0.4848
+       },
+       {
+        "profile": "human-B-housing-lo",
+        "human_sells": 3.913025,
+        "human_buys": 7.56315,
+        "opp_buys": 12.770875,
+        "opp_sells": 8.90665,
+        "deal_human_sells": 0.48395,
+        "deal_human_buys": 0.4761
+       },
+       {
+        "profile": "human-B-phone-hi",
+        "human_sells": 3.431475,
+        "human_buys": 5.6639,
+        "opp_buys": 13.320675,
+        "opp_sells": 10.90265,
+        "deal_human_sells": 0.48955,
+        "deal_human_buys": 0.483
+       },
+       {
+        "profile": "human-B-phone-lo",
+        "human_sells": 4.7055,
+        "human_buys": 7.85785,
+        "opp_buys": 11.82735,
+        "opp_sells": 8.7484,
+        "deal_human_sells": 0.4763,
+        "deal_human_buys": 0.4808
+       }
+      ]
+     }
+    },
+    {
+     "baselines": [
+      "bluffer_limit",
+      "bluffer_final",
+      "bluffer_outside"
+     ],
+     "A": {
+      "human_sells": 0.027018749999999994,
+      "human_buys": 0.03865416666666667,
+      "deal": 0.05159375,
+      "opp_avg": 2.522578125,
+      "human_avg_profile_range": [
+       0.0140875,
+       0.045399999999999996
+      ],
+      "per_profile": [
+       {
+        "profile": "human-bike-hi",
+        "human_sells": 0.04145,
+        "human_buys": 0.04935,
+        "opp_buys": 3.13275,
+        "opp_sells": 4.0131,
+        "deal_human_sells": 0.061,
+        "deal_human_buys": 0.0886
+       },
+       {
+        "profile": "human-bike-lo",
+        "human_sells": 0.0276,
+        "human_buys": 0.022075,
+        "opp_buys": 1.9235,
+        "opp_sells": 1.862125,
+        "deal_human_sells": 0.0369,
+        "deal_human_buys": 0.03555
+       },
+       {
+        "profile": "human-car-hi",
+        "human_sells": 0.008375,
+        "human_buys": 0.033525,
+        "opp_buys": 0.639125,
+        "opp_sells": 2.849675,
+        "deal_human_sells": 0.01105,
+        "deal_human_buys": 0.05875
+       },
+       {
+        "profile": "human-car-lo",
+        "human_sells": 0.020075,
+        "human_buys": 0.0081,
+        "opp_buys": 1.603375,
+        "opp_sells": 0.67215,
+        "deal_human_sells": 0.02945,
+        "deal_human_buys": 0.0118
+       },
+       {
+        "profile": "human-electronics-hi",
+        "human_sells": 0.021575,
+        "human_buys": 0.029825,
+        "opp_buys": 1.606275,
+        "opp_sells": 2.571575,
+        "deal_human_sells": 0.02995,
+        "deal_human_buys": 0.05205
+       },
+       {
+        "profile": "human-electronics-lo",
+        "human_sells": 0.04615,
+        "human_buys": 0.0303,
+        "opp_buys": 2.74525,
+        "opp_sells": 2.29195,
+        "deal_human_sells": 0.0537,
+        "deal_human_buys": 0.0465
+       },
+       {
+        "profile": "human-furniture-hi",
+        "human_sells": 0.0332,
+        "human_buys": 0.044325,
+        "opp_buys": 2.4931,
+        "opp_sells": 3.706375,
+        "deal_human_sells": 0.0478,
+        "deal_human_buys": 0.08005
+       },
+       {
+        "profile": "human-furniture-lo",
+        "human_sells": 0.02545,
+        "human_buys": 0.061725,
+        "opp_buys": 1.73395,
+        "opp_sells": 4.384775,
+        "deal_human_sells": 0.0326,
+        "deal_human_buys": 0.10085
+       },
+       {
+        "profile": "human-housing-hi",
+        "human_sells": 0.017675,
+        "human_buys": 0.036925,
+        "opp_buys": 1.363825,
+        "opp_sells": 3.179975,
+        "deal_human_sells": 0.02525,
+        "deal_human_buys": 0.06655
+       },
+       {
+        "profile": "human-housing-lo",
+        "human_sells": 0.02595,
+        "human_buys": 0.0436,
+        "opp_buys": 1.73115,
+        "opp_sells": 3.63425,
+        "deal_human_sells": 0.0328,
+        "deal_human_buys": 0.078
+       },
+       {
+        "profile": "human-phone-hi",
+        "human_sells": 0.028925,
+        "human_buys": 0.041775,
+        "opp_buys": 2.289875,
+        "opp_sells": 3.665925,
+        "deal_human_sells": 0.04275,
+        "deal_human_buys": 0.07745
+       },
+       {
+        "profile": "human-phone-lo",
+        "human_sells": 0.0278,
+        "human_buys": 0.062325,
+        "opp_buys": 1.88355,
+        "opp_sells": 4.564275,
+        "deal_human_sells": 0.036,
+        "deal_human_buys": 0.10285
+       }
+      ]
+     },
+     "B": {
+      "human_sells": 0.04106458333333333,
+      "human_buys": 0.05482499999999999,
+      "deal": 0.08953541666666669,
+      "opp_avg": 3.943869791666667,
+      "human_avg_profile_range": [
+       0.0229625,
+       0.0671375
+      ],
+      "per_profile": [
+       {
+        "profile": "human-B-bike-hi",
+        "human_sells": 0.0624,
+        "human_buys": 0.067375,
+        "opp_buys": 5.7537,
+        "opp_sells": 4.970975,
+        "deal_human_sells": 0.1248,
+        "deal_human_buys": 0.12365
+       },
+       {
+        "profile": "human-B-bike-lo",
+        "human_sells": 0.041925,
+        "human_buys": 0.0319,
+        "opp_buys": 3.976775,
+        "opp_sells": 2.40635,
+        "deal_human_sells": 0.08385,
+        "deal_human_buys": 0.0528
+       },
+       {
+        "profile": "human-B-car-hi",
+        "human_sells": 0.01205,
+        "human_buys": 0.0445,
+        "opp_buys": 1.2779,
+        "opp_sells": 3.4926,
+        "deal_human_sells": 0.0241,
+        "deal_human_buys": 0.0804
+       },
+       {
+        "profile": "human-B-car-lo",
+        "human_sells": 0.03555,
+        "human_buys": 0.010375,
+        "opp_buys": 3.4156,
+        "opp_sells": 0.834675,
+        "deal_human_sells": 0.0711,
+        "deal_human_buys": 0.01585
+       },
+       {
+        "profile": "human-B-electronics-hi",
+        "human_sells": 0.0355,
+        "human_buys": 0.040225,
+        "opp_buys": 3.4235,
+        "opp_sells": 3.177175,
+        "deal_human_sells": 0.071,
+        "deal_human_buys": 0.07255
+       },
+       {
+        "profile": "human-B-electronics-lo",
+        "human_sells": 0.0632,
+        "human_buys": 0.045625,
+        "opp_buys": 5.82165,
+        "opp_sells": 3.160575,
+        "deal_human_sells": 0.1264,
+        "deal_human_buys": 0.07385
+       },
+       {
+        "profile": "human-B-furniture-hi",
+        "human_sells": 0.0516,
+        "human_buys": 0.060625,
+        "opp_buys": 4.8103,
+        "opp_sells": 4.627125,
+        "deal_human_sells": 0.1032,
+        "deal_human_buys": 0.11225
+       },
+       {
+        "profile": "human-B-furniture-lo",
+        "human_sells": 0.03725,
+        "human_buys": 0.08705,
+        "opp_buys": 3.56845,
+        "opp_sells": 5.65865,
+        "deal_human_sells": 0.0745,
+        "deal_human_buys": 0.1449
+       },
+       {
+        "profile": "human-B-housing-hi",
+        "human_sells": 0.0284,
+        "human_buys": 0.050525,
+        "opp_buys": 2.7598,
+        "opp_sells": 3.947075,
+        "deal_human_sells": 0.0568,
+        "deal_human_buys": 0.09265
+       },
+       {
+        "profile": "human-B-housing-lo",
+        "human_sells": 0.03715,
+        "human_buys": 0.065875,
+        "opp_buys": 3.5664,
+        "opp_sells": 4.856775,
+        "deal_human_sells": 0.0743,
+        "deal_human_buys": 0.12125
+       },
+       {
+        "profile": "human-B-phone-hi",
+        "human_sells": 0.046575,
+        "human_buys": 0.060725,
+        "opp_buys": 4.396375,
+        "opp_sells": 4.696725,
+        "deal_human_sells": 0.09315,
+        "deal_human_buys": 0.11445
+       },
+       {
+        "profile": "human-B-phone-lo",
+        "human_sells": 0.041175,
+        "human_buys": 0.0931,
+        "opp_buys": 3.931675,
+        "opp_sells": 6.12205,
+        "deal_human_sells": 0.08235,
+        "deal_human_buys": 0.1587
+       }
+      ]
+     }
+    }
+   ],
+   "self_play": {
+    "A": {
+     "seller": 10.22361875,
+     "buyer": 3.157135416666666,
+     "deal": 0.3591875,
+     "efficiency": 0.7957582272283047,
+     "per_profile": [
+      {
+       "profile": "human-bike-hi",
+       "seller": 11.7692,
+       "buyer": 2.77,
+       "deal": 0.4009,
+       "efficiency": 0.8646514145024412
+      },
+      {
+       "profile": "human-bike-lo",
+       "seller": 9.3215,
+       "buyer": 3.63485,
+       "deal": 0.3462,
+       "efficiency": 0.7705187599241158
+      },
+      {
+       "profile": "human-car-hi",
+       "seller": 9.82605,
+       "buyer": 2.18295,
+       "deal": 0.3119,
+       "efficiency": 0.7141795172196418
+      },
+      {
+       "profile": "human-car-lo",
+       "seller": 8.935125,
+       "buyer": 3.497425,
+       "deal": 0.32495,
+       "efficiency": 0.7393681869272262
+      },
+      {
+       "profile": "human-electronics-hi",
+       "seller": 10.607525,
+       "buyer": 2.776525,
+       "deal": 0.35745,
+       "efficiency": 0.7959542316132523
+      },
+      {
+       "profile": "human-electronics-lo",
+       "seller": 9.36705,
+       "buyer": 3.95665,
+       "deal": 0.3576,
+       "efficiency": 0.792365195568269
+      },
+      {
+       "profile": "human-furniture-hi",
+       "seller": 11.6153,
+       "buyer": 2.5543,
+       "deal": 0.3857,
+       "efficiency": 0.8426711705550368
+      },
+      {
+       "profile": "human-furniture-lo",
+       "seller": 9.197775,
+       "buyer": 4.213875,
+       "deal": 0.36125,
+       "efficiency": 0.7975956134664676
+      },
+      {
+       "profile": "human-housing-hi",
+       "seller": 11.078875,
+       "buyer": 2.203925,
+       "deal": 0.35565,
+       "efficiency": 0.7899328579669463
+      },
+      {
+       "profile": "human-housing-lo",
+       "seller": 9.650475,
+       "buyer": 3.342975,
+       "deal": 0.34645,
+       "efficiency": 0.7727251101688363
+      },
+      {
+       "profile": "human-phone-hi",
+       "seller": 11.5708,
+       "buyer": 2.7285,
+       "deal": 0.3905,
+       "efficiency": 0.8503844758580086
+      },
+      {
+       "profile": "human-phone-lo",
+       "seller": 9.74375,
+       "buyer": 4.02365,
+       "deal": 0.3717,
+       "efficiency": 0.8187521929694144
+      }
+     ]
+    },
+    "B": {
+     "seller": 2.4787666666666666,
+     "buyer": 12.613270833333337,
+     "deal": 0.43301666666666666,
+     "efficiency": 0.8975288579907345,
+     "per_profile": [
+      {
+       "profile": "human-B-bike-hi",
+       "seller": 2.208775,
+       "buyer": 13.558275,
+       "deal": 0.46045,
+       "efficiency": 0.9376720923455703
+      },
+      {
+       "profile": "human-B-bike-lo",
+       "seller": 2.6015,
+       "buyer": 11.98405,
+       "deal": 0.4135,
+       "efficiency": 0.8674078655494168
+      },
+      {
+       "profile": "human-B-car-hi",
+       "seller": 1.92825,
+       "buyer": 12.99315,
+       "deal": 0.4292,
+       "efficiency": 0.8873809849480526
+      },
+      {
+       "profile": "human-B-car-lo",
+       "seller": 2.426925,
+       "buyer": 11.792975,
+       "deal": 0.39725,
+       "efficiency": 0.8456625295121647
+      },
+      {
+       "profile": "human-B-electronics-hi",
+       "seller": 2.36595,
+       "buyer": 12.84665,
+       "deal": 0.4387,
+       "efficiency": 0.9046987529066136
+      },
+      {
+       "profile": "human-B-electronics-lo",
+       "seller": 2.5062,
+       "buyer": 12.014,
+       "deal": 0.4153,
+       "efficiency": 0.8635214777194308
+      },
+      {
+       "profile": "human-B-furniture-hi",
+       "seller": 2.20375,
+       "buyer": 13.3713,
+       "deal": 0.4529,
+       "efficiency": 0.9262537838014641
+      },
+      {
+       "profile": "human-B-furniture-lo",
+       "seller": 3.182475,
+       "buyer": 11.877525,
+       "deal": 0.42555,
+       "efficiency": 0.8956235764283292
+      },
+      {
+       "profile": "human-B-housing-hi",
+       "seller": 2.115075,
+       "buyer": 13.215325,
+       "deal": 0.44515,
+       "efficiency": 0.9117043609612787
+      },
+      {
+       "profile": "human-B-housing-lo",
+       "seller": 2.328,
+       "buyer": 12.51885,
+       "deal": 0.426,
+       "efficiency": 0.8829474698336613
+      },
+      {
+       "profile": "human-B-phone-hi",
+       "seller": 2.3603,
+       "buyer": 13.3575,
+       "deal": 0.4575,
+       "efficiency": 0.934743177263293
+      },
+      {
+       "profile": "human-B-phone-lo",
+       "seller": 3.518,
+       "buyer": 11.82965,
+       "deal": 0.4347,
+       "efficiency": 0.9127302246195383
+      }
+     ]
+    }
+   }
+  }
+ },
+ "elapsed_s": 138.5
+}
