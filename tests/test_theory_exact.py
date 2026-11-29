@@ -188,6 +188,37 @@ def test_exact_matches_monte_carlo(pair):
     assert abs(m["deal_rate"] - p) <= 3 * np.sqrt(p * (1 - p) / 40000) + 1e-9
 
 
+def _uncommitted_csb():
+    import dataclasses
+
+    from negotiation import parametric as pm
+    return pm.parametric_spec(dataclasses.replace(pm.THEORY_PARAMS["theory_CSB"], final_commit=0.0), name="unc")
+
+
+def test_code_aware_tioli_challenger_q0():
+    """Generic white-box TIOLI challenger: reproduces the Boulware exploitation and respects a
+    committed threshold (CSB keeps 5.60 in the seller role; without commitment it keeps 0.44)."""
+    bw = exact_play(bl.boulware_spec(), ex.code_aware_tioli_spec(bl.boulware_spec()), Q0)
+    assert bw.seller_payoff < 0.3
+    csb = exact_play(td.csb_spec(), ex.code_aware_tioli_spec(td.csb_spec()), Q0)
+    unc = _uncommitted_csb()
+    un = exact_play(unc, ex.code_aware_tioli_spec(unc), Q0)
+    assert csb.seller_payoff > 5.5 and un.seller_payoff < 0.5
+    assert csb.ir_violations_buyer == un.ir_violations_buyer == 0
+
+
+@pytest.mark.parametrize("cfg", [Q0, Q5], ids=["q0", "q005"])
+def test_final_response_commitment_never_pays_against_fixed_opponents(cfg):
+    """The seller's final response is the last move of the game, so against any FIXED opponent
+    accepting every IR offer there weakly dominates a committed threshold (here: CSB with and
+    without final_commit, against every field strategy, exactly)."""
+    unc = _uncommitted_csb()
+    for opp in td.theory_specs() + bl.baseline_specs():
+        a = exact_play(unc, opp, cfg).seller_payoff
+        b = exact_play(td.csb_spec(), opp, cfg).seller_payoff
+        assert a >= b - 1e-12, opp.name
+
+
 SCOPING_META = {0.0: [[8.53, 13.02, 15.49], [4.04, 8.53, 13.01], [1.58, 4.05, 8.53]],
                  0.05: [[3.46, 5.68, 7.10], [1.77, 4.38, 7.99], [0.73, 2.52, 7.11]]}
 
@@ -221,3 +252,13 @@ def test_scoping_metagame_exact_vs_documented(q):
     assert np.abs(sample - doc).max() <= tol, (names, sample, doc)
     ratio = doc / pop["M"]
     assert (ratio > 1.0).all() and np.abs(ratio - 1.0237).max() < 0.02, ratio
+
+
+@pytest.mark.slow
+def test_baseline_clone_groups_claims_off():
+    """With claims off, 13 default baselines collapse to 9 distinct strategies (exact outcomes)."""
+    from negotiation.theory_benchmark import baseline_clone_groups
+    groups = baseline_clone_groups(Q5)
+    assert sorted(map(sorted, (g for g in groups if len(g) > 1))) == [
+        ["bluffer_final", "bluffer_limit", "bluffer_outside"], ["credulous", "linear", "truthful_linear"]]
+    assert len(groups) == 9
