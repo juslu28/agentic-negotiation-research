@@ -138,10 +138,20 @@ pool. `config`, `n` and `seed` default to the harness's values.
   An evaluation that would exceed the remaining budget is refused
   (`BudgetExceeded`); nothing runs and nothing is written.
 - **Exact repeats are free.** The key is a sha256 over your file's sha256 and
-  class and params, the sorted opponent names and their source fingerprints, the
-  config, `n`, `seed`, the engine function, and the **engine fingerprint** (the
-  sha256 of `engine.py`, `core.py`, `strategy_utils.py` and `baselines.py`). A
-  repeated key is served from the ledger at no cost, even in a new process.
+  class and params, the sorted opponent names and their fingerprints, the
+  config, `n`, `seed`, the engine function, and the **engine fingerprint**: the
+  sha256 of every `src/negotiation/**/*.py` and `data/models/*.json`, each
+  named by its path relative to the repository root
+  (`harness.fingerprint_files()`), so any change to the package or the fitted
+  models invalidates the cache. An opponent's fingerprint
+  (`harness.spec_fingerprint`) is the module that defines it (dotted name and
+  the file's sha256) plus a sha256 of its parameters (`functools.partial`
+  arguments, defaults, closure, `meta['params']`) and its `meta['variant']`;
+  a strategy file loaded with `firewall.load_strategy` is fingerprinted by
+  its own sha256, class and params. Fingerprints do not depend on the working
+  directory or on where the checkout lives; the ledger records each
+  opponent's absolute module path for traceability. A repeated key is served
+  from the ledger at no cost, even in a new process.
   The ledger never holds two entries with the same key. Change the seed if you
   really want fresh draws (that costs budget).
 - **The ledger** (`*.jsonl`) has one JSON line per paid evaluation: key,

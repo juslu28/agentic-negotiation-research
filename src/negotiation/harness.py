@@ -7,10 +7,12 @@ random numbers: the same seed for every opponent and role) and is identified
 by a key: sha256 over
 
 * the candidate (source-file sha256, class name, params),
-* the sorted opponent names with their source fingerprints,
+* the sorted opponent names with their fingerprints (:func:`spec_fingerprint`:
+  the module defining the opponent plus a hash of its parameters and variant),
 * the config, ``n``, ``seed``,
-* the play function, and the ENGINE FINGERPRINT (sha256 over ``engine.py``,
-  ``core.py``, ``strategy_utils.py`` and ``baselines.py``).
+* the play function, and the ENGINE FINGERPRINT (sha256 over every
+  ``src/negotiation/**/*.py`` and ``data/models/*.json``, by path relative to
+  the repository root).
 
 An exact repeat is served from the ledger and costs nothing. Otherwise the
 cost ``n * K * n_opponents * 2`` games is checked against the remaining
@@ -53,10 +55,11 @@ from negotiation.core import EnvConfig, StrategySpec
 from negotiation.engine import InvalidPlay
 
 __all__ = ["Candidate", "DevHarness", "EvalResult", "BudgetExceeded", "CandidateRejected",
-           "EngineChanged", "InvalidPlay", "LedgerCorrupt", "engine_fingerprint", "spec_fingerprint",
-           "read_ledger", "ledger_status", "main", "FINGERPRINT_FILES"]
+           "EngineChanged", "InvalidPlay", "LedgerCorrupt", "engine_fingerprint", "fingerprint_files",
+           "spec_fingerprint", "spec_identity", "read_ledger", "ledger_status", "main", "FINGERPRINT_FILES"]
 
-FINGERPRINT_FILES = ("engine.py", "core.py", "strategy_utils.py", "baselines.py")
+# What the engine fingerprint covers (relative to the repository root).
+FINGERPRINT_FILES = ("src/negotiation/**/*.py", "data/models/*.json")
 
 
 class BudgetExceeded(RuntimeError):
@@ -103,15 +106,29 @@ def _sha256_bytes(b: bytes) -> str:
     return hashlib.sha256(b).hexdigest()
 
 
+def _repo_root() -> Path:
+    return Path(negotiation.__file__).resolve().parents[2]
+
+
+def fingerprint_files() -> list:
+    """Every ``src/negotiation/**/*.py`` and ``data/models/*.json``, sorted."""
+    pkg = Path(negotiation.__file__).resolve().parent
+    files = sorted(f for f in pkg.rglob("*.py") if "__pycache__" not in f.parts)
+    return files + sorted((_repo_root() / "data" / "models").glob("*.json"))
+
+
 def engine_fingerprint(files: Optional[Sequence[Union[str, Path]]] = None) -> str:
-    """sha256 over the engine-defining source files (a missing file counts as 'MISSING')."""
+    """sha256 over the engine-defining files (default :func:`fingerprint_files`: the whole package and
+    the fitted models), each named by its path relative to the repository root, so the fingerprint
+    does not depend on where the checkout lives. A missing file counts as 'MISSING'."""
+    root = None
     if files is None:
-        pkg = Path(negotiation.__file__).resolve().parent
-        files = [pkg / f for f in FINGERPRINT_FILES]
+        files, root = fingerprint_files(), _repo_root()
     h = hashlib.sha256()
     for f in files:
         f = Path(f)
-        h.update(f.name.encode() + b"\0")
+        name = f.resolve().relative_to(root).as_posix() if root is not None else f.name
+        h.update(name.encode() + b"\0")
         h.update(_sha256_bytes(f.read_bytes()).encode() if f.exists() else b"MISSING")
         h.update(b"\n")
     return h.hexdigest()
@@ -130,31 +147,74 @@ def _json_params(params) -> dict:
     return params
 
 
-def spec_fingerprint(spec: StrategySpec) -> str:
-    """Fingerprint of an opponent: its source file hash plus class/params, or, for a factory
-    without ``meta['source']``, the hash of the file defining it plus its arguments."""
+def _param_default(o):
+    """JSON stand-ins for parameter values (numpy values, dataclasses, types, functions, ...)."""
+    if isinstance(o, np.generic):
+        return o.item()
+    if isinstance(o, np.ndarray):
+        return {"ndarray": o.dtype.str, "shape": list(o.shape), "data": o.tolist()}
+    if dataclasses.is_dataclass(o) and not isinstance(o, type):
+        return {"dataclass": type(o).__qualname__, "fields": dataclasses.asdict(o)}
+    if isinstance(o, (set, frozenset)):
+        return sorted(repr(x) for x in o)
+    if hasattr(o, "keys") and hasattr(o, "items"):
+        return dict(o.items())
+    if isinstance(o, functools.partial):
+        return {"partial": o.func, "args": list(o.args), "kwargs": dict(o.keywords)}
+    if callable(o) and hasattr(o, "__qualname__"):
+        return f"{getattr(o, '__module__', '?')}.{o.__qualname__}"
+    r = repr(o)
+    return f"<{type(o).__module__}.{type(o).__qualname__}>" if " at 0x" in r else r
+
+
+def _params_sha256(obj) -> str:
+    return _sha256_bytes(json.dumps(obj, sort_keys=True, separators=(",", ":"), default=_param_default).encode())
+
+
+def spec_identity(spec: StrategySpec) -> dict:
+    """What identifies an opponent (independent of the working directory):
+
+    * a strategy file from ``firewall.load_strategy`` (``meta['source_sha256']``):
+      the file's sha256 (re-read when the file exists), class and params;
+    * any other spec: the module that defines its factory (dotted name, the file's
+      absolute path and sha256), the factory's qualified name, a sha256 of its
+      parameters (``functools.partial`` arguments, defaults, closure, ``meta['params']``)
+      and ``meta['variant']``.
+
+    ``path`` is recorded for traceability; :func:`spec_fingerprint` leaves it out, so
+    ledger keys survive moving the checkout.
+    """
     meta = spec.meta or {}
-    if meta.get("source"):
-        src = _sha256_bytes(Path(meta["source"]).read_bytes())
-        return _sha256_bytes(_canon({"src": src, "class": meta.get("class"),
-                                     "params": meta.get("params") or {}}).encode())
-    f, args, kwargs = spec.factory, (), {}
-    if isinstance(f, functools.partial):
-        f, args, kwargs = f.func, f.args, dict(f.keywords or {})
-    try:
-        srcfile = inspect.getsourcefile(f)
-    except TypeError:
-        srcfile = None
-    if not srcfile or not Path(srcfile).exists():
-        raise ValueError(f"opponent {spec.name!r}: cannot locate its source; set meta['source']")
-    extra = {"qualname": getattr(f, "__qualname__", repr(f)), "args": repr(args),
-             "kwargs": repr(sorted(kwargs.items())),
-             "defaults": repr(getattr(f, "__defaults__", None)),
-             "kwdefaults": repr(sorted((getattr(f, "__kwdefaults__", None) or {}).items()))}
-    cl = getattr(f, "__closure__", None)
-    if cl:
-        extra["closure"] = repr([c.cell_contents for c in cl])
-    return _sha256_bytes(_canon({"src": _sha256_bytes(Path(srcfile).read_bytes()), **extra}).encode())
+    if meta.get("source_sha256"):
+        src = Path(meta.get("source") or "")
+        digest = _sha256_bytes(src.read_bytes()) if src.is_file() else meta["source_sha256"]
+        return {"kind": "file", "sha256": digest, "class": meta.get("class"),
+                "params": meta.get("params") or {}, "path": str(src)}
+    f, args, kwargs = spec.factory, [], {}
+    while isinstance(f, functools.partial):
+        args = list(f.args) + args
+        kwargs = {**dict(f.keywords or {}), **kwargs}
+        f = f.func
+    mod_name = getattr(f, "__module__", None)
+    mod = sys.modules.get(mod_name) if mod_name else None
+    path = getattr(mod, "__file__", None)
+    if not path or not Path(path).is_file():
+        raise ValueError(f"opponent {spec.name!r}: cannot locate the module defining its factory; "
+                         "load it with firewall.load_strategy or set meta['source_sha256']")
+    path = Path(path).resolve()
+    params = {"args": args, "kwargs": kwargs, "defaults": getattr(f, "__defaults__", None),
+              "kwdefaults": getattr(f, "__kwdefaults__", None),
+              "closure": [c.cell_contents for c in (getattr(f, "__closure__", None) or ())],
+              "meta_params": meta.get("params")}
+    return {"kind": "module", "module": mod_name, "path": str(path), "file_sha256": _sha256_bytes(path.read_bytes()),
+            "qualname": getattr(f, "__qualname__", repr(f)), "params_sha256": _params_sha256(params),
+            "variant": meta.get("variant")}
+
+
+def spec_fingerprint(spec: StrategySpec) -> str:
+    """sha256 of :func:`spec_identity` without the location-dependent ``path``."""
+    ident = {k: v for k, v in spec_identity(spec).items() if k != "path"}
+    return _sha256_bytes(_canon(ident).encode())
 
 
 def _config_record(cfg: EnvConfig) -> dict:
@@ -414,7 +474,11 @@ class DevHarness:
         if not specs or len(set(names)) != len(names):
             raise ValueError("need at least one opponent, with unique names")
         specs.sort(key=lambda s: s.name)
-        return specs, [{"name": s.name, "fingerprint": spec_fingerprint(s)} for s in specs]
+        info = []
+        for s in specs:
+            ident = spec_identity(s)
+            info.append({"name": s.name, "fingerprint": spec_fingerprint(s), "path": ident["path"]})
+        return specs, info
 
     # -- evaluation ---------------------------------------------------------------
     def evaluate(self, candidate, opponents=None, config: Optional[EnvConfig] = None,
@@ -433,7 +497,8 @@ class DevHarness:
                                 "process so the loaded code matches the fingerprint")
         cfg_full = dataclasses.asdict(cfg)
         ident = {"candidate": {k: cand[k] for k in ("source_sha256", "class", "params")},
-                 "opponents": opp_info, "config": cfg_full, "n": n, "seed": seed, "play": self._play_ref()}
+                 "opponents": [{k: o[k] for k in ("name", "fingerprint")} for o in opp_info],
+                 "config": cfg_full, "n": n, "seed": seed, "play": self._play_ref()}
         key_nofp = _sha256_bytes(_canon(ident).encode())
         key = _sha256_bytes(_canon({**ident, "engine": self.engine_fingerprint}).encode())
         cost = n * cfg.K * len(opp_specs) * 2

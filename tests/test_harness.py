@@ -196,3 +196,45 @@ def test_invalid_or_ir_violating_candidate_is_refused_and_charged(tmp_path):
     st = h.budget_status()
     assert len(lines(h)) == 1 and st["used_games"] == COST and st["refused_entries"] == 1
     assert h.evaluate(GOOD).results["overall"]["invalid"] == 0    # a valid candidate still runs
+
+
+# --------------------------------------------------------------------------- fingerprints (fix 4)
+REPO = Path(__file__).resolve().parents[1]
+
+
+def test_full_development_pool_runs_from_any_directory(tmp_path, monkeypatch):
+    """9 distinct baselines + 4 theory delegates + 24 human profiles (variants A and B). The human
+    profiles used to record a bare file name as meta['source'] (FileNotFoundError, and one shared
+    fingerprint for all 24)."""
+    from negotiation.opponents import human  # noqa: F401  (imported before the chdir)
+    pool = fw._local_dev_pool()
+    assert len(pool) == 37 and len({hz.spec_fingerprint(s) for s in pool}) == 37
+    e0 = fw.production_configs()[0]
+    monkeypatch.chdir(tmp_path)
+    h = hz.DevHarness("w1", tmp_path / "ledger.jsonl", 10**6, pool, e0, 3, 11)
+    r = h.evaluate(GOOD)
+    assert set(r.results["per_opponent"]) == {s.name for s in pool} and r.games_charged == 3 * 37 * 2
+    assert all(Path(o["path"]).is_absolute() for o in json.loads(lines(h)[0])["opponents"])
+    again = hz.DevHarness("w1", tmp_path / "ledger.jsonl", 10**6, fw._local_dev_pool(), e0, 3, 11)
+    assert again.evaluate(GOOD).cached
+
+
+def test_human_profile_fingerprints_distinguish_profile_and_variant():
+    from negotiation.opponents import human
+    a, b = human.profile_specs(variant="A"), human.profile_specs(variant="B")
+    assert Path(a[0].meta["source"]).is_absolute() and a[0].meta["profile"] == b[0].meta["profile"]
+    assert hz.spec_fingerprint(a[0]) != hz.spec_fingerprint(b[0])
+    assert hz.spec_fingerprint(a[0]) != hz.spec_fingerprint(a[1])
+    assert hz.spec_fingerprint(a[0]) == hz.spec_fingerprint(human.profile_specs(variant="A")[0])
+    ident = hz.spec_identity(a[0])
+    assert ident["module"] == "negotiation.opponents.human" and ident["variant"] == "A"
+
+
+def test_engine_fingerprint_covers_the_whole_package_and_models():
+    rel = {f.relative_to(REPO).as_posix() for f in hz.fingerprint_files()}
+    pkg = REPO / "src" / "negotiation"
+    assert {f.relative_to(REPO).as_posix() for f in pkg.rglob("*.py") if "__pycache__" not in f.parts} <= rel
+    for must in ("src/negotiation/opponents/human.py", "src/negotiation/metagame.py",
+                 "src/negotiation/data/fit_human.py", "data/models/human_dev_profiles.json"):
+        assert must in rel
+    assert hz.engine_fingerprint() == hz.engine_fingerprint()
