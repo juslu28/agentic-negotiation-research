@@ -14,6 +14,36 @@ The library lists published negotiation-tactic families, each adapted to single-
 - **Verification after the freeze.** Check both hashes against the revealed file, recompute the order from the revealed salt and names, and check that each development section below is identical to the sealed one (the text between the `family-begin` and `family-end` markers is copied verbatim).
 - Development opponents use instance 1 (`negotiation.literature.literature_dev_specs()`); instance 2 is specified for every family. Later clarifications of a development spec are recorded below as labeled implementation notes; the sealed file is never edited.
 
+## Implementation notes (added after the split commit)
+
+- Modules in `src/negotiation/literature/` (one per family, single-file strategies that pass
+  `negotiation.firewall.check_strategy`, including the speed limit of 1.0 s per pairing at
+  n = 10,000): `win_stay_lose_shift`, `gjerstad_dickhaut`, `gahboninho`, `optimal_stopping`,
+  `schelling_focal`, `aspiration_adaptation`, `zeuthen`, `nash_seeker`, `ponpoko`.
+  `literature_dev_specs(instance=1 or 2)` builds the specs (names `lit_<module>`, and
+  `lit_<module>_i2` for instance 2). Tests: `tests/test_literature_dev.py`.
+- Reading of the specs (no clarification was needed): own utilities are clipped to [0, 1]
+  (convention C2), so a "concession" (C5's d) counts only movement inside the delegate's own IR
+  range; an opponent conceding in prices that are still not IR for the delegate registers as
+  no concession.
+- Development measurements (E0, instance 1, 5,000 matches per pairing and role; "pool" = the 9
+  distinct baselines and the 4 theory delegates, opponents weighted equally; payoffs in price
+  points per game). These are development numbers, not results:
+
+| family | mean vs pool (both roles) | as seller | as buyer | self-play deal rate | self-play deal rate when v > c |
+|---|---|---|---|---|---|
+| Win-stay lose-shift | 4.01 | 4.40 | 3.62 | 0.090 | 0.180 |
+| Gjerstad-Dickhaut belief trader | 4.00 | 3.83 | 4.17 | 0.233 | 0.467 |
+| Gahboninho | 2.18 | 2.15 | 2.21 | 0.069 | 0.138 |
+| Optimal-stopping acceptor | 3.52 | 3.55 | 3.49 | 0.294 | 0.588 |
+| Schelling focal point | 2.76 | 2.41 | 3.12 | 0.224 | 0.448 |
+| Aspiration adaptation | 3.43 | 4.04 | 2.83 | 0.111 | 0.223 |
+| Zeuthen risk strategy | 4.19 | 4.37 | 4.01 | 0.169 | 0.339 |
+| Nash bargaining seeker | 3.36 | 3.31 | 3.42 | 0.243 | 0.488 |
+| PonPokoAgent | 2.50 | 2.40 | 2.60 | 0.055 | 0.111 |
+| (reference) Boulware baseline | 3.74 | 3.76 | 3.72 | 0.199 | 0.398 |
+| (reference) Linear baseline | 4.11 | 4.11 | 4.10 | 0.236 | 0.473 |
+
 ## Distinctness criterion
 
 - **Distinctness criterion.** With a single issue and claims off, two
