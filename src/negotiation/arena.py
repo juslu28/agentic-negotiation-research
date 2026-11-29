@@ -441,6 +441,7 @@ def _budgets_from_ledgers(ledgers: dict) -> dict:
 
 def run_arena(arm: str, generation: int, entries, *, pool=None, out_root="arena", archive_root=None,
               n: int = dc.N_ARENA, seeds=None, seed: int | None = None, rescore_seed: int | None = None,
+              rescore_n: int | None = None,
               processes: int = dc.ARENA_PROCESSES, config=None, previous="auto", now=None,
               budgets_remaining=None, traces: bool = True, write: bool = True, metagame: bool = True,
               progress: bool = False) -> dict:
@@ -627,13 +628,15 @@ def run_arena(arm: str, generation: int, entries, *, pool=None, out_root="arena"
     beaten = False
     prev_info = None
     if prev_leader_entry is not None:
-        new_idx = [i for i in range(nP) if P[i]["new"] and P[i]["identity"] != prev_leader["identity"]]
+        top_S = max((rows[i]["S"] for i in range(nP) if P[i]["candidate"]), default=None)
+        new_idx = [i for i in range(nP) if P[i]["new"] and P[i]["identity"] != prev_leader["identity"]
+                   and (not P[i]["candidate"] or top_S is None or rows[i]["S"] >= top_S - dc.RESCORE_WINDOW)]
         prev_info = {"name": prev_leader["name"], "author": prev_leader["author"],
                      "identity": prev_leader["identity"], "retired": bool(prev_retired),
                      "S_rescore": None, "S_rescore_se": None}
         if new_idx:
             ref_spec = entry_spec(dict(prev_leader_entry, name="ref:" + prev_leader["name"]))
-            sc = score_against_pool([ref_spec] + [specs[i] for i in new_idx], (f_specs, strata), n=n,
+            sc = score_against_pool([ref_spec] + [specs[i] for i in new_idx], (f_specs, strata), n=(dc.N_RESCORE if rescore_n is None else int(rescore_n)),
                                     seed=rescore_seed, config=cfg, processes=processes)
             ser = sc["S_series"]
             prev_info.update(S_rescore=sc["S"][0], S_rescore_se=sc["S_se"][0])
@@ -644,7 +647,7 @@ def run_arena(arm: str, generation: int, entries, *, pool=None, out_root="arena"
                 rec = {"name": P[i]["name"], "author": P[i]["author"], "S_rescore": sc["S"][k], "diff": diff,
                        "se": se, "delta_beat": delta, "exceeds": bool(diff > delta)}
                 (beaten_detail if P[i]["candidate"] else chal_detail).append(rec)
-            rescore = {"n": int(n), "strategies": ["ref:" + prev_leader["name"]] + [P[i]["name"] for i in new_idx]}
+            rescore = {"n": int(dc.N_RESCORE if rescore_n is None else rescore_n), "strategies": ["ref:" + prev_leader["name"]] + [P[i]["name"] for i in new_idx]}
         beaten = any(r["exceeds"] for r in beaten_detail)
     prev_counter = int((prev or {}).get("stopping", {}).get("unbeaten", 0))
     counter = update_unbeaten(prev_counter, g, beaten)

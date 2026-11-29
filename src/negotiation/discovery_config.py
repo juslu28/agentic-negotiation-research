@@ -68,6 +68,8 @@ A_WEIGHTS = {STRATUM_L: 1.0 / 3.0, STRATUM_H: 1.0 / 3.0, STRATUM_PEERS: 1.0 / 3.
 # ---------------------------------------------------------------------------
 N_ARENA = 5_000              # matches per role per ordered pairing
 N_SELECT = 20_000            # matches per role per opponent for S at selection
+N_RESCORE = 20_000           # beaten check: fresh re-score on F (protocol 6.5/6.6)
+RESCORE_WINDOW = 0.5         # only new submissions within this many points of the top arena S are re-scored
 BUDGET_GAMES = 100_000_000   # per AI worker (and the nominal per-lineage control budget)
 G_MAX = 12                   # generations g = 0 .. G_MAX - 1
 MAX_ACTIVE = 6               # active strategies per author
@@ -75,7 +77,7 @@ DELTA_BEAT_MIN = 0.10        # points
 DELTA_BEAT_SE_MULT = 2.0     # delta_beat = max(DELTA_BEAT_MIN, mult * SE of the paired S difference)
 DELTA_TIE_SE = 2.0           # selection ties: within this many SEs of the paired difference to the top
 STOP_UNBEATEN_RUN = 3        # stop after this many consecutive unbeaten generations ...
-STOP_COUNT_FROM_GEN = 5      # ... counting generations g >= this index only
+STOP_COUNT_FROM_GEN = 3      # ... counting generations g >= this index only (protocol v0.4)
 DEADLINE_UTC = "2026-11-30T16:00:00+00:00"
 BUDGET_EXHAUSTED_BELOW = 200_000   # an author is out of budget below one standard evaluation
 ARENA_PROCESSES = 4

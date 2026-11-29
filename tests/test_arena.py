@@ -42,7 +42,9 @@ def _entries(tmp_path):
 def _run(tmp_path, pool, g, entries, **kw):
     kw.setdefault("now", NOW)
     kw.setdefault("seeds", TEST_SEEDS)
-    return arena.run_arena("ai", g, entries, pool=pool, out_root=tmp_path / "arena", n=kw.pop("n", 40),
+    n = kw.pop("n", 40)
+    kw.setdefault("rescore_n", n)
+    return arena.run_arena("ai", g, entries, pool=pool, out_root=tmp_path / "arena", n=n,
                            processes=kw.pop("processes", 1), **kw)
 
 
@@ -53,11 +55,13 @@ def test_stopping_rule_synthetic_sequences():
             c = arena.update_unbeaten(c, g, b)
             out.append((c, arena.stopping_decision(g, c, now=NOW)["stop"]))
         return out
-    seq = run([True, False, False, False, False, False, False, False])
-    assert [c for c, _ in seq] == [0, 0, 0, 0, 0, 1, 2, 3]
-    assert [s for _, s in seq] == [False] * 7 + [True]
-    seq = run([False] * 6 + [True, False, False, False])
-    assert [c for c, _ in seq] == [0, 0, 0, 0, 0, 1, 0, 1, 2, 3]
+    k = dc.STOP_COUNT_FROM_GEN          # protocol v0.4: unbeaten generations counted from g >= 3
+    assert k == 3
+    seq = run([True] + [False] * 7)
+    assert [c for c, _ in seq] == [0, 0, 0, 1, 2, 3, 4, 5]
+    assert [s for _, s in seq] == [False] * 5 + [True] * 3      # earliest stop after generation 5
+    seq = run([False] * 4 + [True, False, False, False])
+    assert [c for c, _ in seq] == [0, 0, 0, 1, 0, 1, 2, 3]
     assert seq[-1][1] and not seq[-2][1]
     # G_MAX: g = 0..11; generation 11 is the last
     assert arena.stopping_decision(dc.G_MAX - 1, 0, now=NOW)["stop"]
