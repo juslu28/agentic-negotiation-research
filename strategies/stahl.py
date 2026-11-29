@@ -112,7 +112,9 @@ class Stahl(Strategy):
 
     def __init__(self, human_cut: float = 0.5, commit: float = 0.0, h_cont: float = 0.8, lam: float = 0.85,
                  ncand: int = 4, lam_ad: float = 0.85, stub: bool = True, rec_f: float = 0.4,
-                 rec_cut: float = 0.6, clamp: bool = False):
+                 rec_cut: float = 0.6, clamp: bool = False, blend: bool = True):
+        self.blend = bool(blend)
+        self.gd_exact = True
         self.clamp = bool(clamp)
         self.wmin = 5e-4
         self.topm = 6
@@ -504,7 +506,31 @@ class Stahl(Strategy):
         own_hist = np.zeros((NV, self.P))
         n_mine = 0 if so > 0 else 1
         off = np.zeros((T + 1, NV), np.int64)
+        thr = np.full((T + 1, NV), never, np.int64)
+        qq = float(cfg.q)
         for t in turns:
+            if t > 0 and n_mine >= 1:
+                # exact threshold: my latest offer x is serious, the earlier ones at my extreme;
+                # it accepts iff gain(x) >= (1-q) * max_p gain(p) qh(p), qh recomputed with x
+                if so > 0:
+                    base = (prc[None, :] <= e_me) * float(n_mine - 1) + kap * p0[None, :]
+                    mmr = np.cumsum(own_hist, axis=1) + kap * (1.0 - p0[None, :])
+                else:
+                    base = (prc[None, :] >= e_me) * float(n_mine - 1) + kap * p0[None, :]
+                    mmr = np.cumsum(own_hist[:, ::-1], axis=1)[:, ::-1] + kap * (1.0 - p0[None, :])
+                evB = np.where(gain >= 0, gain * base / (base + mmr), -np.inf)
+                evA = np.where(gain >= 0, gain * (base + 1.0) / (base + 1.0 + mmr), -np.inf)
+                ninf = np.full((NV, 1), -np.inf)
+                if so > 0:      # my bid x counts for prices p <= x
+                    pre = np.maximum.accumulate(evA, axis=1)
+                    suf = np.maximum.accumulate(evB[:, ::-1], axis=1)[:, ::-1]
+                    bestx = np.maximum(pre, np.concatenate([suf[:, 1:], ninf], axis=1))
+                else:           # my ask x counts for prices p >= x
+                    suf = np.maximum.accumulate(evA[:, ::-1], axis=1)[:, ::-1]
+                    pre = np.maximum.accumulate(evB, axis=1)
+                    bestx = np.maximum(suf, np.concatenate([ninf, pre[:, :-1]], axis=1))
+                accx = (gain >= 0) & np.isfinite(bestx) & (gain >= (1.0 - qq) * bestx)
+                thr[t] = self._thr_from_accept(accx.T)
             if so > 0:
                 nn = (prc[None, :] <= e_me) * float(n_mine) + kap * p0[None, :]
                 mm = np.cumsum(own_hist, axis=1) + kap * (1.0 - p0[None, :])
@@ -525,7 +551,7 @@ class Stahl(Strategy):
             off[t] = o
             own_hist[np.arange(NV), o - lo] += 1.0
             n_mine += 1
-        setm("gd", off, off)
+        setm("gd", off, thr if self.gd_exact else off)
 
         # monotone threshold envelopes and lookup tables
         THR = np.maximum.accumulate(THR, axis=2)
@@ -850,6 +876,7 @@ class Stahl(Strategy):
         use_now = ~acc & (v_now > v_wait) & (v_now > 0)
         kind[acc] = 1
         price[use_now] = p_now[use_now]
+        self._last_plan_vals = (v_acc, np.maximum(v_now, v_wait))
         return kind, price
 
     # -- human-like / unexplained opponents ------------------------------------
@@ -864,7 +891,7 @@ class Stahl(Strategy):
         tot = ea + ew + e0
         return ea / tot, ew / tot
 
-    def _human(self, t, obs, rows):
+    def _human(self, t, obs, rows, dry: bool = False):
         k = rows.size
         T, d, so = self.T, self.d, self.so
         offers = obs.offers[rows]
@@ -934,7 +961,8 @@ class Stahl(Strategy):
             l_s = np.where(moved, 0.05, 0.95)
             pi = pi * l_h / np.maximum(pi * l_h + (1.0 - pi) * l_s, 1e-12)
             pi = np.clip(pi, 0.02, 0.98)
-            self.hpi[rows] = pi
+            if not dry:
+                self.hpi[rows] = pi
         x = np.clip(gapc / R[:, None], 0.0, 1.0)
         pa, pw = self._logit(x, k_opp)
         pc = np.clip(1.0 - pa - pw, 0.0, 1.0)
@@ -961,7 +989,9 @@ class Stahl(Strategy):
         kind = np.zeros(k, np.int64)
         kind[(v_acc >= best_ev) & (v_acc >= 0)] = 1
         price = np.where(best_ev > 0, best_p, self.e_me)
-        self.hp_prev[rows] = np.where(kind == 0, pa[kk, j], -1.0)
+        if not dry:
+            self.hp_prev[rows] = np.where(kind == 0, pa[kk, j], -1.0)
+        self._last_human_best = np.maximum(best_ev, 0.0)
         return kind, price
 
     # ------------------------------------------------------------------
@@ -1019,6 +1049,20 @@ class Stahl(Strategy):
             wn, mass = wn[~hmask_eff], mass[~hmask_eff]
             if mm.size:
                 kk, pp = self._plan(t, obs, mm, wn, mass)
+                if self.blend:
+                    v_acc, v_alt = self._last_plan_vals
+                    ph_m = ph[~hmask_eff]
+                    mix = (ph_m > 0.02) & (kk == 1)
+                    if mix.any():
+                        sub = mm[mix]
+                        self._human(t, obs, sub, dry=True)
+                        hb = self._last_human_best
+                        pm_ = ph_m[mix]
+                        alt = (1.0 - pm_) * v_alt[mix] + pm_ * hb
+                        keep = v_acc[mix] >= alt
+                        kk_sub = kk[mix]
+                        kk_sub[~keep] = 0
+                        kk[mix] = kk_sub
                 kind[mm] = kk
                 price[mm] = pp
             if hm.size:
