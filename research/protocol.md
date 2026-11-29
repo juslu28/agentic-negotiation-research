@@ -1,13 +1,13 @@
 # Protocol (pre-specified)
 
-**Status: DRAFT v0.4 (2026-11-29 12:10 UTC), after critique rounds 1 and 2.**
+**Status: v1.0, FIXED before discovery (2026-11-29 ~16:55 UTC), after critique rounds 1 and 2.**
 - **Round 1:** four reviewers (methods, game theory, statistics, code audit)
   all returned "fix before discovery" (Appendix D).
 - **Round 2:** three fresh reviewers (methods, game theory, statistics) again
   returned "fix before discovery", with narrower findings (Appendix E).
-- **Fixing:** the protocol is fixed at a commit hash recorded in section 13
-  once the remaining pre-discovery items in section 13 are hashed. Every later
-  change is a labeled deviation.
+- **Fixing:** the protocol is fixed at the commit titled "Protocol v1.0
+  FIXED" (its hash is recorded in section 13 by the next commit). Every later
+  change is a labeled deviation in section 13.
 
 This protocol implements `research/decisions.md` D-002 (the question) and
 D-003 (the environment), as amended by D-005 (the comparator set, and the
@@ -1033,7 +1033,8 @@ about 2.4% high, and the exact values supersede them.
 
 ## 13. Fixing, sealed materials and deviations
 
-- **Fixed at commit:** (to be filled after round 2).
+- **Fixed at commit:** the commit titled "Protocol v1.0 FIXED" (hash
+  recorded below by the next commit).
 - **Sealed materials.** They are stored outside git, with backups. Their
   SHA-256 hashes are filled in before discovery:
   - the full literature library, including the held-out half and its secret
@@ -1054,7 +1055,12 @@ about 2.4% high, and the exact values supersede them.
     `0e0ca1fd3d4fa1a08c17c2860a89911157090d2f2b3a62db014ef284d2485fe5`;
   - the oracle (`src/negotiation/oracle.py` and `docs/oracle_spec.md`):
     (hash recorded before any generation-0 result exists);
-  - the control code and hyperparameters: (hash TBD);
+  - the control, tuning and selection code and hyperparameters: digest
+    `b5bfb458d8e9b1ccee33e5f6f5a31c3cf4ec77f0bf5aaed49248869002884b9a`. It
+    covers control, cmaes, discovery_config, parametric, ledgered, tuning,
+    selection, pools, arena, harness and comparators/relative_tft. The
+    per-file hashes of every code file are in
+    `research/prediscovery_manifest.json`;
   - the seeds for the arena, selection, final, bootstrap and oracle
     (`.sealed/seeds.json`): SHA-256
     `65eaea7a874227b269e9a62765355017344ce94fed063a4ada9671ea81128b58`.

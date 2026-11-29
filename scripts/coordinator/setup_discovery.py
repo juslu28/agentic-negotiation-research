@@ -36,11 +36,12 @@ ALLOW_FILES = [
     "data/models/human_dev_profiles.json",
 ]
 EXCLUDE_PREFIXES = ["src/negotiation/data/", "src/negotiation/oracle", "src/negotiation/arena",
-                    "src/negotiation/control", "src/negotiation/selection", "src/negotiation/tuning"]
+                    "src/negotiation/control", "src/negotiation/selection", "src/negotiation/tuning",
+                    "src/negotiation/comparators"]
 # Tests that touch excluded modules or data are dropped from the base.
 EXCLUDE_TEST_MARKERS = ["negotiation.data", "craigslist", "download_craigslist", "fit_human",
-                        "negotiation.oracle", "negotiation.arena", "negotiation.control",
-                        "negotiation.selection", "negotiation.tuning", "data/splits", "data/raw"]
+                        "oracle", "arena", "control", "selection", "tuning", "comparators",
+                        "data/splits", "data/raw", "scripts/", "scoping_ref"]
 
 WORKER_CLAUDE_MD = """# CLAUDE.md (discovery worker)
 

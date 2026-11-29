@@ -145,7 +145,7 @@ root. Arena results are at `/home/user/agentic-negotiation-research/.published/a
    S and A, per-pair statistics, traces, and the challenger results. You then
    receive a fixed notice that the next generation is open.
 4. **When discovery stops.** It stops after three consecutive generations, from
-   generation 5 on, in which no worker submission beats the leader's S by more
+   generation 3 on, in which no worker submission beats the leader's S by more
    than about 0.1. It also stops after generation 11 or at the deadline,
    2026-11-30 16:00 UTC.
 5. **Records.** Keep `STATUS.md` current: state, remaining budget, next step.
