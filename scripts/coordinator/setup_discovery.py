@@ -81,7 +81,7 @@ def allowed(rel: str) -> bool:
     if any(rel.startswith(d + "/") for d in ALLOW_DIRS):
         if "__pycache__" in rel:
             return False
-        if rel.startswith("tests/") and rel.endswith(".py"):
+        if rel.startswith("tests/") and rel.endswith(".py") and not rel.startswith("tests/fixtures/"):
             text = (ROOT / rel).read_text(errors="ignore")
             if any(m in text for m in EXCLUDE_TEST_MARKERS):
                 return False
