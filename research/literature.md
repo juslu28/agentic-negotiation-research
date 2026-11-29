@@ -102,3 +102,43 @@ three-strategy meta-game. Yet with q = 0.05, an all-Boulware population earns
 3.46 points per game against 7.11 for all-Conceder. A robust delegate must trade
 the gains from toughness against breakdowns, and the right balance depends on the
 opponents, which is what the project measures.
+
+## 3. Evaluating strategies in populations
+
+Axelrod's (1980) prisoner's-dilemma tournaments, with their ecological follow-up
+(Axelrod and Hamilton 1981), made round robins a standard way to compare
+strategies and exposed the caveat that scores depend on the field. Strategies
+trained by search later beat more than 170 opponents in standard tournaments
+(Harper et al. 2017): search can win the pool it trained on. Evolutionary
+stability makes robustness precise. An evolutionarily stable strategy (ESS)
+cannot be invaded by a rare mutant (Maynard Smith and Price 1973) and is
+asymptotically stable under the replicator dynamics (Taylor and Jonker 1978). Yet
+in the repeated prisoner's dilemma no pure strategy is an ESS (Boyd and
+Lorberbaum 1987), so an absolutely "best" delegate may not exist.
+
+Empirical game-theoretic analysis (EGTA) estimates a meta-game's payoff matrix by
+simulation and analyses its equilibria (Wellman 2006; survey: Wellman, Tuyls and
+Greenwald 2025). Nash averaging rates agents against the maximum-entropy Nash
+equilibrium, so adding copies of an agent cannot inflate ratings, but it is built
+on a zero-sum meta-game (Balduzzi et al. 2018). α-Rank ranks strategies by the
+stationary distribution of an evolutionary process and also handles general-sum
+games (Omidshafiei et al. 2019). Real games often look like "spinning tops", with
+cycles among middling strategies (Czarnecki et al. 2020), so mid-table ranks are
+unstable.
+
+The double oracle algorithm repeatedly adds each player's best response to the
+equilibrium of a restricted game (McMahan, Gordon and Blum 2003). Policy-Space
+Response Oracles (PSRO) extend it to learned policies and measure how much
+policies overfit to the opponents they were trained with (Lanctot et al. 2017);
+JPSRO extends it to general-sum games with correlated-equilibrium meta-solvers
+(Marris et al. 2021). In large games, exploitability is estimated with a learned
+best response, which gives only a lower bound that depends on the oracle's
+strength (Timbers et al. 2022).
+
+**General-sum bargaining needs extra care.** A best response maximises the
+challenger's own surplus, which is not the same as minimising the delegate's; the
+two coincide only in zero-sum games. A delegate that never trades cannot be
+exploited but earns nothing, and no-trade profiles can be equilibria (Section 2).
+Exploitability is therefore meaningful only next to level metrics. D-002 defines
+it from the user's side, X(d) = U(d; held-out) − S_adv(d), reports it with the
+levels and the oracle's budget, and treats it as a lower bound.
