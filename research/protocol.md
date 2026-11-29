@@ -146,6 +146,13 @@ config names, against F members.
 **When eligibility is checked.** At every submission, at the freeze, and for
 every member of R.
 
+**Trusted families.** The 26-parameter family (control arm, tuned static
+baseline, challengers) and the theory delegates are project code. Fuzz tests
+already verify them for validity, IR and determinism across the unit cube.
+They are exempt from the single-file static scan, which their package imports
+would fail. They must still pass the dynamic checks: validity and IR,
+determinism, seed independence, and speed.
+
 **Production safeguards.**
 - Every production run (harness, arena, selection, final) refuses to proceed
   if a candidate makes an invalid action or an IR violation.
@@ -320,6 +327,10 @@ Each starts with a pre-assigned philosophy (Appendix A.1):
 
 **Freezing the procedure.** The control's code and every hyperparameter are
 hashed before discovery (section 13).
+
+**Budget cap.** Summed over generations, the per-generation maxima can exceed
+one worker's 100M total. They are not capped. This is conservative for the AI
+arm, and it is reported.
 
 **Seeds and winner.**
 - It runs with five seeds. In each seed, the control winner is the strategy
