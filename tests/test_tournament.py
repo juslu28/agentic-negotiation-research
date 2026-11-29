@@ -36,7 +36,7 @@ def test_matrices_match_direct_play(rr):
 
 def test_parallel_equals_serial(rr):
     par = round_robin(SPECS, CFG, n=150, seed=3, processes=3)
-    for k in ("S", "B", "M", "S_se", "B_se", "M_se"):
+    for k in ("S", "B", "M", "S_se", "B_se", "M_se", "M_row_se"):
         np.testing.assert_array_equal(getattr(par, k), getattr(rr, k))
     for k in rr.stats:
         np.testing.assert_array_equal(par.stats[k], rr.stats[k])
@@ -47,6 +47,7 @@ def test_json_round_trip(rr, tmp_path):
     for k in ("S", "B", "M", "S_se", "B_se", "M_se"):
         np.testing.assert_array_equal(getattr(back, k), getattr(rr, k))
     assert back.names == rr.names and back.config == rr.config and back.stats.keys() == rr.stats.keys()
+    np.testing.assert_array_equal(back.M_row_se, rr.M_row_se)
     p = tmp_path / "rr.json"
     no_self = round_robin(SPECS[:2], CFG, n=40, seed=1, processes=1, include_self_play=False)
     no_self.to_json(p)
@@ -85,8 +86,24 @@ def test_replicator_dynamics():
 
 def test_leaderboard_and_format(rr):
     lb = rr.leaderboard()
-    assert len(lb) == 4 and lb[0][1] >= lb[-1][1]
+    assert len(lb) == 4 and lb[0]["mean"] >= lb[-1]["mean"] and lb[0]["n_opponents"] == 4
     assert "boulware" in rr.format_matrix()
+    # Match-level SE of row 0's mean, computed directly from the per-match paired payoffs.
+    per_match = []
+    for j in range(4):
+        a = play_matches(SPECS[0], SPECS[j], CFG, 150, 3)
+        b = a if j == 0 else play_matches(SPECS[j], SPECS[0], CFG, 150, 3)
+        per_match.append((a.seller_payoff.mean(1) + b.buyer_payoff.mean(1)) / 2)
+    row = np.mean(per_match, axis=0)
+    assert rr.M_row_se[0] == pytest.approx(row.std(ddof=1) / np.sqrt(150), rel=1e-10)
+    d, se = rr.row_difference("boulware", 1)
+    assert d == pytest.approx(rr.M[0].mean() - rr.M[1].mean(), abs=1e-12)
+    assert 0 < se < rr.M_row_se[0]                       # pairing under CRN removes common noise
+    with pytest.raises(ValueError):
+        TournamentResult.from_json(rr.to_json()).row_difference(0, 1)
+    top = {r["name"]: r for r in lb}["boulware"]
+    assert top["se_match"] == rr.M_row_se[0]
+    assert top["se_opponent"] == pytest.approx(rr.M[0].std(ddof=1) / 2, rel=1e-12)
 
 
 def test_cli_demo(capsys):

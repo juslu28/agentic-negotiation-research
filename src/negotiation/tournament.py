@@ -67,23 +67,43 @@ class TournamentResult:
     stats: dict = field(default_factory=dict)    # key -> [N, N] array, [seller i, buyer j]
     families: list = field(default_factory=list)
     elapsed: float = float("nan")
+    # Match-level SE of each row mean of M (per match index r, i's payoff averaged over its
+    # opponents; exact under common random numbers, unlike combining the M_se entries).
+    M_row_se: np.ndarray | None = None
+    # [N, n] per-match row means behind M_row_se; kept in memory only (not in the JSON).
+    row_per_match: np.ndarray | None = field(default=None, repr=False)
 
     @property
     def N(self) -> int:
         return len(self.names)
 
+    def row_difference(self, i, j) -> tuple:
+        """(mean of M[i, :] - mean of M[j, :], paired match-level SE). Common random numbers
+        make this far more precise than the two rows' separate SEs suggest."""
+        if self.row_per_match is None:
+            raise ValueError("per-match rows are not stored (e.g. after from_json)")
+        i = self.index(i) if isinstance(i, str) else i
+        j = self.index(j) if isinstance(j, str) else j
+        d = self.row_per_match[i] - self.row_per_match[j]
+        return float(d.mean()), _match_se(d)
+
     def index(self, name: str) -> int:
         return self.names.index(name)
 
     def leaderboard(self) -> list:
-        """(name, mean of M over opponents (incl. self-play if played), match-level SE) sorted."""
+        """Rows sorted by ``mean`` = mean of M[i, :] over the opponents played (incl. self-play
+        if played). ``se_match`` is simulation uncertainty (over match draws, given this pool);
+        ``se_opponent`` = SD of M[i, :] / sqrt(#opponents) treats the opponents as a sample."""
         rows = []
         for i, nm in enumerate(self.names):
-            m = self.M[i]
-            ok = np.isfinite(m)
-            se = np.sqrt(np.nansum(self.M_se[i][ok] ** 2)) / max(ok.sum(), 1)
-            rows.append((nm, float(np.nanmean(m)), float(se)))
-        return sorted(rows, key=lambda r: -r[1])
+            m = self.M[i][np.isfinite(self.M[i])]
+            k = m.size
+            rows.append(dict(
+                name=nm, mean=float(m.mean()) if k else float("nan"),
+                se_match=float(self.M_row_se[i]) if self.M_row_se is not None else float("nan"),
+                se_opponent=float(m.std(ddof=1) / np.sqrt(k)) if k > 1 else float("nan"),
+                n_opponents=int(k)))
+        return sorted(rows, key=lambda r: -r["mean"])
 
     def format_matrix(self, which: str = "M", digits: int = 2, width: int = 7) -> str:
         A = getattr(self, which)
@@ -103,6 +123,7 @@ class TournamentResult:
             config=_config_to_dict(self.config),
             **{k: _mat(getattr(self, k)) for k in ("S", "B", "M", "S_se", "B_se", "M_se")},
             stats={k: _mat(v) for k, v in self.stats.items()},
+            M_row_se=None if self.M_row_se is None else [_num(x) for x in self.M_row_se],
         )
 
     def to_json(self, path=None, indent=None) -> str:
@@ -120,6 +141,8 @@ class TournamentResult:
             stats={k: _unmat(v) for k, v in d.get("stats", {}).items()},
             families=list(d.get("families", [])),
             elapsed=float("nan") if d.get("elapsed") is None else float(d["elapsed"]),
+            M_row_se=None if d.get("M_row_se") is None else np.array(
+                [np.nan if x is None else x for x in d["M_row_se"]], dtype=np.float64),
         )
 
     @classmethod
@@ -187,9 +210,11 @@ def _run_task(task):
         out = {"pairs": {(i, j): r_ij.summary()}, "M": {}}
         s_ij = r_ij.seller_payoff.mean(axis=1)
         b_ij = r_ij.buyer_payoff.mean(axis=1)
+        out["m"] = {}
         if i == j:
             m = (s_ij + b_ij) / 2.0
             out["M"][(i, i)] = (float(m.mean()), _match_se(m))
+            out["m"][(i, i)] = m
         else:
             r_ji = play_matches(_fresh(j), _fresh(i), cfg, n, seed)
             out["pairs"][(j, i)] = r_ji.summary()
@@ -199,6 +224,8 @@ def _run_task(task):
             m_ji = (s_ji + b_ij) / 2.0
             out["M"][(i, j)] = (float(m_ij.mean()), _match_se(m_ij))
             out["M"][(j, i)] = (float(m_ji.mean()), _match_se(m_ji))
+            out["m"][(i, j)] = m_ij
+            out["m"][(j, i)] = m_ji
         return out
     except Exception as e:  # make the failing pairing obvious, across process boundaries
         raise RuntimeError(f"pairing {names[i]!r} vs {names[j]!r} failed: {e!r}\n{traceback.format_exc()}") from None
@@ -259,7 +286,12 @@ def round_robin(specs, config: EnvConfig, n: int, seed: int, processes: int = 4,
     nanmat = lambda: np.full((N, N), np.nan)
     S, B, M, S_se, B_se, M_se = (nanmat() for _ in range(6))
     stats = {k: nanmat() for k in STAT_KEYS}
+    row_sum = np.zeros((N, int(n)))
+    row_cnt = np.zeros(N)
     for r in results:
+        for (i, j), m in r["m"].items():
+            row_sum[i] += m
+            row_cnt[i] += 1
         for (i, j), summ in r["pairs"].items():
             S[i, j], S_se[i, j] = summ["seller_payoff"], summ["seller_payoff_se"]
             B[j, i], B_se[j, i] = summ["buyer_payoff"], summ["buyer_payoff_se"]
@@ -267,10 +299,12 @@ def round_robin(specs, config: EnvConfig, n: int, seed: int, processes: int = 4,
                 stats[k][i, j] = summ[k]
         for (i, j), (m, se) in r["M"].items():
             M[i, j], M_se[i, j] = m, se
+    row_mean = row_sum / np.maximum(row_cnt, 1)[:, None]
+    M_row_se = np.array([_match_se(row_mean[i]) if row_cnt[i] else np.nan for i in range(N)])
     return TournamentResult(names=names, config=config, n=int(n), seed=int(seed),
                             include_self_play=include_self_play, S=S, B=B, M=M, S_se=S_se, B_se=B_se,
                             M_se=M_se, stats=stats, families=[s.family for s in specs],
-                            elapsed=time.time() - t0)
+                            elapsed=time.time() - t0, M_row_se=M_row_se, row_per_match=row_mean)
 
 
 def replicator_dynamics(M, x0=None, step: float = 0.01, iters: int = 20000) -> np.ndarray:
@@ -314,9 +348,11 @@ def main(argv=None) -> int:
     print("\nM[i, j] = row i's mean payoff per game against column j, averaged over both roles "
           "(points; first-best surplus is 16.67 per game)\n")
     print(res.format_matrix("M"))
-    print("\nLeaderboard (mean of M over all opponents, match-level SE):")
-    for rank, (nm, m, se) in enumerate(res.leaderboard(), 1):
-        print(f"  {rank:2d}. {nm:<18} {m:6.2f} +/- {se:.2f}")
+    print("\nLeaderboard: mean of M over all opponents; SE over match draws (simulation) and over")
+    print("opponents (SD of the row / sqrt(#opponents); depends on the pool):")
+    for rank, row in enumerate(res.leaderboard(), 1):
+        print(f"  {rank:2d}. {row['name']:<18} {row['mean']:6.2f}   SE match {row['se_match']:.2f}"
+              f"   SE opponent {row['se_opponent']:.2f}")
     x = replicator_dynamics(res.M)
     mix = ", ".join(f"{nm} {w:.2f}" for nm, w in zip(res.names, x) if w > 0.005)
     print(f"\nReplicator dynamics from the uniform mix (20,000 steps of 0.01): {mix}")
