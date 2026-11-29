@@ -1033,8 +1033,7 @@ about 2.4% high, and the exact values supersede them.
 
 ## 13. Fixing, sealed materials and deviations
 
-- **Fixed at commit:** the commit titled "Protocol v1.0 FIXED" (hash
-  recorded below by the next commit).
+- **Fixed at commit:** `4adad52eb21900f07d3a537393ed753766aa9157` ("Protocol v1.0 FIXED").
 - **Sealed materials.** They are stored outside git, with backups. Their
   SHA-256 hashes are filled in before discovery:
   - the full literature library, including the held-out half and its secret
