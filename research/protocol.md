@@ -1079,6 +1079,8 @@ about 2.4% high, and the exact values supersede them.
     - Also: the coordinator's `setup_discovery.py` now writes the harness
       config in the layout `DevHarness.for_worker` requires. This is a
       bookkeeping fix with no change in budgets.
+    - Also: the brief and templates T1/T2 now say "commit" rather than
+      "commit and push", because worker clones have no remote (section 5.1).
 
 ---
 

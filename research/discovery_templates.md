@@ -25,8 +25,8 @@ held-out literature implementer are sealed (protocol section 13).
 > Generation 0 is open now. It closes when all four workers have submitted, or
 > at {CLOSE_TIME} UTC, whichever comes first. Start by writing at least 15
 > strategy ideas with rationales in records.md, before any code. Commit after
-> every batch of work, and push your branch at least once per generation.
-> When you have submitted for this generation (committed and pushed
+> every batch of work (your clone has no remote; the coordinator collects your
+> commits). When you have submitted for this generation (committed
 > submissions/gen_00.json), end your turn with a short status report (at most
 > 150 words). You will receive a notice when the next generation opens.
 
@@ -52,7 +52,7 @@ Philosophies (protocol Appendix A.1):
 >
 > Generation {G+1} is open now. It closes when all four workers have
 > submitted, or at {CLOSE_TIME} UTC, whichever comes first. Submit by
-> committing and pushing submissions/gen_{GG+1}.json. When you have submitted,
+> committing submissions/gen_{GG+1}.json. When you have submitted,
 > end your turn with a short status report (at most 150 words).
 
 ## T3. Reminder (sent once, 30 minutes before a scheduled close, to workers who have not yet submitted)
