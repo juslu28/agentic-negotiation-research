@@ -58,8 +58,11 @@ The raw data is never committed (no license). Details are in `research/data_audi
 python scripts/download_craigslist.py            # download or verify against data/checksums/
 python -m negotiation.data.split --check         # verify the committed DEV/HELDOUT post split
 python -m negotiation.data.fit_human --claims --cv   # refit DEV profiles, claim rates, grouped CV
+python scripts/human_variants_table.py           # mapping variants A/B vs the 13 baselines (claims off)
 ```
 
-`negotiation.opponents.human.profile_specs()` returns the 12 DEV human-calibrated
-profiles as `StrategySpec`s. HELDOUT data and profiles stay locked until
+`negotiation.opponents.human.profile_specs(variant="A")` returns the 12 DEV
+human-calibrated profiles as `StrategySpec`s. `variant="B"` gives the same 12
+under the alternative value mapping (cost-anchored seller opening, capped late
+walking). HELDOUT data and profiles stay locked until
 `freeze/manifest.json` exists.

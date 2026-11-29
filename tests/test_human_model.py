@@ -16,9 +16,9 @@ PROFILES = human.load_profiles()
 NAMES = sorted(PROFILES)
 
 
-def _strategy(role, values, params=None, seed=0, cfg=None):
+def _strategy(role, values, params=None, seed=0, cfg=None, variant="A"):
     cfg = cfg or EnvConfig()
-    s = human.HumanCalibrated(params or PROFILES[NAMES[0]])
+    s = human.HumanCalibrated(params or PROFILES[NAMES[0]], variant=variant)
     s.reset_match(MatchInfo(role, len(values), cfg, np.random.default_rng(seed)))
     s.start_game(GameStart(0, np.asarray(values, float)))
     return s
@@ -69,14 +69,15 @@ def test_profile_file_is_well_formed():
         assert 0 <= p["params"]["buyer"]["open_accept"] < 1
 
 
+@pytest.mark.parametrize("variant", ["A", "B"])
 @pytest.mark.parametrize("name", NAMES)
 @pytest.mark.parametrize("role", [SELLER, BUYER])
-def test_act_valid_and_individually_rational(name, role):
+def test_act_valid_and_individually_rational(name, role, variant):
     cfg = EnvConfig()
     rng = np.random.default_rng(123)
     n = 400
     values = rng.integers(0, 100, n) + 0.5
-    s = _strategy(role, values, PROFILES[name], seed=5, cfg=cfg)
+    s = _strategy(role, values, PROFILES[name], seed=5, cfg=cfg, variant=variant)
     lim = np.ceil(values).astype(int) if role == SELLER else np.floor(values).astype(int)
     turns = range(0, cfg.T + 1, 2) if role == SELLER else range(1, cfg.T, 2)
     for t in turns:
@@ -214,10 +215,11 @@ def test_heldout_fit_is_guarded_before_freeze():
 @pytest.mark.parametrize("cfg", [EnvConfig(q=0.05), EnvConfig(q=0.0, K=3),
                                  EnvConfig(q=0.05, claims_enabled=False)],
                          ids=["E0", "K3_q0", "no_claims"])
-def test_engine_profiles_vs_baselines_valid_ir_deterministic(cfg):
+@pytest.mark.parametrize("variant", ["A", "B"])
+def test_engine_profiles_vs_baselines_valid_ir_deterministic(cfg, variant):
     """Every profile against every baseline, in both roles, on the real engine."""
     from negotiation import baselines, engine
-    for h in human.profile_specs():
+    for h in human.profile_specs(variant=variant):
         for b in baselines.baseline_specs():
             for s_spec, b_spec, side in ((h, b, "seller"), (b, h, "buyer")):
                 r1 = engine.play_matches(s_spec, b_spec, cfg, n=200, seed=31)
@@ -234,3 +236,88 @@ def test_round_robin_accepts_profiles():
     res = tournament.round_robin(specs, EnvConfig(q=0.05), n=200, seed=5, processes=1)
     assert res.M.shape == (6, 6) and np.all(np.isfinite(res.M))
     assert res.stats["invalid_rate"][:3, :3].max() == 0 if "invalid_rate" in res.stats else True
+
+
+
+# --- variants and claims off ----------------------------------------------------
+def _act_all(s, t, offers, claims, cfg):
+    a = s.act(_obs(t, offers, claims, cfg))
+    return a.kind.copy(), a.price.copy(), a.claim.copy(), a.claim_value.copy()
+
+
+def test_variant_a_is_default_and_names():
+    a_specs, b_specs = human.profile_specs(), human.profile_specs(variant="B")
+    assert [s.name for s in a_specs] == ["human-" + n for n in NAMES]
+    assert [s.name for s in b_specs] == ["human-B-" + n for n in NAMES]
+    assert a_specs[0].build().variant == "A" and b_specs[0].build().variant == "B"
+    with pytest.raises(ValueError):
+        human.HumanCalibrated(PROFILES[NAMES[0]], variant="C")
+    cfg = EnvConfig()
+    rng = np.random.default_rng(3)
+    n = 500
+    values = rng.integers(0, 100, n) + 0.5
+    lim = np.floor(values).astype(int)
+    offers, claims = _random_history(rng, n, 7, cfg, BUYER, lim)
+    x = _act_all(_strategy(BUYER, values, seed=8, cfg=cfg), 7, offers, claims, cfg)
+    s = human.HumanCalibrated(PROFILES[NAMES[0]])          # default = A
+    s.reset_match(MatchInfo(BUYER, n, cfg, np.random.default_rng(8)))
+    s.start_game(GameStart(0, values))
+    y = _act_all(s, 7, offers, claims, cfg)
+    assert all(np.array_equal(u, v) for u, v in zip(x, y))
+
+
+def test_variant_b_opening_is_anchored_to_cost():
+    cfg = EnvConfig(claims_enabled=False)
+    n = 4000
+    par = PROFILES[NAMES[0]]
+    theta = par["seller"]["variant_B"]["reservation_ratio"]
+    empty = (np.full((n, cfg.T), NO_PRICE), np.zeros((n, cfg.T), np.int8))
+    for cost in (10.5, 30.5, 90.5):
+        a_open = _act_all(_strategy(SELLER, np.full(n, cost), par, 2, cfg, "A"), 0, *empty, cfg)[1]
+        b_open = _act_all(_strategy(SELLER, np.full(n, cost), par, 2, cfg, "B"), 0, *empty, cfg)[1]
+        assert np.median(a_open) == 100
+        target = min(100, cost / theta)
+        assert abs(np.median(b_open) - target) <= 2, (cost, np.median(b_open), target)
+        assert b_open.min() >= np.ceil(cost)
+
+
+@pytest.mark.parametrize("role", [SELLER, BUYER])
+def test_variant_b_caps_late_walk_hazard(role):
+    """At round >= 3 against a stubborn opponent (large gap), B walks at most at
+    its cap; A walks more often."""
+    cfg = EnvConfig(claims_enabled=False)
+    n = 20000
+    par = PROFILES[NAMES[0]]
+    cap = par[role]["variant_B"]["walk_cap"]
+    offers = np.full((n, cfg.T), NO_PRICE)
+    if role == SELLER:     # seller asked 100, 90, 85; buyer stuck at 10; seller moves at t=6
+        offers[:, :6] = [100, 10, 90, 10, 85, 10]
+        t, values = 6, np.full(n, 0.5)
+    else:                  # seller stuck at 100; buyer offered 10, 15, 20; buyer moves at t=7
+        offers[:, :7] = [100, 10, 100, 15, 100, 20, 100]
+        t, values = 7, np.full(n, 100.5)
+    claims = np.zeros((n, cfg.T), np.int8)
+    walk = {}
+    for v in ("A", "B"):
+        k = _act_all(_strategy(role, values, par, 4, cfg, v), t, offers, claims, cfg)[0]
+        walk[v] = np.mean(k == WALK)
+    assert walk["B"] <= cap + 0.02
+    assert walk["A"] > walk["B"] + 0.05
+
+
+@pytest.mark.parametrize("variant", ["A", "B"])
+@pytest.mark.parametrize("role", [SELLER, BUYER])
+def test_claims_off_attaches_none_and_ignores_claim_record(variant, role):
+    cfg = EnvConfig(claims_enabled=False)
+    rng = np.random.default_rng(11)
+    n = 600
+    values = rng.integers(0, 100, n) + 0.5
+    lim = np.ceil(values).astype(int) if role == SELLER else np.floor(values).astype(int)
+    turns = range(0, cfg.T + 1, 2) if role == SELLER else range(1, cfg.T, 2)
+    for t in turns:
+        offers, claims = _random_history(rng, n, t, cfg, role, lim)
+        x = _act_all(_strategy(role, values, seed=6, cfg=cfg, variant=variant), t, offers, claims, cfg)
+        y = _act_all(_strategy(role, values, seed=6, cfg=cfg, variant=variant), t, offers,
+                     np.zeros_like(claims), cfg)
+        assert all(np.array_equal(u, w) for u, w in zip(x, y)), t
+        assert np.all(x[2] == CLAIM_NONE) and np.all(x[3] == 0)

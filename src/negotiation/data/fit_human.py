@@ -73,6 +73,38 @@ A10 Data used. Dynamics come from DEV dialogues that have parser metadata
     their structured offers sit near the final price, so the parser missed
     the haggling) are left out of the dynamics.
 
+Variant B (an alternative mapping for the same fitted dynamics)
+---------------------------------------------------------------
+Variant A (above) makes human sellers open at the top of the price range (A2),
+which hands them most of the surplus, and applies the fitted round-3 walk
+hazard to every later round at whatever gap the game has, which makes humans
+leave patient opponents early. Variant B replaces exactly these two pieces and
+keeps everything else (openings as ratios, concession fractions, reciprocity,
+acceptance, claims):
+
+B1  Cost-anchored seller opening. A seller never sells below its reservation,
+    so the low tail of accepted prices bounds the reservation from above. We
+    take theta = the 10th percentile of CB deal price / listing (pooled DEV
+    0.63; per profile, shrunk toward the pooled value) as the reservation's
+    share of the listing, so a seller with cost c "lists" at c / theta (at most
+    price_max) and opens at omega times that listing. The 10th percentile, not
+    the minimum, because the extreme low tail is parser and role-play noise.
+    The ratio is multiplicative, like every CB price ratio, so it carries over
+    across price scales. Consequence: the opening reveals the cost, and human
+    buyers, who counter at a fraction of the ask, capture most of the surplus
+    in human-vs-human play (the mirror image of A).
+B2  Patient extrapolation of walking. CB shows walking rising with rounds
+    (per-decision walk share about 1-2% at round 1, 6-9% at round 2, 25% at
+    round 3+, where round = own offers made so far), but round-3+ decisions are
+    few (99 seller, 38 buyer) and happen at small gaps (median 0.07-0.09 of the
+    opening). Variant A extrapolates the round-3 hazard to every later round
+    and to large gaps (up to about 60% per decision against a stubborn
+    opponent). Variant B caps the walk probability after the side's third
+    offer (k_own >= 3) at its round-3 level: the profile's fitted walk
+    probability at round 3 evaluated at the median relative gap of pooled DEV
+    round-3 decisions (pooled 0.19 seller, 0.24 buyer). Freed probability
+    moves to continuing (an offer), not to accepting.
+
 Profiles
 --------
 Twelve profiles, one per (item category x buyer-target band) cell of DEV
@@ -113,6 +145,8 @@ CLAIM_MAP = {"outside": ("outside_strict",), "final": ("final", "firm"),
 CATEGORIES = ("bike", "car", "electronics", "furniture", "housing", "phone")
 BANDS = ("lo", "hi")
 BAND_CUT = 0.705              # buyer target / listing <= 0.7 -> "lo"
+THETA_QUANTILE = 0.10        # B1: reservation proxy = this quantile of accepted price / listing
+CAP_FROM_ROUND = 3           # B2: walk cap applies after the side's 3rd offer (k_own >= 3)
 # shrinkage strengths toward the pooled fit
 LAMBDA_LOGIT = 5.0            # L2 penalty on (coef - pooled coef)
 N0_QUANTILE = 50              # pseudo-observations for quantile functions
@@ -340,7 +374,43 @@ def fit_params(move_lists, prior: dict | None = None) -> dict:
         bp[f"open_{kind}"] = _shrunk(rec["open"][kind], n_open,
                                      pr.get("buyer", {}).get(f"open_{kind}"), N0_PROB)
     bp["n_open"] = n_open
+    _fit_variant_b(out, rec, move_lists, prior)
     return out
+
+
+# ---------------------------------------------------------------------------
+# Variant B (alternative value mapping; see the module docstring, B1-B2)
+# ---------------------------------------------------------------------------
+def walk_prob(coef: dict, gap: float, k: int, opp_claim: float = 0.0) -> float:
+    """Fitted probability of WALK at relative gap ``gap`` and round ``k``."""
+    f = np.array([1.0, gap, float(k >= 2), float(k >= 3), opp_claim])
+    za, zw = float(np.dot(coef["accept"], f)), float(np.dot(coef["walk"], f))
+    m = max(za, zw, 0.0)
+    return float(np.exp(zw - m) / (np.exp(-m) + np.exp(za - m) + np.exp(zw - m)))
+
+
+def _fit_variant_b(out: dict, rec: dict, move_lists, prior) -> None:
+    """B1: reservation ratio theta = 10th percentile of accepted price / listing
+    (shrunk toward the prior); B2: walk cap from round CAP_FROM_ROUND on = the
+    fitted walk probability at that round, evaluated at the median relative gap
+    of the pooled DEV decisions at that round (no opponent claim)."""
+    acc = [m[-1].ratio for m in move_lists if len(m) >= 2 and m[-1].kind == "accept"]
+    th = float(np.quantile(acc, THETA_QUANTILE)) if acc else None
+    if prior is not None:
+        th0 = prior["seller"]["variant_B"]["reservation_ratio"]
+        th = th0 if th is None else (len(acc) * th + N0_QUANTILE * th0) / (len(acc) + N0_QUANTILE)
+    for role in ("seller", "buyer"):
+        if prior is not None:
+            gap = prior[role]["variant_B"]["cap_gap"]
+        else:
+            X = np.asarray(rec[role]["X"], float).reshape(-1, len(FEATURES))
+            late = X[:, 3] > 0                       # decisions at round >= 3
+            gap = float(np.median(X[late, 1])) if late.any() else 0.1
+        out[role]["variant_B"] = {
+            "cap_from_round": CAP_FROM_ROUND, "cap_gap": gap,
+            "walk_cap": walk_prob(out[role]["coef"], gap, CAP_FROM_ROUND)}
+    out["seller"]["variant_B"]["reservation_ratio"] = th
+    out["seller"]["variant_B"]["theta_n_deals"] = len(acc)
 
 
 # ---------------------------------------------------------------------------
@@ -378,8 +448,13 @@ def fit_profiles(dialogues, label: str) -> dict:
         sub = [d for d in hd if cell_of(d) == name]
         par = fit_params([moves[d.dialogue_id] for d in sub], prior=pooled)
         sim = moves_stats(simulate(par, par, n=4000, seed=_seed(name)))
+        vb_s, vb_b = par["seller"]["variant_B"], par["buyer"]["variant_B"]
         profiles[name] = {
             "description": _describe(name, par, sim),
+            "description_B": (f"variant B of {name}: seller lists at cost / "
+                              f"{vb_s['reservation_ratio']:.2f}; walk probability capped from "
+                              f"round 3 at {vb_s['walk_cap']:.2f} (seller) / "
+                              f"{vb_b['walk_cap']:.2f} (buyer); other behavior as variant A"),
             "cell": {"category": name.split("-")[0], "buyer_target_band": name.split("-")[1]},
             "n_dialogues": len(sub), "n_posts": len({d.post_id for d in sub}),
             "params": par,
@@ -399,7 +474,9 @@ def fit_profiles(dialogues, label: str) -> dict:
             "valid_ratio": list(VALID_RATIO),
             "claim_map": {k: list(v) for k, v in CLAIM_MAP.items()},
             "claim_note": "claim probabilities are upper-bound keyword rates",
-            "assumptions": "see negotiation.data.fit_human module docstring (A1-A10)",
+            "assumptions": "see negotiation.data.fit_human module docstring (A1-A10, B1-B2)",
+            "variants": {"A": "default mapping (A1-A10)",
+                         "B": "A with B1 (cost-anchored seller opening) and B2 (walk cap)"},
         },
         "pooled": {"description": f"all {label} haggling dialogues pooled", "params": pooled},
         "profiles": profiles,
@@ -437,7 +514,7 @@ def fit_heldout_profiles(allow_heldout: bool = False, write: bool = True) -> dic
 # Simulation of the fitted model (validation runner: E0 protocol, q = 0)
 # ---------------------------------------------------------------------------
 def simulate(seller_params: dict, buyer_params: dict, n: int, seed: int,
-             costs=None, values=None, T: int = 20) -> list:
+             costs=None, values=None, T: int = 20, variant: str = "A") -> list:
     """Play HumanCalibrated seller vs buyer; return E0-analog move lists.
 
     Defaults reproduce the CB situation: no binding limits (cost 0.5, value
@@ -450,7 +527,8 @@ def simulate(seller_params: dict, buyer_params: dict, n: int, seed: int,
     cfg = EnvConfig(T=T, q=0.0)
     costs = np.full(n, 0.5) if costs is None else np.asarray(costs, float)
     values = np.full(n, 100.5) if values is None else np.asarray(values, float)
-    S, B = HumanCalibrated(seller_params), HumanCalibrated(buyer_params)
+    S = HumanCalibrated(seller_params, variant=variant)
+    B = HumanCalibrated(buyer_params, variant=variant)
     S.reset_match(MatchInfo(SELLER, n, cfg, np.random.default_rng([seed, 1])))
     B.reset_match(MatchInfo(BUYER, n, cfg, np.random.default_rng([seed, 2])))
     S.start_game(GameStart(0, costs))
@@ -657,9 +735,20 @@ def cross_validate(k: int = 5, n_sim: int = 4000, seed: int = 7) -> dict:
         pooled = fit_params([moves[d.dialogue_id] for d in train])
         obs = moves_stats([moves[d.dialogue_id] for d in test])
         sim = moves_stats(simulate(pooled, pooled, n_sim, seed + f))
+        trm, tem = [moves[d.dialogue_id] for d in train], [moves[d.dialogue_id] for d in test]
+        # Variant B in the closest CB analogue: the seller's cost sits at the
+        # reservation proxy theta x listing, so B1 lists at exactly price_max and
+        # individual rationality binds at theta (CB has no binding limit).
+        th = pooled["seller"]["variant_B"]["reservation_ratio"]
+        simb = simulate(pooled, pooled, n_sim, seed + f, costs=np.full(n_sim, 100 * th),
+                        variant="B")
         pooled_rows.append({"fold": f, "n_test": len(test), "observed": obs, "model": sim,
-                            "decisions": decision_check(pooled, [moves[d.dialogue_id] for d in train],
-                                                        [moves[d.dialogue_id] for d in test])})
+                            "decisions": decision_check(pooled, trm, tem),
+                            "theta_train": th,
+                            "observed_share_deals_below_theta": _share_below(tem, th),
+                            "model_B": moves_stats(simb),
+                            "model_B_share_deals_below_theta": _share_below(simb, th),
+                            "decisions_B": decision_check(pooled, trm, tem, variant="B")})
         for name in profile_names():
             tr = [moves[d.dialogue_id] for d in train if cell_of(d) == name]
             te = [moves[d.dialogue_id] for d in test if cell_of(d) == name]
@@ -673,10 +762,11 @@ def cross_validate(k: int = 5, n_sim: int = 4000, seed: int = 7) -> dict:
             "summary": _cv_summary(pooled_rows, cell_rows)}
 
 
-def decision_check(params: dict, train_moves, test_moves) -> dict:
+def decision_check(params: dict, train_moves, test_moves, variant: str = "A") -> dict:
     """Held-out decision-level check per role: mean log-loss of the fitted
     accept/offer/walk logit vs a constant-rate baseline (training-fold shares),
-    and predicted vs observed acceptance by relative-gap bin."""
+    and predicted vs observed acceptance by relative-gap bin. With variant "B"
+    the walk cap (B2) is applied and the freed probability goes to "offer"."""
     tr, te = records(train_moves), records(test_moves)
     out = {}
     for role in ("seller", "buyer"):
@@ -686,6 +776,13 @@ def decision_check(params: dict, train_moves, test_moves) -> dict:
         z = np.column_stack([np.zeros(len(X)), X @ Th.T])
         P = np.exp(z - z.max(1, keepdims=True))
         P /= P.sum(1, keepdims=True)
+        if variant == "B":
+            vb = params[role]["variant_B"]
+            k = 1 + X[:, 2] + X[:, 3]
+            capped = (k >= vb["cap_from_round"]) & (P[:, 2] > vb["walk_cap"])
+            P[capped, 0] += P[capped, 2] - vb["walk_cap"]
+            P[capped, 2] = vb["walk_cap"]
+        late = (X[:, 3] > 0)
         base = np.bincount(np.asarray(tr[role]["y"], int), minlength=3) / max(len(tr[role]["y"]), 1)
         bins = [0, .05, .1, .2, .3, .5, 1.01]
         calib = []
@@ -697,21 +794,47 @@ def decision_check(params: dict, train_moves, test_moves) -> dict:
                               "obs_accept": float(np.mean(y[m] == 1)),
                               "pred_walk": float(P[m, 2].mean()), "obs_walk": float(np.mean(y[m] == 2))})
         out[role] = {"n": int(len(y)),
+                     "late_n": int(late.sum()),
+                     "late_pred_walk": float(P[late, 2].mean()) if late.any() else None,
+                     "late_obs_walk": float(np.mean(y[late] == 2)) if late.any() else None,
+                     "late_logloss_model": (float(-np.mean(np.log(P[late][np.arange(late.sum()), y[late]])))
+                                            if late.any() else None),
                      "logloss_model": float(-np.mean(np.log(P[np.arange(len(y)), y]))),
                      "logloss_baseline": float(-np.mean(np.log(base[y]))),
                      "calibration": calib}
     return out
 
 
+def _share_below(move_lists, theta: float) -> float | None:
+    fin = [m[-1].ratio for m in move_lists if len(m) >= 2 and m[-1].kind == "accept"]
+    return float(np.mean(np.asarray(fin) < theta - 1e-9)) if fin else None
+
+
 def _cv_summary(pooled_rows, cell_rows) -> dict:
-    summ = {"pooled": {}, "cells": {}, "decisions": {}}
-    for role in ("seller", "buyer"):
-        rows = [r["decisions"][role] for r in pooled_rows]
-        n = np.array([r["n"] for r in rows], float)
-        summ["decisions"][role] = {
-            "n": int(n.sum()),
-            "logloss_model": float(np.average([r["logloss_model"] for r in rows], weights=n)),
-            "logloss_baseline": float(np.average([r["logloss_baseline"] for r in rows], weights=n))}
+    summ = {"pooled": {}, "cells": {}, "decisions": {}, "pooled_B": {}, "decisions_B": {}}
+    for key in ("decisions", "decisions_B"):
+        for role in ("seller", "buyer"):
+            rows = [r[key][role] for r in pooled_rows]
+            n = np.array([r["n"] for r in rows], float)
+            ln = np.array([r["late_n"] for r in rows], float)
+            summ[key][role] = {
+                "n": int(n.sum()),
+                "logloss_model": float(np.average([r["logloss_model"] for r in rows], weights=n)),
+                "logloss_baseline": float(np.average([r["logloss_baseline"] for r in rows], weights=n)),
+                "late_n": int(ln.sum()),
+                "late_pred_walk": float(np.average([r["late_pred_walk"] for r in rows], weights=ln)),
+                "late_obs_walk": float(np.average([r["late_obs_walk"] for r in rows], weights=ln)),
+                "late_logloss_model": float(np.average([r["late_logloss_model"] for r in rows],
+                                                       weights=ln))}
+    for s in KEY_STATS:
+        o = np.array([r["observed"][s] for r in pooled_rows], float)
+        m = np.array([r["model_B"][s] for r in pooled_rows], float)
+        summ["pooled_B"][s] = {"observed_mean": float(np.nanmean(o)), "model_mean": float(np.nanmean(m)),
+                               "mean_abs_error": float(np.nanmean(np.abs(m - o)))}
+    summ["pooled_B"]["share_deals_below_theta"] = {
+        "observed_mean": float(np.mean([r["observed_share_deals_below_theta"] for r in pooled_rows])),
+        "model_mean": float(np.mean([r["model_B_share_deals_below_theta"] for r in pooled_rows])),
+        "theta_mean": float(np.mean([r["theta_train"] for r in pooled_rows]))}
     for s in KEY_STATS:
         o = np.array([r["observed"][s] for r in pooled_rows], float)
         m = np.array([r["model"][s] for r in pooled_rows], float)
