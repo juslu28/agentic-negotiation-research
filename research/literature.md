@@ -53,11 +53,11 @@ a serious search at a matched budget.
 **Mover advantage.** With complete information, infinite-horizon alternating
 offers have a unique subgame-perfect equilibrium: immediate agreement, with
 shares set by patience (Rubinstein 1982). In Ståhl's (1972) finite-horizon
-version, the last proposer takes almost everything under a hard deadline, and
-with a breakdown risk q after each rejection the first proposer's share
-oscillates toward Rubinstein's 1/(2 − q). In E0 (20 offers, seller first,
-q = 0.05) the seller's equilibrium share is about one third. The protocol alone
-favours one role, so every delegate plays both.
+version without discounting, the last proposer takes almost everything at a hard
+deadline, and with a breakdown risk q after each rejection the first proposer's
+share oscillates toward Rubinstein's 1/(2 − q). In E0 (20 offers, seller first,
+q = 0.05) the complete-information equilibrium gives the seller about one third.
+The protocol alone favours one role, so every delegate plays both.
 
 **Unavoidable inefficiency.** When the buyer's value and the seller's cost are
 private and their ranges overlap, no incentive-compatible, individually rational,
@@ -80,14 +80,15 @@ frozen code delegate is such a type. Outside options neutralise obstinacy (Compt
 and Jehiel 2002), and evolution can favour obstinate demands (Ellingsen 1997).
 The gains from commitment are capped: a seller who can commit and meets buyers
 with private values does best by posting a take-it-or-leave-it price and holding
-firm (Riley and Zeckhauser 1983). Against a best-responding opponent, the optimal
-posted price is therefore the ceiling on what toughness earns.
+firm (Riley and Zeckhauser 1983). So against a best-responding opponent, no
+committed delegate beats the optimal posted price for its role: that is the
+ceiling on the gains from toughness.
 
 **The toughness social dilemma.** Toughness wins each match but destroys surplus
-when both sides are tough. In E0, Boulware takes about 90% of the realised gains
-against a Conceder and is the unique evolutionarily stable strategy (ESS) of a
-three-strategy meta-game. Yet with q = 0.05, an all-Boulware population earns
-3.46 points per game against 7.11 for all-Conceder. A robust delegate must trade
+when both sides are tough. In E0 with q = 0.05, Boulware takes about 90% of the
+realised gains against a Conceder and is the unique evolutionarily stable
+strategy (ESS) of a three-strategy meta-game, yet an all-Boulware population
+earns 3.46 points per game against 7.11 for all-Conceder. A robust delegate must trade
 toughness against breakdowns, and the right balance depends on the opponents,
 which is what the project measures.
 
@@ -153,8 +154,8 @@ lost every round to expert human-written bots (Yang et al. 2026).
 
 General-sum and negotiation work is thinner. Willis et al. (2025, preprint) had
 LLMs describe iterated prisoner's-dilemma strategies, converted them to Python,
-and ran Moran-process dynamics; each model's biases decided whether aggressive or
-cooperative strategies prevailed. LLMs also write programs for open-source games
+and ran Moran-process dynamics; each model's biases affected whether aggressive
+or cooperative strategies prevailed. LLMs also write programs for open-source games
 (Sistla and Kleiman-Weiner 2025†) and Python policies refined against a Hall of
 Fame in evolutionary tournaments (Li and Wang 2026, workshop†). Closest in
 domain, Gemp et al. (2024, preprint) used an LLM as the approximate best-response
@@ -225,15 +226,17 @@ enter the project only as calibrated opponent profiles and validity checks.
 **Not new.** Each ingredient has precedent: LLM-written code improved under
 tournament or co-evolutionary selection and tested against held-out opponents
 (Hennes et al. 2026; Kumar et al. 2026; Li et al. 2026; Yang et al. 2026);
-LLM-written strategies in general-sum games (Willis et al. 2025; Li and Wang
-2026; Zhang et al. 2026) and negotiation dialogue games (Gemp et al. 2024);
+LLM-written strategies in general-sum games (Willis et al. 2025; Sistla and
+Kleiman-Weiner 2025; Zhang et al. 2026) and negotiation dialogue games (Gemp et
+al. 2024);
 profit-driven challengers (Wang et al. 2026); empirical game analysis of
 negotiation agents (Baarslag et al. 2013); and strong parameter-search baselines
 (Renting et al. 2020). The general-sum setting alone does not distinguish this
 project.
 
-**New, to our knowledge.** About 20 targeted searches (2023–2026), on top of the
-scoping reviews' searches, found no study that combines (i) AI-written *code*
+**New, to our knowledge.** A dozen targeted searches (2023–2026) and checks of
+about 20 candidate papers, on top of the scoping reviews' searches, found no
+study that combines (i) AI-written *code*
 delegates co-evolved for bilateral price bargaining with private values; (ii) a
 frozen winner tested once, under a pre-specified protocol, against held-out pools
 of human-calibrated profiles, unseen AI-written strategies and literature agents;
