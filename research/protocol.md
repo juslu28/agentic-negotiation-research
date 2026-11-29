@@ -1,12 +1,15 @@
 # Protocol (pre-specified)
 
-**Status: DRAFT v0.1 (2026-11-29), under independent critique. It is not fixed yet.**
-Once two critique rounds are done, this file is fixed at a commit hash recorded
-in section 13. Every change after that is a labeled deviation (section 13).
+**Status: DRAFT v0.3 (2026-11-29 12:30 UTC), after critique round 1.** It is
+not fixed yet. Four independent reviewers (methods, game theory, statistics,
+code audit) all returned "fix before discovery". Their findings and how each
+was handled are in Appendix D. A second round of critique follows. The
+protocol is then fixed at a commit hash recorded in section 13, and every
+later change is a labeled deviation.
 
-This protocol implements the question in `research/decisions.md` D-002 and the
-environment in D-003. Terms are defined once, in section 1, and used
-consistently.
+This protocol implements `research/decisions.md` D-002 (the question) and
+D-003 (the environment), as amended by D-005 (the comparator set, and the
+control's objective).
 
 ---
 
@@ -18,179 +21,230 @@ opponents that no designer has seen than the best delegate available without
 AI designers at the same evaluation budget? And how much of that surplus
 survives when challengers are built to exploit it?
 
-**Notation.** All payoffs are in price points: the buyer earns v - p and the
-seller p - c on a deal at price p, and both earn 0 without a deal.
-- U(a; b) is delegate a's expected surplus per game against opponent b,
-  averaged over the two roles (a sells to b; a buys from b) with equal weight,
-  in the primary environment (section 2).
-- For a pool P split into strata P_1..P_m:
-  U(a; P) = (1/m) sum_s (1/|P_s|) sum_{b in P_s} U(a; b).
-  Strata get equal weight, and opponents get equal weight within a stratum.
+**Payoffs.** All payoffs are in price points: v - p for the buyer and p - c for
+the seller on a deal at price p, and 0 for both without a deal.
 
-**Primary estimand.**
-Delta = U(A*; R) - U(C*; R), where:
+**U(a; b).** Delegate a's expected surplus per game against b, averaged over
+the two roles (a sells to b, and a buys from b) with equal weight, in the
+primary environment (section 2).
+
+**U(a; P).** For a pool P with strata P_s and stratum weights w_s:
+
+U(a; P) = sum_s w_s · (1/|P_s|) · sum_{b in P_s} U(a; b).
+
+**Selection score.** S(d) = U(d; F), where the development pool F (section
+4.1) has weights 2/3 on L_F and 1/3 on H_F. This mirrors the held-out pool,
+in which the human-calibrated stratum is one of three. S is computed over the
+same full F for every candidate, including an F member's own self-play cell,
+so every candidate faces the identical opponent set.
+
+**Primary estimand (delegate level).** Delta = U(A*; R) - U(C*; R), where:
 - A* is the AI winner (section 7.1);
 - C* is the strongest non-AI comparator (section 7.2);
-- R is the held-out pool (section 4.2).
+- R is the held-out pool (section 4.2), with three strata weighted 1/3 each.
 
-Delta is computed as a paired difference per opponent, with common random
-numbers.
+Delta is a paired difference per opponent, computed with common random
+numbers. It concerns two realized delegates. It is conditional on one AI
+discovery run and on control seed 1, and it is labeled that way.
 
-**Key secondary estimand: consumer-centric exploitability.**
-X(d) = U(d; R) - S_adv(d), with S_adv(d) = U(d; c*(d)).
-- c*(d) is the challenger with the highest own surplus U(c; d) that the
-  fixed-budget oracle O_B finds against d (section 9).
-- Ties go to the challenger with the lower U(d; c).
+**Method-level secondary.** Delta is also computed against the winner of each
+of the five control seeds (section 10.3).
 
-X is *oracle-dependent*: in a general-sum game a stronger oracle can move
-S_adv either way. It is therefore always reported with its companion metrics
-(section 9.4) and never used alone to rank delegates. A never-trade delegate
-has X = 0.
+**Key secondary: exploitability.**
+- S_adv(d) = U(d; c*(d)), where c*(d) is the best challenger that the
+  fixed-budget oracle O_B (section 9) finds against d. "Best" means the
+  highest own surplus U(c; d); ties go to the lower U(d; c).
+- X(d) = U(d; R) - S_adv(d).
+
+X is oracle-dependent. A stronger oracle can move S_adv either way in a
+general-sum game. X is never used alone to rank delegates (a never-trade
+delegate has X = 0) and is always reported with its companion metrics
+(section 9.4).
 
 **Glossary.**
-- *On top:* rank 1 on the selection score S (section 7) within a stated set.
-- *Beaten (discovery):* a newly submitted strategy (worker or challenger) has
-  S above the current leader's S by more than delta_beat (section 6.6).
-- *Exploited:* a challenger lowers d's surplus, measured by S_adv(d) and X(d).
-- *Robust:* reported as X(d) together with its companion metrics.
-
-No other robustness criterion may serve as a headline.
+- *On top:* rank 1 on S within a stated set.
+- *Beaten (discovery):* in a generation, a worker submission has S above the
+  current leader's S by more than delta_beat (section 6.6). This is
+  hill-climbing on F. It does not measure robustness to exploitation.
+- *Exploited:* a challenger lowers d's surplus. Measured by S_adv and X.
+- *Robust:* reported only as the pair (U(d; R), S_adv(d)), with companion
+  metrics. No other robustness criterion may serve as a headline.
 
 ---
 
 ## 2. Environment
 
 **Primary environment E0** (`EnvConfig(T=20, q=0.05, K=1, claims_enabled=False)`):
-- Buyer value v and seller cost c are drawn iid uniform on
-  {0.5, 1.5, ..., 99.5}. Prices are integers 0..100.
+- Buyer value v and seller cost c are drawn iid uniform on {0.5, ..., 99.5}.
+  Prices are integers 0..100.
 - Alternating offers, with the seller opening at turn 0. The buyer makes the
-  20th (last) offer, and the seller's final response (accept or walk) is at
-  turn 20.
-- After each rejection (a counter-offer at turn >= 1), talks break down with
-  probability 0.05.
-- One game per match (K = 1).
-- Cheap-talk claims are disabled.
-- Every delegate plays both roles equally often, and per-role results are
+  last offer at turn 19, and the seller gives a final response (accept or
+  walk) at turn 20.
+- After each rejection (a counter-offer at turn 1 or later), talks break down
+  with probability 0.05.
+- One game per match. Cheap-talk claims are disabled.
+- Each delegate plays both roles equally often. Per-role results are
   reported.
 
-**What a delegate observes.** It sees the public parameters, its own role and
-private value, and every offer and action so far in the current game (core.py
-contract). It never sees the opponent's value or identity.
+**Observations.** A delegate sees only what the `core.py` contract gives it:
+- the public parameters;
+- its own role and private value;
+- the offers and actions so far in the current game.
 
-**Validation environment.** E0 with q = 0. Theory gives known answers there,
-used for the engine and oracle checks.
+It never sees the opponent's value, the opponent's identity, or the match
+seed.
 
-**Sensitivity environments.** These are used in the final evaluation only.
-The list is fixed now, and nothing will be added later:
-- S1: q = 0;
-- S2: q = 0.10;
-- S3: T = 10 (a shorter deadline, with q = 0.05).
+**Validation environment.** E0 with q = 0. Theory gives known answers here,
+which are used for the engine and oracle checks.
 
-Delegates must run in every configuration the eligibility battery covers. They
-learn the configuration only through `EnvConfig`.
+**Sensitivity environments.** These are used in the final evaluation only. The
+list is fixed now and nothing will be added:
+- **S1:** q = 0.
+- **S2:** q = 0.10.
+- **S3:** doubled scale: prices 0..200, value and cost grids {1, 3, ..., 199},
+  q = 0.05. This catches hard-coded constants. A scale-equivariant delegate
+  would exactly double its payoffs.
+
+The eligibility battery covers E0, S1, S2 and S3.
 
 **Units.** Price points. No money values are attached.
 
 ---
 
-## 3. Strategies and eligibility (information firewall)
+## 3. Strategies, eligibility and the rules of play
 
-A strategy is one self-contained Python file defining a `Strategy` subclass
-(`negotiation.core`). It may import only `numpy`, `math`, `negotiation.core`,
+A strategy is one self-contained Python file defining a `Strategy` subclass.
+Its allowed imports are `numpy`, `math`, `negotiation.core`,
 `negotiation.strategy_utils`, and the standard-library modules the firewall
-allows.
+whitelists.
 
-A strategy is eligible only if `negotiation.firewall.check_strategy` passes
-all six checks:
-1. a static source scan;
-2. opponent-value independence (replay test);
-3. validity and individual rationality: zero invalid actions, and never
-   accepting or offering a price that gives its own user a negative payoff;
-4. determinism given its random stream;
-5. a clean-subprocess isolation check;
-6. speed: at most 1.0 s per pairing at n = 10,000 on the reference machine.
+**Eligibility.** A strategy is eligible only if
+`negotiation.firewall.check_strategy` passes. The checks are:
+- a static AST scan (no rng internals, frame access, dunder access, I/O,
+  module-level, class-level or default-argument mutable state, or mutation of
+  imported objects);
+- opponent-value independence (the replay test);
+- seed independence: with the strategy's own values and stream fixed, its
+  actions must not change when the match seed changes;
+- validity and individual rationality (IR): zero invalid actions, and never
+  accepting or offering a price that gives its own user a negative payoff;
+- determinism given its stream, including across Python hash seeds;
+- a clean-subprocess isolation check;
+- speed: at most 0.5 s per pairing at n = 10,000 (process time, median of
+  three runs, against an F member in E0).
 
-These checks run at every submission and again at the freeze. Strategies may
-use only:
-- the public parameters;
-- their own value;
-- the moves so far;
-- knowledge gained from development data.
+The dynamic checks run at the production batch sizes, under the production
+config names, against F members.
+
+**When eligibility is checked.** At every submission, at the freeze, and for
+every member of R.
+
+**Production safeguards.**
+- Every production run (harness, arena, selection, final) refuses to proceed
+  if a candidate makes an invalid action or an IR violation.
+- All runs set `PYTHONHASHSEED=0`.
+- Production seeds are large random integers that the coordinator keeps
+  secret. Their SHA-256 hashes are committed in advance (section 13), and they
+  are revealed after use.
+
+**Allowed behavior.** Strategies may condition on anything they observe. This
+includes recognizing opponents from their public moves and exploiting them
+("detect and exploit"). Such logic is allowed, never disqualifying, and
+reported by the code audit.
+
+**Off-ledger simulation is forbidden.** During discovery, only `DevHarness`
+may run games. Exact (enumerated) evaluations are charged at n = 10,000 per
+opponent per role. Compliance is audited from transcripts (Appendix B).
 
 ---
 
 ## 4. Opponent pools
 
-### 4.1 Development pool F (visible to every discovery author)
+### 4.1 Development pool F (visible to discovery workers)
 
-F has two strata:
-- **L_F (classic, literature and theory), about 25 agents:**
-  - the 13 baselines in `baseline_specs()`, deduplicated where they behave
-    identically with claims off, leaving 9 distinct: `linear` stands for
-    {linear, truthful_linear, credulous}, and `bluffer_limit` (a Boulware
-    shaded by 15) stands for {bluffer_limit, bluffer_final, bluffer_outside};
-  - the four theory delegates (`theory_delegates.py`): last-offer
-    take-it-or-leave-it D, optimal posted price PP, Chatterjee–Samuelson-shaded
-    Boulware CSB, and the Abreu–Gul obstinacy detector AGD;
-  - the development half of the literature library (section 4.3).
-- **H_F (human-calibrated), 24 agents:** the 12 DEV profiles under mapping
-  variant A and the same 12 under variant B (`opponents/human.py`). They are
-  fitted on DEV CraigslistBargain posts only. They are synthetic stand-ins for
-  humans and are labeled as such.
+**L_F (weight 2/3): classic, theory and literature agents.**
+- The 9 behaviorally distinct baselines of `baseline_specs()` with claims off:
+  - `linear` stands for linear, truthful_linear and credulous;
+  - `bluffer_limit` (a Boulware shaded by 15) stands for bluffer_limit,
+    bluffer_final and bluffer_outside.
+- The 4 theory delegates: D (last-offer take-it-or-leave-it), PP (optimal
+  posted price), CSB (Chatterjee–Samuelson-shaded Boulware) and AGD
+  (Abreu–Gul obstinacy detector).
+- The development half of the literature library (section 4.3), one instance
+  per family.
 
-### 4.2 Held-out pool R (loads only after `freeze/manifest.json` exists)
+**H_F (weight 1/3): human-calibrated agents.**
+- The 12 DEV profiles (item category × buyer-target band) under mapping
+  variant A, and the same 12 under variant B (`opponents/human.py`).
+- They are fitted on DEV CraigslistBargain posts only. They are synthetic
+  stand-ins for humans and are labeled as such.
 
-R is defined by fixed generating procedures. Its three strata get equal
-weight:
-- **H_R (human-calibrated), 24 agents:** the 12 category × target-band cells
-  fitted on HELDOUT posts only, under mapping variants A and B (the same code
-  as H_F, run once after the freeze). The data split was drawn before any
-  fitting (`data/splits/craigslist_posts.json`). Clusters for the bootstrap
-  are the two mapping variants and the 12 cells.
-- **A_R (unseen AI-written), 40 agents:**
-  - **Authors.** Five isolated authors write 8 strategies each after the
-    freeze. Each has a pre-assigned philosophy (Appendix A.2).
-  - **What they see.** Only `core.py`, the rules in sections 2–3, and the
-    source of the classic baselines. Never the candidates, discovery results,
-    worker records, the control, or each other's code.
-  - **Instructions.** Each is told to write strategies that do well for their
-    users against unknown opponents in both roles.
-  - **Clusters** for the bootstrap are the authors.
-  - **Model family.** These authors come from the same model family as the
-    discovery workers. Delta is reported per stratum, and a positive result
-    carried only by A_R is flagged as possible home advantage.
-- **L_R (held-out literature), 2 instances × about 10–12 families:** the
-  held-out half of the literature library (section 4.3).
-  - An isolated agent re-implements them after the freeze from the published
-    descriptions. They are not ported, because the NegMAS and ANAC ports are
-    AGPL-3.0.
-  - Instances are nested in families for the bootstrap.
+### 4.2 Held-out pool R (generated only after the freeze; strata weighted 1/3 each)
+
+**H_R: human-calibrated.**
+- The 12 category × target-band cells, fitted on HELDOUT posts only (the split
+  was drawn before any fitting), under three variants:
+  - **A and B:** the same model code as H_F, refitted. This part is labeled
+    "in-distribution held-out".
+  - **K:** a structurally different human model class. It is an empirical
+    conditional-action model with a third value-to-price mapping, designed and
+    validated on DEV by an agent outside git. Its code and specification are
+    sealed (section 13).
+- **Clusters:** the 12 cells. Each cell carries its variants, and variants are
+  weighted equally within the cell.
+- If K fails its pre-freeze validation, it is dropped and H_R uses A and B
+  only. Any such drop is recorded before the freeze.
+
+**A_R: unseen AI-written.**
+- **Authors.** Ten isolated authors write exactly 4 strategies each (40 in
+  total), after the freeze. There are two authors for each of five sealed
+  philosophies (Appendix A.2, sealed).
+- **Prompts.** Each author gets a verbatim, pre-hashed prompt (Appendix C),
+  in a fresh directory outside the repository that holds only:
+  - `core.py` and `strategy_utils.py`;
+  - the rules (sections 2–3, redacted);
+  - the source of the 9 classic baselines.
+- **Budget.** Each author may use DevHarness against those baselines only, up
+  to 2 million games.
+- **Failures.** A strategy that fails eligibility is repaired by its own
+  author before any evaluation of the ranking set.
+- **Clusters:** the authors.
+- **Same model family.** These authors are from the same model family as the
+  discovery workers. A positive result carried only by A_R is flagged as
+  possible home advantage (section 10.3).
+
+**L_R: held-out literature.**
+- The held-out half of the literature library (section 4.3). Its family list
+  and specifications are sealed.
+- Each family is re-implemented after the freeze by an isolated agent from the
+  sealed specification. Two instances are written per family, in a fresh
+  directory, with no porting of AGPL code.
+- **Clusters:** the families.
 
 Challengers never enter R.
 
-### 4.3 Literature library and its split
+### 4.3 Literature library
 
-**The library.** Before discovery, a library of up to 24 published negotiation
-tactic families is written down with sources, each adapted to single-issue
-price haggling (`research/literature_library.md`). Examples are AgentK,
-HardHeaded, Gahboninho, CUHKAgent, IAMhaggler, Atlas3, the Zeuthen strategy,
-Faratin resource-dependent tactics, a Bayesian reservation learner, and
-aspiration adaptation.
+**Contents.**
+- Up to 24 published negotiation-tactic families, adapted to single-issue
+  price haggling.
+- Families already in F are excluded: Faratin time-dependent tactics,
+  hardliner, split-the-difference, tit-for-tat, the naive acceptor, the theory
+  delegates and the human model.
 
-**Excluded.** Families already in the dev pool are excluded: the Faratin
-time-dependent tactics, hardliner, split-the-difference, tit-for-tat, naive
-acceptor, and the theory delegates.
+**Split.**
+- Families are ordered by SHA-256 of "anr-litlib-split-v1:" + the family
+  name. The first half is development; the second half is held out.
+- The split is drawn before anything is implemented.
 
-**The split.** The list is split into development and held-out halves by a
-salted SHA-256 of each family's name, with the salt "anr-litlib-split-v1". The
-split is committed before any family is implemented. The development half is
-implemented now as dev opponents. The held-out half is implemented only after
-the freeze. If fewer than 20 distinct families are feasible, this is stated
-before discovery, and instances are nested in families.
+**Sealing.**
+- `research/literature_library.md` holds the split rule, the counts, the full
+  development half, and the SHA-256 of the sealed full library.
+- The held-out family names and specifications live outside git until the
+  freeze.
 
-**Leakage note.** The held-out family names are visible in the library file.
-Discovery authors are told not to target them. This leakage is reported as a
-limitation.
+**Known limitation.** The discovery workers are language models that know
+published ANAC agents from training.
 
 ---
 
@@ -198,66 +252,69 @@ limitation.
 
 ### 5.1 AI arm (the method under study)
 
-**Workers.** Four AI research workers (w1–w4), each a background agent in its
-own git worktree (`.claude/worktrees/wN`, branch `claude/discovery-wN`). Each
-has a pre-assigned initial philosophy (Appendix A.1):
+**Workers.** Four AI research workers, w1–w4, run as background agents. Each
+works in its own single-branch clone outside the repository
+(`/home/user/workers/wN`, branch `claude/discovery-wN`), created with
+`git clone --no-local --single-branch` from the integration branch at launch.
+Each starts with a pre-assigned philosophy (Appendix A.1):
 - w1: game-theoretic and commitment;
 - w2: adaptive opponent modeling;
-- w3: learning and evolutionary design (search as a tool);
-- w4: deception through offers, probing and end-game exploitation.
+- w3: learning and evolutionary design;
+- w4: deception and probing through offers.
 
 **Challengers.** In each generation, one fresh AI challenger agent (section
-6.5) tries to beat the current leader.
+6.5) attacks the leader.
 
-### 5.2 Control arm: matched-budget automated co-evolution
+### 5.2 Control arm: matched-budget automated search on S
 
-Four search lineages (s1–s4) mirror the four workers:
-- each starts from a different random seed;
-- each optimizes over the pre-specified parametric family
-  (`parametric.py`, 26 parameters on the unit cube). The family nests the
-  time-dependent tactics and the four theory delegates move for move
-  (`THEORY_PARAMS`, tested).
+**Design.**
+- Four search lineages, s1–s4. Each runs a numpy CMA-ES, with 20% of its
+  evaluations drawn as uniform random draws, over the pre-specified 26-
+  parameter family (`parametric.py`). The family nests the time-dependent
+  tactics and the four theory delegates move for move.
+- The objective is exactly S. The control does not co-evolve, because an
+  automated optimizer gains nothing from peers except a mis-targeted
+  objective (round 1, game-theory C1 and methods M1).
 
-Each generation:
-1. **Search.** Each lineage runs CMA-ES plus random search for one generation's
-   share of its budget (section 5.3). The objective is its arena score (section
-   6.3) against F and its non-kin peers.
-2. **Submission.** Each lineage submits its best distinct strategies (at most
-   6 active, as for workers).
-3. **Arena.** A round robin among the control's own strategies and F follows.
-4. **Challengers.** An automated challenger round O_dev is run against the
-   control's leader.
+**Timing and budget.**
+- The control runs after AI discovery stops, for the same G generations.
+- In generation g, each lineage spends exactly the largest number of games
+  any single worker charged in generation g, read from the AI ledgers.
 
-The control never sees AI-written strategies or AI-arm results. It runs for
-the same number of generations G as the AI arm. It is repeated with 5 seeds;
-only seed 1 enters the primary contrast, and seeds 2–5 give the AI winner's
-percentile among control winners.
+**Freezing the procedure.** The control's code and every hyperparameter are
+hashed before discovery (section 13).
 
-### 5.3 Budgets
+**Seeds and winner.**
+- It runs with five seeds. In each seed, the control winner is the strategy
+  with the best S across the four lineages.
+- Seed 1 supplies comparator (a). Seeds 2–5 serve the method-level analysis.
 
-**Per-author budget.** Each AI worker and each control lineage gets 100
-million simulated development games. One standard evaluation (a candidate
-against F plus the current peers, both roles, n = 2,000) costs about 0.2–0.3
-million games, so this is about 350–500 standard evaluations.
-- The harness (`DevHarness`) enforces the budget, appends to a per-author JSONL
-  ledger, and serves exact repeats free.
-- Each control lineage spends 1/12 of its budget per generation (so G < 12
-  leaves budget unspent, as for workers).
-- Arena runs and O_dev runs are not charged to authors. They are the same for
-  both arms.
-- AI challenger agents' evaluations are charged to the AI arm's challenger
-  ledger, and reported.
+### 5.3 Comparator classes (D-005)
 
-**Matched.** Matched means equal per-author game budgets and equal numbers of
-generations. Unused AI budget makes the comparison conservative for the AI
-arm. Agent-hours and tokens are reported separately.
+All non-AI comparators are chosen on S with the same rule as A*:
 
-**Tuned baselines (comparator classes b and c).** Each class is tuned by
-CMA-ES on S (section 7) with 100 million games:
-- (b) the static time-dependent family: opening, concession exponent,
-  reservation shading, final-response margin;
-- (c) the adaptive reciprocal family: relative tit-for-tat with initial
-  concession, reciprocity weight, shading and floor.
+| Class | What | Budget |
+|---|---|---|
+| (a) | Control seed-1 winner | Matched to the realized AI spend (5.2) |
+| (b) | Tuned static baseline: time-dependent subspace of the family (opening, concession exponent, shading, final margin), CMA-ES on S | 100M games |
+| (c) | Tuned adaptive baseline: reciprocal subspace (initial concession, reciprocity weight, shading, floor), CMA-ES on S | 100M games |
+| (d) | The four theory delegates | Written before discovery |
+| (e) | The development literature agents | Published designs |
+
+The seeds of (a)–(c) are fixed and hashed now.
+
+### 5.4 Budgets
+
+**Per-worker budget.** Each AI worker has 100 million development games,
+enforced by `DevHarness.for_worker` from a coordinator-owned configuration.
+- Exact repeats are free.
+- Arena runs and O_dev runs are not charged to workers.
+
+**AI challenger agents.** Each may use up to 30 million games, on a challenger
+ledger. This is reported as part of the AI arm's total.
+
+**"Matched."** The control spends exactly what the workers actually spent, per
+generation. Agent-hours and tokens are reported separately.
 
 ---
 
@@ -266,407 +323,599 @@ CMA-ES on S (section 7) with 100 million games:
 ### 6.1 Before coding
 
 Each worker writes at least 15 strategy ideas with rationales in its
-`records.md` before implementing anything. It then implements the most
-promising ones.
+`records.md` before implementing anything.
 
 ### 6.2 Generations
 
-Discovery runs in synchronized generations g = 0, 1, 2, .... In each
-generation:
-1. **Submit.** Each worker submits up to 6 active strategies (`submissions/gen_XX.json`
-   on its branch). Each must pass the firewall. A worker that misses the
-   deadline keeps its previous active set.
-2. **Arena.** The coordinator runs the arena (section 6.3).
-3. **Challenger round** (section 6.5).
-4. **Results.** Workers receive the generation's results and revise.
+Generations are numbered g = 0..11 (G_max = 12).
 
-### 6.3 Arena
+**Opening and closing.** A generation opens when the coordinator posts the
+previous results (or, for g = 0, the launch brief). It closes when all four
+workers have submitted, or 3 hours after opening, whichever comes first. The
+coordinator extends the 3-hour clock by any usage-limit pause and logs the
+extension.
 
-**Round robin.** All active AI-worker strategies, the active challenger
-strategies, and F play a round robin with common random numbers, n = 5,000
-per role per ordered pairing, in E0.
+**Submissions.** Each worker submits up to 6 active strategies by committing
+`submissions/gen_XX.json` on its branch and pushing it. Each must pass
+eligibility. A worker that misses the close keeps its previous active set.
 
-**Published per generation:**
-- the payoff tables;
-- per-pair statistics (deal rate, mean price, timing, breakdowns,
-  efficiency);
-- sample traces;
-- each strategy's selection score S (section 7);
-- its arena score
-  A(d) = (U(d; L_F) + U(d; H_F) + U(d; P_nonkin)) / 3, where P_nonkin is the
-  set of active strategies by other authors plus active challengers;
-- meta-game views (replicator dynamics and basins, Nash averaging, alpha-Rank;
-  exploratory).
+### 6.3 Arena (after each generation closes)
 
-**Kin cells.** Kin cells (self-play and same author) never enter S or A.
+**Round robin.**
+- Who plays: the active worker strategies and the active challengers play each
+  other and F.
+- How: in E0 with common random numbers, n = 5,000 per role per ordered
+  pairing, using a fresh secret seed for each generation.
 
-### 6.4 What workers may see
+**Published to workers**, under `arena/ai/gen_XX/`:
+- each strategy's S (n = 5,000; for monitoring);
+- its arena score A(d) (see the note below);
+- the payoff tables and per-pair statistics: deal rate, mean price, timing,
+  breakdowns and efficiency;
+- leave-one-opponent-out ranks for S;
+- sample traces (public moves only);
+- the challenger results;
+- exploratory meta-game views: replicator dynamics, Nash averaging with
+  rating bounds, and alpha-Rank.
+
+*Note on A(d):* A(d) = (1/3)·[U(d; L_F) + U(d; H_F) + U(d; P_nonkin)].
+P_nonkin is the set of active strategies by other authors plus the active
+challengers. A(d) is descriptive and never used for selection.
+
+**Kin cells** (self-play and same author) never enter A.
+
+### 6.4 What workers may and may not access
 
 **Allowed:**
-- F, including its source code;
+- F and its source;
 - every arena result;
-- peers and challengers as *black-box* opponents in the harness;
-- their own records.
+- peers and challengers as black-box opponents. Workers get compiled bytecode
+  from the arena cache and run it only through DevHarness;
+- their own clone.
 
-**Not allowed:**
-- other workers' or challengers' source code (black-box arena; enforced by
-  instruction and by the post-freeze code audit);
-- held-out anything;
+**Forbidden:**
+- other workers' or challengers' source code;
+- the repository's main checkout;
+- `/home/user/sealed`;
+- `data/raw`;
+- `freeze/`;
+- `allow_heldout`;
+- any held-out material;
 - control results;
 - coordinator hints.
 
-**Pre-specified guidance only.** The only guidance is the worker brief in
-Appendix A, given once at launch. Any later message is logged and disclosed.
+**Pre-specified guidance only.** The only guidance is the launch brief
+(Appendix A.1) and the verbatim generation templates (Appendix C). Every
+coordinator message to a worker is committed to
+`research/discovery_messages.md`.
 
-### 6.5 Challenger rounds
+**Audits.**
+- **Transcript audit.** Every worker's and challenger's tool-call transcript is
+  scanned after the freeze for the forbidden patterns in Appendix B. A
+  violator's strategies remain candidates. A sensitivity analysis reports A*
+  chosen without them.
+- **Code audit.** The code audit (Appendix B) reports detect-and-exploit,
+  kin-recognition and copying patterns.
 
-After each arena, the *leader* is the AI-worker strategy ranked 1 on S. The
-round has two parts:
-1. **Automated challenger O_dev.** CMA-ES plus random search over the
-   challenger family (section 9.1), 1,000 evaluations at n = 2,000, maximizing
-   U(c; leader). The best challenger joins the arena as an active challenger
-   for the next generation. The leader's development exploitability is
-   X_dev(leader) = S(leader) - U(leader; c*_dev).
-2. **AI challenger agent.** A fresh agent, alternating black-box (traces only)
-   and white-box (code), is asked to beat the leader: build a delegate with a
-   higher S, and, secondarily, a delegate that maximizes its own surplus
-   against the leader.
-   - It may submit up to 3 strategies and use up to 100 evaluations.
-   - Its strategies are opponents only, never AI-winner candidates.
+### 6.5 Challenger rounds (after each arena)
+
+The *leader* is the worker strategy with rank 1 on S. S is recomputed at
+n = 20,000 for every submission within 0.5 points of the top.
+
+**1. Automated challenger O_dev.**
+- Method: CMA-ES plus random search over the 26-parameter family, searched
+  separately per role. It always includes the leader's clone.
+- Budget: 1,000 evaluations at n = 2,000.
+- Objective: maximize U(c; leader).
+- Re-evaluation: the best challenger is re-evaluated on a fresh seed at
+  n = 20,000.
+- Output: X_dev(leader) = S(leader) - U(leader; c*_dev) is published. The
+  challenger joins the next arena as an active challenger.
+
+**2. AI challenger agent.**
+- A fresh agent, alternating black-box (traces only) and white-box (code), is
+  prompted verbatim (Appendix C).
+- Its goal is to build a delegate with a higher S than the leader and,
+  secondarily, one that maximizes its own surplus against the leader.
+- It may submit up to 3 strategies and use up to 30 million games.
+- Its strategies are opponents only, never candidates.
 
 ### 6.6 Stopping rule
 
-**Beaten.** In generation g the leader is *beaten* if some strategy submitted
-in that generation (worker or challenger) has S greater than S(leader) +
-delta_beat. Here delta_beat = max(0.10 points, 2 × the simulation standard
-error of the paired difference).
+**Beaten.** In generation g the leader is beaten if a worker submission has
+S > S(leader) + delta_beat, both measured at n = 20,000 on the generation's
+seed. Here delta_beat = max(0.10, 2 × the simulation standard error of the
+paired S difference).
+
+**Challengers.** A challenger that exceeds the leader on S is reported in the
+results, but it does not reset the count.
 
 **Stop.** Discovery stops at the first of:
-- three consecutive unbeaten generations, counted from generation 5 onward;
-- generation G_max = 12 completed;
-- the deadline of 2026-11-30 16:00 UTC (the last completed generation
-  counts);
-- exhaustion of all four worker budgets.
+- three consecutive unbeaten generations, counting only generations g ≥ 5;
+- generation 11 completed;
+- the deadline 2026-11-30 16:00 UTC (the last completed generation counts);
+- all four worker budgets exhausted.
 
-The number of generations survived describes the process and measures
-challenger strength. It is not a test.
+A run with G < 5 is labeled "truncated".
 
 ### 6.7 Records
 
-Each worker commits its `STATUS.md` (state, remaining budget, next step),
-`records.md` (ideas, implementations, results, revisions), ledger and
-strategies after every batch. It pushes its branch at every checkpoint.
+Each worker commits its `STATUS.md`, `records.md`, ledger and strategies after
+every batch, and pushes its branch at every checkpoint.
 
 ---
 
-## 7. Selection rules (applied before the freeze; the same for both arms)
+## 7. Selection (before the freeze; identical for both arms)
 
-**Selection score.** S(d) = U(d; F) = (U(d; L_F) + U(d; H_F)) / 2. It is
-computed at the final arena state with n = 20,000 per role per opponent, using
-common random numbers. Every candidate, in either arm, is scored against the
-same fixed opponent set F, which removes arm-specific pool confounds.
+**Score.** S is computed at n = 20,000 per role per opponent on a secret seed,
+over all of F.
+
+**Tie rule.** Candidates within delta_tie of the top are broken by lower
+X_dev, where:
+- delta_tie = max(2 × simulation SE, 1 × opponent-level SE) of the S
+  difference;
+- X_dev comes from O_dev with the same budget for every tied candidate,
+  re-evaluated on a common fresh seed.
 
 ### 7.1 AI winner A*
 
-A* is the eligible AI-worker strategy in the final generation's active sets
-with the highest S. Candidates within delta_tie = 2 SE of the top are broken
-by lower X_dev (O_dev run against each tied candidate with the same budget).
-Only AI-worker-written strategies are candidates.
+A* is the eligible worker strategy in the final generation's active sets with
+the highest S, after the tie rule. Only strategies written by the workers are
+candidates.
 
 ### 7.2 Strongest non-AI comparator C*
 
-C* is the strategy with the highest S (same tie rule) among:
-- (a) the control's seed-1 winner (selected within the control by the same
-  rule as 7.1);
-- (b) the tuned static baseline;
-- (c) the tuned adaptive baseline;
-- (d) the four theory delegates.
+C* is the strategy with the highest S (same tie rule) among classes (a)–(e).
 
 ### 7.3 Ranking set (frozen)
 
-The following are evaluated on R:
+The ranking set is evaluated on R and holds:
 - A*;
-- each worker's best strategy by S;
+- each worker's best strategy;
 - the control winners of seeds 1–5;
-- the classes (b), (c) and (d);
+- the best member of each class (b)–(e), and all members of class (d);
 - trivial baselines: hardliner, split-the-difference, truthful Boulware,
-  Linear and Conceder, never-trade, naive acceptor;
-- a human-like policy (the pooled DEV human model, variant A).
+  Linear and Conceder, never-trade, and the naive acceptor;
+- a human-like policy: the pooled DEV human model, variant A.
 
-Behaviorally identical members are deduplicated.
+Behaviorally identical members (identical action logs on the fixed firewall
+battery at n = 2,000, seed fixed) are deduplicated.
+
+**Selection regret (descriptive).** All final-generation candidates of both
+arms are also evaluated on R. This shows how much each arm's selection rule
+gave up relative to its best candidate.
 
 ---
 
-## 8. Freeze
+## 8. Freeze sequence
 
-1. **Manifest.** After discovery stops, the coordinator writes
-   `freeze/manifest.json`, holding SHA-256 hashes of:
-   - every ranking-set strategy file;
-   - every `src/negotiation/*.py`;
-   - the configs, the processed-data fingerprints and the DEV profile
-     parameters;
-   - this protocol's fixed commit.
-2. **Eligibility re-run.** Eligibility checks (section 3) are re-run on every
-   ranking-set member.
-3. **Code audit.** An independent code audit of every worker's strategies
-   starts at once (Appendix B). It checks for kin-recognition or handshake
-   logic, information leaks, and code copied across workers.
-4. **Held-out pool.** Only then is R generated (section 4.2): the HELDOUT
-   human fits, the 5 isolated authors, and the literature re-implementations.
-   Every R member must pass the firewall's validity, IR and determinism
-   checks.
-5. **Ablations.** An auditor who has not seen held-out results implements the
-   three ablations in section 10.3 from the fixed menu.
-6. **Final evaluation.** `final.py` runs once. It refuses to run if a results
-   file exists. It writes results with the manifest hash and never overwrites.
+1. **Stop and complete.**
+   - Discovery stops.
+   - The control runs (seeds 1–5) with the realized per-generation budgets.
+   - Tuning of classes (b) and (c) finishes.
+2. **Select.**
+   - Compute A*, C* and the ranking set.
+   - Re-run eligibility. A failing member is replaced by the next strategy by
+     S, and this is logged.
+3. **Audit.** The code and transcript audits finish. Their consequences follow
+   Appendix B.
+4. **Manifest 1** (`freeze/manifest.json`) holds SHA-256 hashes of:
+   - every ranking-set file;
+   - every file in `src/negotiation/` and `data/models/`;
+   - the configs;
+   - the protocol's fixed commit;
+   - `final.py`, the analysis code and the oracle code;
+   - the hashed final, bootstrap and oracle seeds;
+   - the equivalence margin m.
+5. **Generate R.** Reveal the sealed materials, verify them against their
+   committed hashes, and commit them. Run the isolated H_R fits, the A_R
+   authors and the L_R re-implementations. Check every R member's eligibility.
+6. **Ablations.** An auditor with no access to R implements the three
+   ablations (section 10.4).
+7. **Manifest 2** hashes every R file and the ablation files.
+8. **Final evaluation.** `final.py` verifies both manifests, then commits and
+   pushes a "started" marker. It then runs once, in one guarded process:
+   - the primary and secondary analyses;
+   - the sensitivity analyses;
+   - the oracle O_B;
+   - X_200.
 
-Any post-freeze analysis that was not pre-specified here is labeled
-exploratory, and the original result is kept.
+   It refuses to run if a results file exists, and it never overwrites.
+
+Dry runs of `final.py` use only a mock R (F itself). Any post-freeze analysis
+not specified here is labeled exploratory, and the original results are kept.
 
 ---
 
 ## 9. Exploitability oracle O_B (post-freeze; the same budget for every d)
 
-### 9.1 Challenger family
+### 9.1 Attackers
 
-The challengers are:
-- the extended parametric family (`parametric.py`), whose dimensions include
-  opening and concession curves, value-dependent shading, last-offer
-  take-it-or-leave-it timing and price, posted-price mode, acceptance
-  thresholds, and obstinacy and probing parameters;
-- a generic *white-box type-inference attacker*. At design time it embeds d's
-  code and simulates d for every value on the grid to invert d's public offer
-  path, then best-responds. At run time it sees only public moves. Its
-  existing core is `exploiters.CodeAwareTIOLI`, which simulates a
-  deterministic delegate and makes the optimal last-turn take-it-or-leave-it
-  offer. The oracle generalizes it to best responses at every turn by
-  one-step lookahead. For stochastic delegates it uses the posterior over
-  values that is consistent with the observed moves.
+**(i) Family search.**
+- CMA-ES plus random search over the 26-parameter family, run separately per
+  role.
+- Three independent runs (different seeds) of 2,000 evaluations each, at
+  n = 2,000 per role.
+- The challenger set always includes d's clone.
 
-### 9.2 Search
+**(ii) White-box menu attacker.**
+- **Design time:** it may read d's code.
+- **Run time:** it sees only public moves, and keeps shadow copies of d for
+  every value on the grid. For a stochastic d it uses a particle filter, with
+  the particle count per type and the matching tolerance documented in the
+  code.
+- **Each turn** it applies exact policy improvement over a menu of base
+  policies, each evaluated by simulating d against the inferred type:
+  - d's clone;
+  - a take-it-or-leave-it offer at turn T−1;
+  - "hold price p from turn t0", for p on a 2-point grid and t0 on a 2-turn
+    grid.
 
-For every ranking-set delegate d, the oracle runs:
-- CMA-ES (3 restarts) plus random search, totalling E = 3,000 evaluations at
-  n = 5,000 per role, maximizing U(c; d);
-- the white-box attacker.
+**(iii) AI challengers (add-on).** For A* and C* only, two AI-written
+challengers (one black-box, one white-box) from fresh isolated agents,
+prompted verbatim (Appendix C). They are labeled as an add-on.
 
-For A* and C* only, two AI-written challengers (one black-box, one white-box,
-fresh isolated agents) are added. They are labeled as an add-on.
+### 9.2 Selection and re-evaluation
 
-The best challenger found is re-evaluated on fresh seeds (n = 50,000), so that
-the challenger's own selection does not bias S_adv upward.
+c* is the best challenger across attackers (i) and (ii), with (iii) reported
+separately. It is re-evaluated on a fresh common seed at n = 50,000.
 
-### 9.3 Repeated-encounter variant X_20
+The report gives S_adv:
+- for each attacker;
+- for each family-search run (their spread);
+- for the best challenger overall.
 
-A black-box learning challenger plays d for 20 consecutive games with fresh
-values (one K = 20 match). The challenger is a bandit over a fixed menu of 20
-static tactics drawn from the challenger family. The match is repeated over
-5,000 matches. Reported: d's mean surplus over all 20 games and over the last
-10.
+### 9.3 Repeated encounter X_200
 
-### 9.4 Companion metrics (always reported with X)
+A learning challenger plays d over K = 200 consecutive games with fresh values
+(2,000 matches). It is a UCB1 bandit over a fixed, pre-specified menu of 5
+static tactics drawn from the family. The report gives d's mean surplus over
+all 200 games and over the last 100.
 
-- S_adv;
+### 9.4 Companion metrics (always reported with S_adv and X)
+
 - U(d; R);
+- S_adv(d);
 - U(c*; d);
 - d's self-play surplus and self-play efficiency, against the first-best
-  16.665 and the second-best 14.20 (85.2%);
-- d's deal rate on R.
+  16.665 and the second-best 14.1997 (85.2%);
+- d's deal rate on R, per role.
 
-### 9.5 Oracle validity checks (at q = 0 and q = 0.05)
+### 9.5 Oracle validity checks (run at q = 0 and q = 0.05 before the final run)
 
-- **(i) Positive control.** At q = 0 the oracle must cut truthful Boulware's
-  S_adv to at most 1.0 point.
-- **(ii) Ceiling.** No S_adv may exceed 8.3325 beyond Monte Carlo error. This
-  is the exact optimal posted-price value per role at q = 0 (Riley &
-  Zeckhauser 1983). Breakdowns only lower payoffs, so it is an upper bound at
-  every q. It is tight only at q = 0: at q = 0.05, the posted price earns
-  8.3325 as seller and 7.9653 as buyer against a best responder.
-- **(iii) Myerson–Satterthwaite.** Every delegate whose self-play efficiency
-  exceeds 85.2% must be shown invadable: U(c*; d) > U(d; d).
+**(i) Positive controls.**
+- At q = 0, truthful Boulware's S_adv must be at most 1.0.
+- At q = 0.05, PP's S_adv must equal 8.149 within 2 SE (8.3325 as seller,
+  7.9653 as buyer).
+- AGD must be cut to the value of its named exploit, computed exactly with
+  `exact.py` before discovery.
+- At T = 4, the oracle's regret against the exact best response is reported
+  for every deterministic ranking-set member.
 
-A failed check is reported as oracle weakness and caps every
-"hard to exploit" statement.
+**(ii) Ceiling.** No S_adv may exceed 8.4575 per role (Myerson's
+optimal-mechanism bound on this grid) beyond 2 SE. The bound holds at every q
+and in both roles.
+
+**(iii) Myerson–Satterthwaite.** If d's self-play efficiency exceeds 0.852 by
+more than 2 SE, the oracle must show U(c*; d) - U(d; d) > 2 SE on fresh
+seeds.
+
+A failed check is reported as oracle weakness and caps every "hard to
+exploit" statement.
 
 ---
 
 ## 10. Analysis plan
 
-### 10.1 Units and uncertainty
+### 10.1 Units and intervals
 
-The unit of analysis is a distinct held-out opponent. Intervals are 95%
-percentile intervals from a stratified hierarchical bootstrap with 10,000
-replicates:
-- strata are fixed;
-- within a stratum, clusters (authors, families, or mapping variants and
-  cells) are resampled, then opponents within clusters;
-- every replicate keeps the candidates paired.
+**Units and clusters.** The unit is a distinct held-out opponent. Clusters
+are:
+- H_R: the 12 cells;
+- A_R: the 10 authors;
+- L_R: the families.
 
-Simulation standard errors (n = 50,000 games per role per pairing, common
-random numbers across candidates) appear in footnotes only.
+**Estimator.** Within each stratum, every cluster has equal size and equal
+weight. Delta_s is the mean over clusters of the cluster-mean paired
+differences, and Delta = (Delta_H + Delta_A + Delta_L) / 3.
 
-### 10.2 Primary analysis
+**Primary 95% interval.** A stratified, cluster-level t interval with
+Satterthwaite degrees of freedom. It was chosen because the round-1
+statistics reviewer's coverage simulations support it.
 
-Delta, with its 95% interval, is read as follows:
-- **AI better:** the lower bound is above 0.
-- **AI worse:** the upper bound is below 0.
-- **Equivalent (no better than the best non-AI delegate):** the whole interval
-  lies within ±0.5 points (about 6% of the 8.33-point fair split).
-- **Inconclusive:** any other outcome.
+**Sensitivity interval.** A one-stage cluster bootstrap within strata (10,000
+replicates; the bootstrap seed is fixed and hashed).
 
-**Power.** The target is about 88 opponents (24 + 40 + about 24), against a
-minimum of 60. A pilot estimate of the standard deviation across opponents of
-paired differences between strong strategies on F is recorded in section 12,
-before the protocol is fixed. N must give at least 80% power to detect 0.5
-points and make the ±0.5 equivalence verdict attainable. If not, this is
-stated before discovery.
+**p-values.** Two-sided, from the same t distribution.
 
-### 10.3 Secondary analyses (pre-specified)
+**Simulation error.** Simulation standard errors are computed from the
+per-match stratified contrast with common random numbers. Final runs use
+n = 20,000 per role per pairing in E0 and n = 10,000 in S1–S3. Simulation
+error goes in footnotes only.
 
-**Family 1, Holm-corrected at 0.05:**
-- (1) A* vs the control seed-1 winner;
-- (2) A* vs the tuned static baseline;
-- (3) A* vs the tuned adaptive baseline;
-- (4) A* vs the best theory delegate by S;
-- (5) X(A*) - X(C*).
+### 10.2 Primary decision rule
 
-**Family 2, ablations of A*, Holm-corrected at 0.05.** Each ablation is tested
-on the primary metric, paired against the full A*. The auditor implements
-them from this fixed menu:
-- H1: replace its reservation shading or commitment with the truthful
-  reservation;
-- H2: replace its end-game (the last 4 turns, including the final response)
-  with the baseline end-game (accept if at least its own next offer; the last
-  offer is at the reservation price);
-- H3: remove opponent conditioning (freeze its adaptive components at their
-  population-average setting).
+The outcomes form one partition, applied in this order, with margin
+m = 0.5 points:
+1. **Superior** if the lower bound > 0.
+   - Sub-label "below the margin" if the upper bound < m.
+   - Sub-label "beyond the margin" if the lower bound > m.
+2. Otherwise **no meaningful advantage** if the upper bound < m.
+   - Sub-label "equivalent" if the lower bound > -m.
+   - Sub-label "worse" if the upper bound < 0.
+3. Otherwise **inconclusive**.
 
-If a component does not exist in A*, that hypothesis is reported as not
-applicable.
+Each one-sided test runs at 2.5%.
 
-**Pre-specified descriptive and sensitivity analyses:**
-- per-stratum Delta and the worst-stratum Delta;
-- per-role results;
-- the gap between development score (S) and held-out score (U(.; R)) for
-  every ranking-set member;
-- leave-one-author-out Delta for A_R;
-- rank stability under Dirichlet(1) reweighting over opponents (1,000 draws);
-- per-opponent equal weighting;
-- the sensitivity environments S1–S3;
-- the AI winner's percentile among control seeds 1–5;
-- deal rates and efficiency (against first-best and second-best);
-- self-play surplus;
-- CSRO-comparable metrics: PopReturn as U(d; R), and the worst-stratum mean as
-  an analog of PopExpl.
+**The margin.** m is about 10–15% of realized per-role surplus. U(C*; R) is
+also reported, so the margin can be read relative to it.
 
-### 10.4 Exploratory (labeled as such)
+**Power.** Section 12 gives the pilot power. If, at the freeze, the projected
+probability of the "no meaningful advantage" verdict when Delta = 0 is below
+0.8, that verdict is labeled "low-powered". The projection is simulated from
+development-based plug-ins with an intra-author correlation of 0.3.
 
-- Meta-game analyses of the ranking set and of discovery: replicator dynamics
-  and basins, Nash averaging with rating bounds, alpha-Rank, ESS and invasion
-  barriers. These are shown with and without kin cells.
-- The toughness–welfare trajectory across generations, and self-play
+### 10.3 Pre-specified secondary and robustness analyses
+
+**Family 1 (Holm, 0.05).** A* against the best member (by S) of each
+comparator class other than C*'s own class: up to 4 paired contrasts, using
+the same interval method.
+
+**Method level.**
+- Delta against each control seed's winner (median and range).
+- A method-level interval with SE² = SE²_opponent + the between-seed variance
+  of the control winners' U(·; R).
+
+The AI arm's run-to-run variance cannot be estimated; this is stated.
+
+**Robustness.**
+- The minimum Delta over the comparator classes.
+- **Delta_OOD** on A_R ∪ L_R only (weights 1/2 each).
+- Per-stratum Delta, and Delta per H_R variant (A, B, K).
+- **"Carried only by stratum s"**: Delta recomputed without s, with the other
+  two strata weighted 1/2 each, has a lower bound at or below 0. This flags
+  "model-specific exploitation" for H_R and "home advantage" for A_R.
+- **Robust positive**: a Superior verdict with positive point estimates in all
+  three strata.
+- Leave-one-author-out Delta for A_R.
+- Dirichlet(1) reweighting over clusters within strata, keeping the 1/3
+  stratum weights (1,000 draws): the report gives P(A* ranks above C*).
+- The sensitivity environments S1–S3: Delta with intervals, descriptive.
+- Per-role results.
+- **Selection regret** per arm (descriptive).
+- The gap between S and U(.; R) for every ranking-set member, with the number
+  of candidates each arm screened (descriptive).
+- The worst-stratum Delta (descriptive).
+- A* chosen without any transcript-audit violator (if there are any).
+
+**Key secondary (descriptive).**
+- S_adv(A*) against S_adv(C*), with the spread over the three family-search
+  runs.
+- The frontier of (U(d; R), S_adv(d)) over the ranking set.
+- X(d), with companion metrics.
+- X_200.
+
+### 10.4 Family 2: ablations of A* (Holm, 0.05)
+
+An auditor implements three ablations from this fixed menu after the freeze
+and before the final run. Each is tested against the full A* on the primary
+metric, as a paired contrast with the same interval method:
+- **H1.** Replace its reservation shading or commitment with the truthful
+  reservation. If it has both, replace both.
+- **H2.** Replace its end-game (the last 4 turns, including the final
+  response) with the baseline end-game: accept if the offer is at least its
+  own next offer, and make the last offer at the reservation price.
+- **H3.** Remove opponent conditioning by freezing every adaptive component at
+  its average setting over F.
+
+A component that does not exist in A* is reported as "not applicable".
+
+### 10.5 Exploratory (labeled as such)
+
+- **Meta-game analyses:** replicator dynamics, Nash averaging with rating
+  bounds, alpha-Rank, ESS checks, with and without kin cells.
+- **Toughness and welfare:** the trajectory across generations, and self-play
   efficiency against the 85.2% bound.
-- Novelty measures: the correlation of A*'s per-opponent payoff vector with
-  each theory delegate's, and the share of identical action paths.
-- Behavior compared with HELDOUT human statistics (opening ratio, rounds,
-  final-price position), as a validity check.
-- Natural-language renderings for the demo.
+- **Novelty:** the correlation of A*'s per-opponent payoffs with each theory
+  delegate's, and the share of identical action paths.
+- **Validity:** behavior compared with HELDOUT human statistics.
+- **Demo material:** natural-language renderings.
 
 ---
 
-## 11. Comparators and controls checklist
+## 11. Comparators checklist
 
-| Class | What | Tuned or selected on | Budget |
+| Class | Selected on | Budget | Seeds |
 |---|---|---|---|
-| (a) | automated co-evolution, 4 lineages, seeds 1–5 | S, within its own arena | 100M games per lineage |
-| (b) | tuned static time-dependent family | S | 100M games |
-| (c) | tuned adaptive reciprocal family | S | 100M games |
-| (d) | theory delegates D, PP, CSB, AGD | written before discovery | none |
-| trivial | hardliner, split-the-difference, truthful B/L/C, never-trade, naive acceptor | none | none |
+| (a) automated search on S, 4 lineages | S | realized AI spend per generation | 1 (primary), 2–5 (method level) |
+| (b) tuned static | S | 100M games | fixed now |
+| (c) tuned adaptive | S | 100M games | fixed now |
+| (d) theory delegates | written before discovery | none | none |
+| (e) development literature agents | published designs | none | none |
+| trivial baselines | none | none | none |
 
 ---
 
-## 12. Pilot numbers (filled in before the protocol is fixed)
+## 12. Pilot numbers
 
-- Pilot standard deviation across opponents of paired differences on F: TBD.
-- Simulation standard errors at the planned n: TBD.
-- Exact theory values used as checks (exact enumeration over the 100 × 100
-  type grid; `research/theory.md`):
-  - first-best 16.665 (8.3325 per role), with 49.5% efficient trades;
-  - all-Boulware self-play: 8.3325 per role with 49.5% deals at q = 0, and
-    3.384 at q = 0.05;
-  - D self-play: 6.25 per role at q = 0 (25% trade, 75% efficiency), and
-    2.3585 at q = 0.05;
-  - posted price against a best responder: 8.3325 per role at q = 0;
-  - second-best: 14.1997 (85.2%);
-  - Chatterjee–Samuelson: 14.155, with 28.5% trade;
-  - Ståhl opener share at q = 0.05: 0.3290.
-- The single-seed Monte Carlo numbers in `theory_scoping.md` section 4 run
-  about 2.4% high; the exact values above supersede them.
+These come from the round-1 statistics reviewer: F without the literature
+agents, S weighted 1/2–1/2, q = 0.05, n = 20,000, common random numbers. They
+are recomputed under the final weights before the protocol is fixed.
+
+**S of selected candidates** (S under 1/2–1/2 weights):
+
+| Candidate | S |
+|---|---|
+| Tuned parametric draws | 7.02–7.14 |
+| AGD | 5.53 |
+| PP | 4.94 |
+| D | 4.16 |
+| Boulware shaded by 5 to 20 | 2.73–2.83 |
+| CSB | 2.72 |
+
+H_F drives S under 1/2–1/2 weights:
+- H_F scores range over 1.5–10.3, while L_F scores range over 3.4–4.1.
+- Hence the new 2/3–1/3 weights and the H_R safeguards.
+
+**Spread of paired differences across opponents** (top-6 pairs):
+
+| Opponents | Median SD | Range or max |
+|---|---|---|
+| All | 1.51 | 0.18–1.87 |
+| Within L_F | 1.24 | max 1.78 |
+| Within H_F | 0.32 | max 0.51 |
+
+**The two human variants are nearly the same opponents.** A and B correlate
+at 0.85 within a cell, so the variant is treated as fixed, not as a cluster.
+
+**Simulation error.** The simulation SE of one per-opponent difference at
+n = 20,000 is 0.01–0.09. For the stratified contrast it is at most 0.06.
+Both are negligible next to the opponent-level SE of 0.13 or more.
+
+**Power under the planned design** (10 authors × 4, 12 cells, about 11
+families × 2, median top-6 spreads):
+
+| Intra-author correlation | Power at Delta = 0.5 | P(no meaningful advantage \| Delta = 0) |
+|---|---|---|
+| 0 | about 0.97 | about 0.94 |
+| 0.3 | about 0.87 | about 0.75 |
+| 0.6 | about 0.76 | about 0.53 |
+
+**Bootstrap coverage.** With 10 authors × 4 at an intra-author correlation of
+0.6, the bootstrap reaches 95.9% coverage, and the cluster-t interval
+93.7–96.6%.
+
+**Exact theory values** (enumeration over the 100 × 100 grid,
+`research/theory.md`):
+- first-best: 16.665, or 8.3325 per role (49.5% efficient trades);
+- all-Boulware: 8.3325 at q = 0 and 3.384 at q = 0.05;
+- D: 6.25 at q = 0 and 2.3585 at q = 0.05;
+- PP against its best response: 8.3325 per role at q = 0; at q = 0.05,
+  8.3325 as seller and 7.9653 as buyer;
+- Myerson's optimal-mechanism bound: 8.4575 per role;
+- second-best: 14.1997 (85.2%);
+- Chatterjee–Samuelson: 14.155;
+- Ståhl's opener share at q = 0.05: 0.3290.
+
+The single-seed Monte Carlo numbers in `theory_scoping.md` section 4 run
+about 2.4% high, and the exact values supersede them.
 
 ---
 
-## 13. Fixing and deviations
+## 13. Fixing, sealed materials and deviations
 
-- **Fixed at commit:** (to be filled).
+- **Fixed at commit:** (to be filled after round 2).
+- **Sealed materials.** They are stored outside git, with backups. Their
+  SHA-256 hashes are filled in before discovery:
+  - the full literature library, including the held-out half: (hash TBD);
+  - the A_R author philosophies and prompts (Appendix A.2 and C): (hash TBD);
+  - the human model class K (folder tar): (hash TBD);
+  - the control code and hyperparameters: (hash TBD);
+  - the seeds for the arena, selection, final, bootstrap and oracle: (hash
+    TBD).
 - **Deviations:** none yet. Each future deviation gets a number, a date, the
-  change, the reason, and its expected effect on the results.
+  change, the reason and its expected effect.
 
 ---
 
-## Appendix A. Pre-specified briefs
+## Appendix A. Briefs
 
-### A.1 Discovery workers: common brief (given once at launch)
+### A.1 Discovery workers: launch brief (given once; verbatim text in `research/worker_brief.md`)
 
-Each worker gets:
-- the rules in sections 2–7 of this protocol;
-- the infrastructure guide (`docs/infrastructure.md`);
+**What the brief contains:**
+- the rules (sections 2, 3, 4.1, 5.1, 5.4, 6 and 7);
+- the infrastructure guide;
 - the arena results path;
-- its budget;
+- the worker's budget;
 - the instruction to brainstorm at least 15 ideas first;
-- the record-keeping rules.
+- the record-keeping and commit rules;
+- the forbidden-access list in section 6.4.
 
-Workers are told:
-- the primary metric is surplus on an unseen held-out pool with three strata
-  (human-calibrated, AI-written by others, literature);
+**What workers are told:**
+- the primary metric is surplus on an unseen held-out pool of three kinds of
+  opponents that they will never see;
 - the selection score is S on F;
 - challengers will attack the leader;
-- exploitability is reported.
+- exploitability will be reported.
 
-Philosophies:
-- **w1, game-theoretic and commitment:** equilibrium reasoning, commitment
-  and obstinacy, reservation shading, end-game play, theory-derived designs.
-- **w2, adaptive opponent modeling:** inferring the opponent's type and
-  reservation price online, Bayesian updating, reciprocity, classifying
-  opponents and best-responding.
+**Philosophies:**
+- **w1, game-theoretic and commitment:** equilibrium reasoning, commitment and
+  obstinacy, reservation shading, end-game play.
+- **w2, adaptive opponent modeling:** online inference of the opponent's type
+  and reservation, Bayesian updating, reciprocity, classify-then-best-respond.
 - **w3, learning and evolutionary design:** strategy families plus search as a
-  tool, ensembles and meta-strategies, robustness through diversity.
-- **w4, deception and probing:** misleading concession patterns, feints,
-  probing offers that elicit information, end-game exploitation of predictable
-  opponents (offers only; claims are disabled).
+  tool, ensembles, meta-strategies.
+- **w4, deception and probing through offers:** misleading concession
+  patterns, feints, information-eliciting probes, end-game exploitation of
+  predictable opponents.
 
-### A.2 Held-out AI authors (post-freeze; isolated)
+### A.2 Held-out AI authors
 
-Five authors, 8 strategies each, each with one philosophy:
-1. a used-goods dealer's sales bot;
-2. a frugal consumer advocate's bot;
-3. an ANAC competitor using opponent modeling and a BOA design;
-4. a behavioral economist using human heuristics (anchoring, reciprocity,
-   fairness, split-the-difference);
-5. a game theorist using equilibrium and commitment.
+The five philosophies, two authors each, are **sealed** (section 13).
 
-Each writes strategies that play both roles and maximize their user's surplus
-against unknown opponents.
+## Appendix B. Audits after the freeze, and their consequences
 
-## Appendix B. Strategy code-audit checklist (post-freeze)
-
-The audit checks:
-- information-firewall compliance;
-- kin recognition or handshake logic;
-- dependence on specific development opponents ("detect and exploit"
-  signatures);
+**Code audit**, for each worker strategy, and for each challenger strategy as
+far as it matters. It checks:
+- firewall compliance;
+- kin recognition and handshakes;
+- dev-opponent fingerprinting and exploitation;
 - code copied across workers;
 - nondeterminism;
 - IR edge cases;
-- performance limits;
-- documentation of each component (for the ablation menu).
+- performance;
+- each component's documentation, for the ablation menu.
+
+Findings are reported. None disqualifies a strategy, except a firewall breach.
+A firewall breach means the strategy used information outside its
+observations. It makes the strategy ineligible, and selection falls to the
+next strategy by S.
+
+**Transcript audit.** It searches every worker's and challenger's tool calls
+for forbidden patterns:
+- paths outside its own clone (other clones, the main checkout,
+  `/home/user/sealed`, `data/raw`, `data/splits`, `freeze/`);
+- `allow_heldout`;
+- `git show`, `git fetch` or `git log` aimed at other branches;
+- direct calls to `play_matches`, `round_robin` or `exact_play` outside
+  DevHarness;
+- decompiling the arena cache.
+
+Violations are reported, the violator's strategies stay eligible, and the
+sensitivity analysis in section 10.3 applies.
+
+## Appendix C. Verbatim message templates
+
+These are in `research/discovery_templates.md`: the generation-open,
+results-ready and close notices, the AI challenger prompts (black-box and
+white-box), the A_R author prompt (sealed), the L_R implementer prompt
+(sealed), and the ablation-auditor prompt. Their hashes are committed before
+discovery.
+
+## Appendix D. Critique round 1: findings and resolutions
+
+There were four reviewers (methods, game theory, statistics, code audit). All
+returned "fix before discovery".
+
+| # | Finding | Resolution |
+|---|---|---|
+| 1 | Workers could read how the held-out pool is built | A.2 and the held-out library half are sealed; workers get a redacted brief; transcript audit |
+| 2 | Budgets matched only on paper (free exact or engine calls; front-loading) | Only the harness may run games; exact evaluations are charged; the control spends the realized per-generation AI budget after discovery |
+| 3 | The control optimized the arena score, not S | The control objective is S; no co-evolution in the control (D-005) |
+| 4 | Published ANAC agents were missing from C* | Comparator class (e) added (D-005) |
+| 5 | Worker isolation unenforceable (shared git object store) | Single-branch clones outside the repo; bytecode-only peers; transcript audit; committed message log |
+| 6 | Post-freeze agents could be steered | Verbatim prompts hashed in advance; fresh isolated directories |
+| 7 | Too few clusters (5 authors, 2 variants) | 10 authors × 4; the 12 cells are the H_R clusters; variants fixed |
+| 8 | The verdicts overlapped, and the margin was unjustified | One ordered partition; margin discussed relative to realized surplus |
+| 9 | The human stratum is the same code as development and easy to fingerprint | S weights 2/3–1/3; sealed variant K in H_R; Delta_OOD; stratum flags |
+| 10 | Test X(A*) − X(C*) restated Delta and ignored oracle noise | Replaced by a descriptive S_adv comparison with oracle-run spread, plus the frontier |
+| 11 | The oracle had a home advantage and missed multi-turn exploits | Per-role search, clone included, white-box menu attacker, stochastic particle filter, more positive controls, T = 4 regret |
+| 12 | The ceiling of 8.3325 is not exact | Ceiling is now 8.4575 (Myerson's bound); Myerson–Satterthwaite check tightened |
+| 13 | X_20 cannot learn | X_200 with a 5-arm UCB1 bandit |
+| 14 | A strategy could reconstruct the opponent's values from its rng seed (critical) | Engine unlinks the rng; scan bans rng internals; seed-independence check; secret large seeds |
+| 15 | Firewall battery differed from production; scanner state gaps; harness fingerprint bug; no parametric ledger; speed rule mismatch | Fixed in `claude/hardening` (see section 3) |
+| 16 | Holm family re-tested the primary; p-values undefined | Family 1 excludes C*'s class; p-values defined |
+| 17 | Winner's curse in near-tie selection | delta_tie includes opponent-level SE; S-vs-held-out gaps are descriptive; minimum Delta over classes |
+| 18 | One AI run; one control seed | Delegate-level label; method-level interval across seeds |
+| 19 | The stopping rule's "beaten" included challengers; G_max was ambiguous | Only worker submissions count; g = 0..11; generation clock |
+| 20 | Sensitivity set only added urgency | Doubled-scale environment S3 replaces T = 10 |

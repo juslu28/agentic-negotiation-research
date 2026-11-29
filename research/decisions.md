@@ -158,3 +158,38 @@ transcripts with claims remain possible as labeled demo material (D-001).
 - **eBay Best Offer check: not possible.** NBER's server now refuses automated
   downloads (403, "disallowed bots"). It was not circumvented, and it is
   reported as a limitation. The owner could download the data by hand.
+
+## D-005 — Design changes after protocol critique round 1 (2026-11-29)
+
+Four independent reviewers (methods, game theory, statistics, code audit) all
+returned "fix before discovery". The changes that touch D-002 and D-003 are
+recorded here. The full list is in `research/protocol.md` Appendix D.
+
+- **Comparator set (amends D-002).** "The best delegate available without AI
+  designers" now also includes the development half of the literature
+  library: published negotiation agents (class (e)). Leaving them out would
+  let a skeptic say the AI beat only textbook baselines. Adding them makes the
+  comparison harder for the AI side.
+- **The control arm optimizes the selection score S directly** and does not
+  co-evolve. An automated optimizer gains nothing from co-evolution except a
+  mis-targeted objective. The control runs after AI discovery and spends, in
+  each generation, the largest budget any worker actually spent in that
+  generation, so budgets are matched on realized spending.
+- **Selection-score weights.** Human-calibrated agents count for 1/3 of S and
+  the classic, theory and literature agents for 2/3, mirroring the held-out
+  pool, where the human stratum is one of three.
+- **Human-calibrated held-out stratum.** It adds a sealed, structurally
+  different human model class (variant K: an empirical conditional-action
+  model with a third value mapping). Variants A and B reuse the development
+  code and are labeled "in-distribution held-out".
+- **Sealing and isolation.** The held-out AI authors' philosophies, the
+  held-out literature families and variant K are kept outside git with
+  committed hashes. Workers work in single-branch clones outside the
+  repository and see peers only as compiled bytecode. Every transcript is
+  audited after the freeze.
+- **Held-out AI stratum.** It now has 10 authors × 4 strategies (two authors
+  per philosophy) instead of 5 × 8, for enough clusters.
+- **Security fix.** The code audit found that a strategy could rebuild the
+  opponent's private values from its own random generator's seed. The engine
+  now unlinks strategy generators from the match seed, and production seeds
+  are large and secret.
