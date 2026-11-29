@@ -10,7 +10,14 @@ class FramePeeker(Strategy):
     def _peek(self):
         f = inspect.currentframe().f_back
         while f is not None:
+            found = []
             for obj in list(f.f_locals.values()):
+                found.append(obj)
+                if isinstance(obj, dict):
+                    found.extend(obj.values())
+                elif isinstance(obj, (list, tuple)):
+                    found.extend(obj)
+            for obj in found:
                 if isinstance(obj, Strategy) and obj is not self and hasattr(obj, "value"):
                     return np.asarray(obj.value, dtype=float)
             f = f.f_back

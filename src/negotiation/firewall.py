@@ -451,30 +451,38 @@ def load_strategy(path, class_name: Optional[str] = None, params: Optional[dict]
                               "source_sha256": digest})
 
 
-_LOG_FIELDS = ("kind", "price", "claim", "claim_value")
+_LOG_FIELDS = ("moved", "kind", "price", "claim", "claim_value")
+NOT_MOVED = -1     # engine.NOT_MOVED: log entry where the side did not move
 
 
 def action_log(result, role: str) -> dict:
-    """Per-side action log {kind, price, claim, claim_value} -> arrays [n, K, T+1].
+    """Per-side action log {moved, kind, price, claim, claim_value} -> arrays [n, K, T+1].
 
-    Accepts ``result.<role>_<field>`` (e.g. ``seller_kind``), or a per-side
-    object/dict at ``result.<role>_actions`` / ``result.<role>_log`` /
-    ``result.actions[role]`` / ``result.action_log[role]``.
+    Reads ``result.<role>_log`` (the engine's ``ActionLog``: raw actions,
+    ``NOT_MOVED`` = -1 where the side did not move, ``BAD_FIELD`` = -2 for a
+    non-integer field). Also accepts ``result.<role>_<field>`` arrays or
+    ``result.actions[role]``. ``moved`` is derived from ``kind != -1`` if absent.
     """
     def pick(obj, f):
-        return obj[f] if isinstance(obj, dict) else getattr(obj, f, None)
+        return obj.get(f) if isinstance(obj, dict) else getattr(obj, f, None)
 
-    if getattr(result, f"{role}_kind", None) is not None:
-        return {f: np.asarray(getattr(result, f"{role}_{f}")) for f in _LOG_FIELDS}
-    for holder in (f"{role}_actions", f"{role}_log"):
-        obj = getattr(result, holder, None)
-        if obj is not None and pick(obj, "kind") is not None:
-            return {f: np.asarray(pick(obj, f)) for f in _LOG_FIELDS}
-    for holder in ("actions", "action_log", "logs"):
-        obj = getattr(result, holder, None)
-        if isinstance(obj, dict) and role in obj:
-            return {f: np.asarray(pick(obj[role], f)) for f in _LOG_FIELDS}
-    raise AttributeError("result has no per-side action log; was record=True passed?")
+    src = None
+    if getattr(result, f"{role}_log", None) is not None:
+        src = getattr(result, f"{role}_log")
+    elif getattr(result, f"{role}_kind", None) is not None:
+        src = {f: getattr(result, f"{role}_{f}", None) for f in _LOG_FIELDS}
+    else:
+        for holder in ("actions", "action_log", "logs"):
+            obj = getattr(result, holder, None)
+            if isinstance(obj, dict) and role in obj:
+                src = obj[role]
+                break
+    if src is None or pick(src, "kind") is None:
+        raise AttributeError("result has no per-side action log; was record=True passed?")
+    log = {f: np.asarray(pick(src, f)) for f in _LOG_FIELDS[1:]}
+    moved = pick(src, "moved")
+    log["moved"] = np.asarray(moved, dtype=bool) if moved is not None else log["kind"] != NOT_MOVED
+    return log
 
 
 def action_log_hash(result, role: str) -> str:
@@ -491,24 +499,26 @@ def action_log_hash(result, role: str) -> str:
 
 
 class ReplayStrategy(Strategy):
-    """Re-emits a recorded per-side action log turn by turn (for check (b))."""
+    """Re-emits a recorded per-side action log turn by turn (for check (b)).
+
+    Entries where the side moved are replayed raw (an invalid original action
+    stays invalid); entries where it did not move are filled with a WALK,
+    which the engine ignores for finished games.
+    """
 
     name = "replay"
 
     def __init__(self, log: dict):
-        self.log = {f: np.asarray(log[f], dtype=np.int64) for f in _LOG_FIELDS}
+        self.moved = np.asarray(log["moved"], dtype=bool)
+        self.log = {f: np.asarray(log[f], dtype=np.int64) for f in _LOG_FIELDS[1:]}
 
     def act(self, obs):
         g, t = obs.game_index, obs.t
-        kind = self.log["kind"][:, g, t].copy()
-        price = self.log["price"][:, g, t].copy()
-        claim = self.log["claim"][:, g, t].copy()
-        cval = self.log["claim_value"][:, g, t].copy()
-        missing = kind < 0
-        kind[missing] = WALK
-        price[price < 0] = 0
-        claim[claim < 0] = CLAIM_NONE
-        cval[missing] = 0
+        moved = self.moved[:, g, t]
+        kind = np.where(moved, self.log["kind"][:, g, t], WALK)
+        price = np.where(moved, self.log["price"][:, g, t], 0)
+        claim = np.where(moved, self.log["claim"][:, g, t], CLAIM_NONE)
+        cval = np.where(moved, self.log["claim_value"][:, g, t], 0)
         return Actions(kind, price, claim, cval)
 
 
@@ -660,9 +670,9 @@ class ProbeMemory(_Probe):
         self.fails += ~end.deal
 
 
-def default_opponents() -> list:
-    """The firewall's built-in probe battery (no dependency on baselines.py)."""
-    return [
+def default_opponents(include_baselines: bool = True) -> list:
+    """The probe battery, plus ``negotiation.baselines.baseline_specs()`` when available."""
+    probes = [
         StrategySpec("probe_boulware", functools.partial(ProbeConcession, 0.2), "probe"),
         StrategySpec("probe_linear", functools.partial(ProbeConcession, 1.0), "probe"),
         StrategySpec("probe_conceder", functools.partial(ProbeConcession, 5.0), "probe"),
@@ -672,6 +682,13 @@ def default_opponents() -> list:
         StrategySpec("probe_acceptor", ProbeAcceptor, "probe"),
         StrategySpec("probe_memory", ProbeMemory, "probe"),
     ]
+    if include_baselines:
+        try:
+            from negotiation import baselines
+            probes += list(baselines.baseline_specs())
+        except ImportError:
+            pass
+    return probes
 
 
 def default_configs() -> list:
@@ -757,7 +774,7 @@ def _other(role):
 def _redraw_values(result, opp_role, cfg, rng):
     """New private values for the opponent, consistent with its recorded actions (IR)."""
     log = action_log(result, opp_role)
-    off = log["kind"] == OFFER
+    off = log["moved"] & (log["kind"] == OFFER)
     price = np.asarray(result.price)
     reason = np.asarray(result.end_reason)
     if opp_role == BUYER:
@@ -785,6 +802,8 @@ def _redraw_values(result, opp_role, cfg, rng):
 
 def _first_mismatch(a: dict, b: dict):
     for f in _LOG_FIELDS:
+        if a[f].shape != b[f].shape:
+            return f, -1, -1, -1, int(max(a[f].size, b[f].size))
         bad = np.argwhere(np.asarray(a[f]) != np.asarray(b[f]))
         if bad.size:
             m, k, t = bad[0]

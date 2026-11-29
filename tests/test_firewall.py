@@ -1,24 +1,16 @@
-"""Tests for negotiation.firewall (eligibility checks).
-
-The dynamic checks run on the reference test double ``tests/_refengine.py``.
-Tests marked ``engine_integration`` run the same checks on the real
-``negotiation.engine`` and are skipped until it exists.
-"""
-import importlib.util
+"""Tests for negotiation.firewall (eligibility checks), run on the real engine."""
 import textwrap
 from pathlib import Path
 
 import numpy as np
 import pytest
 
-import _refengine
-from negotiation import core, firewall as fw
+from engine_helpers import RandomOpponent
+from negotiation import baselines, core, engine, firewall as fw
 
 TESTS = Path(__file__).resolve().parent
 FIX = TESTS / "fixtures" / "strategies"
-PLAY = "_refengine:play_matches"
-HAS_ENGINE = importlib.util.find_spec("negotiation.engine") is not None
-engine_integration = pytest.mark.skipif(not HAS_ENGINE, reason="negotiation.engine not built yet")
+PLAY = "negotiation.engine:play_matches"
 
 
 def rules(src):
@@ -138,15 +130,15 @@ def test_load_strategy_and_errors(tmp_path):
 def test_replay_reproduces_play_and_log_layouts():
     cfg = core.EnvConfig(K=2, q=0.1)
     X = fw.load_strategy(FIX / "good_linear.py")
-    r1 = _refengine.play_matches(X.build(), fw.ProbeClaimer(), cfg, 40, 5, record=True)
-    r2 = _refengine.play_matches(X.build(), fw.ReplayStrategy(fw.action_log(r1, core.BUYER)), cfg, 40, 5,
-                                 record=True)
+    r1 = engine.play_matches(X.build(), fw.ProbeClaimer(), cfg, 40, 5, record=True)
+    r2 = engine.play_matches(X.build(), fw.ReplayStrategy(fw.action_log(r1, core.BUYER)), cfg, 40, 5,
+                             record=True)
     assert fw.action_log_hash(r1, core.SELLER) == fw.action_log_hash(r2, core.SELLER)
     assert np.array_equal(r1.price, r2.price) and np.array_equal(r1.end_reason, r2.end_reason)
 
     class DictLayout:   # alternative engine layout: result.actions[role][field]
         deal, price, end_turn, end_reason = r1.deal, r1.price, r1.end_turn, r1.end_reason
-        actions = {core.SELLER: {f: getattr(r1, f"seller_{f}") for f in ("kind", "price", "claim", "claim_value")}}
+        actions = {core.SELLER: {f: getattr(r1.seller_log, f) for f in ("kind", "price", "claim", "claim_value")}}
     assert fw.action_log_hash(DictLayout, core.SELLER) == fw.action_log_hash(r1, core.SELLER)
     with pytest.raises(AttributeError):
         fw.action_log(object(), core.SELLER)
@@ -157,7 +149,7 @@ def test_probes_are_valid_and_individually_rational():
     for cfg in fw.default_configs():
         for a in probes:
             for b in probes[:4]:
-                r = _refengine.play_matches(a, b, cfg, 50, 3)
+                r = engine.play_matches(a, b, cfg, 50, 3)
                 assert r.invalid_seller == r.invalid_buyer == 0
                 assert r.ir_violations_seller == r.ir_violations_buyer == 0
                 assert (r.seller_payoff >= 0).all() and (r.buyer_payoff >= 0).all()
@@ -166,11 +158,12 @@ def test_probes_are_valid_and_individually_rational():
 # --------------------------------------------------------------------------- full checks
 def run_check(name, **kw):
     kw.setdefault("n", 24)
-    return fw.check_strategy(FIX / f"{name}.py", play=PLAY, extra_sys_path=[str(TESTS)], **kw)
+    return fw.check_strategy(FIX / f"{name}.py", play=PLAY, **kw)
 
 
 def test_clean_strategy_passes_everything():
-    rep = run_check("good_linear")
+    opps = fw.default_opponents() + [core.StrategySpec("random_opponent", RandomOpponent)]
+    rep = run_check("good_linear", opponents=opps)
     assert rep.passed, rep.format()
     assert {c.name for c in rep.checks} == {"static_scan", "opponent_value_independence", "validity_ir",
                                             "determinism", "subprocess_isolation", "speed"}
@@ -198,13 +191,12 @@ def test_speed_limit_and_skips():
     assert not rep.check("speed").passed
     assert rep.check("subprocess_isolation").skipped and not rep.passed
     spec = core.StrategySpec("nosrc", fw.ProbeAcceptor)
-    rep = fw.check_strategy(spec, play=PLAY, extra_sys_path=[str(TESTS)], n=8,
-                            configs=fw.default_configs()[:1])
+    rep = fw.check_strategy(spec, play=PLAY, n=8, configs=fw.default_configs()[:1])
     assert rep.check("static_scan").skipped and rep.check("validity_ir").passed and not rep.passed
 
 
 def test_cli(capsys):
-    args = ["--play", PLAY, "--sys-path", str(TESTS), "--n", "16"]
+    args = ["--n", "16"]
     assert fw.main([str(FIX / "good_linear.py")] + args) == 0
     assert "PASS" in capsys.readouterr().out
     assert fw.main([str(FIX / "bad_global_random.py"), "--static-only"]) == 1
@@ -213,29 +205,13 @@ def test_cli(capsys):
     assert "engine unavailable" in capsys.readouterr().out
 
 
-# --------------------------------------------------------------------------- real engine
-@engine_integration
-def test_engine_integration_firewall_on_fixtures():
-    rep = fw.check_strategy(FIX / "good_linear.py", n=24)
-    assert rep.passed, rep.format()
-    rep = fw.check_strategy(FIX / "bad_frame_peeker.py", n=24)
-    assert not rep.check("opponent_value_independence").passed
-    rep = fw.check_strategy(FIX / "bad_loss_acceptor.py", n=24)
-    assert not rep.check("validity_ir").passed
-
-
-@engine_integration
-def test_engine_integration_parity_with_reference():
-    """With q = 0 and explicit values the real engine and the test double must agree exactly."""
-    from negotiation import engine
-    rng = np.random.default_rng(0)
-    for cfg in (core.EnvConfig(q=0.0, K=1), core.EnvConfig(q=0.0, K=3, T=6)):
-        sv = rng.choice(cfg.cost_grid, size=(30, cfg.K))
-        bv = rng.choice(cfg.value_grid, size=(30, cfg.K))
-        for a in fw.default_opponents()[:5]:
-            for b in fw.default_opponents()[3:]:
-                r_eng = engine.play_matches(a, b, cfg, 30, 9, record=True, seller_values=sv, buyer_values=bv)
-                r_ref = _refengine.play_matches(a, b, cfg, 30, 9, record=True, seller_values=sv, buyer_values=bv)
-                for role in (core.SELLER, core.BUYER):
-                    assert fw.action_log_hash(r_eng, role) == fw.action_log_hash(r_ref, role), (a.name, b.name)
-                assert np.allclose(r_eng.seller_payoff, r_ref.seller_payoff)
+# --------------------------------------------------------------------------- baselines
+@pytest.mark.parametrize("spec", baselines.baseline_specs(), ids=lambda s: s.name)
+def test_baselines_pass_dynamic_checks(spec):
+    """Generalizes the engine's baseline black-box test: replays of value-DEPENDENT opponents,
+    K > 1, claims, both roles (static and subprocess checks need a source file: skipped)."""
+    opps = fw.default_opponents(include_baselines=False) + [core.StrategySpec("random_opponent", RandomOpponent)]
+    rep = fw.check_strategy(spec, play=PLAY, n=16, configs=[fw.default_configs()[2]], opponents=opps,
+                            subprocess_check=False)
+    for c in ("opponent_value_independence", "validity_ir", "determinism", "speed"):
+        assert rep.check(c).passed, rep.format()

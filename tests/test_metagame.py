@@ -57,6 +57,16 @@ def test_replicator_hawk_dove_mixed(method, x0):
     assert np.allclose(r.x, [0.5, 0.5], atol=1e-6)
 
 
+@pytest.mark.parametrize("M", [BLC0, BLC5])
+def test_replicator_agrees_with_tournament_module(M):
+    from negotiation import tournament
+    simple = tournament.replicator_dynamics(M, step=0.01, iters=3000)
+    ours = mg.replicator_dynamics(M, method="euler", step=0.01, max_iter=3000, tol=0.0)
+    assert np.allclose(ours.x, simple, atol=1e-12)          # same Euler map, step by step
+    assert np.allclose(tournament.replicator_dynamics(M), mg.replicator_dynamics(M).x, atol=1e-6)
+    assert np.argmax(simple) == 0                            # all-Boulware
+
+
 def test_replicator_pd_defects():
     r = mg.replicator_dynamics(PD, [0.99, 0.01])
     assert r.converged and r.x[1] > 1 - 1e-6

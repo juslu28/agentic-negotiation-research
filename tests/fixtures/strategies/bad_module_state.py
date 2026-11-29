@@ -15,7 +15,7 @@ class ModuleState(Strategy):
         cfg = self.config
         seller = self.role == SELLER
         n = len(obs.active)
-        psi = 0.3 + 0.4 * (len(_MATCHES_SEEN) % 5)
+        psi = 0.3 + 0.7 * (len(_MATCHES_SEEN) > 3)     # concedes faster once it has "warmed up"
         frac = (obs.t / cfg.T) ** (1.0 / psi)
         if seller:
             r = np.ceil(self.value).astype(np.int64)
