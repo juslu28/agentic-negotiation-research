@@ -24,6 +24,19 @@ assumption, A1-A10). It plays both roles:
   ``ceil(cost)``, the buyer never above ``floor(value)``; when the limit binds,
   the model holds at its limit (or walks with its fitted hazard).
 
+Variant B (``variant="B"``; assumptions B1-B2 in ``negotiation.data.fit_human``)
+changes two things and keeps every other fitted behavior:
+
+* B1, the seller's opening is anchored to its own cost: it "lists" at
+  ``cost / theta`` (at most ``price_max``) and opens at ``omega`` times that, where
+  theta is the profile's 10th percentile of CB deal price / listing (a proxy
+  for the seller's reservation as a share of its listing);
+* B2, patient extrapolation: after its third offer, the model's walk
+  probability never exceeds its round-3 level at the typical round-3 gap.
+
+With claims disabled (``config.claims_enabled == False``) the model attaches no
+claims and ignores the claim record entirely.
+
 Everything is vectorized over the batch; all randomness comes from
 ``info.rng`` (three uniforms per match per call, so play is reproducible).
 The model uses only its own value, the public offer and claim record, and
@@ -43,6 +56,7 @@ _ROOT = Path(__file__).resolve().parents[3]
 DEV_PROFILES_PATH = _ROOT / "data" / "models" / "human_dev_profiles.json"
 _LEVELS = np.linspace(0.0, 1.0, 21)
 _CLAIM_CODES = (("final", CLAIM_FINAL), ("limit", CLAIM_LIMIT), ("outside", CLAIM_OUTSIDE))
+VARIANTS = ("A", "B")   # value-mapping variants; see negotiation.data.fit_human (A1-A10, B1-B2)
 
 
 class HumanCalibrated(Strategy):
@@ -51,9 +65,12 @@ class HumanCalibrated(Strategy):
 
     family = "human-calibrated"
 
-    def __init__(self, params: dict, name: str = "human"):
+    def __init__(self, params: dict, name: str = "human", variant: str = "A"):
+        if variant not in VARIANTS:
+            raise ValueError(f"variant must be one of {VARIANTS}")
         self.params = params
         self.name = name
+        self.variant = variant
 
     # -- lifecycle ---------------------------------------------------------
     def reset_match(self, info) -> None:
@@ -65,6 +82,12 @@ class HumanCalibrated(Strategy):
         self._kbar = float(p["recip_opp_mean"])
         self._claim_p = {pos: np.array([p[f"claim_{pos}"][c] for c, _ in _CLAIM_CODES], float)
                          for pos in ("first", "later")}
+        if self.variant == "B":
+            vb = p["variant_B"]
+            self._walk_cap = float(vb["walk_cap"])
+            self._cap_from = int(vb["cap_from_round"])
+            if self.role == SELLER:
+                self._theta = float(vb["reservation_ratio"])
         if self.role == SELLER:
             self._omega_q = np.minimum(np.asarray(p["omega_q"], float), 1.0)
         else:
@@ -110,7 +133,11 @@ class HumanCalibrated(Strategy):
 
         if t == 0:                                      # seller opening
             omega = np.interp(u[:, 1], _LEVELS, self._omega_q)
-            price = np.clip(np.rint(omega * pmax).astype(np.int64), np.maximum(lim, pmin), pmax)
+            if self.variant == "B":     # B1: "listing" = cost / reservation ratio, at most pmax
+                listing = np.minimum(np.asarray(self.value, float) / self._theta, float(pmax))
+            else:                       # A2: "listing" = top of the public price range
+                listing = float(pmax)
+            price = np.clip(np.rint(omega * listing).astype(np.int64), np.maximum(lim, pmin), pmax)
             kind[lim > pmax] = WALK
             first[:] = True
         elif obs.final_response:                        # turn T: accept iff IR
@@ -139,7 +166,10 @@ class HumanCalibrated(Strategy):
             x = np.clip(gap / R, 0.0, 1.0)
             own_cols = offers[:, (t % 2)::2][:, : t // 2]         # own columns before t
             k_own = (own_cols != NO_PRICE).sum(axis=1)
-            opp_claim = np.asarray(obs.claims)[:, t - 1] != CLAIM_NONE
+            if cfg.claims_enabled:
+                opp_claim = np.asarray(obs.claims)[:, t - 1] != CLAIM_NONE
+            else:                       # claims off: ignore the claim record entirely
+                opp_claim = np.zeros(n, bool)
             X = np.column_stack([np.ones(n), x, k_own >= 2, k_own >= 3, opp_claim]).astype(float)
             z = X @ self._coef.T                                      # [n, 2]
             zmax = np.maximum(z.max(axis=1), 0.0)
@@ -147,6 +177,8 @@ class HumanCalibrated(Strategy):
             e0 = np.exp(-zmax)
             tot = e0 + e.sum(axis=1)
             p_acc, p_walk = e[:, 0] / tot, e[:, 1] / tot
+            if self.variant == "B":     # B2: patient extrapolation of the walk hazard
+                p_walk = np.where(k_own >= self._cap_from, np.minimum(p_walk, self._walk_cap), p_walk)
             ir = (s >= lim) if seller else (s <= lim)
             cross = gap <= 0
             want_acc = u[:, 0] < p_acc
@@ -193,16 +225,26 @@ def load_profiles(path: Path = DEV_PROFILES_PATH) -> dict:
     return {name: p["params"] for name, p in rec["profiles"].items()}
 
 
-def profile_specs(path: Path = DEV_PROFILES_PATH, prefix: str = "human-") -> list:
-    """One StrategySpec per fitted profile (family "human-calibrated")."""
+def profile_specs(path: Path = DEV_PROFILES_PATH, prefix: str | None = None,
+                  variant: str = "A") -> list:
+    """One StrategySpec per fitted profile (family "human-calibrated").
+
+    ``variant`` selects the value mapping: "A" (default; names ``human-<cell>``)
+    or "B" (names ``human-B-<cell>``). Both come from the same profile file."""
+    if variant not in VARIANTS:
+        raise ValueError(f"variant must be one of {VARIANTS}")
+    if prefix is None:
+        prefix = "human-" if variant == "A" else f"human-{variant}-"
     rec = json.loads(Path(path).read_text())
     specs = []
     for name, p in rec["profiles"].items():
         params = p["params"]
+        nm = prefix + name
         specs.append(StrategySpec(
-            name=prefix + name,
-            factory=(lambda params=params, nm=prefix + name: HumanCalibrated(params, nm)),
+            name=nm,
+            factory=(lambda params=params, nm=nm, v=variant: HumanCalibrated(params, nm, v)),
             family="human-calibrated",
-            meta={"description": p["description"], "cell": p["cell"],
+            meta={"description": p["description"] if variant == "A" else p[f"description_{variant}"],
+                  "cell": p["cell"], "variant": variant,
                   "n_dialogues": p["n_dialogues"], "source": Path(path).name}))
     return specs

@@ -1,6 +1,6 @@
 {
  "meta": {
-  "assumptions": "see negotiation.data.fit_human module docstring (A1-A10)",
+  "assumptions": "see negotiation.data.fit_human module docstring (A1-A10, B1-B2)",
   "claim_map": {
    "final": [
     "final",
@@ -60,7 +60,11 @@
   "valid_ratio": [
    0.2,
    1.5
-  ]
+  ],
+  "variants": {
+   "A": "default mapping (A1-A10)",
+   "B": "A with B1 (cost-anchored seller opening) and B2 (walk cap)"
+  }
  },
  "pooled": {
   "description": "all DEV haggling dialogues pooled",
@@ -153,7 +157,12 @@
      0.9,
      0.9205454545454547,
      0.9434335572669176
-    ]
+    ],
+    "variant_B": {
+     "cap_from_round": 3,
+     "cap_gap": 0.08846153846153842,
+     "walk_cap": 0.23643272178723101
+    }
    },
    "n_games": 2169,
    "seller": {
@@ -241,7 +250,14 @@
      1.0
     ],
     "recip_beta": 0.07639080851561127,
-    "recip_opp_mean": 0.38407376336377397
+    "recip_opp_mean": 0.38407376336377397,
+    "variant_B": {
+     "cap_from_round": 3,
+     "cap_gap": 0.0714285714285714,
+     "reservation_ratio": 0.631336032388664,
+     "theta_n_deals": 1928,
+     "walk_cap": 0.19053430335456048
+    }
    }
   }
  },
@@ -252,6 +268,7 @@
     "category": "bike"
    },
    "description": "bike, buyer target > 0.7 of listing: buyer opens at median 0.81 of the ask; median concession 0.50 (buyer) / 0.48 (seller) of the gap; vs itself (no binding limits): deal rate 0.97, final 0.88 of the opening",
+   "description_B": "variant B of bike-hi: seller lists at cost / 0.72; walk probability capped from round 3 at 0.13 (seller) / 0.20 (buyer); other behavior as variant A",
    "n_dialogues": 179,
    "n_posts": 107,
    "params": {
@@ -343,7 +360,12 @@
       0.9153703703703704,
       0.9235419004863449,
       0.9384732385648729
-     ]
+     ],
+     "variant_B": {
+      "cap_from_round": 3,
+      "cap_gap": 0.08846153846153842,
+      "walk_cap": 0.19549395133457842
+     }
     },
     "n_games": 178,
     "seller": {
@@ -431,7 +453,14 @@
       1.0
      ],
      "recip_beta": 0.07639080851561127,
-     "recip_opp_mean": 0.38407376336377397
+     "recip_opp_mean": 0.38407376336377397,
+     "variant_B": {
+      "cap_from_round": 3,
+      "cap_gap": 0.0714285714285714,
+      "reservation_ratio": 0.7236302294197031,
+      "theta_n_deals": 175,
+      "walk_cap": 0.13223710133398536
+     }
     }
    }
   },
@@ -441,6 +470,7 @@
     "category": "bike"
    },
    "description": "bike, buyer target <= 0.7 of listing: buyer opens at median 0.63 of the ask; median concession 0.50 (buyer) / 0.42 (seller) of the gap; vs itself (no binding limits): deal rate 0.90, final 0.80 of the opening",
+   "description_B": "variant B of bike-lo: seller lists at cost / 0.61; walk probability capped from round 3 at 0.18 (seller) / 0.31 (buyer); other behavior as variant A",
    "n_dialogues": 205,
    "n_posts": 98,
    "params": {
@@ -532,7 +562,12 @@
       0.840018081002893,
       0.8701351926761762,
       0.9007424468443137
-     ]
+     ],
+     "variant_B": {
+      "cap_from_round": 3,
+      "cap_gap": 0.08846153846153842,
+      "walk_cap": 0.3083585536931216
+     }
     },
     "n_games": 204,
     "seller": {
@@ -620,7 +655,14 @@
       1.0
      ],
      "recip_beta": 0.07639080851561127,
-     "recip_opp_mean": 0.38407376336377397
+     "recip_opp_mean": 0.38407376336377397,
+     "variant_B": {
+      "cap_from_round": 3,
+      "cap_gap": 0.0714285714285714,
+      "reservation_ratio": 0.6069327505284654,
+      "theta_n_deals": 176,
+      "walk_cap": 0.17993532763291395
+     }
     }
    }
   },
@@ -630,6 +672,7 @@
     "category": "car"
    },
    "description": "car, buyer target > 0.7 of listing: buyer opens at median 0.82 of the ask; median concession 0.45 (buyer) / 0.48 (seller) of the gap; vs itself (no binding limits): deal rate 0.94, final 0.90 of the opening",
+   "description_B": "variant B of car-hi: seller lists at cost / 0.75; walk probability capped from round 3 at 0.34 (seller) / 0.26 (buyer); other behavior as variant A",
    "n_dialogues": 109,
    "n_posts": 74,
    "params": {
@@ -721,7 +764,12 @@
       0.9175232405023486,
       0.9333322926904095,
       0.9493318294117473
-     ]
+     ],
+     "variant_B": {
+      "cap_from_round": 3,
+      "cap_gap": 0.08846153846153842,
+      "walk_cap": 0.2552017698049418
+     }
     },
     "n_games": 107,
     "seller": {
@@ -809,7 +857,14 @@
       1.0
      ],
      "recip_beta": 0.07639080851561127,
-     "recip_opp_mean": 0.38407376336377397
+     "recip_opp_mean": 0.38407376336377397,
+     "variant_B": {
+      "cap_from_round": 3,
+      "cap_gap": 0.0714285714285714,
+      "reservation_ratio": 0.7525367036385964,
+      "theta_n_deals": 95,
+      "walk_cap": 0.33525172812898324
+     }
     }
    }
   },
@@ -819,6 +874,7 @@
     "category": "car"
    },
    "description": "car, buyer target <= 0.7 of listing: buyer opens at median 0.66 of the ask; median concession 0.50 (buyer) / 0.41 (seller) of the gap; vs itself (no binding limits): deal rate 0.88, final 0.81 of the opening",
+   "description_B": "variant B of car-lo: seller lists at cost / 0.62; walk probability capped from round 3 at 0.21 (seller) / 0.46 (buyer); other behavior as variant A",
    "n_dialogues": 142,
    "n_posts": 71,
    "params": {
@@ -910,7 +966,12 @@
       0.8580982843849956,
       0.8889132046590611,
       0.9226950683274598
-     ]
+     ],
+     "variant_B": {
+      "cap_from_round": 3,
+      "cap_gap": 0.08846153846153842,
+      "walk_cap": 0.45523873817977656
+     }
     },
     "n_games": 141,
     "seller": {
@@ -998,7 +1059,14 @@
       1.0
      ],
      "recip_beta": 0.07639080851561127,
-     "recip_opp_mean": 0.38407376336377397
+     "recip_opp_mean": 0.38407376336377397,
+     "variant_B": {
+      "cap_from_round": 3,
+      "cap_gap": 0.0714285714285714,
+      "reservation_ratio": 0.6224544498973679,
+      "theta_n_deals": 110,
+      "walk_cap": 0.20646084393054026
+     }
     }
    }
   },
@@ -1008,6 +1076,7 @@
     "category": "electronics"
    },
    "description": "electronics, buyer target > 0.7 of listing: buyer opens at median 0.80 of the ask; median concession 0.50 (buyer) / 0.48 (seller) of the gap; vs itself (no binding limits): deal rate 0.94, final 0.89 of the opening",
+   "description_B": "variant B of electronics-hi: seller lists at cost / 0.70; walk probability capped from round 3 at 0.19 (seller) / 0.27 (buyer); other behavior as variant A",
    "n_dialogues": 122,
    "n_posts": 77,
    "params": {
@@ -1099,7 +1168,12 @@
       0.9113588110403397,
       0.9282871480960653,
       0.9484767167516723
-     ]
+     ],
+     "variant_B": {
+      "cap_from_round": 3,
+      "cap_gap": 0.08846153846153842,
+      "walk_cap": 0.26763251553284084
+     }
     },
     "n_games": 122,
     "seller": {
@@ -1187,7 +1261,14 @@
       1.0
      ],
      "recip_beta": 0.07639080851561127,
-     "recip_opp_mean": 0.38407376336377397
+     "recip_opp_mean": 0.38407376336377397,
+     "variant_B": {
+      "cap_from_round": 3,
+      "cap_gap": 0.0714285714285714,
+      "reservation_ratio": 0.7020458177061342,
+      "theta_n_deals": 113,
+      "walk_cap": 0.19438157088450936
+     }
     }
    }
   },
@@ -1197,6 +1278,7 @@
     "category": "electronics"
    },
    "description": "electronics, buyer target <= 0.7 of listing: buyer opens at median 0.63 of the ask; median concession 0.44 (buyer) / 0.38 (seller) of the gap; vs itself (no binding limits): deal rate 0.90, final 0.78 of the opening",
+   "description_B": "variant B of electronics-lo: seller lists at cost / 0.61; walk probability capped from round 3 at 0.13 (seller) / 0.26 (buyer); other behavior as variant A",
    "n_dialogues": 153,
    "n_posts": 64,
    "params": {
@@ -1288,7 +1370,12 @@
       0.8263157894736842,
       0.8711710697469213,
       0.9052534129030588
-     ]
+     ],
+     "variant_B": {
+      "cap_from_round": 3,
+      "cap_gap": 0.08846153846153842,
+      "walk_cap": 0.25931709098954747
+     }
     },
     "n_games": 153,
     "seller": {
@@ -1376,7 +1463,14 @@
       1.0
      ],
      "recip_beta": 0.07639080851561127,
-     "recip_opp_mean": 0.38407376336377397
+     "recip_opp_mean": 0.38407376336377397,
+     "variant_B": {
+      "cap_from_round": 3,
+      "cap_gap": 0.0714285714285714,
+      "reservation_ratio": 0.6087530816728112,
+      "theta_n_deals": 129,
+      "walk_cap": 0.12862572354014137
+     }
     }
    }
   },
@@ -1386,6 +1480,7 @@
     "category": "furniture"
    },
    "description": "furniture, buyer target > 0.7 of listing: buyer opens at median 0.83 of the ask; median concession 0.50 (buyer) / 0.49 (seller) of the gap; vs itself (no binding limits): deal rate 0.95, final 0.89 of the opening",
+   "description_B": "variant B of furniture-hi: seller lists at cost / 0.73; walk probability capped from round 3 at 0.15 (seller) / 0.21 (buyer); other behavior as variant A",
    "n_dialogues": 234,
    "n_posts": 147,
    "params": {
@@ -1477,7 +1572,12 @@
       0.9127646702964307,
       0.9213482303137477,
       0.9394140324855574
-     ]
+     ],
+     "variant_B": {
+      "cap_from_round": 3,
+      "cap_gap": 0.08846153846153842,
+      "walk_cap": 0.20956456636959092
+     }
     },
     "n_games": 234,
     "seller": {
@@ -1565,7 +1665,14 @@
       1.0
      ],
      "recip_beta": 0.07639080851561127,
-     "recip_opp_mean": 0.38407376336377397
+     "recip_opp_mean": 0.38407376336377397,
+     "variant_B": {
+      "cap_from_round": 3,
+      "cap_gap": 0.0714285714285714,
+      "reservation_ratio": 0.7281062790384989,
+      "theta_n_deals": 221,
+      "walk_cap": 0.15323400469799195
+     }
     }
    }
   },
@@ -1575,6 +1682,7 @@
     "category": "furniture"
    },
    "description": "furniture, buyer target <= 0.7 of listing: buyer opens at median 0.62 of the ask; median concession 0.46 (buyer) / 0.43 (seller) of the gap; vs itself (no binding limits): deal rate 0.91, final 0.78 of the opening",
+   "description_B": "variant B of furniture-lo: seller lists at cost / 0.55; walk probability capped from round 3 at 0.21 (seller) / 0.17 (buyer); other behavior as variant A",
    "n_dialogues": 337,
    "n_posts": 152,
    "params": {
@@ -1666,7 +1774,12 @@
       0.8140056022408965,
       0.8455479161361515,
       0.8845845318301004
-     ]
+     ],
+     "variant_B": {
+      "cap_from_round": 3,
+      "cap_gap": 0.08846153846153842,
+      "walk_cap": 0.1727529738613467
+     }
     },
     "n_games": 337,
     "seller": {
@@ -1754,7 +1867,14 @@
       1.0
      ],
      "recip_beta": 0.07639080851561127,
-     "recip_opp_mean": 0.38407376336377397
+     "recip_opp_mean": 0.38407376336377397,
+     "variant_B": {
+      "cap_from_round": 3,
+      "cap_gap": 0.0714285714285714,
+      "reservation_ratio": 0.5476194410673465,
+      "theta_n_deals": 293,
+      "walk_cap": 0.20578085355475392
+     }
     }
    }
   },
@@ -1764,6 +1884,7 @@
     "category": "housing"
    },
    "description": "housing, buyer target > 0.7 of listing: buyer opens at median 0.85 of the ask; median concession 0.46 (buyer) / 0.48 (seller) of the gap; vs itself (no binding limits): deal rate 0.95, final 0.91 of the opening",
+   "description_B": "variant B of housing-hi: seller lists at cost / 0.75; walk probability capped from round 3 at 0.23 (seller) / 0.23 (buyer); other behavior as variant A",
    "n_dialogues": 173,
    "n_posts": 107,
    "params": {
@@ -1855,7 +1976,12 @@
       0.9334742099702238,
       0.9463685964023014,
       0.9621808323112948
-     ]
+     ],
+     "variant_B": {
+      "cap_from_round": 3,
+      "cap_gap": 0.08846153846153842,
+      "walk_cap": 0.2328067080311813
+     }
     },
     "n_games": 172,
     "seller": {
@@ -1943,7 +2069,14 @@
       1.0
      ],
      "recip_beta": 0.07639080851561127,
-     "recip_opp_mean": 0.38407376336377397
+     "recip_opp_mean": 0.38407376336377397,
+     "variant_B": {
+      "cap_from_round": 3,
+      "cap_gap": 0.0714285714285714,
+      "reservation_ratio": 0.7472246818404954,
+      "theta_n_deals": 158,
+      "walk_cap": 0.2307480679191203
+     }
     }
    }
   },
@@ -1953,6 +2086,7 @@
     "category": "housing"
    },
    "description": "housing, buyer target <= 0.7 of listing: buyer opens at median 0.68 of the ask; median concession 0.50 (buyer) / 0.42 (seller) of the gap; vs itself (no binding limits): deal rate 0.92, final 0.83 of the opening",
+   "description_B": "variant B of housing-lo: seller lists at cost / 0.66; walk probability capped from round 3 at 0.19 (seller) / 0.19 (buyer); other behavior as variant A",
    "n_dialogues": 268,
    "n_posts": 107,
    "params": {
@@ -2044,7 +2178,12 @@
       0.8622169820193063,
       0.9131444051683334,
       0.9546544635668976
-     ]
+     ],
+     "variant_B": {
+      "cap_from_round": 3,
+      "cap_gap": 0.08846153846153842,
+      "walk_cap": 0.19130195037477868
+     }
     },
     "n_games": 265,
     "seller": {
@@ -2132,7 +2271,14 @@
       1.0
      ],
      "recip_beta": 0.07639080851561127,
-     "recip_opp_mean": 0.38407376336377397
+     "recip_opp_mean": 0.38407376336377397,
+     "variant_B": {
+      "cap_from_round": 3,
+      "cap_gap": 0.0714285714285714,
+      "reservation_ratio": 0.656595414563762,
+      "theta_n_deals": 223,
+      "walk_cap": 0.19408291333797983
+     }
     }
    }
   },
@@ -2142,6 +2288,7 @@
     "category": "phone"
    },
    "description": "phone, buyer target > 0.7 of listing: buyer opens at median 0.80 of the ask; median concession 0.52 (buyer) / 0.47 (seller) of the gap; vs itself (no binding limits): deal rate 0.96, final 0.89 of the opening",
+   "description_B": "variant B of phone-hi: seller lists at cost / 0.71; walk probability capped from round 3 at 0.17 (seller) / 0.21 (buyer); other behavior as variant A",
    "n_dialogues": 100,
    "n_posts": 66,
    "params": {
@@ -2233,7 +2380,12 @@
       0.9068492618492618,
       0.9181359044995409,
       0.9371591757324182
-     ]
+     ],
+     "variant_B": {
+      "cap_from_round": 3,
+      "cap_gap": 0.08846153846153842,
+      "walk_cap": 0.20536622379950004
+     }
     },
     "n_games": 99,
     "seller": {
@@ -2321,7 +2473,14 @@
       1.0
      ],
      "recip_beta": 0.07639080851561127,
-     "recip_opp_mean": 0.38407376336377397
+     "recip_opp_mean": 0.38407376336377397,
+     "variant_B": {
+      "cap_from_round": 3,
+      "cap_gap": 0.0714285714285714,
+      "reservation_ratio": 0.7126493261605015,
+      "theta_n_deals": 96,
+      "walk_cap": 0.1653879378183368
+     }
     }
    }
   },
@@ -2331,6 +2490,7 @@
     "category": "phone"
    },
    "description": "phone, buyer target <= 0.7 of listing: buyer opens at median 0.67 of the ask; median concession 0.45 (buyer) / 0.47 (seller) of the gap; vs itself (no binding limits): deal rate 0.93, final 0.80 of the opening",
+   "description_B": "variant B of phone-lo: seller lists at cost / 0.55; walk probability capped from round 3 at 0.19 (seller) / 0.16 (buyer); other behavior as variant A",
    "n_dialogues": 158,
    "n_posts": 63,
    "params": {
@@ -2422,7 +2582,12 @@
       0.8508771929824562,
       0.9057416267942585,
       0.9376031291053292
-     ]
+     ],
+     "variant_B": {
+      "cap_from_round": 3,
+      "cap_gap": 0.08846153846153842,
+      "walk_cap": 0.15970453980441077
+     }
     },
     "n_games": 157,
     "seller": {
@@ -2510,7 +2675,14 @@
       1.0
      ],
      "recip_beta": 0.07639080851561127,
-     "recip_opp_mean": 0.38407376336377397
+     "recip_opp_mean": 0.38407376336377397,
+     "variant_B": {
+      "cap_from_round": 3,
+      "cap_gap": 0.0714285714285714,
+      "reservation_ratio": 0.546512177880599,
+      "theta_n_deals": 139,
+      "walk_cap": 0.19035249148936859
+     }
     }
    }
   }
