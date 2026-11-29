@@ -120,6 +120,13 @@ pool. `config`, `n` and `seed` default to the harness's values.
 python -m negotiation.harness status workers/w1/ledger.jsonl [--json]
 ```
 
+**Exact evaluations through the ledger.** For deterministic strategies and
+deterministic opponents, `negotiation.ledgered.exact_evaluate(h, candidate,
+opponents)` computes exact expectations over the type grid (`negotiation.exact`)
+and records them in your ledger like any evaluation, charged as 10,000 matches
+per opponent per role (exact repeats are free; SEs are 0; K must be 1). A
+strategy or opponent that uses its random stream is refused (`ValueError`).
+
 ## 4. Meta-game analysis (`negotiation.metagame`)
 
 These functions take a symmetric payoff matrix `M[i, j]`: the payoff of `i`

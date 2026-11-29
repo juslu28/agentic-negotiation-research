@@ -25,6 +25,14 @@ python -m negotiation.tournament --demo  # baseline meta-game on E0 (q=0.05); --
 python scripts/bench_engine.py           # engine speed (seconds per pairing)
 python -m negotiation.firewall my_strategy.py [--class Name]   # eligibility checks (firewall)
 python -m negotiation.harness status ledger.jsonl              # dev-evaluation budget and ledger health
+# discovery infrastructure (production seeds: --seeds PATH or $NEGOTIATION_SEEDS; never committed)
+python -m negotiation.seeds --new /outside/git/seeds.json      # fresh seed file from OS entropy
+python -m negotiation.arena run --arm ai --generation 3 --registry reg.json   # one arena generation
+python -m negotiation.arena show arena/ai/gen_03                # its leaderboard
+python -m negotiation.control --print-schedule --ai-ledger w1=workers/w1/ledger.jsonl ...  # matched budgets
+python -m negotiation.control --seed 1 --run-to G --schedule-file control/schedule.json    # control arm
+python -m negotiation.tuning --family static|adaptive           # tuned baselines (classes b, c)
+python -m negotiation.selection --ai-final-gen G-1 --control-final-gen G-1                 # A*, C*, ranking set
 ```
 
 Discovery workers: see `docs/infrastructure.md` (firewall rules, dev harness,
@@ -46,6 +54,11 @@ meta-game tools).
 - `metagame.py`: meta-game analysis: exploitability, replicator dynamics and basins, alpha-Rank, Nash averaging (max-entropy Nash, rating bounds), symmetric Nash equilibria, ESS and invasion barriers, bootstrap.
 - `firewall.py`: eligibility checks for strategy files: AST source scan, opponent-value replay test, determinism, clean-subprocess check, validity/IR, speed.
 - `harness.py`: `DevHarness`, budgeted development evaluations with a per-worker JSONL ledger, cached exact repeats, crash safety, and an engine fingerprint.
+- `discovery_config.py`: every constant and hyperparameter of discovery, the control arm and tuning (S weights 2/3 L_F + 1/3 H_F, n's, budgets, stopping rule, CMA-ES defaults, sensitivity configs); `seeds.py`: production seeds from a runtime JSON file.
+- `pools.py`: the development pool F with strata and fingerprint, the probe battery and `behavior_hash` (behavioral identity, leave-self-out).
+- `arena.py`: one arena generation (S, A, kin, leader, beaten check on a fresh re-scoring, stopping rule, LOO ranks, meta-game views, traces; refuses to overwrite).
+- `ledgered.py`: `TrustedHarness` (parametric candidates, parallel opponents, entry tags) and `exact_evaluate` (exact evaluations through a ledger, charged as n = 10,000 per opponent per role).
+- `cmaes.py`: numpy CMA-ES with random search; `control.py`: the matched-budget control arm; `tuning.py` + `comparators/relative_tft.py`: tuned baselines; `selection.py`: protocol 7; `oracle_hook.py`: adapter for `negotiation.oracle.dev_challenger`.
 - `data/`: CraigslistBargain download checks, the post-level DEV/HELDOUT split, the text-free loader, and the human-model fits (`fit_human.py`).
 - `opponents/human.py`: `HumanCalibrated`, the human-calibrated opponent model; `profile_specs()`.
 - `render_templates.json`: our own move-to-text templates for the demo.
