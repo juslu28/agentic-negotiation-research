@@ -18,8 +18,6 @@ Conventions
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
-
 import numpy as np
 
 from .core import (
@@ -223,39 +221,38 @@ def walk() -> tuple:
     return (WALK, 0, CLAIM_NONE, 0)
 
 
-@dataclass
 class ScalarObs:
-    """One match's view of turn ``t`` (arrays are per-game copies of length T)."""
+    """One match's view of turn ``t`` (arrays are per-game copies of length T).
 
-    t: int
-    game_index: int
-    final_response: bool
-    role: str
-    value: float          # own private value (cost or value) in the current game
-    standing: int         # opponent's latest offer, NO_PRICE if none
-    own_last: int         # own latest offer, NO_PRICE if none
-    offers: np.ndarray
-    claims: np.ndarray
-    claim_values: np.ndarray
-    config: EnvConfig
+    Fields: ``t``, ``game_index``, ``final_response``, ``role``, ``value`` (own
+    private value in the current game), ``standing`` (opponent's latest offer,
+    NO_PRICE if none), ``own_last`` (own latest offer, NO_PRICE if none),
+    ``offers``, ``claims``, ``claim_values``, ``config``.
+    """
+
+    __slots__ = ("t", "game_index", "final_response", "role", "value", "standing", "own_last",
+                 "offers", "claims", "claim_values", "config")
+
+    def __init__(self, t, game_index, final_response, role, value, standing, own_last,
+                 offers, claims, claim_values, config):
+        self.t, self.game_index, self.final_response, self.role = t, game_index, final_response, role
+        self.value, self.standing, self.own_last = value, standing, own_last
+        self.offers, self.claims, self.claim_values, self.config = offers, claims, claim_values, config
 
     @property
     def frac(self) -> float:
         return time_fraction(self.t, self.config.T)
 
 
-@dataclass
 class ScalarGameEnd:
     """Public outcome of one finished game of one match."""
 
-    game_index: int
-    deal: bool
-    price: int
-    end_turn: int
-    end_reason: int
-    offers: np.ndarray
-    claims: np.ndarray
-    claim_values: np.ndarray
+    __slots__ = ("game_index", "deal", "price", "end_turn", "end_reason", "offers", "claims", "claim_values")
+
+    def __init__(self, game_index, deal, price, end_turn, end_reason, offers, claims, claim_values):
+        self.game_index, self.deal, self.price = game_index, deal, price
+        self.end_turn, self.end_reason = end_turn, end_reason
+        self.offers, self.claims, self.claim_values = offers, claims, claim_values
 
 
 class ScalarStrategy(Strategy):
