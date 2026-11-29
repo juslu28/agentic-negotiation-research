@@ -22,3 +22,4 @@ data/processed/
 .coordinator/
 .published/
 arena/**/traces.json
+ledger.jsonl.lock

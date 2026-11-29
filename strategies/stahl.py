@@ -111,8 +111,11 @@ class Stahl(Strategy):
     name = "w1_stahl"
 
     def __init__(self, human_cut: float = 0.5, commit: float = 0.0, h_cont: float = 0.8, lam: float = 0.85,
-                 ncand: int = 7, lam_ad: float = 0.85, stub: bool = True, rec_f: float = 0.4,
-                 rec_cut: float = 0.6):
+                 ncand: int = 4, lam_ad: float = 0.85, stub: bool = True, rec_f: float = 0.4,
+                 rec_cut: float = 0.6, clamp: bool = False):
+        self.clamp = bool(clamp)
+        self.wmin = 5e-4
+        self.topm = 6
         self.stub = bool(stub)
         self.rec_f = float(rec_f)
         self.rec_cut = float(rec_cut)
@@ -702,7 +705,10 @@ class Stahl(Strategy):
         k = rows.size
         T, d, so, NV = self.T, self.d, self.so, self.NV
         ilo, ihi = self.ilo[rows], self.ihi[rows]
-        alive = (ilo <= ihi) & (wn > 1e-4)
+        alive = (ilo <= ihi) & (wn > self.wmin)
+        if wn.shape[1] > self.topm:      # keep only the heaviest models of each game
+            kth = -np.partition(-wn, self.topm - 1, axis=1)[:, self.topm - 1]
+            alive &= wn >= kth[:, None]
         alive[np.arange(k), np.argmax(wn, axis=1)] = True
         pr, pm = np.nonzero(alive)
         val = self.value[rows]
@@ -733,6 +739,9 @@ class Stahl(Strategy):
         t_hi = pm * NV + hi_p
         cum_lo = cum[lo_p]
         cum_bh = cum[b_hi]
+        inv_sm = 1.0 / sm_p
+        nr = np.flatnonzero(~rev_p)          # non-revealing pairs (few)
+        pm_n, v_n, res_n = pm[nr], v_p[nr], res_p[nr]
         for tau in later:
             dd = d ** (tau - t)
             cth = self.CTHf[tau].ravel()
@@ -742,27 +751,29 @@ class Stahl(Strategy):
                 okb = b >= lo_p
                 b1 = np.clip(b + 1, 0, NV)
                 ssum = v_p * (cum[b1] - cum_lo) - (np.take(cth, pm * NC + b1) - np.take(cth, c_lo))
-                e_rev = np.where(okb, ssum, 0.0) / sm_p
-                sure = np.take(th, t_hi)
-                e_non = np.maximum(v_p - sure, 0.0) * (sure <= res_p)
+                e = (ssum * okb) * (inv_sm * dd)
+                if nr.size:
+                    sure = np.take(th, pm_n * NV + hi_p[nr])
+                    e[nr] = np.maximum(v_n - sure, 0.0) * (sure <= res_n) * dd
             else:          # me seller: E[(thr - c)+]
                 a = np.maximum(lo_p, np.take(self.SLf[tau].ravel(), sx))
                 oka = a <= hi_p
                 a0 = np.clip(a, 0, NV)
                 ssum = (np.take(cth, c_bh) - np.take(cth, pm * NC + a0)) - v_p * (cum_bh - cum[a0])
-                e_rev = np.where(oka, ssum, 0.0) / sm_p
-                sure = np.take(th, t_lo)
-                e_non = np.maximum(sure - v_p, 0.0) * (sure >= res_p)
-            e = np.where(rev_p, e_rev, e_non) * dd
+                e = (ssum * oka) * (inv_sm * dd)
+                if nr.size:
+                    sure = np.take(th, pm_n * NV + lo_p[nr])
+                    e[nr] = np.maximum(sure - v_n, 0.0) * (sure >= res_n) * dd
             np.maximum(best, e, out=best)
         if so < 0 and T - 1 > t:
             # me seller: accept the buyer's last bid (turn T-1) at the final response
             dd = d ** (T - t)
-            a = np.maximum(lo_p, self.SLO[pm, xr_p])
+            a = np.maximum(lo_p, np.take(self.SLO.ravel(), sx))
             oka = a <= hi_p
             a0 = np.clip(a, 0, NV)
-            ssum = (self.CTO[pm, b_hi] - self.CTO[pm, a0]) - v_p * (cum[b_hi] - cum[a0])
-            e = np.where(oka, ssum, 0.0) / sm_p * dd
+            cto = self.CTO.ravel()
+            ssum = (np.take(cto, c_bh) - np.take(cto, pm * NC + a0)) - v_p * (cum_bh - cum[a0])
+            e = (ssum * oka) * (inv_sm * dd)
             np.maximum(best, e, out=best)
         v_wait = np.bincount(pr, weights=w_p * best, minlength=k)
         # offer now: candidates = the sure price of the two heaviest models
@@ -785,24 +796,44 @@ class Stahl(Strategy):
         for qq in self.cand_q:
             jpos = np.rint(lo1 + (hi1 - lo1) * qq).astype(np.int64)
             cands.append(th[m1, jpos])
-        lam_p = np.where(self.adaptive[pm], self.lam - self.lam_ad, 0.0)
-        for pc in cands:
+        # Offering now can beat waiting only if d * (best possible gain) > V_wait; the best gain
+        # comes from the most favourable threshold among the alive (model, value) pairs.
+        thr_now = self.THRf[now_tau].ravel()
+        starts = np.flatnonzero(np.r_[True, pr[1:] != pr[:-1]]) if pr.size else np.zeros(0, np.int64)
+        if so > 0:
+            bp = np.full(k, self.hi + 1, np.int64)
+            if pr.size:
+                bp[pr[starts]] = np.minimum.reduceat(np.take(thr_now, pm * NV + lo_p), starts)
+            gmax = val - np.maximum(bp, self.lo)
+        else:
+            bp = np.full(k, self.lo - 1, np.int64)
+            if pr.size:
+                bp[pr[starts]] = np.maximum.reduceat(np.take(thr_now, pm * NV + hi_p), starts)
+            gmax = np.minimum(bp, self.hi) - val
+        need = (d * gmax > v_wait) & (gmax > 0)
+        sel = need[pr]
+        pr_s, pm_s, lo_s, hi_s = pr[sel], pm[sel], lo_p[sel], hi_p[sel]
+        w_s, sm_s, best_s = w_p[sel], sm_p[sel], best[sel]
+        cumlo_s, cumbh_s = cum_lo[sel], cum_bh[sel]
+        lam_s = np.where(self.adaptive[pm_s], self.lam - self.lam_ad, 0.0)
+        for pc in (cands if pr_s.size else ()):
             pc = np.minimum(pc, res) if so > 0 else np.maximum(pc, res)
             pc = np.clip(pc, self.lo, self.hi)
-            xi_p = self._xidx(pc)[pr]
+            xi_p = self._xidx(pc)[pr_s]
             if so > 0:
-                hi_ok = np.minimum(hi_p, np.take(self.SRf[now_tau].ravel(), pm * PX + xi_p) - 1)
-                pacc = np.where(hi_ok >= lo_p, cum[np.clip(hi_ok + 1, 0, NV)] - cum_lo, 0.0) / sm_p
+                hi_ok = np.minimum(hi_s, np.take(self.SRf[now_tau].ravel(), pm_s * PX + xi_p) - 1)
+                pacc = np.where(hi_ok >= lo_s, cum[np.clip(hi_ok + 1, 0, NV)] - cumlo_s, 0.0) / sm_s
                 gain = val - pc
             else:
-                lo_ok = np.maximum(lo_p, np.take(self.SLf[now_tau].ravel(), pm * PX + xi_p))
-                pacc = np.where(lo_ok <= hi_p, cum_bh - cum[np.clip(lo_ok, 0, NV)], 0.0) / sm_p
+                lo_ok = np.maximum(lo_s, np.take(self.SLf[now_tau].ravel(), pm_s * PX + xi_p))
+                pacc = np.where(lo_ok <= hi_s, cumbh_s - cum[np.clip(lo_ok, 0, NV)], 0.0) / sm_s
                 gain = pc - val
-            P = np.bincount(pr, weights=w_p * pacc, minlength=k)
+            P = np.bincount(pr_s, weights=w_s * pacc, minlength=k)
             # if rejected, play continues roughly as if I had waited; a rejected serious offer
             # disturbs adaptive opponents, so their continuation is discounted much more
-            dist = np.bincount(pr, weights=w_p * (1.0 - pacc) * lam_p * best, minlength=k)
+            dist = np.bincount(pr_s, weights=w_s * (1.0 - pacc) * lam_s * best_s, minlength=k)
             ev = d * gain * P + (1.0 - P) * self.lam * v_wait - dist
+            ev = np.where(need, ev, -1.0)
             ev = np.where(gain >= 0, ev, -1.0)
             better = ev > v_now
             v_now = np.where(better, ev, v_now)
@@ -855,9 +886,23 @@ class Stahl(Strategy):
             gapc = (stand[:, None] - cand).astype(np.float64)
             minask = np.where(opp_cols == NO_PRICE, self.hi + 1, opp_cols).min(axis=1)
             rc = np.ceil(np.asarray(self.config.cost_grid, np.float64))
-            Fc = (rc[None, None, :] <= cand[:, :, None]).mean(axis=2)
-            Fm = np.maximum((rc[None, :] <= minask[:, None]).mean(axis=1), 1e-9)
-            pir = np.clip(Fc / Fm[:, None], 0.0, 1.0)
+            post = (rc[None, :] <= minask[:, None]).astype(np.float64)
+            if self.clamp and t >= 3:
+                # its latest counter may sit at its cost floor (IR clamp): point mass there
+                a_prev = offers[:, t - 3].astype(np.float64)
+                m_b = offers[:, t - 2].astype(np.float64)
+                gap = a_prev - m_b
+                g = np.maximum(gap, 1.0)
+                mv = a_prev - stand
+                valid = (offers[:, t - 3] != NO_PRICE) & (gap > 0)
+                f_lo = _cdf_eval((mv - 0.5) / g, self.hk_x, self.hk_f)
+                f_hi = _cdf_eval((mv + 0.5) / g, self.hk_x, self.hk_f)
+                dens = np.maximum(f_hi - f_lo, 1e-4)[:, None]
+                clampl = np.maximum(1.0 - f_lo, 1e-4)[:, None]
+                L = np.where(rc[None, :] < stand[:, None], dens, np.where(rc[None, :] == stand[:, None], clampl, 0.0))
+                post = np.where(valid[:, None], post * L, post)
+            post = post / np.maximum(post.sum(axis=1, keepdims=True), 1e-300)
+            pir = (post[:, None, :] * (rc[None, None, :] <= cand[:, :, None])).sum(axis=2)
             gain = val[:, None] - cand
         else:           # me seller vs a human-like buyer
             bot = np.maximum(stand + 1, res)
