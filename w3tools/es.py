@@ -52,6 +52,8 @@ def main():
     ap.add_argument("--scale", type=float, default=0.15)
     ap.add_argument("--base", default='{"probe": 2}')
     ap.add_argument("--start", default="{}")
+    ap.add_argument("--path", default="strategies/w3_adapt.py")
+    ap.add_argument("--cls", default="W3Adapt")
     a = ap.parse_args()
     rng = np.random.default_rng(a.rseed)
     base = json.loads(a.base)
@@ -60,7 +62,7 @@ def main():
     pop = []
 
     def score(pr):
-        res, sc = evaluate("strategies/w3_adapt.py", "W3Adapt", {**base, **pr}, a.n, a.seed, h=h)
+        res, sc = evaluate(a.path, a.cls, {**base, **pr}, a.n, a.seed, h=h)
         return sc
 
     sc0 = score(start)

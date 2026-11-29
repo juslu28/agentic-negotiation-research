@@ -25,6 +25,7 @@ from negotiation.core import NO_PRICE, SELLER, Strategy
 from negotiation.strategy_utils import make_actions
 
 PSIS = (0.1, 0.15, 0.2, 0.3, 0.45, 0.7, 1.0, 1.5, 2.2, 3.3, 5.0, 8.0)
+STEPS = (0.05, 0.1, 0.2)
 
 DEFAULTS = (
     ("b_open", 0.0),        # buyer's first bid as a fraction of its own reservation
@@ -50,6 +51,12 @@ DEFAULTS = (
     ("rp_mirror", 0.5),     # mirror detected if the opponent answers with >= this share of my concession
     ("w_fit", 0.7),         # buyer's final bid: weight of the curve-fit belief vs the truncated prior
     ("s_first", 0.9),       # seller at t = 2: accept the first bid if surplus >= s_first * room
+    ("g_hi", 1.0),          # relative position of my offer between the opponent's offer (0) and my
+    ("g_lo", 1.0),          #   extreme (1) when the fit is not trusted: g(t) from g_hi to g_lo
+    ("g_pow", 1.0),
+    ("retract", 1.0),       # 1: retract a rejected reservation probe at the next turn
+    ("match_off", 1.0),     # 1: stop matching after a rejected matching offer
+    ("match_retract", 1.0), # 1: also retract a rejected matching offer
 )
 
 
@@ -80,7 +87,13 @@ class W3Adapt(Strategy):
         self.opp_turns = np.arange(par, self.T, 2)
         clocks = self.opp_turns / (self.T - 1.0)
         psis = np.asarray(PSIS, dtype=np.float64)
-        self.F = clocks[None, :] ** (1.0 / psis[:, None])       # [K, J]
+        F_td = clocks[None, :] ** (1.0 / psis[:, None])         # Faratin curves [K, J]
+        j = np.arange(self.opp_turns.size, dtype=np.float64)
+        rows = [F_td]
+        for d in STEPS:   # staircases: a fixed share of the room per own turn, or per two own turns
+            rows.append(np.minimum(1.0, d * j)[None, :])
+            rows.append(np.minimum(1.0, d * np.ceil(j / 2.0))[None, :])
+        self.F = np.vstack(rows)                                # [K, J]
         if self.seller:   # buyer reservations floor(v)
             r_opp = np.floor(np.asarray(cfg.value_grid, dtype=np.float64) + 1e-9)
         else:             # seller reservations ceil(c)
@@ -90,6 +103,18 @@ class W3Adapt(Strategy):
             self.cdf = (r_opp[None, :] >= self.prices[:, None]).mean(axis=1)
         else:             # P(r_opp <= price)
             self.cdf = (r_opp[None, :] <= self.prices[:, None]).mean(axis=1)
+            # pri_val[i, b] = max_{p <= b} (v_i - p) P(r_s <= p | r_s <= b) for own grid values v_i
+            self.gv = np.unique(np.asarray(cfg.value_grid, dtype=np.float64))
+            npr = self.prices.size
+            self.pri_val = np.zeros((self.gv.size, npr))
+            P = self.prices.astype(np.float64)
+            for b in range(npr):
+                if self.cdf[b] <= 0:
+                    continue
+                ratio = self.cdf[: b + 1] / self.cdf[b]
+                gain = self.gv[:, None] - P[None, : b + 1]
+                obj = np.where(gain >= 0, gain * ratio[None, :], 0.0)
+                self.pri_val[:, b] = obj.max(axis=1)
 
     def start_game(self, start) -> None:
         super().start_game(start)
@@ -98,9 +123,15 @@ class W3Adapt(Strategy):
         self.r = (np.ceil(v - 1e-9) if self.seller else np.floor(v + 1e-9)).astype(np.int64)
         self.hopeless = (self.r > self.pmax) if self.seller else (self.r < self.pmin)
         self.room = np.maximum(self.s * (self.e - v), 1e-9)
+        if not self.seller:
+            self.vi = np.clip(np.searchsorted(self.gv, v - 1e-9), 0, self.gv.size - 1)
         self.last_my = np.full(self.n, self.e, np.int64)
         self.rp = np.zeros(self.n, np.int64)          # 0 none, 1 probing, 2 mirror, 3 no mirror
         self.probed = np.zeros(self.n, bool)
+        self.probe_pending = np.zeros(self.n, bool)
+        self.match_pending = np.zeros(self.n, bool)
+        self.no_match = np.zeros(self.n, bool)
+        self.pre_probe = np.full(self.n, self.e, np.int64)
         self.rp_conc = np.zeros(self.n)
         self.rp_opp = np.zeros(self.n)
         self.rp_hold = np.full(self.n, self.e, np.int64)
@@ -187,7 +218,9 @@ class W3Adapt(Strategy):
         den = (F * F).sum(axis=1)
         okk = den > 1e-12
         dsafe = np.where(okk, den, 1.0)
-        num = D @ F.T                                            # [n, K]
+        num = np.zeros((n, F.shape[0]))                          # [n, K] = D @ F.T without BLAS threads
+        for jj in range(m):
+            num += D[:, jj:jj + 1] * F[None, :, jj]
         A = np.where(okk[None, :], num / dsafe[None, :], 0.0)
         sse = (D * D).sum(axis=1)[:, None] - np.where(okk[None, :], num * num / dsafe[None, :], 0.0)
         sse = np.where(okk[None, :], np.maximum(sse, 0.0), np.inf)
@@ -204,7 +237,10 @@ class W3Adapt(Strategy):
             R = np.clip(R, self.pmin, O.min(axis=1)[:, None])
         Ac = R - self.eo
         R_hat = (w * R).sum(axis=1)
-        pred = self.eo + np.einsum("nk,nk,kj->nj", w, Ac, self.F)   # [n, J] predicted opponent offers
+        wA = w * Ac
+        pred = np.empty((n, self.F.shape[1]))                    # [n, J] predicted opponent offers (no BLAS)
+        for jj in range(self.F.shape[1]):
+            pred[:, jj] = self.eo + (wA * self.F[None, :, jj]).sum(axis=1)
         dev = s * (O[:, -1] - self.eo)                          # how far the opponent left its extreme
         rmse = np.sqrt(np.where(finite, best, 1e9) / m)
         n_inf = (np.abs(O - self.eo) > 0.5).sum(axis=1)
@@ -227,9 +263,17 @@ class W3Adapt(Strategy):
         # buyer's final take-it-or-leave-it
         if not self.seller:
             bound = np.clip(O.min(axis=1).astype(np.int64), self.pmin, self.pmax)
-            fit_thr = self.opp_round(R_hat + p["tioli_margin"] * self.sc)
+            fit_thr = np.clip(self.opp_round(R_hat + p["tioli_margin"] * self.sc), self.pmin, self.pmax)
             wf = np.where(trust, p["w_fit"], 0.0)
-            bid_fin, val_fin = self.final_bid(bound, fit_thr, wf)
+            if t == T - 1:
+                bid_fin, val_fin = self.final_bid(bound, fit_thr, wf)
+            else:          # cheap value estimate from the precomputed prior table
+                bi = bound - self.pmin
+                pri_thr = np.minimum(self.cdf[fit_thr - self.pmin] / np.maximum(self.cdf[bi], 1e-12), 1.0)
+                g_thr = self.v - fit_thr
+                v1 = np.where((g_thr >= 0) & (fit_thr <= bound), g_thr * (wf + (1.0 - wf) * pri_thr), 0.0)
+                val_fin = np.maximum(v1, (1.0 - wf) * self.pri_val[self.vi, bi])
+                bid_fin = None
             V_fin = val_fin * self.surv ** (T - t)
             V_fut = np.maximum(V_fut, V_fin)
         else:
@@ -243,6 +287,16 @@ class W3Adapt(Strategy):
 
         # ---- offers ----------------------------------------------------------------
         offer = self.last_my.copy()                             # hold: never retract by default
+        if p["match_off"] > 0:      # a matching offer was rejected: this opponent is not AC_next
+            self.no_match |= self.match_pending
+        self.match_pending[:] = False
+        if p["retract"] > 0:
+            offer = np.where(self.probe_pending, self.pre_probe, offer)
+        self.probe_pending[:] = False
+        g = p["g_hi"] + (p["g_lo"] - p["g_hi"]) * (min(max(t / (T - 1.0), 0.0), 1.0) ** p["g_pow"])
+        rel = self.own_round(stand + s * g * np.abs(self.e - stand))
+        rel = np.minimum(rel, offer) if self.seller else np.maximum(rel, offer)   # concessions only
+        offer = np.where(~trust & (n_inf >= 1) & has, rel, offer)
         if self.seller and t == T - 2:                          # my last ask
             ask = self.opp_round(R_hat - p["ask_margin"] * self.sc)
             offer = np.where(trust, ask, offer)
@@ -252,7 +306,11 @@ class W3Adapt(Strategy):
         else:
             if nxt >= 0:
                 match = self.opp_round(pred[:, nxt])
-                use_match = trust & (j_best == nxt)
+                use_match = trust & (j_best == nxt) & ~self.no_match
+                if p["match_off"] > 0:
+                    self.pre_probe = np.where(use_match, offer, self.pre_probe)
+                    self.probe_pending |= use_match & (p["match_retract"] > 0)
+                self.match_pending |= use_match
                 offer = np.where(use_match, match, offer)
             else:
                 use_match = np.zeros(n, bool)
@@ -262,6 +320,8 @@ class W3Adapt(Strategy):
                 if p["probe"] >= 2:     # once per game (repeated concessions reset aspiration-type opponents)
                     do_pr &= ~self.probed
                 self.probed |= do_pr
+                self.pre_probe = np.where(do_pr, offer, self.pre_probe)
+                self.probe_pending |= do_pr
                 offer = np.where(do_pr, pr, offer)
             meet = self.own_round(self.last_my + p["stall_step"] * (stand - self.last_my))
             offer = np.where(stall2 & ~trust & has, meet, offer)
