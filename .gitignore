@@ -23,3 +23,4 @@ data/processed/
 .published/
 arena/**/traces.json
 workspace/
+build/
