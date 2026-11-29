@@ -76,16 +76,25 @@ refuted:
   tests their generality against held-out human-written programs.
 - CodeClash (2025) has coding agents revise code across tournament rounds.
 
-All three are zero-sum. The defensible claim is narrower, and it must be
-re-checked in the literature review: to our knowledge, this is the first study
-to co-evolve AI-written code delegates for general-sum, private-value price
-bargaining, with the frozen winner tested under a pre-specified protocol
-against held-out pools and post-freeze best-response challengers, alongside a
-matched-budget non-AI search control. The open scientific question is whether
-the zero-sum finding (LLM code search converges toward general,
-hard-to-exploit strategies) carries over to bargaining. In bargaining,
-exploitability has no natural zero, and toughness trades off against
-breakdowns.
+*Corrected after the literature review (`research/literature.md` section 7):*
+- Only Code-Space Response Oracles' games are stated to be zero-sum; Core War
+  and CodeClash are win–loss competitive games.
+- General-sum settings alone do not set the project apart: LLM-written or
+  LLM-revised strategies already exist for social dilemmas (Willis et al.
+  2025; Sistla & Kleiman-Weiner 2025), and for auctions and Cournot
+  competition under co-evolving opponents (OASE, Zhang et al. 2026, preprint).
+
+The defensible claim therefore rests on private-value price bargaining plus
+the evaluation design: to our knowledge, this is the first study to co-evolve
+AI-written code delegates for bilateral, private-value price bargaining, with
+the frozen winner tested once under a pre-specified protocol against held-out
+pools and post-freeze best-response challengers, alongside a matched-budget
+non-AI search control.
+
+The open scientific question: preprint evidence from a few competitive games
+suggests that LLM code search converges toward general, hard-to-exploit
+strategies. Does that carry over to bargaining? In bargaining, exploitability
+has no natural zero, and toughness trades off against breakdowns.
 
 **Alternatives rejected.**
 - **C1 (bluffing) as the single question.** Its answer is largely fixed by

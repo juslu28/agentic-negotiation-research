@@ -126,7 +126,9 @@ use only:
 F has two strata:
 - **L_F (classic, literature and theory), about 25 agents:**
   - the 13 baselines in `baseline_specs()`, deduplicated where they behave
-    identically with claims off (one representative per identical group);
+    identically with claims off, leaving 9 distinct: `linear` stands for
+    {linear, truthful_linear, credulous}, and `bluffer_limit` (a Boulware
+    shaded by 15) stands for {bluffer_limit, bluffer_final, bluffer_outside};
   - the four theory delegates (`theory_delegates.py`): last-offer
     take-it-or-leave-it D, optimal posted price PP, Chatterjee–Samuelson-shaded
     Boulware CSB, and the Abreu–Gul obstinacy detector AGD;
@@ -212,8 +214,9 @@ has a pre-assigned initial philosophy (Appendix A.1):
 Four search lineages (s1–s4) mirror the four workers:
 - each starts from a different random seed;
 - each optimizes over the pre-specified parametric family
-  (`parametric.py`, extended to nest the theory delegates and time-dependent
-  tactics move for move).
+  (`parametric.py`, 26 parameters on the unit cube). The family nests the
+  time-dependent tactics and the four theory delegates move for move
+  (`THEORY_PARAMS`, tested).
 
 Each generation:
 1. **Search.** Each lineage runs CMA-ES plus random search for one generation's
@@ -433,8 +436,12 @@ The challengers are:
   thresholds, and obstinacy and probing parameters;
 - a generic *white-box type-inference attacker*. At design time it embeds d's
   code and simulates d for every value on the grid to invert d's public offer
-  path, then best-responds with one-step lookahead. At run time it sees only
-  public moves.
+  path, then best-responds. At run time it sees only public moves. Its
+  existing core is `exploiters.CodeAwareTIOLI`, which simulates a
+  deterministic delegate and makes the optimal last-turn take-it-or-leave-it
+  offer. The oracle generalizes it to best responses at every turn by
+  one-step lookahead. For stochastic delegates it uses the posterior over
+  values that is consistent with the observed moves.
 
 ### 9.2 Search
 
@@ -470,8 +477,11 @@ static tactics drawn from the challenger family. The match is repeated over
 
 - **(i) Positive control.** At q = 0 the oracle must cut truthful Boulware's
   S_adv to at most 1.0 point.
-- **(ii) Ceiling.** No S_adv may exceed 8.3325 (the exact optimal posted-price
-  value) beyond Monte Carlo error.
+- **(ii) Ceiling.** No S_adv may exceed 8.3325 beyond Monte Carlo error. This
+  is the exact optimal posted-price value per role at q = 0 (Riley &
+  Zeckhauser 1983). Breakdowns only lower payoffs, so it is an upper bound at
+  every q. It is tight only at q = 0: at q = 0.05, the posted price earns
+  8.3325 as seller and 7.9653 as buyer against a best responder.
 - **(iii) Myerson–Satterthwaite.** Every delegate whose self-play efficiency
   exceeds 85.2% must be shown invadable: U(c*; d) > U(d; d).
 
@@ -580,13 +590,19 @@ applicable.
 
 - Pilot standard deviation across opponents of paired differences on F: TBD.
 - Simulation standard errors at the planned n: TBD.
-- Exact theory values used as checks:
-  - first-best 16.665 (8.3325 per role);
-  - all-Boulware at q = 0: 8.3325 per role, with 49.5% deals;
-  - D self-play at q = 0: 6.25 per role;
-  - posted-price ceiling: 8.3325;
-  - second-best: 14.20 (85.2%);
-  - Chatterjee–Samuelson: 14.15.
+- Exact theory values used as checks (exact enumeration over the 100 × 100
+  type grid; `research/theory.md`):
+  - first-best 16.665 (8.3325 per role), with 49.5% efficient trades;
+  - all-Boulware self-play: 8.3325 per role with 49.5% deals at q = 0, and
+    3.384 at q = 0.05;
+  - D self-play: 6.25 per role at q = 0 (25% trade, 75% efficiency), and
+    2.3585 at q = 0.05;
+  - posted price against a best responder: 8.3325 per role at q = 0;
+  - second-best: 14.1997 (85.2%);
+  - Chatterjee–Samuelson: 14.155, with 28.5% trade;
+  - Ståhl opener share at q = 0.05: 0.3290.
+- The single-seed Monte Carlo numbers in `theory_scoping.md` section 4 run
+  about 2.4% high; the exact values above supersede them.
 
 ---
 
