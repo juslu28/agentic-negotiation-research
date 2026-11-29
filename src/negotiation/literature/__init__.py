@@ -32,6 +32,7 @@ DEV_FAMILIES = {
                    {"tau_p": 0.2, "rho0": 0.02, "lam": 0.15}, {"tau_p": 0.3, "rho0": 0.05, "lam": 0.25}),
     "Optimal-stopping acceptor": ("optimal_stopping", "OptimalStoppingAcceptor",
                                   {"dist": "normal", "sd_min": 0.05, "sd1": 0.2}, {"dist": "uniform"}),
+    "Schelling focal point": ("schelling_focal", "SchellingFocalPoint", {"G": 10}, {"G": 5}),
 }
 
 
