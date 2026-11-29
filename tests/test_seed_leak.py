@@ -208,6 +208,7 @@ def _dyn_check(path, play=engine.play_matches, **kw):
     kw.setdefault("n", 24)
     kw.setdefault("configs", [E0])
     kw.setdefault("opponents", [bl.boulware_spec(), bl.linear_spec(), fw.default_opponents(False)[3]])
+    kw.setdefault("production_sizes", ())
     return fw.check_strategy(path, play=play, subprocess_check=False, **kw)
 
 
@@ -231,7 +232,7 @@ def test_seed_independence_catches_a_frame_reader_on_the_real_engine():
 def test_randomized_clean_strategy_passes_seed_independence():
     rep = _dyn_check(FIX / "good_linear.py", configs=[E0, core.EnvConfig(T=6, K=2, q=0.1)])
     assert rep.check("seed_independence").passed, rep.format()
-    assert "re-run with a different match seed" in rep.check("seed_independence").details[0]
+    assert "re-run under a different match seed" in rep.check("seed_independence").details[0]
 
 
 def test_seed_independence_skips_engines_without_the_options():

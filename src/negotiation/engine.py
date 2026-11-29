@@ -109,6 +109,7 @@ from .core import (
 
 __all__ = [
     "ActionLog",
+    "InvalidPlay",
     "MatchResult",
     "draw_match_randomness",
     "strategy_rng",
@@ -119,6 +120,11 @@ __all__ = [
 
 NOT_MOVED = -1   # action-log entry where the side did not move
 BAD_FIELD = -2   # action-log entry for a field that was not an integer
+
+
+class InvalidPlay(RuntimeError):
+    """Raised by production runners (harness, round robin) when a strategy made invalid actions or
+    individual-rationality violations: such a run is refused, never scored."""
 
 
 # ---------------------------------------------------------------------------

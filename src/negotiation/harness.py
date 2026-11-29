@@ -48,11 +48,12 @@ from typing import Callable, Optional, Sequence, Union
 import numpy as np
 
 import negotiation
-from negotiation import firewall
+from negotiation import firewall, runtime
 from negotiation.core import EnvConfig, StrategySpec
+from negotiation.engine import InvalidPlay
 
 __all__ = ["Candidate", "DevHarness", "EvalResult", "BudgetExceeded", "CandidateRejected",
-           "EngineChanged", "LedgerCorrupt", "engine_fingerprint", "spec_fingerprint",
+           "EngineChanged", "InvalidPlay", "LedgerCorrupt", "engine_fingerprint", "spec_fingerprint",
            "read_ledger", "ledger_status", "main", "FINGERPRINT_FILES"]
 
 FINGERPRINT_FILES = ("engine.py", "core.py", "strategy_utils.py", "baselines.py")
@@ -223,6 +224,7 @@ def ledger_status(path: Union[str, Path], fingerprint: Optional[str] = None,
         "stale_entries": int(sum(stale.values())),
         "stale_fingerprints": stale,
         "duplicate_keys": len(keys) - len(set(keys)),
+        "refused_entries": sum(1 for e in entries if e.get("refused")),
         "partial_tail_bytes": len(partial),
         "last_timestamp": entries[-1].get("timestamp") if entries else None,
     }
@@ -272,6 +274,26 @@ def _role_summary(own: np.ndarray, opp: np.ndarray, deal: np.ndarray, r, role: s
     return {"mean": _f(pm.mean()), "se": _f(se), "deal_rate": _f(dm.mean()), "deal_se": _f(dse),
             "opp_mean": _f(opp.mean()), "invalid": int(getattr(r, f"invalid_{role}")),
             "ir_violations": int(getattr(r, f"ir_violations_{role}"))}
+
+
+def _violations(results: dict) -> dict:
+    """{opponent: {role: {invalid, ir_violations}}} for every pairing in which the candidate made an
+    invalid action or an individual-rationality violation."""
+    out = {}
+    for name, p in results["per_opponent"].items():
+        for r in ("as_seller", "as_buyer"):
+            inv, ir = int(p[r]["invalid"]), int(p[r]["ir_violations"])
+            if inv or ir:
+                out.setdefault(name, {})[r] = {"invalid": inv, "ir_violations": ir}
+    return out
+
+
+def _refusal_message(worker, entry: dict) -> str:
+    rows = [f"{o} {r}: {c['invalid']} invalid, {c['ir_violations']} IR violations"
+            for o, d in sorted(entry["violations"].items()) for r, c in sorted(d.items())]
+    return (f"worker {worker}: evaluation {entry['key'][:12]} refused ({entry['games_charged']} games charged, "
+            "results withheld): the candidate made invalid or individually irrational actions\n  "
+            + "\n  ".join(rows))
 
 
 # ---------------------------------------------------------------------------
@@ -421,6 +443,8 @@ class DevHarness:
                         and e.get("engine_fingerprint") != self.engine_fingerprint)
             hit = self._index.get(key)
             if hit is not None and hit.get("engine_fingerprint") == self.engine_fingerprint:
+                if hit.get("refused"):
+                    raise InvalidPlay(_refusal_message(self.worker_id, hit))
                 used = self.used_games
                 return EvalResult(key, True, 0, used, self.budget_games - used, hit["results"], hit, stale)
             used = self.used_games
@@ -430,6 +454,7 @@ class DevHarness:
             t0 = time.perf_counter()
             results = self._run(spec, opp_specs, cfg, n, seed)
             results["wall_seconds"] = round(time.perf_counter() - t0, 3)
+            violations = _violations(results)
             entry = {
                 "key": key, "key_nofp": key_nofp, "worker": self.worker_id,
                 "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -438,10 +463,14 @@ class DevHarness:
                 "cumulative_games": used + cost, "budget_games": self.budget_games,
                 "engine_fingerprint": self.engine_fingerprint, "results": results,
             }
+            if violations:        # refused: the games are charged, the results are withheld
+                entry.update(refused="invalid actions or IR violations", violations=violations, results=None)
             self._write(entry)
             self._entries.append(entry)
             self._index.setdefault(key, entry)
             self._loaded_size = self.ledger_path.stat().st_size
+        if violations:
+            raise InvalidPlay(_refusal_message(self.worker_id, entry))
         return EvalResult(key, False, cost, used + cost, self.budget_games - used - cost, results, entry, stale)
 
     def _write(self, entry: dict) -> None:
@@ -505,4 +534,5 @@ def main(argv=None) -> int:
 
 
 if __name__ == "__main__":
+    runtime.ensure_hashseed()
     sys.exit(main())
