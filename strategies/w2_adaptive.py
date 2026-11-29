@@ -34,10 +34,10 @@ BETAS = (1.0, 0.15, 0.2, 0.25, 0.33, 0.5, 0.7, 1.4, 2.0, 3.0, 5.0, 7.0)
 class W2Adaptive(Strategy):
     name = "w2_adaptive"
 
-    def __init__(self, kappa_fast: float = 0.15, h1: float = 0.03, h2: float = 0.14, h3: float = 0.28,
+    def __init__(self, kappa_fast: float = 0.15, h1: float = 0.03, h2: float = 0.45, h3: float = 0.28,
                  margin: float = 1.0, margin_rms: float = 1.5, first_frac: float = 0.95,
                  probe: bool = True, probe_rms: float = 1.0, recip_kmax: float = 0.12, recip_tol: float = 2.0,
-                 probe_max: int = 1, probe_shade: float = 2.0):
+                 probe_max: int = 1, probe_shade: float = 2.0, rho_cap: float = 0.0):
         self.kappa_fast = float(kappa_fast)
         self.h1, self.h2, self.h3 = float(h1), float(h2), float(h3)
         self.margin = float(margin)
@@ -49,6 +49,7 @@ class W2Adaptive(Strategy):
         self.recip_tol = float(recip_tol)
         self.probe_max = int(probe_max)
         self.probe_shade = float(probe_shade)
+        self.rho_cap = float(rho_cap)
 
     # ------------------------------------------------------------------ setup
     def start_game(self, start) -> None:
@@ -102,14 +103,20 @@ class W2Adaptive(Strategy):
         a12 = (U * G).sum(1)
         a22 = (G * G).sum(1)
         det = a11 * a22 - a12 * a12                      # [B]
-        r1 = opp @ U.T                                   # [n, B]
-        r2 = opp @ G.T
+        # X'y by elementwise accumulation (a matmul would start BLAS threads: process time)
+        r1 = np.zeros((n, G.shape[0]))
+        r2 = np.zeros((n, G.shape[0]))
+        for j in range(m):
+            oj = opp[:, j:j + 1]
+            r1 += oj * U[None, :, j]
+            r2 += oj * G[None, :, j]
         ok = np.abs(det) > 1e-12
         sdet = np.where(ok, det, 1.0)
         A = (a22[None, :] * r1 - a12[None, :] * r2) / sdet[None, :]
         L = (a11[None, :] * r2 - a12[None, :] * r1) / sdet[None, :]
-        pred = A[:, :, None] * U[None, :, :] + L[:, :, None] * G[None, :, :]   # [n, B, m]
-        rss = ((opp[:, None, :] - pred) ** 2).sum(-1)
+        # least-squares residual in closed form: y'y - theta' X'y  (O(n B), no [n, B, m] arrays)
+        yy = (opp * opp).sum(axis=1)
+        rss = np.maximum(yy[:, None] - (A * r1 + L * r2), 0.0)
         rss = np.where(ok[None, :], rss, np.inf)
         b = np.argmin(rss, axis=1)
         idx = np.arange(n)
@@ -181,6 +188,9 @@ class W2Adaptive(Strategy):
             k_hat = np.where(moved_split, 0.5, np.clip(np.minimum(mean_k, last_k), 0.0, 1.0))
             k_hat = np.where(stalled, 0.0, k_hat)
             o_next = opp[:, -1] + s * k_hat * np.maximum(gap_next, 0.0)
+            if self.seller and self.rho_cap > 0:
+                # human-like buyers open at a fraction of their limit: cap the forecast there
+                o_next = np.minimum(o_next, np.maximum(opp[:, 0] / self.rho_cap, opp[:, -1]))
             h = np.where(moved_split, 0.0, self.hazard(m))
             v_geo = (1.0 - h) * (1.0 - q) ** 2 * self.gain(o_next)
 
