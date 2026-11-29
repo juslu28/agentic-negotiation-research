@@ -370,4 +370,6 @@ def main(argv=None) -> int:
 
 
 if __name__ == "__main__":  # pragma: no cover
+    from negotiation import runtime as _runtime
+    _runtime.ensure_hashseed()
     sys.exit(main())

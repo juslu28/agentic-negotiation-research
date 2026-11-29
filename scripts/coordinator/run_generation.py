@@ -207,4 +207,6 @@ def main():
 
 
 if __name__ == "__main__":
+    from negotiation import runtime as _runtime
+    _runtime.ensure_hashseed()
     main()
