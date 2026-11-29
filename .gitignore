@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+node_modules/
+.vercel/
+.env
+.env.*
+.DS_Store
+# Agent worktrees (never commit)
+.claude/worktrees/
+# Scratch downloads and raw third-party data (re-created by scripts)
+data/scoping_tmp/
+data/raw/
