@@ -142,3 +142,48 @@ exploited but earns nothing, and no-trade profiles can be equilibria (Section 2)
 Exploitability is therefore meaningful only next to level metrics. D-002 defines
 it from the user's side, X(d) = U(d; held-out) − S_adv(d), reports it with the
 levels and the oracle's budget, and treats it as a lower bound.
+
+## 4. AI systems that write code under selection
+
+LLM-guided program search pairs a language model that proposes programs with an
+automatic evaluator. FunSearch found new cap-set constructions and bin-packing
+heuristics this way (Romera-Paredes et al. 2024), and AlphaEvolve turned the loop
+into a general evolutionary coding agent (Novikov et al. 2025, white-paper
+preprint). In our project the evaluator is a tournament whose population keeps
+changing.
+
+That step has been taken in adversarial games, all in 2025–2026 work.
+Code-Space Response Oracles (CSRO) make an LLM the best-response oracle inside
+PSRO, writing each policy as code. In repeated rock-paper-scissors and Leduc
+poker, both two-player zero-sum, the policies were scored against 43 hand-written
+competition bots and a CFR+ strategy, with performance competitive with the
+baselines (Hennes et al. 2026, AAMAS extended abstract). Digital Red Queen has an
+LLM evolve a sequence of Core War programs, each meant to beat all its
+predecessors; the programs grew more general against held-out human-written
+ones, and independent runs converged in behaviour (Kumar et al. 2026,
+preprint†). FAMOU co-evolves LLM-written code with its own opponent pool in a
+capture-the-flag game and reports a 61.7% win rate against unseen opponents (Li
+et al. 2026, preprint†). In CodeClash, coding agents edit codebases between
+tournament rounds in six competitive arenas, and top models lost every round to
+expert human-written bots (Yang et al. 2026). Related loops co-evolve LLM-written
+programs against instance or environment generators, framed as two-player
+zero-sum games (Ke et al. 2026; Sygkounas et al. 2026; both preprints†).
+
+General-sum and negotiation work is thinner. Willis et al. (2025, preprint) had
+LLMs describe iterated prisoner's-dilemma strategies, converted them to Python,
+and ran Moran-process dynamics; each model's biases changed whether aggressive or
+cooperative strategies prevailed. Sistla and Kleiman-Weiner (2025†) study
+open-source games, where LLMs submit programs instead of moves, and Li and Wang
+(2026, workshop†) run an evolutionary tournament in which an LLM writes Python
+policies refined against a Hall of Fame. Closest in domain, Gemp et al. (2024,
+preprint) used an LLM as the approximate best-response oracle in PSRO, proposing
+natural-language instructions for fruit trading, meeting scheduling and debate.
+OASE has LLM agents revise natural-language "skills" under co-evolving opponents
+in first-price auctions and private-cost Cournot competition (Zhang et al. 2026,
+preprint). Neither of the last two produces frozen code, tests held-out
+opponents, or studies bilateral price bargaining.
+
+Comparisons between evolutionary searches are fragile: method rankings change
+with how a fixed budget is split between seeds and iterations (Oved et al. 2026,
+preprint†). This supports a matched-budget, multi-seed non-AI control and
+treating the single AI run as a case study (D-002).
