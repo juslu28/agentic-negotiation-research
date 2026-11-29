@@ -165,3 +165,57 @@ Implement first a model-based adaptive delegate that combines ideas 1, 2, 5,
 simulation on H_F; tune by evolutionary search with racing (11).
 
 ## Log
+
+### 2026-11-29, generation 0 (all evaluations through the ledgered harness; S = 2/3 L_F + 1/3 H_F)
+
+Note: the clone moved to workspace/w3 at 21:03 UTC (coordinator). All numbers
+below are role-averaged surplus points. Absolute S depends strongly on the
+evaluation seed (all opponents share the same value draws), so candidates are
+compared on the SAME seed (common random numbers) and winners are re-scored on
+a fresh seed.
+
+**Implementation: `strategies/w3_adapt.py` (W3Adapt)**, ideas 1, 2, 3, 8, 14, 16:
+- opens at the own extreme; fits a family of curves to the opponent's offers
+  `o_j = E + (R - E) F_kj` by least squares (12 Faratin curves psi in
+  0.1..8, later also staircases with steps 0.05/0.1/0.2 per own turn or per two
+  own turns), Bayesian weights over shapes (Gaussian residuals, sigma);
+- trust the fit only with >= 2 off-extreme offers, small RMS residual, a minimum
+  move and no stall;
+- planner: accept now vs. match the predicted offer at each future opponent
+  turn (an AC_next opponent accepts its own next counter), discounted by
+  (1 - q) per rejection; buyer's final take-it-or-leave-it valued from the fit;
+- untrusted: acceptance threshold (fraction of own room, falling with the
+  clock); stall rule (accept a stuck non-extreme offer, or meet halfway);
+- buyer's last bid: argmax of (v - p) * [w * 1(p >= R_hat + m) + (1 - w) *
+  P(r_s <= p | r_s <= min ask)] (mixture of fit belief and truncated prior).
+
+Results (n = 400, seed 11 unless noted):
+- v1 (hold snapped back to the extreme): S 4.88 at n = 100. Bugs: retractions
+  that TFT mirrors (0 deals as seller vs TFT), threshold rule overriding the
+  planner, probe margin with the wrong sign.
+- v2 (planner-only when trusted, monotone offers, fixes): S 6.297
+  (L 4.82, H 9.26). Per-turn reservation probe: +3.2 naive acceptor, +1.7
+  optimal stopping, but -4.9 aspiration (each probe is a concession that
+  raises its aspiration).
+- reciprocity probe (idea 13) for opponents stuck at their extreme: first
+  version had the mirror-check sign reversed (no effect); fixed: TFT-absolute
+  2.62 -> 5.17, TFT-relative 1.85 -> 2.94; S 6.41. Probe-once (probe = 2): S
+  6.449 (aspiration 0.71 -> 3.42, naive 9.69 -> 8.86).
+- ES (idea 10), 3 x 12 at n = 400: S 6.45 -> 6.68 on the search seed;
+  confirmed 6.656 on fresh seed 31 (n = 1000). Gains are mostly H_F (lower
+  acceptance thresholds: humans walk from their 3rd response on).
+- v3/v4: probe retraction (a held high probe bid was later accepted by
+  Boulware-type opponents when their curve passed it): +0.065 S (Boulware
+  3.99 -> 4.92, CSB 2.65 -> 3.15, bluffer 2.45 -> 3.04). Relative concession
+  schedule (g < 1): worse (-0.07 to -0.2), left off. Staircase shapes and a
+  match-failure flag: no measurable effect on aspiration/WSLS.
+- Speed: the firewall measures process time; BLAS matrix products ran
+  multithreaded and inflated it ~4x (1.43 s). Removing them: 0.222 s. v4 passes
+  the full firewall.
+- ES on v4, 8 x 14 at n = 1000, seed 41: 7.098 -> 7.189. Fresh seed 51,
+  n = 2000: start 7.271, top1 7.339, top2 7.332, top3 7.333, top1 with
+  plan_w = 1: 7.240 (L +0.05, H -0.40).
+- Gen-0 candidate `strategies/w3_g0a.py` (W3G0A) = v4 with top1 baked in:
+  S 7.339 (L 5.526, H 10.964) on seed 51, n = 2000. Weak cells (seed 51):
+  WSLS 1.80, PonPoko 2.41, D 2.57, TFT-relative 3.05, aspiration 3.69, PP 3.79,
+  bluffer 4.0, CSB 4.09, AGD 4.09, Zeuthen 4.17, GD 4.97.

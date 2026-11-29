@@ -1,8 +1,7 @@
 # STATUS (w3)
 
-State: generation 0 open (closes 2026-11-29 23:40 UTC). Clone moved to
-workspace/w3 (coordinator notice). Brainstorm done (19 ideas in records.md).
-Remaining budget: 100,000,000 games (no evaluations yet).
-Next step: evaluation helper (w3tools/ev.py), then the first adaptive
-strategy (curve-fit planner + thresholds + endgame inference), evaluate on F,
-tune, run the firewall, submit gen_00.json.
+State: generation 0 open (closes 2026-11-29 23:40 UTC). Candidate W3G0A
+(strategies/w3_g0a.py) S = 7.339 on fresh seed 51 (n = 2000); full firewall
+check running. Budget: ~77.9M games remaining (see ledger.jsonl).
+Next step: submit gen_00.json with W3G0A (after the firewall passes), then
+work on the weak cells (WSLS, aspiration, D, TFT-relative, GD, Zeuthen, PP).
