@@ -60,8 +60,10 @@ def test_second_best_continuous_limit_and_custom_grid():
 
 def test_chatterjee_samuelson_e0():
     cs = th.chatterjee_samuelson(E0)
-    assert round(cs["trade_rate"], 3) == 0.285          # doc: 28.5% trades
-    assert round(cs["surplus"], 2) == 14.15             # doc: surplus 14.15
+    # Exact values (trade iff v - c >= 25): rate 2850/10000, surplus sum_d d(100-d)/10000 = 14.155
+    # (doc: 28.5%, 14.15). Updated from round(., 2) == 14.15 when a float tie at v - c = 25 was fixed.
+    assert abs(cs["trade_rate"] - 0.285) < 1e-12        # doc: 28.5% trades
+    assert abs(cs["surplus"] - 14.155) < 1e-9           # doc: surplus 14.15
     assert abs(cs["buyer_gain"] - cs["seller_gain"]) < 0.01 and abs(cs["mean_price"] - 50) < 0.05
     # Continuous limit: trade iff v - c >= 25, rate 9/32, surplus 900/64.
     fine = EnvConfig(seller_cost_grid=tuple(np.arange(1000) / 10 + 0.05),
