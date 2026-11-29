@@ -50,7 +50,7 @@ def sha256(p: Path) -> str:
 
 
 def fetch(w):
-    git("fetch", "-q", str(ROOT / ".claude" / "workers" / w), f"+claude/discovery-{w}:claude/discovery-{w}")
+    git("fetch", "-q", str(ROOT / "workspace" / w), f"+claude/discovery-{w}:claude/discovery-{w}")
 
 
 def submission(w, g):
@@ -121,7 +121,7 @@ def publish_peers(g, entries):
 
 
 def src_diff_clean(w) -> bool:
-    clone = ROOT / ".claude" / "workers" / w
+    clone = ROOT / "workspace" / w
     first = git("rev-list", "--max-parents=0", "HEAD", cwd=clone).split()[-1]
     return git("diff", "--name-only", first, "HEAD", "--", "src", cwd=clone).strip() == ""
 
@@ -157,7 +157,7 @@ def main():
     (REG / f"gen_{g:02d}.json").write_text(json.dumps({"entries": entries, "rejected": rejected, "status": status}, indent=1))
 
     # 5: arena (writes OUT/ai/gen_GG; refuses to overwrite)
-    ledgers = {w: str(ROOT / ".claude" / "workers" / w / "ledger.jsonl") for w in WORKERS}
+    ledgers = {w: str(ROOT / "workspace" / w / "ledger.jsonl") for w in WORKERS}
     budgets = arena._budgets_from_ledgers({w: p for w, p in ledgers.items() if Path(p).exists()}) or None
     res = arena.run_arena("ai", g, entries, out_root=str(OUT), archive_root=str(PRIVATE), seeds=seeds,
                           budgets_remaining=budgets)

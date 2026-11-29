@@ -23,7 +23,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 BASE_BRANCH = "claude/discovery-base"
-WORKERS_DIR = ROOT / ".claude" / "workers"
+WORKERS_DIR = ROOT / "workspace"
 COORD = ROOT / ".coordinator"
 BUDGET_GAMES = 100_000_000
 

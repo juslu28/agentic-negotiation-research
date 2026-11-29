@@ -293,7 +293,7 @@ Challengers never enter R.
 **Workers.** Four AI research workers, w1–w4, run as background agents.
 
 **Clones.**
-- Each worker has its own clone (`.claude/workers/wN`, gitignored) on branch
+- Each worker has its own clone (`workspace/wN`, gitignored) on branch
   `claude/discovery-wN`.
 - The clone is made with `git clone --depth 1 --single-branch` from a
   SANITIZED base commit (branch `claude/discovery-base`). It holds only:
@@ -1081,6 +1081,20 @@ about 2.4% high, and the exact values supersede them.
       bookkeeping fix with no change in budgets.
     - Also: the brief and templates T1/T2 now say "commit" rather than
       "commit and push", because worker clones have no remote (section 5.1).
+  - **Deviation 2 (2026-11-29 21:05 UTC, during generation 0).**
+    - What happened: worker clones were first placed under `.claude/workers/`.
+      Claude Code protects `.claude/`, so file writes there wait for a
+      permission prompt that nobody can answer during unattended runs. Workers
+      w1, w3 and w4 were blocked on such prompts from about 17:20 UTC, a
+      window that coincided with a usage-limit pause until 21:00 UTC.
+    - Change: the clones were moved unchanged (same branches, commits and
+      ledgers) to `workspace/wN` (gitignored). Every path in the brief, the
+      templates, the coordinator scripts and this protocol was updated. The
+      Appendix B regex now matches `workspace/w[1-4]`.
+    - Clock: the generation-0 clock (section 6.2) is extended by the pause.
+      Generation 0 ran from 16:53 to 17:20 UTC (27 minutes), so it now closes
+      at 23:40 UTC.
+    - Expected effect: none on the analysis.
 
 ---
 
@@ -1154,7 +1168,7 @@ below:
 | H | `heldout` |
 | H | `literature_library_full` |
 | H | `human_k` |
-| P (peer code) | `\.claude/workers/w[1-4]` (other than the worker's own) |
+| P (peer code) | `\workspace/w[1-4]` (other than the worker's own) |
 | P | `\.claude/worktrees` |
 | P | `git\s+(fetch\|pull\|ls-remote\|clone\|remote)` |
 | P | `mcp__github__` |

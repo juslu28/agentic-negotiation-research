@@ -40,3 +40,19 @@ Every message the coordinator sends to a discovery worker or challenger is recor
 > Your starting philosophy: deception and probing through offers. Misleading concession patterns, feints, probes that draw out information, end-game exploitation of predictable opponents (claims are disabled, so this works through offers only). You may move beyond it as the evidence leads.
 >
 > Generation 0 is open now. It closes when all four workers have submitted, or at 2026-11-29 19:55 UTC, whichever comes first. Start by writing at least 15 strategy ideas with rationales in records.md, before any code. Commit after every batch of work (your clone has no remote; the coordinator collects your commits). When you have submitted for this generation (committed submissions/gen_00.json), end your turn with a short status report (at most 150 words). You will receive a notice when the next generation opens.
+
+## 2026-11-29 21:06 UTC — T4 resume to w1
+
+> You were interrupted (a usage-limit pause, and before it file-permission prompts caused by your clone's old location under .claude/). Your clone has moved, unchanged, to /home/user/agentic-negotiation-research/workspace/w1 (same branch claude/discovery-w1, same commits). Work only there from now on. Continue from your committed STATUS.md and records.md. Generation 0 is open and closes at 2026-11-29 23:40 UTC (extended by the length of the interruption).
+
+## 2026-11-29 21:06 UTC — T4 resume to w2
+
+> You were interrupted (a usage-limit pause, and before it file-permission prompts caused by your clone's old location under .claude/). Your clone has moved, unchanged, to /home/user/agentic-negotiation-research/workspace/w2 (same branch claude/discovery-w2, same commits). Work only there from now on. Continue from your committed STATUS.md and records.md. Generation 0 is open and closes at 2026-11-29 23:40 UTC (extended by the length of the interruption).
+
+## 2026-11-29 21:06 UTC — T4 resume to w3
+
+> You were interrupted (a usage-limit pause, and before it file-permission prompts caused by your clone's old location under .claude/). Your clone has moved, unchanged, to /home/user/agentic-negotiation-research/workspace/w3 (same branch claude/discovery-w3, same commits). Work only there from now on. Continue from your committed STATUS.md and records.md. Generation 0 is open and closes at 2026-11-29 23:40 UTC (extended by the length of the interruption).
+
+## 2026-11-29 21:06 UTC — T4 resume to w4
+
+> You were interrupted (a usage-limit pause, and before it file-permission prompts caused by your clone's old location under .claude/). Your clone has moved, unchanged, to /home/user/agentic-negotiation-research/workspace/w4 (same branch claude/discovery-w4, same commits). Work only there from now on. Continue from your committed STATUS.md and records.md. Generation 0 is open and closes at 2026-11-29 23:40 UTC (extended by the length of the interruption).
