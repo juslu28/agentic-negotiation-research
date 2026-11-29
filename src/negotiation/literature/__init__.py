@@ -28,6 +28,8 @@ DEV_FAMILIES = {
                             {"delta": 0.1, "eps": 0.01}, {"delta": 0.2, "eps": 0.01}),
     "Gjerstad-Dickhaut belief trader": ("gjerstad_dickhaut", "GjerstadDickhautTrader",
                                         {"kappa": 2.0}, {"kappa": 0.5}),
+    "Gahboninho": ("gahboninho", "Gahboninho",
+                   {"tau_p": 0.2, "rho0": 0.02, "lam": 0.15}, {"tau_p": 0.3, "rho0": 0.05, "lam": 0.25}),
 }
 
 
