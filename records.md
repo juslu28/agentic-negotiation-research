@@ -158,3 +158,20 @@ Priorities: (a) the human model (ideas 9-12): 1/3 of S and transferable;
 (b) generic curve inference + optimal stopping + pre-emptive asks (ideas 2, 3):
 broad L_F coverage and transfer; (c) cheap special cases with large per-opponent
 gains (ideas 4, 7, 8, 14, 17, 18) behind a conservative classifier (idea 16).
+
+## Log
+
+### 2026-11-29 21:10 UTC: probe_v0 (ideas 1, 3, 8, 9-11, 16)
+`strategies/probe_v0.py::ProbeV0`. Modes per match: FAST (serious early offers: close with
+small gaps, turn-dependent accept thresholds) vs HOLD (hold the extreme, invert Faratin
+curves, buyer TIOLI at T-1, seller pre-emptive ask at T-2); non-mover (2 equal serious
+offers) accepted; final response accepts any IR offer. Buyer always lowballs at t = 1.
+
+Harness n = 2000, seed 2026 (184k games): **S = 7.185**, L = 5.371 (sell 5.24, buy 5.51),
+H = 10.813 (sell 10.91, buy 10.71; buyer vs human A ~7.9, vs human B ~13.4: the
+variant-B cost leak + lowball works).
+Weak L_F cells: WSLS 1.13 (my "stuck" rule accepts its HOLD repeats at a low price; it
+alternates CONCEDE/HOLD when I do not move), TFT abs/rel ~1.5 (seller role 0: TFT mirrors
+my zero concession, so it bids 0 forever), PonPoko 1.40, D 2.64, PP 3.86, AGD 3.93
+(opponent gets 9.7), CSB 4.37, bluffer 4.33.
+An evaluation takes ~2 s wall: the 100M budget (~540 full evals at n = 2000) is binding.
