@@ -207,3 +207,27 @@ breakdown-aware acceptance), 5 (mild commitment) as a variant. Later:
 Weak spots of v2: TFT-relative 2.05, WSLS as seller 1.88, D 2.70 (seller
 1.82), PonPoko 2.81, PP 3.81, CSB/AGD 4.40, bluffer 4.58 (inherently
 ambiguous with Boulware at r+15), GD 4.80.
+| v2 + dynamic TFT tracking + reciprocal mode (relative TFT) | 6.065 | 11.228 | 7.786 | TFT rel 2.83 (buyer 4.08) |
+| human_cut 0.3 / 0.7 (variants) | 5.937 / 6.195 | 11.370 / 10.711 | 7.748 / 7.700 | cut trades U_L vs U_H; keep 0.5 |
+| h_cont 0.6 / 0.95 (variants) | 6.101 / 6.034 | 11.049 / 11.241 | 7.750 / 7.770 | keep 0.8 |
+| clamp-aware human-seller cost belief | 6.065 | 11.225 | 7.785 | neutral; default off |
+| speedups: exact offer-now skip, top-6 models/game, 4 candidates | 6.060 | 11.224 | 7.781 | speed 0.273 s (was 0.55 under load) |
+
+Notes
+* The exact skip: offering now can beat waiting only if d * max_gain > V_wait
+  (EV = d*gain*P + (1-P)*lam*V_wait <= max(d*gain, V_wait)); max_gain uses the
+  most favourable threshold over alive (model, value) pairs.
+* Ledger: ~2.4M games used of 100M.
+* Shared scratchpad: another process overwrote a profiling script I kept in
+  the session scratchpad (I saw only an import line in a traceback and did
+  not open it). All my tools now live in this clone (`tools/`).
+
+Submission gen 0: `strategies/stahl.py::Stahl` (S = 7.781 on F at n = 2000,
+seed 2026; full eligibility check run before submitting).
+
+Next ideas (gen 1+): WSLS as seller (1.88; win-path concessions), AA as buyer
+(4.2; model AA's state dynamically instead of killing it after a serious
+bid), D as seller (Coasian screening), PonPoko (2.8), buyer side against
+variant-A humans (8-9 vs 10-12 as seller), Faratin psi/shade grid for
+held-out time-dependent agents, final-response commitment variant for
+exploitability, AG obstinacy exploitation of AGD.
