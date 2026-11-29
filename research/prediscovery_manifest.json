@@ -75,7 +75,11 @@
   "src/negotiation/tournament.py": "29e39c8b13229754ca634b1af6c8148844450d1d341c5d776d9a77c320047967",
   "src/negotiation/tuning.py": "f7de2e726fe086e52f18a55590297243c2f515e1b6eddad68e913adefe87fed8"
  },
- "pending": {
-  "oracle": "src/negotiation/oracle.py + docs/oracle_spec.md: hash added before any generation-0 result exists"
+ "pending": {},
+ "oracle": {
+  "src/negotiation/oracle.py": "1544aaf42605b8919dc823c4744884397015daa049aac88069e9fbd824f571fb",
+  "docs/oracle_spec.md": "a42281eb5b99a2757faac3846ed0550ce87a4835611271159b2e8c85b53056a3",
+  "recorded_utc": "2026-11-29T21:35Z",
+  "before_generation_0_results": true
  }
 }

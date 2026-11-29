@@ -1052,8 +1052,24 @@ about 2.4% high, and the exact values supersede them.
     `.sealed/backup/human_k/`; a deterministic tar built by its
     `hash_folder.py`): SHA-256
     `0e0ca1fd3d4fa1a08c17c2860a89911157090d2f2b3a62db014ef284d2485fe5`;
-  - the oracle (`src/negotiation/oracle.py` and `docs/oracle_spec.md`):
-    (hash recorded before any generation-0 result exists);
+  - the oracle, recorded 2026-11-29 21:35 UTC, before any generation-0
+    result existed:
+    - `src/negotiation/oracle.py`: SHA-256
+      `1544aaf42605b8919dc823c4744884397015daa049aac88069e9fbd824f571fb`;
+    - `docs/oracle_spec.md`: SHA-256
+      `a42281eb5b99a2757faac3846ed0550ce87a4835611271159b2e8c85b53056a3`.
+  - **Oracle validation before discovery results** (section 9.5): every
+    positive control, the ceiling and the Myerson–Satterthwaite checks
+    passed. Two pre-set outcomes followed:
+    - the X_200 power check failed (best-arm share 0.15 against the
+      required 0.8), so under section 9.3 X_200 is relabeled "payoff
+      against a uniform mix of 5 tactics";
+    - the particle-doubling check flags the stochastic control as
+      "oracle unconverged" (+0.033 ± 0.011), so S_adv for stochastic
+      delegates carries that caveat.
+    The jittered-Boulware reference value under the spec's exact
+    definition is 1.4014 at q = 0; the measured value 1.360 ± 0.030 passes
+    the ≤ 1.43 + 2 SE check;
   - the control, tuning and selection code and hyperparameters: digest
     `b5bfb458d8e9b1ccee33e5f6f5a31c3cf4ec77f0bf5aaed49248869002884b9a`. It
     covers control, cmaes, discovery_config, parametric, ledgered, tuning,
