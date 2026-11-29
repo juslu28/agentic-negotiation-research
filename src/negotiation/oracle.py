@@ -1730,7 +1730,10 @@ def x200_power(target: StrategySpec, config: EnvConfig | None = None, n: int = X
         b = int(np.argmax(means))
         best = [a for a in range(len(means)) if means[b] - means[a] <= 2 * _se(mats[b] - mats[a]) + 1e-12]
         ch = xr["history"][role][:, game - 1]
-        out[role] = dict(arm_means=means, best=best, share=float(np.isin(ch, best).mean()))
+        dec = ch >= 0                                     # the learner reached its decision in that game
+        out[role] = dict(arm_means=means, best=best, share=float(np.isin(ch, best).mean()),
+                         decided=float(dec.mean()),
+                         share_decided=float(np.isin(ch[dec], best).mean()) if dec.any() else float("nan"))
     out["x200"] = xr["summary"]
     return out
 

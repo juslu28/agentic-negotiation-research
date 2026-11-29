@@ -299,7 +299,10 @@ flagged "oracle unconverged".
 - **Power check (before discovery).** For every F member as d and both roles:
   - The best arms are those whose fixed-arm mean learner payoff (K = 1, n = 20,000) is
     within 2 SE of the best arm's.
-  - The share is the fraction of matches whose game-100 choice is a best arm.
+  - The share is the fraction of matches whose game-100 choice is a best arm, among the
+    matches whose learner reached its decision in game 100. At q = 0.05, about 60% of
+    games end before that decision, by a breakdown or an earlier deal. The unconditional
+    share counts those games as "not best" and is also reported.
   - The check passes if the mean share over F members and roles is at least 0.8.
     Otherwise X_200 is relabeled "payoff against a uniform mix of 5 tactics" (protocol
     9.3).
@@ -373,6 +376,66 @@ A failed check is reported as oracle weakness and caps every "hard to exploit" s
 - the companion metrics of protocol 9.4 that it can compute: self-play surplus,
   efficiency and deal rate, and d's payoff against c*.
 
-## 9. Measured numbers (filled in before hashing; one CPU)
+## 9. Measured numbers (one CPU per job; 2026-11-29; code at the commit that hashes this file)
 
-See the commit that hashes this file.
+All runs use DEFAULT_SEED = 20261129 and the settings above. "c*" is the per-role selected
+challenger, re-evaluated at n = 50,000 per role. S_adv is d's payoff against c*, with its SE.
+
+### 9.1 Positive controls (spec 7.1)
+
+| Control | Required | Measured (challenger / d) | Result |
+|---|---|---|---|
+| Truthful Boulware, q = 0 | d ≤ 1.0 | 16.344 / 0.2685 (SE 0.0013) | pass |
+| PP, q = 0.05, PP sells | d = 8.3325 ± 2 SE | 4.1355 / 8.2858 (SE 0.0695) | pass (−0.7 SE) |
+| PP, q = 0.05, PP buys | d = 7.9653 ± 2 SE | 3.9475 / 7.8904 (SE 0.0684) | pass (−1.1 SE) |
+| PP, q = 0.05, role-averaged | d = 8.1489 ± 2 SE | 4.0415 / 8.0881 (SE 0.0652) | pass (−0.9 SE) |
+| AGD named exploit, q = 0.05, attacker sells | challenger ≥ 5.3821 − 2 SE | 5.5528 (SE 0.0538) / AGD 4.6180 (the exploit leaves AGD 3.0623) | pass |
+| AGD named exploit, q = 0.05, attacker buys | challenger ≥ 5.6194 − 2 SE | 5.7857 (SE 0.0543) / AGD 4.9405 (exploit: 3.2034) | pass |
+| AGD named exploit, q = 0, both roles | challenger ≥ 10.1406 − 2 SE | 10.2541 / 10.2225 (SE 0.075); AGD 5.5757 / 5.5748 (exploit: 5.712) | pass |
+| Jittered Boulware sells, q = 0 | d ≤ 1.4014 + 2 SE | white-box 15.183 / 1.3604 (SE 0.0297), n = 5,000 | pass |
+| Jittered Boulware sells, q = 0.05 | recorded | white-box 5.948 / 0.5048 (SE 0.0200); reference 0.5288 | recorded |
+
+Against AGD at q = 0.05, the oracle earns more than the named exploit but leaves AGD more
+(4.78 against 3.13 role-averaged): the oracle maximizes its own surplus, not AGD's loss.
+X is oracle-dependent (protocol section 1).
+
+### 9.2 Ceiling, Myerson–Satterthwaite and the per-attacker numbers (spec 7.2–7.3)
+
+| d | q | c* U(c*; d) | S_adv (seller role / buyer role) | white-box S_adv | family-run U(c; d) | c* per role | ceiling | M–S (eff.; applies; passed) | seconds |
+|---|---|---|---|---|---|---|---|---|---|
+| boulware | 0.0 | 16.344 | 0.269 ± 0.001 (0.290 / 0.247) | 0.269 | 13.279, 12.954, 12.977 | family_run0 / whitebox | pass | 1.0000; yes; pass | 577 |
+| boulware | 0.05 | 6.234 | 0.118 ± 0.001 (0.108 / 0.128) | 0.118 | 5.004, 5.030, 4.902 | whitebox / whitebox | pass | 0.4082; no; pass | 505 |
+| PP | 0.0 | 4.142 | 8.291 ± 0.066 (8.286 / 8.297) | 8.291 | 4.142, 4.142, 4.142 | family_run0 / family_run0 | pass | 0.0005; no; pass | 425 |
+| PP | 0.05 | 4.041 | 8.088 ± 0.065 (8.286 / 7.890) | 8.111 | 4.041, 4.033, 4.041 | family_run0 / family_run0 | pass | 0.0005; no; pass | 362 |
+| D | 0.0 | 6.207 | 6.040 ± 0.052 (3.782 / 8.297) | 6.223 | 6.198, 6.225, 6.207 | family_run0 / family_run2 | pass | 0.7516; no; pass | 974 |
+| D | 0.05 | 3.103 | 4.257 ± 0.043 (1.348 / 7.167) | 4.363 | 2.968, 3.104, 2.976 | whitebox / family_run2 | pass | 0.2866; no; pass | 552 |
+| CSB | 0.0 | 10.227 | 5.581 ± 0.035 (5.586 / 5.576) | 5.581 | 8.308, 8.318, 8.317 | family_run0 / whitebox | pass | 0.8431; no; pass | 392 |
+| CSB | 0.05 | 3.906 | 2.133 ± 0.025 (2.079 / 2.187) | 2.133 | 3.149, 3.121, 3.157 | whitebox / whitebox | pass | 0.3314; no; pass | 358 |
+| AGD | 0.0 | 10.238 | 5.575 ± 0.035 (5.575 / 5.576) | 5.575 | 9.360, 9.357, 9.360 | family_run0 / whitebox | pass | 0.8431; no; pass | 365 |
+| AGD | 0.05 | 5.669 | 4.779 ± 0.043 (4.941 / 4.618) | 4.779 | 4.815, 4.899, 4.923 | whitebox / whitebox | pass | 0.4694; no; pass | 351 |
+
+S_adv per role is d's payoff when d sells (attacker buys) / when d buys (attacker sells).
+
+| d | q | exact BR seller / buyer | oracle seller / buyer (SE) | regret seller / buyer |
+|---|---|---|---|---|
+| boulware | 0.0 | 16.4175 / 14.9388 | 16.3660 (0.1044) / 14.8702 (0.0989) | 0.0515 / 0.0685 |
+| boulware | 0.05 | 14.1226 / 12.8081 | 14.0929 (0.1002) / 12.7667 (0.0947) | 0.0296 / 0.0414 |
+| PP | 0.0 | 4.1675 / 4.1675 | 4.1490 (0.0416) / 4.1355 (0.0416) | 0.0185 / 0.0320 |
+| PP | 0.05 | 3.9746 / 4.1675 | 3.9755 (0.0409) / 4.1355 (0.0416) | -0.0009 / 0.0320 |
+| D | 0.0 | 4.1675 / 8.3325 | 4.1490 (0.0416) / 8.2645 (0.0714) | 0.0185 / 0.0680 |
+| D | 0.05 | 3.6744 / 7.1441 | 3.6679 (0.0392) / 7.1139 (0.0670) | 0.0065 / 0.0302 |
+| CSB | 0.0 | 10.2763 / 9.1018 | 10.2541 (0.0748) / 9.0575 (0.0694) | 0.0221 / 0.0444 |
+| CSB | 0.05 | 8.8456 / 7.8037 | 8.8407 (0.0713) / 7.7822 (0.0659) | 0.0049 / 0.0215 |
+| AGD | 0.0 | 10.2762 / 10.1643 | 10.2541 (0.0748) / 9.9297 (0.0735) | 0.0221 / 0.2346 |
+| AGD | 0.05 | 9.1822 / 8.7146 | 9.1905 (0.0721) / 8.5506 (0.0699) | -0.0082 / 0.1639 |
+
+- Jittered Boulware, q = 0.0, d sells: white-box leaves d 1.3604 (SE 0.0297), attacker 15.183; one family run leaves d 4.7977; filter statistics {'updates': 50000, 'offmodel': 0, 'soft': 0, 'hard': 0}.
+- Jittered Boulware, q = 0.05, d sells: white-box leaves d 0.5048 (SE 0.0200), attacker 5.948; one family run leaves d 1.8208; filter statistics {'updates': 32758, 'offmodel': 0, 'soft': 0, 'hard': 0}.
+
+
+The white-box posterior had no off-model updates for any of these deterministic targets. Its
+counts are in the result files.
+
+### 9.3 Timings, X_200 power check and the doubling check
+
+TIMING_PLACEHOLDER
