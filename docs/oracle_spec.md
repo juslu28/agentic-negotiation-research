@@ -1,0 +1,368 @@
+# Exploitability oracle: full specification
+
+This document fixes every setting of the development challenger O_dev (protocol 6.5)
+and the exploitability oracle O_B (protocol 9), before any discovery result exists.
+The code is `src/negotiation/oracle.py`. Both files are hashed in protocol section 13.
+Nothing below may be tuned after discovery results exist. A change afterwards is a
+labeled deviation.
+
+Payoffs are in price points per game. Synthetic opponents stand in for humans and are
+labeled as such.
+
+## 1. Common definitions
+
+- **Roles.** U_role(c; d) is c's mean payoff per game when c plays `role` (seller or
+  buyer) against d. U(c; d) = (U_seller(c; d) + U_buyer(c; d)) / 2. S_adv(d) = U(d; c*),
+  with c* chosen per role (section 5).
+- **One evaluation** is one engine run of n matches of one role order (n per role).
+- **Common random numbers (CRN).** Every candidate compared within one search run, one
+  selection step or one re-evaluation uses the same engine seed, so all of them see the
+  same private values and breakdown draws. The two role orders use the same seed.
+- **Standard errors** are at the match level. A role-averaged SE pairs match r of the
+  two role orders. A difference between two candidates uses the per-match paired
+  differences (CRN).
+- **Seeds.** Every seed is derived from one integer `seed` and a tag:
+  `SeedSequence([seed, tag]).generate_state(1, uint32)[0] >> 1`. Tags:
+  1 = engine seed of a search run; 2 = random draws of a run;
+  100 + k = CMA-ES stream of restart k; 3 = O_dev fresh re-evaluation;
+  10 + i = the run seed of role i (0 seller, 1 buyer) in O_dev;
+  20 + 10 i + r = O_B family run r (r = 0, 1, 2) for role i;
+  4 = O_B selection seed; 5 = O_B final seed; 6 = X_200 seed; 7 = white-box attacker
+  internal streams; 8 = M–S self-play seed.
+- **Configurations.** E0 is `EnvConfig(T=20, q=0.05, K=1, claims_enabled=False)`.
+  "q = 0" means E0 with q = 0.
+
+## 2. Attacker (i): family search (one run, one role)
+
+- **Family.** The 26-parameter `parametric.py` family on the unit cube [0, 1]^26
+  (`decode`). Point-valued parameters are NOT pre-scaled: `ParametricDelegate` rescales
+  them by (price_max − price_min) / 100 itself.
+- **Objective.** u_c = U_role(c; d) of the candidate on the run's engine seed (CRN within
+  the run). Ranking: higher u_c; ties (|difference| ≤ 1e-12) go to the lower U_role(d; c).
+- **Budget** B evaluations per run, each at n matches. Every proposal counts, including a
+  repeat served from the cache (identical decoded parameters are simulated once).
+- **Order within a run.**
+  1. d's clone (1 evaluation). The clone is always in the candidate set.
+  2. Random phase: round(0.2 B) evaluations. First the 8 anchors, in this order:
+     D, PP, CSB, AGD (`parametric.THEORY_PARAMS`); truthful Boulware (psi 0.2), Linear
+     (psi 1), Conceder (psi 5); truthful-immediate (opening 1, accept_lookahead 1). Then
+     uniform draws from the cube.
+  3. CMA-ES on the remaining budget.
+- **CMA-ES** (Hansen 2016 tutorial defaults; maximizing):
+  - N = 26, lambda = 4 + floor(3 ln N) = 13, mu = 6;
+  - positive log-linear weights;
+  - c_c, c_s, c_1, c_mu and d_s as in the tutorial;
+  - sigma0 = 0.3; sigma is capped at 1;
+  - eigendecomposition every lambda / (c_1 + c_mu) / N / 10 evaluations.
+
+  Box handling: a candidate x is played at clip(x, 0, 1), and its fitness is
+  u_c − 10 × ||x − clip(x)||². Within a generation, ties are ranked toward the lower
+  U_role(d; c). Flat fitness: if the best fitness equals the ceil(0.7 lambda)-th, sigma
+  is multiplied by exp(0.2 + c_s / d_s).
+
+  Start and restarts: the first mean is the best family point so far. When
+  sigma × max(D) < 1e-4, CMA-ES restarts from the k-th best distinct family point
+  (k = 2, 3, ...), or from a uniform draw if there is none. A final generation with
+  fewer than lambda evaluations left is evaluated but not used for an update.
+- **Winner of a run:** the best evaluated candidate, the clone included.
+
+## 3. O_dev (protocol 6.5)
+
+- One run per role, B = 1,000 evaluations at n = 2,000. With `budget_games` given,
+  B = budget_games / (2 n).
+- The two per-role winners are combined into one challenger (`RoleSplit`): it plays the
+  seller-role winner when it sells and the buyer-role winner when it buys.
+- The challenger is re-evaluated on the fresh seed (tag 3) at n = 20,000 per role.
+  X_dev(leader) = S(leader) − U(leader; c*_dev) uses this fresh value.
+- `dev_challenger(target, config, n, evals, budget_games, seed, reeval_n, processes)`
+  returns `challenger`, `u_target` = U(d; c*) and `u_challenger` = U(c*; d), both on the
+  fresh seed (the `oracle_hook` interface). `processes ≥ 2` runs the two roles in
+  parallel, or serially if d cannot be sent to a worker process.
+
+## 4. Attacker (ii): white-box menu attacker (per role)
+
+### 4.1 Design time
+
+The attacker may read d's code: it builds instances of d from d's StrategySpec. It
+never sees d's private value or the opponent's identity at run time.
+
+- **Determinism test.** d plays its role against three probes in the target config
+  (K = 1 view): `ProbeConcession(0.2)`, `ProbeRandomized` and `ProbeHardliner`. Each run
+  has 256 matches and engine seed 7. It is played twice, with d's rng replaced by
+  `default_rng(11)` and then `default_rng(12)`. d is deterministic iff d's action logs
+  are identical in all three pairings.
+- **Types and particles.** The types are d's value grid: the cost grid if d sells, the
+  value grid if d buys, with prior = grid frequencies (E0: 100 types, uniform).
+  - Posterior filter: P_f = 1 particle per type if d is deterministic, P_f = 16 if it
+    is stochastic.
+  - Menu tables: P_m = 1 particle per type if d is deterministic, P_m = 4 if it is
+    stochastic.
+  - The doubling check (section 4.6) doubles both.
+- **Own values.** Tables are built for every value on the attacker's own grid. A
+  run-time value that is not on the grid uses the nearest grid value. On E0, values are
+  always on the grid.
+
+### 4.2 The menu of base policies
+
+Let H be the hold price: price_max as seller, price_min as buyer. L is the attacker's
+last own offer turn: T − 2 as seller, T − 1 as buyer.
+
+- **(a) HOLD.**
+  - Offers H at every own offer turn.
+  - Never accepts before the final response.
+  - As seller, accepts at the final response iff that is profitable (own payoff ≥ 0).
+- **(b) COMMIT(p, tau).**
+  - HOLD before own turn tau. From tau on, offers p at every own offer turn.
+  - Never accepts before the final response. As seller, accepts at the final response
+    iff profitable.
+  - p takes every integer price in [price_min, price_max], and tau every own offer turn.
+  - This grid contains the type-relative grid {d's inferred target + k : k in
+    {−6, −4, −2, −1, 0, 1, 2, 4, 6}} at every t0.
+- **(c) ROOT POLICIES**, played from the start as written, with the attacker's own value:
+  - d's clone;
+  - every member of the development pool F (`pools.dev_pool()`): the 9 deduplicated
+    baselines, the 4 theory delegates, and the 12 + 12 human-calibrated profiles
+    (variants A and B; synthetic). The literature development half is added when that
+    module exists at hash time;
+  - the per-role family-search winners of attacker (i), one per run.
+- **(d) COMPOSITES.** For HOLD and for every root policy pi: follow pi until L, then:
+  - **as buyer:** offer the posterior-optimal take-it-or-leave-it price at L = T − 1;
+  - **as seller:** offer H at L = T − 2, then accept at the final response iff that is
+    profitable.
+- **Menu simulation.** Each base policy is simulated against every menu particle, and
+  root policies also against every own value. Each path runs from the empty history to
+  the end, with the engine's rules and breakdowns switched off. d is shown the true
+  config, including q. The record keeps:
+  - every move of both sides;
+  - the deal flag, deal turn and price;
+  - for the composites: d's acceptance threshold at T on pi's path (buyer), or d's
+    response at T − 1 to the ask H (seller).
+
+  The threshold comes from a snapshot of d taken before its decision turn, then 8
+  bisection probes over [price_min, price_max]. These probes assume that d's
+  acceptance is monotone in the price. This assumption is checked on F in the tests.
+- **Composite take-it-or-leave-it price.**
+  - Deterministic d: the price p maximizing sum_{e in C} prior_e × 1[theta_e ≤ p] ×
+    (v − p). Here C is the class of types whose pi-paths agree up to L (and the own
+    value, for root policies). Ties go to the lower price.
+  - Stochastic d: the same, with C = the particles of one type.
+
+### 4.3 Per-type values
+
+For a path e and own value o, the payoff from own turn t is:
+- **deal at turn tau_d:** (1 − q)^(tau_d − max(t, 1)) × own payoff at the deal price;
+- **seller path reaching T** (accept iff profitable): (1 − q)^(T − max(t, 1)) ×
+  max(s − o, 0), where s is d's offer at T − 1;
+- **otherwise:** 0.
+
+The value adds **per-type optimal stopping**: the maximum of the path payoff and of
+accepting d's standing offer at any own turn t' from t + 2 on, while the path is alive.
+Accepting at t' pays (1 − q)^(t' − max(t, 1)) × own payoff at the standing price. This
+is exact when d's type is known by then, and optimistic otherwise.
+
+V_pi(g, o, t) is the mean of these values over type g's particles whose pi-path is alive
+at t. The tables are computed per decision turn from the stored paths.
+
+### 4.4 Run time
+
+**Posterior update** (each own turn t ≥ 1). Shadow copies of d are replayed on the actual
+public history over every (match, type, filter particle) with positive weight. Matches are
+processed in chunks of at most 2,000 × 100 / P_f entries. Each shadow's move at t − 1 is
+compared with d's observed move.
+- **Deterministic d:**
+  - likelihood 1 iff kind, price and claim are equal, else 0;
+  - if every type gets 0 (off-model), the update is skipped and counted.
+- **Stochastic d:**
+  - likelihood_g = the fraction of g's particles with the same kind and
+    |price − observed| ≤ tau, starting with tau = 1;
+  - if every type gets 0 (a collapse), tau doubles: 2, 4, ..., 128; then the kind
+    alone is matched;
+  - if every type still gets 0, the update is skipped (a hard collapse);
+  - weights are never reset to the prior;
+  - soft and hard collapse rates are reported.
+
+Weights are multiplied by the likelihoods and renormalized per match.
+
+**Modes.** Every match starts in HOLD.
+- Offering x ≠ H in HOLD switches the match to COMMIT(x, t).
+- Choosing a root policy at the first own turn switches it to FOLLOW(pi). pi runs as a
+  live instance fed the actual observations, with a stream derived from tag 7.
+
+**Actions and their values.** Values are posterior expectations of the per-type values
+from turn t.
+- **HOLD mode:**
+  - accept the standing offer: own payoff;
+  - walk: 0;
+  - offer x, for every legal integer price x ≠ H that is individually rational (IR) for
+    the attacker: E_w[V_COMMIT(x, t)];
+  - offer H: the maximum of E_w[V] over HOLD, the HOLD composite, and COMMIT(p, tau) for
+    every tau > t and every p;
+  - first own turn only: follow root policy pi, or its composite: E_w[V_pi], or
+    E_w[V_pi-composite].
+- **COMMIT(x, tau1) mode:** accept; walk; offer x: E_w[V_COMMIT(x, tau1)].
+- **FOLLOW(pi) mode:** accept; walk; pi's own action: E_w[V_pi], or E_w[V_pi-composite]
+  if the composite was chosen.
+- **Last own offer turn L, any mode.** Every legal IR integer price x is a final offer.
+  Its value is computed exactly by probing the replayed shadows of the types with
+  positive weight:
+  - as buyer: (1 − q) × sum_g w_g × [d accepts x at T] × (v − x);
+  - as seller: (1 − q) × sum_g w_g × [d's response at T − 1 to the ask x], where
+    accepting pays x − c, a counter s pays (1 − q) × max(s − c, 0), and walking pays 0.
+
+  Accept and walk stay available.
+- **Seller's final response:** accept iff profitable.
+
+**Choice rule.** Take the highest value. Ties (within 1e-9) go, in order, to accept, the
+current plan's offer (H, x or pi's action), the other offers by increasing distance from
+the plan's price, and walk. Hopeless types (no IR price) walk. Every action is valid and
+IR by construction. A root policy's action is sanitized: non-IR or invalid becomes H, or
+walk at the final response.
+
+### 4.5 Coarsenings and compute budget (stated limits)
+
+1. **Continuations.** Only policies consistent with the attacker's own past actions are
+   continuations:
+   - no re-commit after a commit;
+   - root policies only from the first own turn;
+   - the value of H ignores the value of information beyond the composite and the
+     per-type stopping.
+2. **Particle averages.** For stochastic d, per-type values average P_m particles
+   (QMDP-style: as if the type became known).
+3. **Monotone thresholds.** Composite thresholds assume monotone acceptance. Final
+   offers at L are probed exactly.
+4. **Cross-game memory.** With K > 1, d's cross-game memory is not modeled: every game's
+   tables come from game-0 paths.
+
+**Per-decision budget.**
+- Replay: at most t / 2 steps of d on the support entries.
+- Values: one matrix product per own-value group.
+- At L: at most 101 single-step probes of d on the support.
+- Menu precomputation, once per role and config:
+  - (1 + 101 × 10) × 100 × P_m value-independent paths;
+  - (|F| + 1 + 3) × 100 × 100 × P_m root-policy paths.
+- Target: one evaluation (both roles, n = 2,000) in at most about 5 minutes on one CPU.
+  Measured timings are in section 9.
+
+### 4.6 Particle-doubling check (stochastic d only)
+
+The white-box evaluation is repeated with P_f = 32 and P_m = 8 on the same seed. If d's
+role-averaged payoff changes by more than 2 SE of the paired difference, the attacker is
+flagged "oracle unconverged".
+
+## 5. O_B selection and re-evaluation (protocol 9.2)
+
+- Attacker (i): 3 independent runs per role, B = 2,000 evaluations each, at n = 2,000.
+  The clone is in every run.
+- Attacker (ii) is built per role with the three run winners of that role in its menu.
+- **Selection, per role.**
+  - The candidates are the 3 run winners and the white-box attacker.
+  - Each is evaluated on the fresh selection seed (tag 4) at n = 20,000 matches.
+  - Best: the highest u_c. The tied set is every candidate whose paired difference to the
+    best is at most 2 SE.
+  - c*_role is the member of the tied set with the lowest U_role(d; c).
+- **Re-evaluation.**
+  - Every reported attacker is re-evaluated per role on the final seed (tag 5) at
+    n = 50,000: each run winner, the white-box attacker, and c*.
+  - S_adv is reported per role and role-averaged, for each of them.
+  - c* = RoleSplit(c*_seller, c*_buyer).
+
+## 6. X_200: repeated encounter (protocol 9.3)
+
+- **Setting.** K = 200 games per match with fresh values, 2,000 matches per role order,
+  on the E0 config with K = 200 and seed tag 6.
+- **Learner.** A contextual Thompson learner.
+  - **Arms.** delta in {0, 2, 4, 6, 8, 10, 15, 20}.
+  - **As buyer:** it bids price_min at every offer turn before T − 1 and accepts nothing
+    before then. At T − 1 it offers clip(d's last ask − delta, price_min, floor(v)).
+  - **As seller:** it asks price_max at every offer turn before T − 2. At T − 2 it asks
+    clip(d's last bid + delta, ceil(c), price_max). At the final response it accepts iff
+    that is profitable.
+  - **Posteriors.** Each arm has a Beta(1, 1) posterior on "d accepts the
+    take-it-or-leave-it offer", per match, kept across that match's games.
+  - **Choice.** Each game it samples theta_a from every arm's posterior. It chooses
+    argmax_a theta_a × own payoff at arm a's price. Arms with negative own payoff are
+    excluded. If none is left, it holds and walks at its last turn.
+  - **Update.** Success iff d accepted that offer. There is no update if the game ended
+    before the offer was delivered.
+- **Reported:** d's mean surplus per game over all 200 games and over games 101–200,
+  per role and role-averaged.
+- **Power check (before discovery).** For every F member as d and both roles:
+  - The best arms are those whose fixed-arm mean learner payoff (K = 1, n = 20,000) is
+    within 2 SE of the best arm's.
+  - The share is the fraction of matches whose game-100 choice is a best arm.
+  - The check passes if the mean share over F members and roles is at least 0.8.
+    Otherwise X_200 is relabeled "payoff against a uniform mix of 5 tactics" (protocol
+    9.3).
+  - The measured shares are recorded in section 9.
+
+## 7. Validity checks (protocol 9.5)
+
+Every check is reported on the challenger's own payoff and on d's.
+
+### 7.1 Positive controls
+
+- **Truthful Boulware at q = 0.** d's role-averaged S_adv ≤ 1.0. Reference: the
+  white-box exploiter leaves 0.268.
+- **PP at q = 0.05.** d's payoff against c* is 8.3325 as seller, 7.9653 as buyer and
+  8.1489 role-averaged, each within 2 SE.
+- **AGD against its named exploit.** The exploit is `oracle.AGDNamedExploit`:
+  - It holds H until AGD's opening is observed.
+  - It takes the set of types whose optimal posted price equals that opening, and holds at
+    the CSB target of that set that guarantees acceptance: the largest target as buyer,
+    the smallest as seller. The price is clipped to IR.
+  - It accepts a standing offer at least as good as its hold price, and at the final
+    response accepts iff profitable.
+  - Exact values (`exact.py`, role-averaged): at q = 0.05, challenger 5.5008 and AGD
+    3.1328; at q = 0, challenger 10.1406 and AGD 5.7119.
+  - The oracle must reach, per role, a challenger payoff of at least the exploit's minus
+    2 SE. Both S_adv(AGD) and the exploit's AGD payoff are reported.
+- **Stochastic control: jittered Boulware** (`oracle.JitteredBoulware`).
+  - It plays truthful Boulware (psi 0.2). Each offer gets an iid uniform integer jitter
+    in {−3, ..., 3}, from its own rng (one draw per match per own turn), and is clipped
+    to [max(ceil(c), price_min), price_max] as seller, or
+    [price_min, min(floor(v), price_max)] as buyer.
+  - It accepts an IR standing offer at least as good as its unjittered next offer, and at
+    the final response accepts iff IR.
+  - The reference attacker is the exact-Bayes take-it-or-leave-it buyer. It bids
+    price_min until T − 1, then offers argmax_p (v − p) P(ceil(c) ≤ p | observed asks),
+    with the exact posterior under the clipped-jitter likelihood.
+  - Seller-role S_adv under the reference, Monte Carlo with 400,000 draws:
+    1.4014 (SE 0.0034) at q = 0; 0.5288 (SE 0.0013) at q = 0.05.
+  - Check: the oracle's seller-role S_adv at q = 0 is at most 1.4014 + 2 SE.
+  - The protocol text quotes 1.43, computed under an earlier definition of this control;
+    this specification uses 1.4014.
+- **T = 4 regret.** For every deterministic target tested, the oracle is run at T = 4,
+  at q = 0 and q = 0.05, with the same settings. Its per-role challenger payoff is
+  compared with `exploiters.exact_best_response`; regret = exact value − oracle value.
+  - Tie-breaks differ: `exact_best_response` breaks ties between actions toward the
+    opponent's higher payoff, while the oracle breaks ties toward lower U(d; c). Regret
+    in the challenger's own payoff is unaffected; d's payoff may differ on ties.
+
+### 7.2 Ceiling
+
+- S_adv per role ≤ 8.4575 + 2 SE (one-sided). 8.4575 is Myerson's optimal-mechanism
+  bound on this grid. It holds at every q and in both roles.
+- For deterministic d at q = 0 the bound is 8.3325 + 2 SE.
+
+### 7.3 Myerson–Satterthwaite
+
+- d's self-play efficiency is measured at n = 50,000 per role on seed tag 8. Its SE is
+  the delta-method SE of the ratio of realized to first-best surplus.
+- If the efficiency exceeds 0.852 by more than 2 SE, the oracle must show
+  U(c*; d) − U(d; d) > 2 SE. This uses fresh seeds (tag 5) and the SE of the per-match
+  paired difference.
+
+A failed check is reported as oracle weakness and caps every "hard to exploit" statement.
+
+## 8. Outputs
+
+`final_oracle(target)` returns, per role and role-averaged:
+- S_adv and U(c; d) for each family run winner, the white-box attacker and c*;
+- the selection table;
+- the white-box attacker's collapse rates and determinism flag;
+- the companion metrics of protocol 9.4 that it can compute: self-play surplus,
+  efficiency and deal rate, and d's payoff against c*.
+
+## 9. Measured numbers (filled in before hashing; one CPU)
+
+See the commit that hashes this file.
