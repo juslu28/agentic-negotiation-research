@@ -1,4 +1,197 @@
 # Records (w2)
 
+Worker w2. Starting philosophy: adaptive opponent modeling (infer the
+opponent's type and reservation online, Bayesian updating, reciprocity,
+classify-then-best-respond).
+
+## Reading notes (before any code, 2026-11-29 ~17:00 UTC)
+
+What I take from the contract, theory.md and the code of F:
+
+* **Breakdown tax.** A deal at turn tau survives 0.95^(tau-1). Waiting for the
+  deadline keeps 37.7% (0.95^19). Every 2 turns of delay cost ~10% of the
+  remaining value, so "when" matters as much as "at what price".
+* **Last-mover power.** The buyer offers last (t = T-1) and almost every F
+  seller accepts any IR offer at its final response (exceptions: CSB, AGD and
+  PP commit to a threshold; hardliner/Schelling accept only their demand). The
+  seller's analogue: ask the opponent's predicted last bid at T-2 (AC_next
+  agents accept it at T-1).
+* **Everyone in F is individually rational**, so every opponent offer bounds
+  its reservation: a seller's ask >= ceil(c), a buyer's bid <= floor(v).
+* **Behavior classes in L_F (22 agents, 2/3 of S, 3.0% of S each):**
+  - schedule-driven (offers depend on time only, AC_next acceptance):
+    boulware, linear, conceder, naive_acceptor (accepts ANY IR offer),
+    bluffer (boulware to r+-15, accepts any IR offer at the final), CSB
+    (boulware to the C-S target, committed), optimal-stopping (~linear);
+  - concede-to-obstinacy: AGD (Abreu-Gul concession after 3 non-conceding
+    offers), Gahboninho (compromise mode if the opponent concedes < 2% of its
+    room per offer, then concedes quadratically toward the opponent's best
+    offer), aspiration adaptation (aspiration drops 0.1 per non-conceding
+    opponent move, accepts once it falls to the opponent's offer),
+    split_difference (halves the gap each turn down to its floor = reservation);
+  - reward-concession: WSLS (keeps conceding 10% of its room per turn while the
+    opponent concedes >= 1% of that room per turn, alternates otherwise),
+    TFT absolute / relative (mirror my concessions);
+  - static: hardliner (r +- 25 forever), PP (posted price forever), Nash seeker
+    (constant N = r + (est - r)/2 when my offers stay outside its range),
+    Schelling (focal multiple of 10 near the midpoint of the two openings);
+  - deadline: D (extreme until T-1, then round(v/2); its seller side asks 100
+    until the final response, then accepts any IR offer);
+  - belief/stochastic: Gjerstad-Dickhaut (opens at the posted price, accepts
+    anything worth >= 95% of its best expected gain), PonPoko (random
+    patterns; accepts whenever its oscillating floor dips).
+  - **Type leaks in the opening:** AGD and GD open at the posted price
+    (c ~ 2*ask - 100; v ~ 2*bid), Nash seeker at 25 + 0.75 r (seller).
+* **H_F (24 profiles, 1/3 of S, 1.4% each).** Stochastic fraction-of-gap
+  conceders (median kappa ~ 0.5 of the gap per move), multinomial-logit
+  accept/walk in x = gap / (seller's opening) and in their own round count.
+  The walk hazard explodes after their 3rd offer (seller with a full gap:
+  ~57% per turn in variant A; variant B caps it at 0.13-0.46). Acceptance at
+  x = 0.1 / 0.2 / 0.3 is roughly 0.6 / 0.4 / 0.25 (when IR). Human sellers in A
+  open at ~100 regardless of cost; in B they open at ~cost / 0.55-0.75
+  (cost leak). Human buyers' first bid is rho1 * min(my opening, floor(v)),
+  rho1 ~ 0.35-0.95, so opening at price_max keeps their first bid high and
+  makes it a noisy signal of v. Against them, deals must close within ~2-3 of
+  their offers.
+
 ## Ideas (at least 15, before any code)
 
+1. **Time-dependent model inversion (TDI).** Fit the opponent's offer path to
+   a Faratin tactic (a0, psi, target) by grid search over psi with the target
+   solved in closed form; predict its next offers and its AC_next acceptance;
+   pick the (turn, price) that maximizes surplus x 0.95^(delay).
+   *Rationale:* 6-7 of the 22 L_F agents follow fixed schedules; knowing the
+   target turns their late concession into near-full surplus at the best time.
+
+2. **Firm anchor, then exploit obstinacy-sensitive opponents.** Open at the
+   extreme and hold for a few own turns while watching the reply. AGD,
+   Gahboninho, aspiration adaptation, split_difference and Nash seeker all move
+   toward (or wait for) a firm opponent.
+   *Rationale:* about a quarter of L_F concedes BECAUSE the opponent does not.
+
+3. **Classify-then-best-respond (CTBR).** A short diagnostic phase (fixed
+   probing pattern), then a soft classification into {schedule, obstinacy-
+   sensitive, reciprocal, static, deadline, human-like stochastic}; each class
+   has its own best response.
+   *Rationale:* best responses differ in sign (deal early vs late, hold vs
+   concede), so a single compromise policy leaves a lot on the table.
+
+4. **Human-aware fast closer.** If the opponent looks human-like (large,
+   irregular fraction-of-gap moves; early big concessions), close within its
+   first 2-3 offers: bid/ask near its standing offer (small gap relative to the
+   opening), accept moderately good offers at once.
+   *Rationale:* the H_F walk hazard after their 3rd offer is 20-57% per turn;
+   delay destroys most deals; 1/3 of S.
+
+5. **IR-bound posterior over the opponent's reservation.** Uniform prior
+   truncated by the IR bounds implied by every opponent offer, sharpened by the
+   fitted model (idea 1) and by opening decoders (idea 10).
+   *Rationale:* a tight posterior is what makes the final TIOLI offer and the
+   timing decision valuable; IR bounds are model-free and always valid in F.
+
+6. **Posterior TIOLI at the deadline (D-plus).** As buyer, make the final
+   offer at T-1 at argmax (v - p) P(r_s <= p | history); as seller, ask the
+   predicted last bid at T-2 or accept at T.
+   *Rationale:* Stahl last-mover power; theory_D is F's ESS; adding learning
+   to D's TIOLI should dominate it against schedule agents.
+
+7. **Breakdown-aware optimal stopping.** With a predictive model of the
+   opponent's future offers, accept iff the current offer beats the
+   continuation value (1-q)^2 E[V_{t+2}].
+   *Rationale:* the q = 0.05 tax makes "accept a decent offer now" vs "wait for
+   a better one" the central trade-off, and its answer is opponent-specific.
+
+8. **Reciprocity-aware stepping (TFT handling).** Detect mirroring (opponent
+   concession ~ my last concession, absolute or relative to the gap); then
+   anchor hard and use small, steady concessions to walk both sides to a
+   meeting point skewed in my favour, accepting when the gap closes.
+   *Rationale:* against mirrors, my own concessions are what buys theirs; the
+   meeting point is set by the anchors.
+
+9. **Micro-concession pump (concession-response bandit).** Learn online
+   whether the opponent concedes more after my micro-concessions (WSLS
+   "win", human reciprocity) or after my holding (aspiration "failure",
+   Gahboninho compromise): a 2-armed choice {hold, concede 1 point} per turn
+   judged by the opponent's next concession.
+   *Rationale:* agents reward or punish concessions in opposite ways; the sign
+   is cheap to learn and decisive (WSLS concedes 10% of its room per turn while
+   rewarded).
+
+10. **Opening decoders.** Recognize common opening rules (extreme price,
+    optimal posted price round((hi + c)/2) / round(v/2), Nash seeker's
+    25 + 0.75 r, cost-anchored human listing) and decode the private value.
+    *Rationale:* theory-informed agents leak their type in the first offer.
+
+11. **Abreu-Gul counter-obstinacy.** Commit to a demand set from the posterior
+    (e.g. the opponent's estimated concession target) and concede only at a
+    breakdown-calibrated hazard.
+    *Rationale:* reputational bargaining: the committed side wins against
+    rational concession (AGD), while the hazard avoids endless deadlocks
+    against hardliners.
+
+12. **Sequential screening against acceptors.** Against opponents that accept
+    any offer past a threshold (naive acceptor, D buyer, GD, PonPoko dips),
+    post a monotone sequence of take-it-or-leave-it prices optimized against
+    the posterior of that threshold (Dutch auction), updating on each refusal.
+    *Rationale:* one posted price gives at most Myerson's 8.33; a sequence with
+    learning can extract more when refusals carry information.
+
+13. **Development-tuned class parameters (empirical Bayes).** Keep the
+    structure hand-designed but tune a handful of per-class parameters
+    (thresholds, concession speeds) with harness evaluations on the relevant
+    F stratum.
+    *Rationale:* the control arm tunes 26 parameters by CMA-ES; structure plus
+    targeted tuning should beat blind search at equal budget.
+
+14. **Selective final-response commitment.** Seller's final response accepts
+    any IR offer, except when the opponent has looked like a deadline exploiter
+    (held at the extreme until the end); then use a committed threshold near
+    the C-S line.
+    *Rationale:* theory 7: commitment only pays against code-aware
+    challengers; making it conditional keeps U high against fixed opponents
+    and limits exploitability by the challengers that attack the leader.
+
+15. **Randomized jitter against path inversion.** Add small rng-driven noise
+    to the opening and concession path so that code-aware challengers cannot
+    invert my offers to my reservation.
+    *Rationale:* the automated challenger attacks the leader; truthful
+    deterministic paths leak the reservation exactly (Boulware is left 0.10).
+    Cost: exact evaluation needs determinism, so add it last, if at all.
+
+16. **Chatterjee-Samuelson affine fallback.** When no class is identified,
+    concede toward the C-S line (seller (2/3)c + 25, buyer (2/3)v + 25/3)
+    instead of the true reservation.
+    *Rationale:* the C-S linear equilibrium reaches 84.9% of first best and is
+    a robust default against unknown, possibly strategic, opponents.
+
+17. **Gap-fraction model for human-like opponents.** Estimate the opponent's
+    fraction-of-gap concession kappa and its acceptance curve in
+    x = gap / opening; choose the offer maximizing accept-probability x surplus
+    plus continuation with a per-round walk hazard.
+    *Rationale:* mirrors the H_F model structure (logit in gap and round).
+
+18. **Splitter detection and floor extraction.** Detect midpoint replies
+    (offer = mid(own last, my standing)); hold firm so its offers fall
+    geometrically to its floor; accept when the offer repeats (= floor).
+    *Rationale:* split_difference concedes to firm opponents down to its
+    reservation within ~5 turns: near-full surplus with little delay.
+
+19. **Focal-point anchoring.** Open at the extreme so the midpoint of the
+    openings (and the focal price derived from it) moves my way; accept a
+    stable focal price quickly.
+    *Rationale:* Schelling agents fix their demand from both openings.
+
+20. **Bayesian model averaging over a library of opponent models (experts).**
+    Score each candidate model by how well it predicted the opponent's last
+    offers (likelihood), act on the posterior-weighted best response, fall back
+    to the robust default when no model fits.
+    *Rationale:* a soft, principled version of idea 3 that degrades gracefully
+    on held-out opponents that fit no model exactly.
+
+21. **Two-stage seller screening of human buyers.** Open at price_max (keeps
+    the human's first bid at rho1 * floor(v), a signal of v), then ask a price
+    a small gap above that bid so that its acceptance probability is high.
+    *Rationale:* the human buyer's acceptance falls fast with gap / opening and
+    the IR bound is floor(v) ~ bid / rho1.
+
+## Implementation log
