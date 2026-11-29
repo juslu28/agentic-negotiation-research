@@ -93,7 +93,7 @@ never sees d's private value or the opponent's identity at run time.
   are identical in all three pairings.
 - **Types and particles.** The types are d's value grid: the cost grid if d sells, the
   value grid if d buys, with prior = grid frequencies (E0: 100 types, uniform).
-  - Posterior filter: P_f = 1 particle per type if d is deterministic, P_f = 16 if it
+  - Posterior filter: P_f = 1 particle per type if d is deterministic, P_f = 64 if it
     is stochastic.
   - Menu tables: P_m = 1 particle per type if d is deterministic, P_m = 4 if it is
     stochastic.
@@ -166,17 +166,18 @@ at t. The tables are computed per decision turn from the stored paths.
 ### 4.4 Run time
 
 **Posterior update** (each own turn t ≥ 1). Shadow copies of d are replayed on the actual
-public history over every (match, type, filter particle) with positive weight. Matches are
-processed in chunks of at most 2,000 × 100 / P_f entries. Each shadow's move at t − 1 is
+public history over every (match, type, filter particle) with positive weight, in chunks of
+at most 200,000 entries, each chunk with its own derived rng stream. Each shadow's move at t − 1 is
 compared with d's observed move.
 - **Deterministic d:**
   - likelihood 1 iff kind, price and claim are equal, else 0;
   - if every type gets 0 (off-model), the update is skipped and counted.
 - **Stochastic d:**
   - likelihood_g = the fraction of g's particles with the same kind and
-    |price − observed| ≤ tau, starting with tau = 1;
-  - if every type gets 0 (a collapse), tau doubles: 2, 4, ..., 128; then the kind
-    alone is matched;
+    |price − observed| ≤ tau, starting with tau = 0 (exact match: an unbiased estimate
+    of d's probability of the observed move);
+  - if every type gets 0 (a collapse), tau becomes the smallest of 1, 2, 4, ..., 128
+    that gives some type a positive likelihood; beyond 128, the kind alone is matched;
   - if every type still gets 0, the update is skipped (a hard collapse);
   - weights are never reset to the prior;
   - soft and hard collapse rates are reported.
@@ -195,8 +196,16 @@ from turn t.
   - walk: 0;
   - offer x, for every legal integer price x ≠ H that is individually rational (IR) for
     the attacker: E_w[V_COMMIT(x, t)];
-  - offer H: the maximum of E_w[V] over HOLD, the HOLD composite, and COMMIT(p, tau) for
-    every tau > t and every p;
+  - offer H: the continuation is chosen after d's next move. The continuation set is
+    HOLD, the HOLD composite, "hold until t + 2, then accept d's standing offer iff
+    profitable", and COMMIT(p, t + 2) for every p. The value is
+    sum over classes c of max over that set of sum_{g in c} w_g V(g), where the classes
+    group the types by d's move at t + 1 on the HOLD path.
+    - Deterministic d: the classes are exact (one-step information value).
+    - Stochastic d: one class (no information value).
+
+    Later commit turns need no separate term: the attacker decides again at every own
+    turn.
   - first own turn only: follow root policy pi, or its composite: E_w[V_pi], or
     E_w[V_pi-composite].
 - **COMMIT(x, tau1) mode:** accept; walk; offer x: E_w[V_COMMIT(x, tau1)].
@@ -224,8 +233,8 @@ walk at the final response.
    continuations:
    - no re-commit after a commit;
    - root policies only from the first own turn;
-   - the value of H ignores the value of information beyond the composite and the
-     per-type stopping.
+   - the value of H counts the information from d's next move only, through the classes,
+     the composite and the per-type stopping.
 2. **Particle averages.** For stochastic d, per-type values average P_m particles
    (QMDP-style: as if the type became known).
 3. **Monotone thresholds.** Composite thresholds assume monotone acceptance. Final
@@ -245,7 +254,7 @@ walk at the final response.
 
 ### 4.6 Particle-doubling check (stochastic d only)
 
-The white-box evaluation is repeated with P_f = 32 and P_m = 8 on the same seed. If d's
+The white-box evaluation is repeated with P_f = 128 and P_m = 8 on the same seed. If d's
 role-averaged payoff changes by more than 2 SE of the paired difference, the attacker is
 flagged "oracle unconverged".
 

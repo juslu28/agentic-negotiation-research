@@ -522,9 +522,9 @@ def dev_challenger(target_spec: StrategySpec, config: EnvConfig | None = None, n
 # Part 2: white-box menu attacker (spec section 4)
 # ===========================================================================
 INVALID = 3                      # coerced kind of an invalid action
-P_FILTER_STOCH = 16              # posterior-filter particles per type (stochastic d)
+P_FILTER_STOCH = 64              # posterior-filter particles per type (stochastic d)
 P_MENU_STOCH = 4                 # menu-table particles per type (stochastic d)
-TOL0, TOL_MAX = 1, 128           # matching tolerance of the particle filter (doubled on collapse)
+TOL0, TOL_MAX = 0, 128           # particle-filter matching tolerance: exact, then 1, 2, 4, ... on collapse
 CHUNK_ENTRIES = 200_000          # shadow entries per replay chunk
 SIM_CHUNK = 60_000               # menu-simulation entries per engine call
 DET_PROBE_N = 256                # matches per determinism-test pairing
