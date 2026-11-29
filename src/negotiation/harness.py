@@ -54,7 +54,8 @@ from negotiation import firewall, runtime
 from negotiation.core import EnvConfig, StrategySpec
 from negotiation.engine import InvalidPlay
 
-__all__ = ["Candidate", "ParametricCandidate", "DevHarness", "EvalResult", "BudgetExceeded", "CandidateRejected",
+__all__ = ["Candidate", "ParametricCandidate", "DevHarness", "EXACT_CHARGE_N", "exact_cost", "resolve_pool",
+           "named_config", "POOL_IDS", "EvalResult", "BudgetExceeded", "CandidateRejected",
            "EngineChanged", "InvalidPlay", "LedgerCorrupt", "engine_fingerprint", "fingerprint_files",
            "spec_fingerprint", "spec_identity", "read_ledger", "ledger_status", "main", "FINGERPRINT_FILES"]
 
@@ -64,6 +65,38 @@ FINGERPRINT_FILES = ("src/negotiation/**/*.py", "data/models/*.json")
 
 class BudgetExceeded(RuntimeError):
     pass
+
+
+EXACT_CHARGE_N = 10_000      # an exact evaluation is charged as n = 10,000 per opponent per role
+
+
+def exact_cost(n_opponents: int) -> int:
+    """Games charged for one exact (enumerated) evaluation against ``n_opponents`` opponents."""
+    return EXACT_CHARGE_N * int(n_opponents) * 2
+
+
+POOL_IDS = ("F", "L_F", "H_F")
+
+
+def resolve_pool(pool_id: str) -> list:
+    """Opponent pool by id: ``F`` (the development pool, ``firewall.dev_pool_specs()``), ``L_F``
+    (its classic stratum) or ``H_F`` (its human-calibrated stratum)."""
+    specs = firewall.dev_pool_specs()
+    if pool_id == "F":
+        return specs
+    if pool_id == "H_F":
+        return [s for s in specs if s.family == "human-calibrated"]
+    if pool_id == "L_F":
+        return [s for s in specs if s.family != "human-calibrated"]
+    raise KeyError(f"unknown pool id {pool_id!r} (known: {', '.join(POOL_IDS)})")
+
+
+def named_config(name: str) -> EnvConfig:
+    """A production config by name ('E0', 'S1_q0', ...; 'S1'/'S2'/'S3' also work)."""
+    for c in firewall.production_configs():
+        if c.name == name or c.name.split("_")[0] == name:
+            return c
+    raise KeyError(f"unknown config {name!r}")
 
 
 class CandidateRejected(ValueError):
@@ -407,10 +440,47 @@ class DevHarness:
         self._play_fn = None
         self.fingerprint_files = fingerprint_files
         self.engine_fingerprint = engine_fingerprint(fingerprint_files)
+        self.pool_id = None             # set by for_worker
+        self.budget_config = None       # {"path", "sha256"} of the coordinator's config (for_worker)
         self._entries, self._index, self._loaded_size = [], {}, -1
         self.repaired_partial = False
         with _Lock(self.ledger_path):
             self._reload(force=True)
+
+    @classmethod
+    def for_worker(cls, worker_id: str, config_path: Union[str, Path], **kw) -> "DevHarness":
+        """The harness of ``worker_id`` as the coordinator configured it.
+
+        ``config_path`` is a JSON file the coordinator owns::
+
+            {"defaults": {"env": "E0", "n": 2000, "seed": 1},          (optional)
+             "workers": {"w1": {"budget_games": 100000000,
+                                "ledger": "w1/ledger.jsonl",            (relative to the file)
+                                "pool": "F"}, ...}}
+
+        ``pool`` is a pool id (:func:`resolve_pool`: ``F``, ``L_F`` or ``H_F``), ``env`` a
+        production config name (:func:`named_config`). Every ledger entry records the pool id
+        and the config file's path and sha256; once a ledger holds such entries, a harness
+        built without the config is refused."""
+        path = Path(config_path).resolve()
+        raw = path.read_bytes()
+        conf = json.loads(raw)
+        workers = conf.get("workers") or {}
+        if str(worker_id) not in workers:
+            raise KeyError(f"worker {worker_id!r} is not configured in {path}")
+        w = {**(conf.get("defaults") or {}), **workers[str(worker_id)]}
+        unknown = set(w) - {"budget_games", "ledger", "pool", "env", "n", "seed"}
+        missing = {"budget_games", "ledger", "pool"} - set(w)
+        if unknown or missing:
+            raise ValueError(f"{path}: worker {worker_id!r}: unknown keys {sorted(unknown)}, "
+                             f"missing keys {sorted(missing)}")
+        ledger = Path(w["ledger"])
+        ledger = ledger if ledger.is_absolute() else path.parent / ledger
+        h = cls(str(worker_id), ledger, int(w["budget_games"]), resolve_pool(w["pool"]),
+                named_config(w.get("env", "E0")), int(w.get("n", 2000)), int(w.get("seed", 0)), **kw)
+        h.pool_id = str(w["pool"])
+        h.budget_config = {"path": str(path), "sha256": _sha256_bytes(raw)}
+        return h
 
     # -- ledger state ----------------------------------------------------------
     def _reload(self, force: bool = False):
@@ -534,18 +604,46 @@ class DevHarness:
             raise ValueError("n must be >= 1")
         spec, cand = self._candidate(candidate)
         opp_specs, opp_info = self._opponents(opponents)
+        ident = {"candidate": {k: cand[k] for k in ("source_sha256", "class", "params")},
+                 "opponents": [{k: o[k] for k in ("name", "fingerprint")} for o in opp_info],
+                 "config": dataclasses.asdict(cfg), "n": n, "seed": seed, "play": self._play_ref()}
+        record = {"candidate": cand, "opponents": opp_info, "config": _config_record(cfg), "n": n,
+                  "seed": seed, "play": self._play_ref()}
+        cost = n * cfg.K * len(opp_specs) * 2
+        return self._ledgered(ident, record, cost, lambda: self._run(spec, opp_specs, cfg, n, seed))
+
+    def evaluate_exact(self, candidate, opponents=None, config: Optional[EnvConfig] = None) -> EvalResult:
+        """EXACT evaluation (:func:`negotiation.exact.exact_play`: enumeration over all type pairs,
+        K = 1, deterministic candidate and opponents) against ``opponents`` in both roles.
+
+        Charged like a simulation with n = ``EXACT_CHARGE_N`` (10,000) per opponent per role
+        (:func:`exact_cost`), ledgered, and served free on exact repeats. Results hold exact
+        expected payoffs (``se`` 0)."""
+        cfg = self.config if config is None else config
+        if cfg.K != 1:
+            raise ValueError("exact evaluations need K = 1")
+        spec, cand = self._candidate(candidate)
+        opp_specs, opp_info = self._opponents(opponents)
+        play = "negotiation.exact:exact_play"
+        ident = {"kind": "exact", "candidate": {k: cand[k] for k in ("source_sha256", "class", "params")},
+                 "opponents": [{k: o[k] for k in ("name", "fingerprint")} for o in opp_info],
+                 "config": dataclasses.asdict(cfg), "play": play}
+        record = {"kind": "exact", "candidate": cand, "opponents": opp_info, "config": _config_record(cfg),
+                  "n": EXACT_CHARGE_N, "seed": None, "play": play}
+        return self._ledgered(ident, record, exact_cost(len(opp_specs)),
+                              lambda: self._run_exact(spec, opp_specs, cfg))
+
+    def _ledgered(self, ident: dict, record: dict, cost: int, run) -> EvalResult:
         if engine_fingerprint(self.fingerprint_files) != self.engine_fingerprint:
             raise EngineChanged("engine files changed since this harness was created; start a new "
                                 "process so the loaded code matches the fingerprint")
-        cfg_full = dataclasses.asdict(cfg)
-        ident = {"candidate": {k: cand[k] for k in ("source_sha256", "class", "params")},
-                 "opponents": [{k: o[k] for k in ("name", "fingerprint")} for o in opp_info],
-                 "config": cfg_full, "n": n, "seed": seed, "play": self._play_ref()}
         key_nofp = _sha256_bytes(_canon(ident).encode())
         key = _sha256_bytes(_canon({**ident, "engine": self.engine_fingerprint}).encode())
-        cost = n * cfg.K * len(opp_specs) * 2
         with _Lock(self.ledger_path):
             self._reload()
+            if self.budget_config is None and any(e.get("budget_config") for e in self._entries):
+                raise BudgetExceeded(f"{self.ledger_path} is governed by a coordinator config; "
+                                     "build the harness with DevHarness.for_worker")
             stale = sum(1 for e in self._entries if e.get("key_nofp") == key_nofp
                         and e.get("engine_fingerprint") != self.engine_fingerprint)
             hit = self._index.get(key)
@@ -559,17 +657,17 @@ class DevHarness:
                 raise BudgetExceeded(f"worker {self.worker_id}: evaluation costs {cost} games, "
                                      f"{self.budget_games - used} of {self.budget_games} remain")
             t0 = time.perf_counter()
-            results = self._run(spec, opp_specs, cfg, n, seed)
+            results = run()
             results["wall_seconds"] = round(time.perf_counter() - t0, 3)
             violations = _violations(results)
-            entry = {
-                "key": key, "key_nofp": key_nofp, "worker": self.worker_id,
-                "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-                "candidate": cand, "opponents": opp_info, "config": _config_record(cfg),
-                "n": n, "seed": seed, "play": self._play_ref(), "games_charged": cost,
-                "cumulative_games": used + cost, "budget_games": self.budget_games,
-                "engine_fingerprint": self.engine_fingerprint, "results": results,
-            }
+            entry = {"key": key, "key_nofp": key_nofp, "worker": self.worker_id,
+                     "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"), **record,
+                     "games_charged": cost, "cumulative_games": used + cost, "budget_games": self.budget_games,
+                     "engine_fingerprint": self.engine_fingerprint, "results": results}
+            if self.pool_id is not None:
+                entry["pool_id"] = self.pool_id
+            if self.budget_config is not None:
+                entry["budget_config"] = self.budget_config
             if violations:        # refused: the games are charged, the results are withheld
                 entry.update(refused="invalid actions or IR violations", violations=violations, results=None)
             self._write(entry)
@@ -579,6 +677,31 @@ class DevHarness:
         if violations:
             raise InvalidPlay(_refusal_message(self.worker_id, entry))
         return EvalResult(key, False, cost, used + cost, self.budget_games - used - cost, results, entry, stale)
+
+    def _run_exact(self, spec, opp_specs, cfg) -> dict:
+        from negotiation.exact import exact_play
+        per, means = {}, []
+        for o in opp_specs:
+            try:
+                rs = exact_play(spec, o, cfg, check_determinism=True)     # candidate sells
+                rb = exact_play(o, spec, cfg, check_determinism=True)     # candidate buys
+            except ValueError as e:
+                raise CandidateRejected(f"exact evaluation vs {o.name}: {e}") from None
+            both = 0.5 * (rs.seller_payoff + rb.buyer_payoff)
+            per[o.name] = {
+                "as_seller": {"mean": _f(rs.seller_payoff), "se": 0.0, "deal_rate": _f(rs.deal_rate),
+                              "opp_mean": _f(rs.buyer_payoff), "invalid": int(rs.invalid_seller),
+                              "ir_violations": int(rs.ir_violations_seller)},
+                "as_buyer": {"mean": _f(rb.buyer_payoff), "se": 0.0, "deal_rate": _f(rb.deal_rate),
+                             "opp_mean": _f(rb.seller_payoff), "invalid": int(rb.invalid_buyer),
+                             "ir_violations": int(rb.ir_violations_buyer)},
+                "mean": _f(both), "se": 0.0}
+            means.append(both)
+        return {"per_opponent": per,
+                "overall": {"mean": _f(np.mean(means)), "se_sim": 0.0, "n_opponents": len(means), "exact": True,
+                            "invalid": int(sum(p[r]["invalid"] for p in per.values() for r in ("as_seller", "as_buyer"))),
+                            "ir_violations": int(sum(p[r]["ir_violations"] for p in per.values()
+                                                     for r in ("as_seller", "as_buyer")))}}
 
     def _write(self, entry: dict) -> None:
         _append_line(self.ledger_path, entry)

@@ -142,6 +142,20 @@ pool. `config`, `n` and `seed` default to the harness's values.
   (common random numbers), so the role and opponent comparisons are paired. The
   SEs are match-level; they measure simulation noise only. Opponent-level
   uncertainty belongs to the analysis.
+- **Budgets belong to the coordinator.** Workers build their harness with
+  `DevHarness.for_worker(worker_id, config_path)`. The JSON file is owned by
+  the coordinator: `{"defaults": {"env": "E0", "n": 2000, "seed": 1},
+  "workers": {"w1": {"budget_games": 100000000, "ledger": "w1/ledger.jsonl",
+  "pool": "F"}}}` (a relative ledger path is relative to the file; `pool` is
+  `F`, `L_F` or `H_F`; `env` a production config name). Every ledger line then
+  records `pool_id` and the config file's path and sha256, and a harness built
+  without the config is refused on that ledger.
+- **Exact evaluations.** `h.evaluate_exact(candidate, opponents=None)` runs
+  `exact.exact_play` (enumeration over all type pairs; K = 1; candidate and
+  opponents deterministic) in both roles and charges it like a simulation at
+  n = 10,000 per opponent per role (`harness.exact_cost`). It is ledgered and
+  served free on exact repeats like any other evaluation. Off-ledger exact
+  evaluations count as off-ledger simulation.
 - **Cost.** `n * K * n_opponents * 2` games, charged against `budget_games`.
   An evaluation that would exceed the remaining budget is refused
   (`BudgetExceeded`); nothing runs and nothing is written.
