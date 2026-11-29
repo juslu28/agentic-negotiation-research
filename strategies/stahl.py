@@ -47,8 +47,8 @@ MODEL_NAMES = ("boulware", "linear", "conceder", "bluffer", "naive", "csb", "agd
                "wsls", "os", "gahboninho", "zeuthen", "nash", "schelling", "split", "tft_abs", "tft_rel", "d",
                "gd")
 # models whose play depends on my offers (valid only while my offers are non-serious)
-ADAPTIVE = ("aa", "wsls", "os", "gahboninho", "zeuthen", "nash", "schelling", "split", "tft_abs", "tft_rel",
-            "gd")
+ADAPTIVE = ("aa", "wsls", "os", "gahboninho", "zeuthen", "nash", "schelling", "split", "gd")
+DYNAMIC = ("tft_abs", "tft_rel")     # consistency computed from the actual offer history
 # models whose offers do not pin down their value over time
 NON_REVEALING = ("schelling", "tft_abs", "tft_rel", "d")
 
@@ -111,8 +111,11 @@ class Stahl(Strategy):
     name = "w1_stahl"
 
     def __init__(self, human_cut: float = 0.5, commit: float = 0.0, h_cont: float = 0.8, lam: float = 0.85,
-                 ncand: int = 7, lam_ad: float = 0.85, stub: bool = True):
+                 ncand: int = 7, lam_ad: float = 0.85, stub: bool = True, rec_f: float = 0.4,
+                 rec_cut: float = 0.6):
         self.stub = bool(stub)
+        self.rec_f = float(rec_f)
+        self.rec_cut = float(rec_cut)
         self.lam_ad = float(lam_ad)
         self.human_cut = float(human_cut)
         self.commit = float(commit)
@@ -582,6 +585,7 @@ class Stahl(Strategy):
         self.llh = np.zeros(n)
         self.human = np.zeros(n, bool)
         self.hpi = np.full(n, 0.9)          # P(responsive human | human mode) vs a stubborn holder
+        self.recip = np.zeros(n, bool)       # reciprocal mode (relative TFT detected)
         self.hp_prev = np.full(n, -1.0)      # predicted acceptance prob of my previous human-mode offer
 
     def _xidx(self, p):
@@ -596,6 +600,64 @@ class Stahl(Strategy):
         ia = np.where(bad[:, None], self.NV, ia)
         self.ilo[rows] = np.maximum(self.ilo[rows], ia)
         self.ihi[rows] = np.minimum(self.ihi[rows], ib)
+
+    def _tft_dynamic(self, t, rows, offers, saved):
+        """Replace the table-based intervals of the TFT models by checks against the actual history."""
+        so, lo, hi, NV = self.so, self.lo, self.hi, self.NV
+        for j, name in enumerate(DYNAMIC):
+            m = MODEL_NAMES.index(name)
+            ilo, ihi = saved[0][:, j], saved[1][:, j]
+            o = offers[rows, t]
+            if t <= 1:
+                jlo = np.where(o == self.e_op, 0, NV)
+                jhi = np.full(rows.size, NV - 1)
+            else:
+                own = offers[rows, t - 2].astype(np.float64)
+                m1 = offers[rows, t - 1].astype(np.float64)
+                m0 = offers[rows, t - 3].astype(np.float64) if t >= 3 else m1
+                seen = t // 2 if so > 0 else (t + 1) // 2
+                if seen < 2:
+                    step = np.full(rows.size, 5.0) if name == "tft_abs" else 0.1 * (so * (own - m1))
+                elif name == "tft_abs":
+                    step = so * (m1 - m0)
+                else:
+                    gb = np.maximum(so * (own - m0), 1.0)
+                    frac = np.clip(so * (m1 - m0) / gb, -1.0, 1.0)
+                    step = frac * (so * (own - m1))
+                z = self._round_o(np.clip(own - so * step, lo, hi))
+                a_l = np.searchsorted(self.orr, o, "left")
+                a_r = np.searchsorted(self.orr, o, "right") - 1
+                eq = o == z
+                if so > 0:      # predicted max(r, z): o == z -> r <= o ; o > z -> r == o
+                    bind = o > z
+                    jlo = np.where(bind, a_l, np.where(eq, 0, NV))
+                    jhi = np.where(bind | eq, a_r, -1)
+                else:           # predicted min(r, z): o == z -> r >= o ; o < z -> r == o
+                    bind = o < z
+                    jlo = np.where(bind | eq, a_l, NV)
+                    jhi = np.where(bind, a_r, np.where(eq, NV - 1, -1))
+            self.ilo[rows, m] = np.maximum(ilo, jlo)
+            self.ihi[rows, m] = np.minimum(ihi, jhi)
+
+    def _recip_policy(self, t, obs, rows):
+        """Against relative TFT: concede a fixed fraction of the gap; it mirrors the fraction."""
+        so = self.so
+        a = obs.standing[rows].astype(np.int64)
+        own = obs.own_last[rows].astype(np.int64)
+        own = np.where(own == NO_PRICE, self.e_me, own)
+        res = self.res[rows]
+        x = own + self.rec_f * (a - own)
+        b = (np.floor(x) if so > 0 else np.ceil(x)).astype(np.int64)
+        b = np.minimum(b, res) if so > 0 else np.maximum(b, res)
+        ir = (a <= res) if so > 0 else (a >= res)
+        # its offer did not move although I conceded: its reservation binds -> take it
+        stuck = np.zeros(rows.size, bool)
+        if t >= 3:
+            prev_o = obs.offers[rows, t - 3]
+            stuck = (prev_o == a) & (own != self.e_me)
+        close = (so * (a - b) <= 1) | stuck | (t >= self.T - 1)
+        kind = np.where(ir & close, 1, 0)
+        return kind, b
 
     def _update_reject(self, tau, p, rows):
         xi = self._xidx(p[rows])
@@ -873,6 +935,8 @@ class Stahl(Strategy):
         price = np.full(n, self.e_me, np.int64)
         rows = np.flatnonzero(obs.active & ~self.hopeless)
         if rows.size:
+            dcols = [MODEL_NAMES.index(nm) for nm in DYNAMIC]
+            saved = (self.ilo[np.ix_(rows, dcols)].copy(), self.ihi[np.ix_(rows, dcols)].copy())
             if t >= 2:
                 myprev = obs.offers[:, t - 2]
                 rj = rows[myprev[rows] != NO_PRICE]
@@ -882,10 +946,22 @@ class Stahl(Strategy):
                     if ser.size:
                         self.ilo[np.ix_(ser, np.flatnonzero(self.adaptive))] = self.NV
             self._update_offer(t - 1, obs.standing, rows)
+            self._tft_dynamic(t - 1, rows, obs.offers, saved)
             self.llh[rows] += self._human_loglik(t, obs, rows)
             wn, mass, ph, tot_m = self._weights(rows)
-            self.human[rows] |= (ph > self.human_cut) | (tot_m <= 0)
-            hmask = self.human[rows]
+            self.human[rows] |= ((ph > self.human_cut) | (tot_m <= 0)) & ~self.recip[rows]
+            m_rel = MODEL_NAMES.index("tft_rel")
+            new_rec = (wn[:, m_rel] >= self.rec_cut) & (ph < 0.5) & ~self.human[rows]
+            self.recip[rows] |= new_rec
+            rec_alive = self.ilo[rows, m_rel] <= self.ihi[rows, m_rel]
+            self.recip[rows] &= rec_alive
+            rmask = self.recip[rows]
+            if rmask.any():
+                rr = rows[rmask]
+                kk, pp = self._recip_policy(t, obs, rr)
+                kind[rr] = kk
+                price[rr] = pp
+            hmask = self.human[rows] | rmask
             if t == 1 and self.so > 0:
                 # buyer's first turn: an opening at the extreme price reveals nothing yet
                 skip = ~hmask & (obs.standing[rows] >= self.hi)
@@ -893,7 +969,7 @@ class Stahl(Strategy):
             else:
                 skip = np.zeros(rows.size, bool)
                 hmask_eff = hmask
-            hm = rows[hmask]
+            hm = rows[self.human[rows] & ~rmask]
             mm = rows[~hmask_eff]
             wn, mass = wn[~hmask_eff], mass[~hmask_eff]
             if mm.size:

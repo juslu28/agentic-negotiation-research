@@ -168,3 +168,42 @@ Prioritization for generation 0 (time box ~3 h): 2 + 1/3/4 (model bank and
 end game), 8/10/11 (cheap special cases), 13/14 (human branch and
 breakdown-aware acceptance), 5 (mild commitment) as a variant. Later:
 7, 9, 12, 16-19.
+
+## Generation 0 log
+
+### Implementation: `strategies/stahl.py`, class `Stahl` (ideas 1-4, 8, 10, 13, 14, 20)
+* Model bank of 21 deterministic opponent models (Faratin psi 0.2/1/5, bluffer
+  shade 15, naive, CSB, AGD, PP, hardliner, AA, WSLS, OS, Gahboninho, Zeuthen,
+  Nash, Schelling, split, TFT abs/rel, D, GD), each giving the opponent's
+  offer and acceptance threshold at every turn for every value on the public
+  grid, under the assumption that my offers sit at my extreme price
+  ("non-serious"). Per game and model I keep the interval of opponent values
+  consistent with all offers and rejections (thresholds and offers are
+  monotone in the value; lookup tables make updates O(1) per game).
+* Planner: accept now vs offer now (candidate prices: sure prices of the two
+  heaviest models + 7 threshold quantiles of the heaviest model's interval,
+  EV = d*gain*P(accept) + (1-P)*0.85*V_wait) vs wait (perfect-information
+  value of the best later lock-in or the deadline TIOLI; current-uncertainty
+  value for non-revealing models).
+* Human-like fallback when P(human | offers) > 0.5 (likelihood of the
+  gap-fraction concession model with pooled DEV kappa quantiles): one-step
+  lookahead over 16 candidate offers with the pooled DEV accept/walk logit,
+  IR uncertainty (cost below the minimum ask; buyer value from rho1 * min(R,
+  v)), continuation = expected counter. Mixture "responsive human vs stubborn
+  holder" updated by Bayes after rejections, concessions and repeats.
+* Speed: 0.42 s per pairing (limit 0.5 s) after restricting the planner to
+  alive (game, model) pairs with weight > 1e-4, flat gathers, and at most 4
+  future turns.
+
+### Results on F (harness, n = 2000, seed 2026, both roles; S = 2/3 U_L + 1/3 U_H)
+| version | U_L | U_H | S | notes |
+|---|---|---|---|---|
+| v1 sure-price candidates only | 5.342 | 11.166 | 7.283 | TFT abs 0.13, TFT rel 0.24, D 0.87 |
+| + EV-optimal quantile candidates, continuation 0.85*V_wait | 5.998 | 11.150 | 7.715 | naive 11.4, OS 8.7, TFT abs 6.0, D 2.7 |
+| per-pair continuation (adaptive 0.3) | 5.773 | 11.168 | 7.571 | AA/WSLS up, naive/OS down: rejected |
+| optimistic continuation minus adaptive penalty | 5.911 | 11.168 | 7.663 | rejected |
+| v2 = 0.85*V_wait + stubborn/human mixture | 6.047 | 11.227 | 7.774 | PP 3.8, Nash 9.0, Zeuthen 4.4 |
+
+Weak spots of v2: TFT-relative 2.05, WSLS as seller 1.88, D 2.70 (seller
+1.82), PonPoko 2.81, PP 3.81, CSB/AGD 4.40, bluffer 4.58 (inherently
+ambiguous with Boulware at r+15), GD 4.80.
