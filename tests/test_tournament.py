@@ -1,9 +1,9 @@
 import numpy as np
 import pytest
 
-from engine_helpers import Script, const_actions
+from engine_helpers import Script
 from negotiation import baselines as bl
-from negotiation.core import OFFER, EnvConfig, StrategySpec
+from negotiation.core import EnvConfig, StrategySpec
 from negotiation.engine import play_matches
 from negotiation.tournament import TournamentResult, main, replicator_dynamics, round_robin
 

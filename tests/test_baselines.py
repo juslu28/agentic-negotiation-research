@@ -2,12 +2,11 @@
 import numpy as np
 import pytest
 
-from engine_helpers import Script
+from engine_helpers import RandomOpponent, Script
 from scoping_ref import load_scoping, scoping_outcomes, shaded
 from negotiation import baselines as bl
 from negotiation.core import (
-    ACCEPT, CLAIM_FINAL, CLAIM_LIMIT, CLAIM_NONE, END_DEADLINE, N_CLAIMS, NO_PRICE, OFFER, WALK,
-    Actions, EnvConfig,
+    CLAIM_FINAL, CLAIM_LIMIT, CLAIM_NONE, END_DEADLINE, NO_PRICE, OFFER, Actions, EnvConfig,
 )
 from negotiation.engine import draw_match_randomness, play_matches
 
@@ -193,27 +192,6 @@ def test_credulous_believes_claims():
 # ---------------------------------------------------------------------------
 # Firewall (black box): moves never depend on the opponent's private value
 # ---------------------------------------------------------------------------
-class RandomOpponent(Script):
-    """Value-independent opponent: random offers/claims/accepts from its own rng."""
-
-    def __init__(self):
-        super().__init__(self._fn, "random_opponent")
-
-    @staticmethod
-    def _fn(obs, s):
-        n, cfg = s.n, s.config
-        r = s.rng
-        price = r.integers(cfg.price_min, cfg.price_max + 1, n)
-        claim = r.integers(0, N_CLAIMS, n) if cfg.claims_enabled else np.zeros(n, int)
-        cval = r.integers(cfg.price_min, cfg.price_max + 1, n)
-        u = r.random(n)
-        if obs.final_response:
-            kind = np.where(u < 0.5, ACCEPT, WALK)
-        else:
-            kind = np.where((u < 0.08) & (obs.t >= 1), ACCEPT, OFFER)
-        return Actions(kind, price, claim, cval)
-
-
 @pytest.mark.parametrize("spec", bl.baseline_specs(), ids=lambda s: s.name)
 def test_baselines_ignore_opponent_private_value(spec):
     cfg = EnvConfig(T=12, q=0.1, K=2)

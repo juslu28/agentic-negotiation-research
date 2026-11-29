@@ -205,3 +205,24 @@ def reference_play(seller, buyer, config, n, seed, seller_values=None, buyer_val
     out.update(invalid_seller=invalid[SELLER], invalid_buyer=invalid[BUYER],
                ir_violations_seller=ir[SELLER], ir_violations_buyer=ir[BUYER], logs=logs)
     return out
+
+
+class RandomOpponent(Script):
+    """Value-independent opponent: random offers/claims/accepts from its own rng."""
+
+    def __init__(self):
+        super().__init__(self._fn, "random_opponent")
+
+    @staticmethod
+    def _fn(obs, s):
+        n, cfg = s.n, s.config
+        r = s.rng
+        price = r.integers(cfg.price_min, cfg.price_max + 1, n)
+        claim = r.integers(0, N_CLAIMS, n) if cfg.claims_enabled else np.zeros(n, int)
+        cval = r.integers(cfg.price_min, cfg.price_max + 1, n)
+        u = r.random(n)
+        if obs.final_response:
+            kind = np.where(u < 0.5, ACCEPT, WALK)
+        else:
+            kind = np.where((u < 0.08) & (obs.t >= 1), ACCEPT, OFFER)
+        return Actions(kind, price, claim, cval)

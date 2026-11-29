@@ -9,7 +9,7 @@ from negotiation.core import (
     EnvConfig, StrategySpec,
 )
 from negotiation.engine import NOT_MOVED, draw_match_randomness, play_matches
-from negotiation.strategy_utils import FunctionStrategy, accept, offer, walk
+from negotiation.strategy_utils import FunctionStrategy, offer, walk
 
 
 # ---------------------------------------------------------------------------

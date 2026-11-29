@@ -53,7 +53,6 @@ import numpy as np
 from .core import (
     CLAIM_FINAL,
     CLAIM_LIMIT,
-    CLAIM_NONE,
     CLAIM_OUTSIDE,
     NO_PRICE,
     SELLER,
@@ -160,14 +159,13 @@ class TimeDependent(Baseline):
     def start_game(self, start) -> None:
         super().start_game(start)
         cfg = self.config
-        if self.seller:
-            self.target = np.minimum(self.res + self.shading, cfg.price_max)
-            a0 = cfg.price_max if self.opening is None else int(self.opening[0])
-            self.a0 = np.maximum(np.int64(a0), self.target)
+        # Target and opening are kept inside the price range, so every offer is valid.
+        self.target = self.shaded(self.shading)
+        if self.opening is None:
+            a0 = self.extreme
         else:
-            self.target = np.maximum(self.res - self.shading, cfg.price_min)
-            a0 = cfg.price_min if self.opening is None else int(self.opening[1])
-            self.a0 = np.minimum(np.int64(a0), self.target)
+            a0 = int(np.clip(self.opening[0 if self.seller else 1], cfg.price_min, cfg.price_max))
+        self.a0 = self.better_of(np.int64(a0), self.target)
 
     def offer_at(self, t: int) -> np.ndarray:
         """The tactic's offer at turn t (same float arithmetic as the scoping script)."""
@@ -403,7 +401,8 @@ class TitForTat(Baseline):
             if self.noise > 0:
                 step = step + self.rng.uniform(0.0, self.noise, self.n)
             my = own - s * step
-        lo, hi = (self.res, self.config.price_max) if self.seller else (self.config.price_min, self.res)
+        floor = self.shaded(0)   # reservation, kept inside the price range
+        lo, hi = (floor, self.config.price_max) if self.seller else (self.config.price_min, floor)
         my = round_toward_self(self.role, np.clip(my, lo, hi))
         acc = (self.ir(obs.standing) & self.better(obs.standing, my)) if t >= 1 else np.zeros(self.n, bool)
         return make_actions(my, accept=acc, walk=self.hopeless)
