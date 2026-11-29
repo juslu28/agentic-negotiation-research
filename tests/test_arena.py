@@ -92,7 +92,9 @@ def test_arena_scores_kin_leader_files_and_refusal(tmp_path, pool):
     out = tmp_path / "arena" / "ai" / "gen_00"
     assert {p.name for p in out.iterdir()} == {"results.json", "leaderboard.md", "traces.json"}
     text = (out / "results.json").read_text()
-    assert "good_linear.py" not in text and '"theta"' not in text and "psi" not in text
+    assert "good_linear.py" not in text and '"theta"' not in text and '"psi":' not in text
+    pub = json.loads(text)
+    assert all(not ({"path", "params", "theta", "kwargs"} & set(p)) for p in pub["participants"])
     assert (tmp_path / "arena_private" / "ai" / "gen_00" / "registry_private.json").exists()
     # traces: public moves only; private values only in the labelled reveal field
     trj = json.loads((out / "traces.json").read_text())
