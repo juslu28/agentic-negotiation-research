@@ -53,7 +53,12 @@ scan enforces these rules:
 ```bash
 python -m negotiation.firewall path/to/my_strategy.py [--class Name] [--params '{"psi": 0.3}']
 python -m negotiation.firewall my_strategy.py --static-only    # the fast scan only
+python -m negotiation.firewall my_strategy.py --production-sizes 2000   # a quicker full check
 ```
+
+The command-line tools (`negotiation.firewall`, `negotiation.harness`)
+re-execute themselves with `PYTHONHASHSEED=0` when it is not set, and every
+subprocess the project starts gets `PYTHONHASHSEED=0` (`negotiation.runtime`).
 
 `check_strategy(path_or_spec, class_name=None, params=None, ...)` returns an
 `EligibilityReport` (`.passed`, `.check(name)`, `.format()`). A strategy is
@@ -65,14 +70,25 @@ eligible only if every check passes. A skipped check counts as a failure.
 | `opponent_value_independence` | Black box. Your strategy X plays opponent O with the actions recorded. X then plays a **replay** of O's exact actions twice, with O's private values redrawn each time. The first redraw is consistent with O's recorded offers, so the replay stays individually rational. The second draws from the whole grid; the engine counts IR violations but still executes them, so the replay is unaffected. X's action log must not change in either run. The check covers both roles and every opponent in the battery. |
 | `seed_independence` | X plays O in a production-like match (values and breakdown draws come from match seed s1). X then plays a replay of O under a different match seed s2, with its own values, both random streams (`strategy_seeds`) and the breakdown draws held fixed. X's action log must not change: nothing X sees may depend on the match seed. |
 | `validity_ir` | Your strategy makes no invalid actions and no individually irrational ones over the whole battery. |
-| `determinism` | The same seed gives the same actions. It also reruns the first pairing after all the other matches, which catches state carried from one match to the next. |
-| `subprocess_isolation` | The same match runs in a fresh `python -I` interpreter that imports your file. The two action-log hashes must agree, which catches hidden dependence on interpreter state (for example string hashing or import order). |
+| `determinism` | The same seed gives the same actions, at the battery size and at the production sizes. It also reruns the first pairing after all the other matches, which catches state carried from one match to the next. |
+| `subprocess_isolation` | The same E0 matches (production sizes, against pool members) run in fresh interpreters that import your file, once under `PYTHONHASHSEED=0` and once under `PYTHONHASHSEED=1729` (`python -s -P` with no `PYTHON*` variables: `-I` would ignore the hash seed). All action-log hashes must agree with each other and with this interpreter's. This catches hidden dependence on interpreter state, for example the iteration order of a set of strings. |
 | `speed` | Seconds per pairing at `n=1000` (default limit 2 s). |
 
-**The battery.** Four configs: K = 1 and 3, q = 0, 0.05 and 0.1, claims on
-and off, and a short horizon T = 6. The opponents are eight built-in probes
-(time-dependent concession, randomized, claimer, hardliner, acceptor, a
-K-game memory probe) plus `baselines.baseline_specs()`.
+**The battery looks like production.** Its configs are the production
+configs under their production names: E0, `S1_q0`, `S2_q10` and
+`S3_double_scale` (`firewall.production_configs()`, taken from
+`negotiation.discovery_config` when that module exists), so a strategy
+cannot tell the battery from production by its config. Its opponents are
+eight built-in probes (time-dependent concession, randomized, claimer,
+hardliner, acceptor, a K-game memory probe) plus the development pool F
+(`firewall.dev_pool_specs()`: the 9 distinct baselines, the 4 theory
+delegates and the 24 human-calibrated profiles A and B, or
+`pools.dev_pool()` when that module exists). Every pairing starts with a
+production-like match: values and breakdowns are drawn from the match seed,
+not injected. On top of the battery size (`n=64`), E0 is played against
+every pool member at the production batch sizes `n=2,000` and `n=10,000`
+(`production_sizes=`), with validity/IR, both replay tests, determinism and
+the subprocess check. The full check takes about 30 s.
 
 ## 3. Development evaluations (`negotiation.harness`)
 
@@ -121,6 +137,12 @@ pool. `config`, `n` and `seed` default to the harness's values.
 - **Gate.** The candidate must pass the firewall's static scan before it runs
   (`CandidateRejected` otherwise). The full eligibility check
   (`check_strategy`) is required at freeze.
+- **Invalid play is refused.** If the candidate makes any invalid action or
+  IR violation in an evaluation, `evaluate` raises `InvalidPlay`. The games
+  are charged; the ledger line records `refused` and the violation counts per
+  opponent and role, with `results: null`. An exact repeat raises again at no
+  cost. `tournament.round_robin` refuses the same way, naming every offending
+  strategy, role and opponent.
 
 ```bash
 python -m negotiation.harness status workers/w1/ledger.jsonl [--json]

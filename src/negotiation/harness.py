@@ -520,11 +520,14 @@ def main(argv=None) -> int:
     if a.json:
         print(json.dumps(s, indent=2))
         return 0
+    print(f"python   {'PYTHONHASHSEED=0' if runtime.hashseed_active() else 'string hashing randomized'}")
     print(f"ledger   {s['ledger']}  (workers: {', '.join(s['workers']) or '-'})")
     print(f"entries  {s['entries']}  last: {s['last_timestamp']}")
     print(f"budget   used {s['used_games']} of {s['budget_games']} games; remaining {s['remaining_games']}")
     print(f"engine   current fingerprint {s['current_fingerprint'][:12]}...: "
           f"{s['entries_current_fingerprint']} entries; stale (other fingerprints): {s['stale_entries']}")
+    if s["refused_entries"]:
+        print(f"refused  {s['refused_entries']} evaluations (invalid or IR-violating candidates; charged)")
     if s["duplicate_keys"]:
         print(f"WARNING  {s['duplicate_keys']} duplicate keys")
     if s["partial_tail_bytes"]:

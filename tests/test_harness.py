@@ -182,3 +182,17 @@ def test_extra_opponent_specs_and_duplicate_names(tmp_path):
         h.evaluate(GOOD, opponents=["linear", "linear"])
     with pytest.raises(ValueError):
         hz.DevHarness("w", tmp_path / "x.jsonl", 10, POOL + [bl.boulware_spec()], CFG, N, SEED)
+
+
+def test_invalid_or_ir_violating_candidate_is_refused_and_charged(tmp_path):
+    h = make(tmp_path)
+    bad = FIX / "bad_loss_acceptor.py"
+    with pytest.raises(hz.InvalidPlay, match="refused"):
+        h.evaluate(bad)
+    e = json.loads(lines(h)[0])
+    assert e["refused"] and e["results"] is None and e["games_charged"] == COST and e["violations"]
+    with pytest.raises(hz.InvalidPlay):
+        h.evaluate(bad)                     # exact repeat: refused again, not re-run, not re-charged
+    st = h.budget_status()
+    assert len(lines(h)) == 1 and st["used_games"] == COST and st["refused_entries"] == 1
+    assert h.evaluate(GOOD).results["overall"]["invalid"] == 0    # a valid candidate still runs
