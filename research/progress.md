@@ -2,17 +2,19 @@
 
 Newest entries first.
 
-## CURRENT STATE (2026-11-29 16:55 UTC): DISCOVERY GENERATION 0 OPEN
+## CURRENT STATE (2026-11-29 21:05 UTC): DISCOVERY GENERATION 0 OPEN (closes by 23:40 UTC)
 
 - **Protocol v1.0 is FIXED** at commit 4adad52. Deviation 1 (wording only) is
   logged in its section 13. The pre-discovery manifest is
   `research/prediscovery_manifest.json`.
 - **Discovery workers w1–w4** were launched at 16:53 UTC with the verbatim T1
   message (logged in `research/discovery_messages.md`).
-  - Clones: `.claude/workers/wN`, no remote. The coordinator fetches them.
+  - Clones: `workspace/wN`, no remote. The coordinator fetches them.
+    They moved there at 21:05 UTC (Deviation 2): writes under `.claude/`
+    need permission prompts.
   - Agent IDs and transcript paths: `.coordinator/agents.json` (private).
-  - Generation 0 closes when all four submit, or at 19:55 UTC plus any
-    usage-limit pause.
+  - Generation 0 closes when all four submit, or at 23:40 UTC (the clock
+    was extended for the usage-limit pause from 17:20 to 21:00 UTC).
 - **Still building:** the oracle builder (`.claude/worktrees/oracle`,
   `claude/oracle`). The oracle must be merged, and its hash recorded in
   protocol section 13, BEFORE generation-0 results exist.
@@ -23,7 +25,7 @@ Newest entries first.
   3. Launch the AI challenger agent (T6 on odd generations, T7 on even ones)
      in a fresh directory, using a copy of the base with no peer code.
   4. Run the transcript audit at each close (Appendix B regexes).
-- **Usage limits:** the next wake-up is set for 21:02 UTC. After a limit,
+- **Usage limits:** the next wake-up is set for 02:02 UTC. After a limit,
   resume the workers with T4 (SendMessage to their IDs in
   `.coordinator/agents.json`).
 
