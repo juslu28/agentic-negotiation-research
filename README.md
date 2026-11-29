@@ -16,6 +16,28 @@ pip install -r requirements.txt && pip install -e .
 python -m pytest -q
 ```
 
+## Commands
+
+```bash
+python -m pytest -q                      # all tests, incl. the N=20,000 regression tests (~20 s)
+python -m pytest -q -m "not slow"        # skip the long Monte Carlo regression tests
+python -m negotiation.tournament --demo  # baseline meta-game on E0 (q=0.05); --help for options
+python scripts/bench_engine.py           # engine speed (seconds per pairing)
+```
+
+## Package (`src/negotiation/`)
+
+- `core.py`: the game and the strategy contract (observations, actions, firewall rules).
+- `engine.py`: `play_matches`, the vectorized lockstep engine (common random numbers, validation, IR counting, traces).
+- `strategy_utils.py`: helpers for strategy authors and the per-game `ScalarStrategy` adapter.
+- `baselines.py`: Faratin time-dependent tactics (Boulware/Linear/Conceder), hardliner, split-the-difference, tit-for-tat, naive acceptor, truthful conceder, bluffers, credulous receiver; `baseline_specs()`.
+- `parametric.py`: `ParametricDelegate`, a 16-parameter BOA-style family with a unit-cube `decode` for automated search.
+- `theory.py`: first-best, Myerson–Satterthwaite second-best (exact LP), Chatterjee–Samuelson, Ståhl shares.
+- `tournament.py`: `round_robin` (CRN, match-level standard errors, JSON) and replicator dynamics.
+- `data/`: CraigslistBargain download checks, the post-level DEV/HELDOUT split, the text-free loader, and the human-model fits (`fit_human.py`).
+- `opponents/human.py`: `HumanCalibrated`, the human-calibrated opponent model; `profile_specs()`.
+- `render_templates.json`: our own move-to-text templates for the demo.
+
 ## Data (CraigslistBargain) and human-calibrated opponents
 
 The raw data is never committed (no license). Details are in `research/data_audit.md`.

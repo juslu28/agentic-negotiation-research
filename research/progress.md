@@ -2,7 +2,46 @@
 
 Newest entries first.
 
-## CURRENT STATE: handoff to a new session (stage 1 complete, 2026-11-29)
+## CURRENT STATE (2026-11-29 06:05 UTC): stage 2 critique and stage 3 builders running
+
+- **Automatic resumption** (owner asked for unattended operation, 06:00 UTC):
+  - hourly resume check (scheduled task, fires at :14 each hour into this
+    session; reads this section and resumes only if work has stalled);
+  - one-shot wake-up at 11:02 UTC, just after the next 5-hour usage reset;
+    each wake-up schedules the next one from `get_session`'s `resetsAt`;
+  - `.claude/settings.json` (committed): `autoContinueAtUsageLimit: true` and
+    allow rules for the project's tools, so prompts do not block unattended
+    work. The owner was told that only they can switch the session to Auto
+    mode.
+- **Usage limits observed:** the 5-hour window reset at 06:00 UTC; next reset
+  11:00 UTC. A limit hit at about 05:45 UTC stopped every agent before any
+  work was committed (nothing lost). Lesson: the binding constraint is tokens
+  per window, not CPUs; agents must commit after every batch.
+- **Running now:**
+  1. question-critique workflow (novelty refuter, design refuter, scorer, then
+     a D-002 synthesizer). When done: record D-002, tell the owner in 2-3
+     sentences.
+  2. builder agents in worktrees (each commits locally on its branch; the
+     coordinator merges): `claude/build-engine` (engine, baselines,
+     parametric family, theory regression tests, tournament),
+     `claude/build-analysis` (metagame tools, firewall, dev harness),
+     `claude/build-data` (CraigslistBargain download, post-level split drawn
+     before looking, human-calibrated profiles fitted on DEV posts only,
+     renderer templates).
+- **Next steps, in order:**
+  1. D-002 + owner message; then launch the literature review and theory
+     benchmark (stage 1-2 deliverables) for the chosen question.
+  2. Merge the three builder branches into `claude/magical-galileo-ju4w8p`
+     when each reports; run a verification workflow on the engine and
+     firewall; fix.
+  3. Draft `research/protocol.md`; two independent critique rounds; fix it at
+     a commit hash.
+  4. Launch the discovery workers (`claude/discovery-wN` worktrees).
+- If an agent died at a usage limit: resume it with SendMessage (same
+  session) or relaunch it from its branch and committed notes. A failed
+  workflow resumes with `resumeFromRunId`.
+
+## Earlier: handoff to a new session (stage 1 complete, 2026-11-29)
 
 - **Stage 1 is complete.** The three scoping reports are committed:
   `research/lit_scoping.md`, `research/theory_scoping.md`, and
