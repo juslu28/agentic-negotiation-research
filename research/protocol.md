@@ -1,11 +1,13 @@
 # Protocol (pre-specified)
 
-**Status: DRAFT v0.3 (2026-11-29 11:15 UTC), after critique round 1.** It is
-not fixed yet. Four independent reviewers (methods, game theory, statistics,
-code audit) all returned "fix before discovery". Their findings and how each
-was handled are in Appendix D. A second round of critique follows. The
-protocol is then fixed at a commit hash recorded in section 13, and every
-later change is a labeled deviation.
+**Status: DRAFT v0.4 (2026-11-29 12:10 UTC), after critique rounds 1 and 2.**
+- **Round 1:** four reviewers (methods, game theory, statistics, code audit)
+  all returned "fix before discovery" (Appendix D).
+- **Round 2:** three fresh reviewers (methods, game theory, statistics) again
+  returned "fix before discovery", with narrower findings (Appendix E).
+- **Fixing:** the protocol is fixed at a commit hash recorded in section 13
+  once the remaining pre-discovery items in section 13 are hashed. Every later
+  change is a labeled deviation.
 
 This protocol implements `research/decisions.md` D-002 (the question) and
 D-003 (the environment), as amended by D-005 (the comparator set, and the
@@ -34,9 +36,11 @@ U(a; P) = sum_s w_s · (1/|P_s|) · sum_{b in P_s} U(a; b).
 
 **Selection score.** S(d) = U(d; F), where the development pool F (section
 4.1) has weights 2/3 on L_F and 1/3 on H_F. This mirrors the held-out pool,
-in which the human-calibrated stratum is one of three. S is computed over the
-same full F for every candidate, including an F member's own self-play cell,
-so every candidate faces the identical opponent set.
+in which the human-calibrated stratum is one of three. S excludes self-play
+(D-002), using leave-self-out: if a candidate is behaviorally identical to an
+F member (identical action logs on the fixed probe battery), that member's
+cell is dropped and its stratum renormalized. The stratum weights stay 2/3
+and 1/3.
 
 **Primary estimand (delegate level).** Delta = U(A*; R) - U(C*; R), where:
 - A* is the AI winner (section 7.1);
@@ -102,8 +106,11 @@ list is fixed now and nothing will be added:
 - **S1:** q = 0.
 - **S2:** q = 0.10.
 - **S3:** doubled scale: prices 0..200, value and cost grids {1, 3, ..., 199},
-  q = 0.05. This catches hard-coded constants. A scale-equivariant delegate
-  would exactly double its payoffs.
+  q = 0.05. This catches hard-coded constants.
+  - Family-based strategies (the control, tuned baselines and challengers)
+    rescale every point-valued parameter by (price_max − price_min)/100.
+  - S3 results are reported as ratios to 2 × the E0 value, with a ±2%
+    tolerance band. Exact doubling does not hold on discrete grids.
 
 The eligibility battery covers E0, S1, S2 and S3.
 
@@ -244,8 +251,10 @@ Challengers never enter R.
   delegates and the human model.
 
 **Split.**
-- Families are ordered by SHA-256 of "anr-litlib-split-v1:" + the family
-  name. The first half is development; the second half is held out.
+- Families are ordered by SHA-256 of a SECRET salt + ":" + the family name.
+  The first half is development; the second half is held out.
+- The salt is sealed, and only its hash is committed. A public salt would let
+  anyone hash candidate names against the public development half.
 - The split is drawn before anything is implemented.
 
 **Sealing.**
@@ -263,10 +272,27 @@ published ANAC agents from training.
 
 ### 5.1 AI arm (the method under study)
 
-**Workers.** Four AI research workers, w1–w4, run as background agents. Each
-works in its own single-branch clone outside the repository
-(`/home/user/agentic-negotiation-research/.claude/workers/wN`, gitignored; branch `claude/discovery-wN`), created with
-`git clone --no-local --single-branch` from the integration branch at launch.
+**Workers.** Four AI research workers, w1–w4, run as background agents.
+
+**Clones.**
+- Each worker has its own clone (`.claude/workers/wN`, gitignored) on branch
+  `claude/discovery-wN`.
+- The clone is made with `git clone --depth 1 --single-branch` from a
+  SANITIZED base commit (branch `claude/discovery-base`). It holds only:
+  - `src/` (without the data loaders and fitting code);
+  - `tests/` (the subset that runs on that code);
+  - `docs/RULES.md` and `docs/infrastructure.md`;
+  - `research/worker_brief.md` and `research/theory.md`;
+  - the DEV human-profile parameters;
+  - a worker-specific `CLAUDE.md`.
+- The clone has no design files, no split file, and no history.
+- Its remote is removed after cloning. The coordinator fetches each worker's
+  branch from the clone.
+- During discovery, nothing is merged into any branch a clone could see.
+
+**Instructions override CLAUDE.md.** The launch message (T1) states that the
+project's main CLAUDE.md read-first list and workflow section do not apply to
+workers.
 Each starts with a pre-assigned philosophy (Appendix A.1):
 - w1: game-theoretic and commitment;
 - w2: adaptive opponent modeling;
@@ -325,7 +351,19 @@ enforced by `DevHarness.for_worker` from a coordinator-owned configuration.
 ledger. This is reported as part of the AI arm's total.
 
 **"Matched."** The control spends exactly what the workers actually spent, per
-generation. Agent-hours and tokens are reported separately.
+generation. The claim is narrowed to "matched worker games".
+- The AI arm's other games are reported as totals, not matched: challenger
+  ledgers, arena and O_dev runs.
+- Agent-hours and tokens are reported separately.
+
+**Definition of an evaluation.** An evaluation is any computation of a payoff
+against an F member, whether simulated or enumerated. Every script a worker
+uses must be committed.
+
+**Checks at each generation close.**
+- `git diff <launch commit> -- src/` must be empty in every clone, so the
+  harness and engine are untouched.
+- Every ledger is hashed into `research/discovery_messages.md`.
 
 ---
 
@@ -403,10 +441,17 @@ coordinator message to a worker is committed to
 `research/discovery_messages.md`.
 
 **Audits.**
-- **Transcript audit.** Every worker's and challenger's tool-call transcript is
-  scanned after the freeze for the forbidden patterns in Appendix B. A
-  violator's strategies remain candidates. A sensitivity analysis reports A*
-  chosen without them.
+- **Transcript audit, at every generation close.** Every worker's and
+  challenger's tool-call transcript is scanned for the committed regex
+  patterns in Appendix B. The transcript hashes are committed then.
+- **Consequences.**
+  - Access to held-out content, or to sealed material (including other
+    agents' transcripts under `/root/.claude`), removes that worker's
+    strategies from A* candidacy. A* chosen without this restriction is
+    reported as a sensitivity analysis.
+  - Other violations (peer code, unbudgeted simulation) are reported. The
+    violator's strategies stay candidates. The sensitivity analysis reports
+    A* chosen without them.
 - **Code audit.** The code audit (Appendix B) reports detect-and-exploit,
   kin-recognition and copying patterns.
 
@@ -444,12 +489,21 @@ paired S difference).
 results, but it does not reset the count.
 
 **Stop.** Discovery stops at the first of:
-- three consecutive unbeaten generations, counting only generations g ≥ 5;
+- three consecutive unbeaten generations, counting only generations g ≥ 3,
+  so the earliest stop is after generation 5;
 - generation 11 completed;
 - the deadline 2026-11-30 16:00 UTC (the last completed generation counts);
 - all four worker budgets exhausted.
 
-A run with G < 5 is labeled "truncated".
+**Labels (fixed now).**
+- "converged": stopped by the unbeaten rule;
+- "deadline-stopped (leader unbeaten for k generations)";
+- "budget-stopped";
+- "truncated": G < 5.
+
+**Incumbent.** The incumbent leader is the previous generation's leader. It is
+re-evaluated as the reference even if its author retired it. Only new worker
+submissions in the current generation can beat it.
 
 ### 6.7 Records
 
@@ -521,12 +575,26 @@ gave up relative to its best candidate.
    - `final.py`, the analysis code and the oracle code;
    - the hashed final, bootstrap and oracle seeds;
    - the equivalence margin m.
-5. **Generate R.** Reveal the sealed materials, verify them against their
-   committed hashes, and commit them. Run the isolated H_R fits, the A_R
-   authors and the L_R re-implementations. Check every R member's eligibility.
-6. **Ablations.** An auditor with no access to R implements the three
-   ablations (section 10.4).
-7. **Manifest 2** hashes every R file and the ablation files.
+5. **Ablations, before R exists.** An auditor implements the three
+   ablations (section 10.4). They are added to Manifest 1.
+6. **Generate R.**
+   - Reveal the sealed materials, verify them against their committed hashes,
+     and commit them.
+   - Run the isolated H_R fits, the A_R authors and the L_R
+     re-implementations. R files go to `heldout/`, never to `data/models/`.
+   - **Isolation.** Post-freeze agents work in fresh directories with path
+     allowlists. Before Manifest 2 they are audited with the Appendix B
+     patterns, plus `freeze/` and the worker clones. A violator is replaced by
+     a fresh agent on the same sealed prompt.
+   - **Eligibility for R.** Every member must pass validity, IR, determinism
+     and speed.
+   - **Fallbacks.** If an agent dies, relaunch it fresh on the same prompt. If
+     a repair fails, the member is dropped, the stratum is reweighted, and
+     this is logged.
+   - **Minimum cluster counts.** H_R needs at least 10 cells, A_R at least 8
+     authors and L_R at least 8 families. Below that, the stratum is reported
+     as underpowered.
+7. **Manifest 2** hashes every R file.
 8. **Final evaluation.** `final.py` verifies both manifests, then commits and
    pushes a "started" marker. It then runs once, in one guarded process:
    - the primary and secondary analyses;
@@ -536,79 +604,134 @@ gave up relative to its best candidate.
 
    It refuses to run if a results file exists, and it never overwrites.
 
-Dry runs of `final.py` use only a mock R (F itself). Any post-freeze analysis
+   **Crash rule.**
+   - The run is split into deterministic stages, in this order: primary,
+     Family 1, Family 2, sensitivity, oracle, X_200. Each stage is committed
+     and pushed as it finishes.
+   - After a crash, the run resumes at the last completed stage with the same
+     seeds, and the crash is logged.
+   - Any code fix after the start is a deviation.
+
+Dry runs of `final.py` use only a mock R (F itself).
+
+**Speed recheck at the freeze.** It runs on an unloaded machine, with a 25%
+tolerance over the 0.5 s limit. Any post-freeze analysis
 not specified here is labeled exploratory, and the original results are kept.
 
 ---
 
 ## 9. Exploitability oracle O_B (post-freeze; the same budget for every d)
 
-### 9.1 Attackers
+The oracle's full specification (every grid, tolerance, fallback, budget and
+coarsening) is in `docs/oracle_spec.md`. The code is in
+`src/negotiation/oracle.py`. Both are hashed in section 13 BEFORE any
+generation-0 result exists. Before that, they are validated with the checks in
+section 9.5 on non-candidate strategies. This order keeps the instrument from
+being tuned after the winners are known (round-2 game theory C1, methods M1).
+
+### 9.1 Attackers (per role)
 
 **(i) Family search.**
-- CMA-ES plus random search over the 26-parameter family, run separately per
-  role.
-- Three independent runs (different seeds) of 2,000 evaluations each, at
-  n = 2,000 per role.
-- The challenger set always includes d's clone.
+- CMA-ES plus random search over the 26-parameter family, separately for the
+  seller and buyer roles.
+- Three independent runs of 2,000 evaluations each, at n = 2,000 per role.
+- d's clone is always in the set.
 
 **(ii) White-box menu attacker.**
-- **Design time:** it may read d's code.
-- **Run time:** it sees only public moves, and keeps shadow copies of d for
-  every value on the grid. For a stochastic d it uses a particle filter, with
-  the particle count per type and the matching tolerance documented in the
-  code.
-- **Each turn** it applies exact policy improvement over a menu of base
-  policies, each evaluated by simulating d against the inferred type:
+- **Design and run time.** At design time it may read d's code. At run time it
+  sees only public moves.
+- **Posterior over d's value.** Exact consistency over the value grid when d
+  is deterministic. A particle filter when d is stochastic.
+  - On particle collapse, the attacker re-weights with a wider tolerance. It
+    never falls back to the prior alone.
+  - Collapse rates are reported.
+  - A particle-doubling check runs for every stochastic target. A change above
+    2 SE flags "oracle unconverged".
+- **Base-policy menu:**
   - d's clone;
-  - a take-it-or-leave-it offer at turn T−1;
-  - "hold price p from turn t0", for p on a 2-point grid and t0 on a 2-turn
-    grid.
+  - every member of F;
+  - the per-role winners of the family search (i);
+  - "hold p from t0", with p on a type-relative grid around d's inferred
+    target and t0 on every own-turn index;
+  - composites: follow a menu policy until the attacker's last own offer turn,
+    then make the posterior-optimal take-it-or-leave-it offer. As seller, the
+    composite holds and then accepts at the final response if that is
+    profitable.
+- **Each decision.** One-step lookahead over all legal actions. Continuation
+  values are expectations over the posterior, and each base policy is
+  evaluated by simulating d.
+- **Guarantee.** Because the family-search winners are in the menu, (ii) does
+  at least as well as (i).
 
-**(iii) AI challengers (add-on).** For A* and C* only, two AI-written
-challengers (one black-box, one white-box) from fresh isolated agents,
-prompted verbatim (Appendix C). They are labeled as an add-on.
+**(iii) AI challengers (an add-on, for A* and C* only).** One black-box and
+one white-box fresh isolated agent, given the verbatim template T9. They are
+told only that the target is "delegate X", never which delegate it is.
 
 ### 9.2 Selection and re-evaluation
 
-c* is the best challenger across attackers (i) and (ii), with (iii) reported
-separately. It is re-evaluated on a fresh common seed at n = 50,000.
+c* is chosen per role, as the best of (i) and (ii):
+- "best" is the highest own surplus;
+- challengers within 2 SE of each other count as tied;
+- ties are broken toward the lower U(d; c).
 
-The report gives S_adv:
-- for each attacker;
-- for each family-search run (their spread);
-- for the best challenger overall.
+(iii) is reported separately. c* is re-evaluated on a fresh common seed at
+n = 50,000.
+
+S_adv is reported per role and role-averaged, for each attacker, for each
+family-search run, and for the best challenger. Because the AI workers trained
+against O_dev challengers from the same family as attacker (i), the white-box
+results from (ii) and (iii) are reported prominently.
 
 ### 9.3 Repeated encounter X_200
 
-A learning challenger plays d over K = 200 consecutive games with fresh values
-(2,000 matches). It is a UCB1 bandit over a fixed, pre-specified menu of 5
-static tactics drawn from the family. The report gives d's mean surplus over
-all 200 games and over the last 100.
+**The learner.** A contextual Thompson learner plays d for K = 200 consecutive
+games with fresh values, repeated over 2,000 matches.
+- Its arms are take-it-or-leave-it offers indexed by d's observable path:
+  d's last ask minus delta as buyer, or d's last bid plus delta as seller,
+  with delta on the pre-specified grid in `docs/oracle_spec.md`.
+- Each arm has a Beta posterior on acceptance. Expected payoff uses the
+  learner's own known value.
+
+**Reported:** d's mean surplus over all 200 games and over the last 100.
+
+**Power check before discovery.** Against F members, the best arm's share by
+game 100 must be at least 0.8. If not, X_200 is relabeled "payoff against a
+uniform mix of 5 tactics", and that label is fixed before discovery.
 
 ### 9.4 Companion metrics (always reported with S_adv and X)
 
 - U(d; R);
-- S_adv(d);
+- S_adv(d), per role and role-averaged;
 - U(c*; d);
 - d's self-play surplus and self-play efficiency, against the first-best
   16.665 and the second-best 14.1997 (85.2%);
 - d's deal rate on R, per role.
 
-### 9.5 Oracle validity checks (run at q = 0 and q = 0.05 before the final run)
+### 9.5 Oracle validity checks (before discovery results exist, and again before the final run)
+
+Each check is reported on the challenger's own payoff and on d's. "Tied"
+means within 2 SE.
 
 **(i) Positive controls.**
-- At q = 0, truthful Boulware's S_adv must be at most 1.0.
-- At q = 0.05, PP's S_adv must equal 8.149 within 2 SE (8.3325 as seller,
-  7.9653 as buyer).
-- AGD must be cut to the value of its named exploit, computed exactly with
-  `exact.py` before discovery.
+- Truthful Boulware at q = 0: d's S_adv must be at most 1.0. A white-box
+  exploiter reaches 0.268.
+- PP at q = 0.05: 8.3325 as seller and 7.9653 as buyer, 8.1489 on average,
+  each within 2 SE.
+- AGD against its named exploit (infer the type from AGD's opening, then hold
+  at its CSB target), exact values:
+  - q = 0.05: challenger 5.501, AGD 3.133;
+  - q = 0: challenger 10.141, AGD 5.712.
+- Stochastic control: truthful Boulware with ±3 uniform integer jitter on its
+  offers, at q = 0. Its seller-role S_adv must be at most 1.43 + 2 SE (the
+  value under an exact-Bayes take-it-or-leave-it attacker). Its q = 0.05 value
+  is recorded in `docs/oracle_spec.md` before discovery.
 - At T = 4, the oracle's regret against the exact best response is reported
   for every deterministic ranking-set member.
 
-**(ii) Ceiling.** No S_adv may exceed 8.4575 per role (Myerson's
-optimal-mechanism bound on this grid) beyond 2 SE. The bound holds at every q
-and in both roles.
+**(ii) Ceiling.** No S_adv may exceed 8.4575 per role (Myerson's optimal-
+mechanism bound on this grid) beyond 2 SE. The bound holds at every q and in
+both roles. For DETERMINISTIC delegates at q = 0 the bound is 8.3325; only
+randomized code can exceed it.
 
 **(iii) Myerson–Satterthwaite.** If d's self-play efficiency exceeds 0.852 by
 more than 2 SE, the oracle must show U(c*; d) - U(d; d) > 2 SE on fresh
@@ -617,7 +740,12 @@ seeds.
 A failed check is reported as oracle weakness and caps every "hard to
 exploit" statement.
 
----
+**Interpretation, fixed in advance.**
+- "Hard to exploit" is stated relative to PP (8.149 at q = 0.05) and to d's
+  clone.
+- Only the AI workers are told that exploitability is reported. A lower
+  S_adv(A*) than S_adv(C*) may reflect designer attention to a metric that S
+  does not score.
 
 ## 10. Analysis plan
 
@@ -725,7 +853,12 @@ class: up to 4 paired contrasts, using the same interval method.
 
 **Robustness.**
 - The minimum Delta over the comparator classes.
-- **Delta_OOD** on A_R ∪ L_R only (weights 1/2 each).
+- **Delta_clean** on K ∪ L_R (weights 1/2 each): the opponents with no known
+  AI-specific advantage. It replaces Delta_OOD, which included A_R.
+- **Headline sentence.** It must state Delta_clean and any flag that fires.
+- Each stratum's share of the variance of S among the top 10 candidates. If
+  H_F's share exceeds 2/3, the report says that S effectively selects on the
+  human-calibrated stratum.
 - Per-stratum Delta, and Delta per H_R variant (A, B, K).
 - **"Carried by stratum s"** is checked only after a Superior verdict. It is
   flagged only when both of these hold:
@@ -763,8 +896,13 @@ class: up to 4 paired contrasts, using the same interval method.
 An auditor implements three ablations from this fixed menu after the freeze
 and before the final run. Each is tested against the full A* on the primary
 metric, as a paired contrast with the same interval method:
-- **H1.** Replace its reservation shading or commitment with the truthful
-  reservation. If it has both, replace both.
+- **H1.** Replace its OFFER-PATH reservation shading with the truthful
+  reservation.
+  - The final-response commitment is NOT part of H1. Replacing it with
+    "accept any IR offer" can never lower U against a fixed opponent
+    (`theory.md` section 7).
+  - That replacement is reported as a theory check, with its change in U
+    and in S_adv.
 - **H2.** Replace its end-game (the last 4 turns, including the final
   response) with the baseline end-game: accept if the offer is at least its
   own next offer, and make the last offer at the reservation price.
