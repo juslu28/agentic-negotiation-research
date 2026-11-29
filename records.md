@@ -1,4 +1,160 @@
 # Records (w4)
 
-## Ideas (at least 15, before any code)
+Starting philosophy: deception and probing through offers (claims are off):
+misleading concession patterns, feints, probes that draw out information, and
+end-game exploitation of predictable opponents.
 
+Selection score S = 2/3 * mean_{L_F} + 1/3 * mean_{H_F} (both roles averaged per
+opponent). L_F has 22 members (9 baselines, 4 theory, 9 literature), H_F has 24
+human-calibrated profiles (12 x variants A/B). One L_F opponent weighs 2/66 = 0.030
+of S; the whole human stratum weighs 1/3 and its 24 members share ONE model
+structure (logit accept/walk in the gap relative to the seller's opening, round
+dummies, fractional concessions kappa, first counter rho1 * min(opening, v)). So a
++1 point gain against the human model moves S by +0.33, which equals +0.5 against
+every one of the 22 L_F members. The human structure is also the part most likely
+to transfer to held-out human profiles.
+
+## Ideas (written before any code, 2026-11-29 ~17:05 UTC)
+
+1. **Probe-then-TIOLI (buyer).** Bid non-seriously (price_min), invert the seller's
+   concession path to its reservation (Faratin curves are invertible once the
+   clock is late; split-the-difference and TFT paths too), then make a
+   take-it-or-leave-it bid at T-1 at the inferred reservation (+1 tick safety).
+   Baseline sellers accept any IR offer at the final response. Rationale: Stahl
+   last-proposer power; the TD exploiter takes ~all surplus at q = 0. Weakness:
+   at q = 0.05 only 0.95^19 = 37.7% of deadline deals survive.
+
+2. **Breakdown-aware optimal stopping against curve followers.** Fit the opponent's
+   concession curve (psi, reservation) from its offers; predict its future offers;
+   accept now if (current surplus) >= 0.9025 * (predicted surplus two turns later),
+   else keep holding. Conceders get accepted around t = 6-8, linear/Boulware are
+   held to the end. Generic: works for any monotone concession schedule.
+
+3. **Pre-emptive "ask its next counter" (save one breakdown draw).** Against an
+   AC_next opponent (accepts my offer iff it is at least as good for it as its own
+   next counter), offering exactly its predicted next counter closes the deal one
+   turn earlier than waiting to accept that counter: same price, 5% less breakdown
+   risk. Needs an accurate one-step prediction (Faratin rounding is exact).
+
+4. **Obstinacy feint against Abreu-Gul detectors (AGD).** AGD opens at its posted
+   price, round((100 + c)/2) or round(v/2): invertible to its private value within
+   1 point. Then sit still (zero concession over its 3-offer window) exactly at its
+   committed C-S target ceil(2c/3 + 25) / floor(2v/3 + 25/3): its AG hazard makes it
+   accept within 2-3 own turns. A feint of obstinacy that it is built to reward.
+
+5. **Micro-concession bait against win-stay-lose-shift.** WSLS repeats its last move
+   after a "win" (my offer moved >= eps = 0.01 of its range toward it). Concede
+   exactly 1 tick every turn: each tick is a "win", so after its first CONCEDE it
+   keeps conceding 0.1 of its range per turn instead of alternating with HOLD.
+   Misleading concession pattern: signal flexibility at negligible cost.
+
+6. **Firmness against failure-driven learners (aspiration adaptation, Gahboninho).**
+   Aspiration adaptation lowers its aspiration by 0.10 after every "failure" (no
+   concession by me) down to u(my offer), then accepts my offer; a concession by me
+   RAISES its aspiration. Gahboninho stays in "compromise" mode (quadratic
+   concession toward my best offer) only while my concession rate is < 0.02. So:
+   never concede to these; hold a price at a chosen utility for them and wait.
+   Opposite of idea 5, so the opponent must be recognized (idea 16).
+
+7. **Anchor-and-hold against split-the-difference.** A splitter moves to the
+   midpoint of its last offer and my standing offer, floored at its reservation.
+   Holding at the extreme halves its distance each turn (100, 50, 25, 13, ...) until
+   it sticks at its reservation, which I then read off exactly and offer (it accepts
+   within its 1-point tolerance). Similar geometric convergence against relative TFT.
+
+8. **Immediate acceptance against non-movers (PP, hardliner, Schelling).** A posted
+   price never improves; waiting only adds breakdown risk. Recognize "same offer
+   twice" (or PP's opening signature) and accept at once if IR, or offer exactly
+   its demand. Schelling's focal price is fixed by the two openings: open at the
+   extreme to push it to 50.
+
+9. **Fast close against human-calibrated opponents.** Their walk logit jumps by
+   ~+1.8 at their 2nd own offer and ~+0.9..1.7 more at their 3rd (30-40% walk per
+   turn by turn 6-7 in variant A), while their accept logit is steep in the gap
+   relative to the seller's opening (~70% acceptance at a gap of 5% of the
+   opening). So close within 2-3 exchanges: small final gaps, no long Boulware.
+
+10. **Anchoring the human buyer (seller role).** The human buyer's first counter is
+    rho1 * min(my opening, v) and its accept logit uses gap / (my opening). Opening
+    at price_max both maximizes its first counter (it is proportional to min(open,
+    v)) and shrinks the normalized gap at every later turn. Its first counter then
+    reveals v ~ b1 / rho1 (rho1 median ~0.6-0.85): a probe that draws out its value.
+    Then price at the posterior-optimal ask (or accept b1 when b1 - c is large).
+
+11. **Lowball probe against human sellers (buyer role).** A human seller concedes a
+    fraction kappa of the CURRENT GAP, so a lowball first bid (price_min) maximizes
+    its absolute first concession (a2 = a0(1 - kappa)) at a small extra walk risk
+    (walk logit +1.3 * gap fraction at round 1). Then close at t = 3: accept a2 or
+    bid a2 - delta with a small gap (high acceptance probability), value-dependent.
+    Also: its counter is clipped at ceil(c) ("IR wins"), which can reveal c exactly.
+
+12. **Variant-B cost leak.** Human variant-B sellers list at cost/theta (theta ~
+    0.55-0.75) and open at omega * listing with omega = 1 ~85% of the time, so their
+    opening reveals cost ~ theta * opening. Use it to avoid infeasible bids and to
+    shade bids toward the inferred cost.
+
+13. **Safe probes (feint concessions that cannot be accepted).** To classify an
+    opponent, make a concession that stays strictly worse for it than its next
+    counter (so AC_next agents cannot accept it), observe the reaction (mirror =
+    TFT, unchanged schedule = time-dependent, big jump = reciprocity learner,
+    clip at a fixed point = reservation revealed), then retract if useful. Against
+    absolute TFT a probe of size X < gap/2 either clips at its reservation (revealing
+    it exactly) or not (bounding it).
+
+14. **Dutch-auction descent against D buyers (seller role).** D accepts any ask <=
+    round(v/2) at any turn and bids 0 until T-1. Once a buyer has bid price_min
+    twice with no movement, run a descending ask ladder (posted price per step,
+    optimal for the round(v/2) prior) instead of waiting for its T-1 offer (37.7%
+    survival). Keep the opening at price_max (humans need it).
+
+15. **Final-response policy: accept any IR offer vs commit.** Against fixed opponents
+    accepting every IR final offer weakly dominates (theory.md sec. 7), so S favours
+    no commitment. Exploitability (tie-breaker and key secondary result) favours a
+    committed threshold. Plan: accept any IR offer that beats the continuation
+    value (there is none at t = T), but consider a mild commitment band later if
+    near-ties matter.
+
+16. **Opponent fingerprinting from the first 2-4 offers.** Most F members have
+    distinctive openings: D bids price_min until T-1 / asks price_max forever; PP
+    and AGD open at the posted price; hardliner at r +/- 25 and never moves; Nash
+    seeker at r + (100 - r)/4 (seller) from turn 0; conceder at 0.555 r; linear at
+    r/19; human sellers at 100 (A) or cost/theta (B) then random fractional moves;
+    PonPoko random. A light-weight classifier routes to the exploit of ideas 1-14;
+    anything unrecognized falls back to a robust generic policy (ideas 2, 3, 9).
+
+17. **Exploit estimators of my reservation (Nash seeker, Zeuthen, Gjerstad-Dickhaut).**
+    The Nash seeker estimates my reservation from my extreme offers (C7 convention):
+    as long as my offers never cross its own reservation, its demand is
+    r + (hi - r)/4 (seller) or ~0.75 r (buyer) from its first turn, and it accepts
+    offers at least as good as that. Never reveal flexibility (keep my offers beyond
+    its reservation), then accept its demand at once; its opening (seller) is
+    invertible to its cost. GD lowers its asks as its own asks keep being rejected;
+    holding low bids drives it down.
+
+18. **Optimal-stopping acceptor bait.** Baarslag's acceptor models my offers as
+    N(mean, max(0.05, sd)) in its own utility; if I repeat the same offer, its
+    thresholds a_k ~ 0.9025 * (u0 + 0.02) fall below u0 for u0 >~ 0.2, so it accepts
+    a constant offer giving it only ~20-30% of its room within a few turns. A
+    consistent (low-variance) offer is the deception: it reads my firmness as the
+    distribution of what it can get.
+
+19. **Time-of-acceptance windows against PonPoko.** PonPoko patterns 1 and 3 have
+    acceptance floors L = 1 - 0.1w - |sin(40w)| or 1 - 0.15w - |sin(20w)|, which dip
+    near 0 at particular clock values; an offer near its (inferred) reservation
+    timed into those dips is accepted.
+
+20. **Deceptive Boulware with a late jump.** Look like a hardliner (zero concession)
+    to trigger detectors and failure-driven concession (ideas 4, 6), then make ONE
+    jump to the predicted acceptable price before the opponent's own deadline
+    behaviour; the jump lands where AC_next agents accept (idea 3).
+
+21. **Reservation-revealing clip probes against TFT absolute.** TFT absolute mirrors
+    my concession in points but clips at its reservation; a single concession of
+    size X makes it concede X or stop at its reservation, revealing it. Then a
+    last-turn TIOLI at that reservation, or a split-style jump it accepts
+    (b + X >= its counter A - X).
+
+Priorities: (a) the human model (ideas 9-12): 1/3 of S and transferable;
+(b) generic curve inference + optimal stopping + pre-emptive asks (ideas 2, 3):
+broad L_F coverage and transfer; (c) cheap special cases with large per-opponent
+gains (ideas 4, 7, 8, 14, 17, 18) behind a conservative classifier (idea 16).
