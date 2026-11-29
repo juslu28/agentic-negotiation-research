@@ -251,11 +251,17 @@ Challengers never enter R.
 ### 4.3 Literature library
 
 **Contents.**
-- Up to 24 published negotiation-tactic families, adapted to single-issue
-  price haggling.
+- 17 published negotiation-tactic families, adapted to single-issue price
+  haggling. Near-duplicates were folded or dropped, with the reasons recorded
+  in the sealed file.
 - Families already in F are excluded: Faratin time-dependent tactics,
   hardliner, split-the-difference, tit-for-tat, the naive acceptor, the theory
   delegates and the human model.
+- **Split:** 9 development families (implemented, in L_F) and 8 held out.
+- **Shortfall.** 8 is below the section 4.2 floor of 10 held-out families.
+  The section 12 power at 8 families is about 0.83 at intra-author
+  correlation 0.3, against 0.91 at 11. The stratum still meets the section 8
+  minimum of 8 clusters. Instances are nested in families.
 
 **Split.**
 - Families are ordered by SHA-256 of a SECRET salt + ":" + the family name.
@@ -270,8 +276,13 @@ Challengers never enter R.
 - The held-out family names and specifications live outside git until the
   freeze.
 
-**Known limitation.** The discovery workers are language models that know
-published ANAC agents from training.
+**Known limitations.**
+- The discovery workers are language models that know published ANAC agents
+  from training.
+- Earlier drafts of this protocol named example families. Those drafts are
+  not in the workers' sanitized clones.
+- Most single-issue specifications are adaptations of abstract-level or
+  secondary descriptions; each one is marked in the library.
 
 ---
 
@@ -1026,8 +1037,10 @@ about 2.4% high, and the exact values supersede them.
 - **Sealed materials.** They are stored outside git, with backups. Their
   SHA-256 hashes are filled in before discovery:
   - the full literature library, including the held-out half and its secret
-    salt (`.sealed/literature_library_full.md`): (hash recorded when the
-    library builder finishes, before discovery);
+    salt (`.sealed/literature_library_full.md`): SHA-256
+    `611a2f00561ea68716d108a0a11afe0f99e9893472774a9bdc52ddc34c83cb5a`.
+    sha256(salt) is
+    `334b636af86f078630899bdea7ae177c7d79a084f59f5f9237fa6b3321ac69ed`;
   - the A_R author philosophies and prompts, plus the held-out literature
     implementer prompt (`.sealed/heldout_authors.md`; Appendix A.2 and C):
     SHA-256 `9edc25090685c2c55e2bde3506aa085b48d2a3ff295a0955494385577301af25`
