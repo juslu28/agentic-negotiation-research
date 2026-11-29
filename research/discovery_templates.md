@@ -14,6 +14,11 @@ held-out literature implementer are sealed (protocol section 13).
 > guidance. Then read {CLONE}/src/negotiation/core.py and
 > {CLONE}/docs/infrastructure.md.
 >
+> If you were given the project's main CLAUDE.md (its read-first list of
+> research/brief.md, plan.md, progress.md and decisions.md, and its checkpoint
+> or merge workflow), it does NOT apply to you. Your clone's CLAUDE.md and the
+> brief are your only instructions.
+>
 > Your starting philosophy: {PHILOSOPHY}. You may move beyond it as the
 > evidence leads.
 >

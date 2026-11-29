@@ -127,6 +127,7 @@ def make_clones(wids):
     COORD.mkdir(parents=True, exist_ok=True)
     cfg_path = COORD / "harness_config.json"
     cfg = json.loads(cfg_path.read_text()) if cfg_path.exists() else {}
+    cfg = cfg if "workers" in cfg else {"defaults": {"env": "E0", "n": 2000, "seed": 2026}, "workers": {}}
     for wid in wids:
         dst = WORKERS_DIR / wid
         if dst.exists():
@@ -142,7 +143,7 @@ def make_clones(wids):
         sh("git", "add", "STATUS.md", "records.md", cwd=dst)
         sh("git", "-c", "user.name=coordinator", "-c", "user.email=coordinator@localhost",
            "commit", "-q", "-m", f"Launch {wid}", cwd=dst)
-        cfg[wid] = {"budget_games": BUDGET_GAMES, "ledger": str(dst / "ledger.jsonl"), "pool": "F"}
+        cfg["workers"][wid] = {"budget_games": BUDGET_GAMES, "ledger": str(dst / "ledger.jsonl"), "pool": "F"}
         print(f"{wid}: clone at {dst} on claude/discovery-{wid}; remote removed")
     cfg_path.write_text(json.dumps(cfg, indent=2) + "\n")
     print(f"harness config: {cfg_path}")

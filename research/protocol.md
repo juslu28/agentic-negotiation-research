@@ -1067,8 +1067,18 @@ about 2.4% high, and the exact values supersede them.
   files before the freeze, they are regenerated and re-hashed. The
   replacement is recorded as a deviation. The transcript audit establishes
   that no worker accessed them.
-- **Deviations:** none yet. Each future deviation gets a number, a date, the
-  change, the reason and its expected effect.
+- **Deviations.** Each one gets a number, a date, the change, the reason and
+  its expected effect.
+  - **Deviation 1 (2026-11-29, before launch).**
+    - Change: template T1 now includes the sentence that section 5.1 requires
+      ("the project's main CLAUDE.md read-first list and workflow do not apply
+      to workers"). The sentence was missing from the template text hashed in
+      `research/prediscovery_manifest.json`.
+    - Reason: to implement section 5.1 as fixed.
+    - Expected effect: none on the analysis.
+    - Also: the coordinator's `setup_discovery.py` now writes the harness
+      config in the layout `DevHarness.for_worker` requires. This is a
+      bookkeeping fix with no change in budgets.
 
 ---
 
