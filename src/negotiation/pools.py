@@ -104,6 +104,17 @@ def human_pool() -> list:
     return out
 
 
+def pooled_human_spec(variant: str = "A", name: str | None = None) -> StrategySpec:
+    """The pooled DEV human model (all DEV dialogues), a ranking-set member (protocol 7.3)."""
+    rec = json.loads(Path(human.DEV_PROFILES_PATH).read_text())
+    params = rec["pooled"]["params"]
+    nm = name or f"human-pooled-{variant}"
+    spec = StrategySpec(nm, (lambda params=params, nm=nm, v=variant: human.HumanCalibrated(params, nm, v)),
+                        "human-calibrated", {"description": rec["pooled"].get("description"), "variant": variant,
+                                             "source": Path(human.DEV_PROFILES_PATH).name})
+    return _with_fingerprintable_meta(spec, variant)
+
+
 def dev_pool(include_literature: bool = True, strict_literature: bool = False):
     """``(specs, strata)``: the development pool F and ``{name: "L_F" | "H_F"}``."""
     lf = baseline_pool() + theory_pool() + (literature_pool(strict_literature) if include_literature else [])

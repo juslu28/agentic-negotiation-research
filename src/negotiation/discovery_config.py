@@ -184,6 +184,14 @@ TUNE_BUDGET_GAMES = 100_000_000
 TUNE_EVAL_N = 2_000          # matches per role per F opponent in one objective evaluation
 TUNE_PROCESSES = 2
 TUNE_SEED_PHASES = 4         # the objective's CRN seed changes this many times over the budget
+TUNE_FINAL_REEVAL = 10       # evaluations reserved to re-score the best points on a common final seed
+# Search spaces (unit cube -> natural units).
+# static (class b): the 26-parameter family's coordinates opening, psi, shade, final_margin;
+#   every other coordinate at its default (= the Faratin time-dependent tactic).
+TUNE_STATIC_COORDS = ("opening", "psi", "shade", "final_margin")
+# adaptive (class c): comparators/relative_tft.py, parameter: (lo, hi), linear scale.
+TUNE_ADAPTIVE_RANGES = {"initial": (0.0, 1.0), "reciprocity": (0.0, 2.0), "shading": (0.0, 50.0),
+                        "floor": (0.0, 0.5)}
 
 
 def tune_eval_seed(family: str, phase: int) -> int:

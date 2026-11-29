@@ -30,22 +30,31 @@ def _call(args):
         raise RuntimeError(f"task {task!r} failed: {e!r}\n{traceback.format_exc()}") from None
 
 
-def fork_map(fn, tasks, ctx: dict, processes: int = 1, chunksize: int | None = None) -> list:
-    """``[fn(t) for t in tasks]`` with ``context()`` set to ``ctx``; parallel with fork."""
+def fork_map(fn, tasks, ctx: dict, processes: int = 1, chunksize: int | None = None, consume=None):
+    """``[fn(t) for t in tasks]`` with ``context()`` set to ``ctx``; parallel with fork.
+
+    With ``consume``, each result is handed to ``consume(result)`` in task order as it
+    arrives and not kept (returns None), so large results never pile up in memory."""
     tasks = list(tasks)
     saved = dict(_CONTEXT)
     _CONTEXT.clear()
     _CONTEXT.update(ctx)
+    out = None if consume is not None else []
+    take = consume if consume is not None else out.append
     try:
         if processes is None or processes <= 1 or len(tasks) <= 1 or "fork" not in mp.get_all_start_methods():
-            return [_call((fn, t)) for t in tasks]
+            for t in tasks:
+                take(_call((fn, t)))
+            return out
         chunk = chunksize or max(1, len(tasks) // (processes * 8))
         with warnings.catch_warnings():
             # See tournament.py: idle BLAS threads make Python warn about fork; workers do no BLAS.
             warnings.filterwarnings("ignore", message=r".*use of fork\(\) may lead to deadlocks.*",
                                     category=DeprecationWarning)
             with mp.get_context("fork").Pool(processes) as pool:
-                return pool.map(_call, [(fn, t) for t in tasks], chunksize=chunk)
+                for r in pool.imap(_call, [(fn, t) for t in tasks], chunksize=chunk):
+                    take(r)
+        return out
     finally:
         _CONTEXT.clear()
         _CONTEXT.update(saved)

@@ -232,18 +232,21 @@ def score_against_pool(specs, pool=None, *, n: int, seed: int, config=None, proc
     allspecs = specs + list(f_specs)
     N, nF = len(specs), len(f_specs)
     tasks = [(i, N + j, False) for i in range(N) for j in range(nF)]
-    res = fork_map(_pair_task, tasks, dict(specs=allspecs, config=cfg, n=int(n), seed=int(seed)), processes)
     labels = sorted(set(strata[s.name] for s in f_specs))
     counts = {k: sum(strata[s.name] == k for s in f_specs) for k in labels}
     acc = {role: {k: np.zeros((N, int(n))) for k in labels} for role in ("s", "b")}
     per_opp = [dict() for _ in range(N)]
-    for r in res:
+
+    def consume(r):                  # streamed: per-match vectors are never all held at once
         i, f = r["a"], r["b"] - N
         k = strata[f_specs[f].name]
         sa, ba = r["sa"].astype(np.float64), r["ba"].astype(np.float64)
         acc["s"][k][i] += sa
         acc["b"][k][i] += ba
         per_opp[i][f_specs[f].name] = float(((sa + ba) / 2).mean())
+
+    fork_map(_pair_task, tasks, dict(specs=allspecs, config=cfg, n=int(n), seed=int(seed)), processes,
+             consume=consume)
     out = {"names": [s.name for s in specs], "opponents": [s.name for s in f_specs],
            "strata": {s.name: strata[s.name] for s in f_specs}, "weights": dict(weights),
            "n": int(n), "seed": int(seed), "per_opponent": per_opp}
