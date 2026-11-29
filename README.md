@@ -47,6 +47,7 @@ meta-game tools).
 - `parametric.py`: `ParametricDelegate`, a 26-parameter BOA-style family with a unit-cube `decode` for automated search; it nests the time-dependent tactics and the four theory delegates (`THEORY_PARAMS`).
 - `theory.py`: first-best, Myerson–Satterthwaite second-best (exact LP), Chatterjee–Samuelson, Ståhl shares.
 - `theory_delegates.py`: theory-derived delegates D (last-offer take-it-or-leave-it), PP (optimal posted price), CSB (C-S-shaded Boulware), AGD (Abreu–Gul obstinacy detector); `theory_specs()`, `never_trade_spec()`.
+- `literature/`: the development half of the literature library (`research/literature_library.md`), one single-file strategy per family; `literature_dev_specs(instance=1)`.
 - `exact.py`: exact expectations of deterministic strategies over the type grids (`exact_play`, `exact_metagame`).
 - `exploiters.py`: oracle positive controls: white-box exploiters (`TimeDependentExploiter`, `CodeAwareTIOLI`) and an exact best response for small T.
 - `theory_benchmark.py`: generates `research/theory_tables.md` (`python -m negotiation.theory_benchmark --out research/theory_tables.md`, about 75 s).
