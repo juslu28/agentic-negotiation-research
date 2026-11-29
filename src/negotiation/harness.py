@@ -54,7 +54,7 @@ from negotiation import firewall, runtime
 from negotiation.core import EnvConfig, StrategySpec
 from negotiation.engine import InvalidPlay
 
-__all__ = ["Candidate", "DevHarness", "EvalResult", "BudgetExceeded", "CandidateRejected",
+__all__ = ["Candidate", "ParametricCandidate", "DevHarness", "EvalResult", "BudgetExceeded", "CandidateRejected",
            "EngineChanged", "InvalidPlay", "LedgerCorrupt", "engine_fingerprint", "fingerprint_files",
            "spec_fingerprint", "spec_identity", "read_ledger", "ledger_status", "main", "FINGERPRINT_FILES"]
 
@@ -85,6 +85,26 @@ class Candidate:
     path: str
     class_name: Optional[str] = None
     params: dict = field(default_factory=dict)
+
+
+@dataclass
+class ParametricCandidate:
+    """A point of the 26-parameter family of :mod:`negotiation.parametric`: a ``ParametricParams``,
+    a dict of natural parameters, or a unit-cube vector of length ``parametric.DIM`` (decoded).
+
+    Its ledger identity is (sha256 of ``parametric.py``, the natural parameter vector in
+    ``PARAM_NAMES`` order), so equal parameters share a key however they were given. The
+    family is trusted package code (no static scan); its imports are covered by the engine
+    fingerprint. Search lineages and tuned baselines use one harness (ledger) per lineage."""
+
+    params: object
+    name: Optional[str] = None
+
+
+def _parametric_source():
+    from negotiation import parametric
+    path = Path(parametric.__file__).resolve()
+    return path, _sha256_bytes(path.read_bytes())
 
 
 @dataclass
@@ -433,7 +453,29 @@ class DevHarness:
             return self._play
         return f"{getattr(self._play, '__module__', '?')}:{getattr(self._play, '__qualname__', '?')}"
 
+    def _parametric_candidate(self, candidate: ParametricCandidate):
+        from negotiation import parametric as pm
+        p = candidate.params
+        try:
+            if isinstance(p, pm.ParametricParams):
+                pp = p
+            elif isinstance(p, dict):
+                pp = pm.ParametricParams(**p)
+            else:
+                pp = pm.decode(np.asarray(p, dtype=np.float64))
+        except (TypeError, ValueError) as e:
+            raise CandidateRejected(f"invalid parametric candidate: {e}") from None
+        path, digest = _parametric_source()
+        vector = [getattr(pp, k) for k in pm.PARAM_NAMES]
+        spec = pm.parametric_spec(pp, name=candidate.name or "parametric_candidate")
+        info = {"kind": "parametric", "path": str(path), "class": "ParametricDelegate",
+                "params": {"vector": vector}, "source_sha256": digest,
+                "unit_vector": [float(x) for x in pm.encode(pp)]}
+        return spec, info
+
     def _candidate(self, candidate):
+        if isinstance(candidate, ParametricCandidate):
+            return self._parametric_candidate(candidate)
         if isinstance(candidate, StrategySpec):
             meta = candidate.meta or {}
             if not meta.get("source"):

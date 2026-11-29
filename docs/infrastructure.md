@@ -125,7 +125,15 @@ h.budget_status()                                    # used / remaining games, s
 ```
 
 The candidate can be a path, a `Candidate(path, class_name, params)`, a tuple,
-or a `StrategySpec` from `firewall.load_strategy`. The `opponents` argument
+or a `StrategySpec` from `firewall.load_strategy`. A point of the 26-parameter
+family is a `ParametricCandidate(params)`, where `params` is a
+`parametric.ParametricParams`, a dict of natural parameters, or a unit-cube
+vector of length `parametric.DIM`. Its identity is the sha256 of
+`parametric.py` plus the natural parameter vector (in `PARAM_NAMES` order), so
+equal parameters share a ledger entry however they were given (the ledger also
+records the unit-cube vector). Search lineages and tuned baselines create one
+`DevHarness` (one ledger, one budget) per lineage. Parametric candidates are
+trusted package code and skip the static scan. The `opponents` argument
 takes names from the pool or extra `StrategySpec`s; the default is the whole
 pool. `config`, `n` and `seed` default to the harness's values.
 

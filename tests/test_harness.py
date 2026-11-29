@@ -238,3 +238,37 @@ def test_engine_fingerprint_covers_the_whole_package_and_models():
                  "src/negotiation/data/fit_human.py", "data/models/human_dev_profiles.json"):
         assert must in rel
     assert hz.engine_fingerprint() == hz.engine_fingerprint()
+
+
+# --------------------------------------------------------------------------- parametric candidates (fix 5)
+def test_parametric_candidates_have_per_lineage_ledgers(tmp_path, monkeypatch):
+    from negotiation import parametric as pm
+    rng = np.random.default_rng(3)
+    u1, u2 = rng.random(pm.DIM), rng.random(pm.DIM)
+    lin_a = hz.DevHarness("lineage-a", tmp_path / "a.jsonl", 10 * COST, POOL, CFG, N, SEED)
+    lin_b = hz.DevHarness("lineage-b", tmp_path / "b.jsonl", COST, POOL, CFG, N, SEED)
+    r1 = lin_a.evaluate(hz.ParametricCandidate(u1))
+    assert not r1.cached and r1.games_charged == COST
+    e = json.loads(lines(lin_a)[0])
+    assert e["candidate"]["kind"] == "parametric" and len(e["candidate"]["params"]["vector"]) == pm.DIM
+    assert e["candidate"]["source_sha256"] == hz._sha256_bytes(Path(pm.__file__).read_bytes())
+    # the same parameters, given as ParametricParams or as a dict, hit the same ledger entry
+    pp = pm.decode(u1)
+    assert lin_a.evaluate(hz.ParametricCandidate(pp)).cached
+    assert lin_a.evaluate(hz.ParametricCandidate(pp.as_dict(), name="other")).key == r1.key
+    # results equal direct play of parametric_spec
+    direct = engine.play_matches(pm.parametric_spec(pp), bl.boulware_spec(), CFG, N, SEED)
+    assert r1.results["per_opponent"]["boulware"]["as_seller"]["mean"] == pytest.approx(direct.seller_payoff.mean())
+    assert lin_a.evaluate(hz.ParametricCandidate(u2)).key != r1.key
+    # lineages keep separate ledgers and budgets
+    assert not lin_b.evaluate(hz.ParametricCandidate(u1)).cached
+    with pytest.raises(hz.BudgetExceeded):
+        lin_b.evaluate(hz.ParametricCandidate(u2))
+    assert lin_a.budget_status()["used_games"] == 2 * COST and lin_b.budget_status()["used_games"] == COST
+    # the key depends on parametric.py's content
+    monkeypatch.setattr(hz, "_parametric_source", lambda: (Path(pm.__file__), "0" * 64))
+    assert not lin_a.evaluate(hz.ParametricCandidate(u1)).cached
+    with pytest.raises(hz.CandidateRejected):
+        lin_a.evaluate(hz.ParametricCandidate({"psi": 1000.0}))
+    with pytest.raises(hz.CandidateRejected):
+        lin_a.evaluate(hz.ParametricCandidate(np.zeros(3)))
