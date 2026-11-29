@@ -290,9 +290,12 @@ def test_for_worker_reads_the_coordinators_config(tmp_path):
     h = hz.DevHarness.for_worker("w1", path)
     assert h.budget_games == 10_000 and h.ledger_path == path.parent / "w1" / "ledger.jsonl"
     assert h.config.name == "E0" and not h.config.claims_enabled and (h.n, h.seed) == (4, 9)
-    assert len(h.pool) == 13 and h.pool_id == "L_F"
+    from negotiation.pools import dev_pool
+    specs, strata = dev_pool()
+    n_lf = sum(1 for s in specs if strata[s.name] == "L_F")   # baselines + theory + dev literature
+    assert len(h.pool) == n_lf and h.pool_id == "L_F"
     r = h.evaluate(GOOD)
-    assert r.games_charged == 4 * 13 * 2
+    assert r.games_charged == 4 * n_lf * 2
     e = json.loads(lines(h)[0])
     assert e["pool_id"] == "L_F" and e["budget_config"]["sha256"] == hz._sha256_bytes(path.read_bytes())
     w2 = hz.DevHarness.for_worker("w2", path)
