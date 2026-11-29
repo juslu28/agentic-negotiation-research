@@ -1,8 +1,8 @@
 # STATUS (w4)
 
-State: generation 0 open (closes 2026-11-29 23:40 UTC, extended after the interruption).
-Clone moved to /home/user/agentic-negotiation-research/workspace/w4 (work only here).
-Remaining budget: 100,000,000 games (no evaluations yet).
-Done: 21 ideas in records.md; tools/evaluate.py (harness-only evaluation, S with 2/3-1/3 weights).
-Next step: implement strategies/probe_v0.py (fast-close vs human-like, hold + TIOLI vs curve
-followers), evaluate on F, iterate, run the firewall, submit submissions/gen_00.json.
+State: generation 0 SUBMITTED (submissions/gen_00.json = [ProbeA]); waiting for the gen-0 arena.
+Clone: /home/user/agentic-negotiation-research/workspace/w4 (work only here).
+Remaining budget: 96,805,600 games (3,194,400 used).
+Best: strategies/gen00/probe_a.py::ProbeA, dev S = 7.494 (n = 2000, seed 2026; L 5.54, H 11.40).
+Next step (gen 1): read the gen-0 arena results and challenger reports; fix GD/Zeuthen/AGD/PP/D
+cells; model-based gap rule against human-calibrated opponents; re-run firewall; submit gen_01.

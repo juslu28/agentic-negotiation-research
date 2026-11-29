@@ -197,3 +197,17 @@ thresholds (g25/a60: 11.08 vs 10.69), buyer from readier acceptance (a25: 10.67 
   misroutes linear buyers, slows splitters).
 Results (n = 1000): v1 base 7.101 -> p2 7.229 -> p2+hum 7.300 -> +WSLS 7.300 -> + late
 probe with flag (sp6flag) **7.423** (L 5.726, H 10.818).
+
+### 21:45-22:00 UTC: human schedule tuning and the generation-0 submission
+H_F sweeps (n = 1000): seller first gap 25-30 then 12/6/3 with accept thresholds 60/25-30/10-15;
+buyer first gap 20-25 then 10/5/2 with thresholds 25/12/6 (v7 H 11.03, combos ~11.1 vs 10.82).
+Full pool, n = 2000, seed 2026, combined schedule (= `strategies/gen00/probe_a.py::ProbeA`,
+defaults frozen): **S = 7.494** (L 5.541: sell 5.39 / buy 5.69; H 11.399: sell 11.64 / buy 11.16).
+Versus v0 (S 7.185): TFT-abs 1.53 -> 6.41, TFT-rel 1.44 -> 2.79, WSLS 1.13 -> 2.30, naive 6.97 ->
+8.28, OS 6.97 -> 7.86, H +0.59; but GD 7.78 -> 5.79, Gahboninho 6.19 -> 4.76 (probe2 anchors
+its compromise target on my best bid), Zeuthen 5.95 -> 5.17 (human-tuned gaps).
+Firewall (full check): PASS, speed 0.046 s per pairing.
+Submitted generation 0: `submissions/gen_00.json` = [ProbeA].
+Open problems for generation 1: AGD 3.8 / PP 3.8 / D 2.7 / CSB 4.4 / bluffer 4.3 / PonPoko 1.5,
+GD and Zeuthen regressions, a model-based (logit) gap rule for the human stratum instead of
+fixed schedules, WSLS micro-concession bait (idea 5), seller-side Dutch descent vs D (idea 14).
