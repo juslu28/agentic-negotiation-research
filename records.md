@@ -1,4 +1,170 @@
 # Records (w1)
 
+Starting philosophy: game-theoretic and commitment (equilibrium reasoning,
+commitment and obstinacy, reservation shading, end-game play).
+
 ## Ideas (at least 15, before any code)
 
+Written 2026-11-29 ~17:05 UTC, after reading `worker_brief.md`, `core.py`,
+`docs/infrastructure.md`, `research/theory.md`, `theory_tables.md` and the code
+of every member of F (baselines, theory delegates, the 9 literature agents,
+the human-calibrated model and its profile constants). No games run yet.
+
+Key structural facts used below (from the code, E0):
+* The buyer makes the last offer (t = T-1 = 19); the seller's final response
+  (t = 20) is accept/walk. 15 of the 22 L_F members accept ANY individually
+  rational (IR) offer at their final response (all Faratin tactics incl. the
+  bluffer, naive, split, both TFTs, D, WSLS, GD, OS, AA, Zeuthen, Nash, and
+  Gahboninho in its compromise mode). Exceptions: hardliner, PP, CSB, AGD
+  (committed), Schelling (focal F), PonPoko (pattern threshold).
+* Most L_F members' offers are a deterministic function of (t, own
+  reservation) as long as MY offers are "non-serious" (beyond their
+  reservation, so their clipped utility of my offers is 0): Faratin tactics
+  (psi 0.2/1/5, shade 0 or 15), OS (= linear path), AA (A = 1 - 0.1k), WSLS
+  (alternating concede/hold), Gahboninho compromise mode (quadratic).
+  Their reservation can therefore be inverted from their offer path.
+* Breakdown tax: a deal at turn tau survives with prob 0.95^(tau-1); a
+  deadline deal keeps 37.7%.
+* Human-calibrated opponents (H_F, 1/3 of S) are impatient: their walk logit
+  jumps after their 2nd and 3rd own offers (walk prob ~25-40% per turn from
+  their 3rd offer), acceptance is a logistic function of the relative gap
+  x = gap / (seller's opening), and they never accept or offer beyond IR.
+
+1. **Ståhl deadline buyer (last-offer TIOLI with inference).** As buyer, keep
+   bids non-serious, infer the seller's reservation from its offer path with a
+   model bank, then make the last offer at t = 19 at the highest reservation
+   consistent with the path. Rationale: last-proposer power (Ståhl); most L_F
+   sellers accept any IR final offer, so this captures the whole surplus at
+   survival 0.377 instead of a small share earlier.
+
+2. **Model-bank inversion of the opponent's reservation.** For each model m
+   and each integer reservation r on the price grid, predict the opponent's
+   offer at turn t; keep an [n, R] consistency mask per model and AND it with
+   each observed offer. Exact for deterministic non-adaptive paths, cheap
+   (vectorized), and it generalizes to held-out members of the same families
+   when the bank covers parameter ranges (psi grid, shading grid).
+
+3. **Optimal stopping on a predicted path (lock-in with AC_next).** Once a
+   model and r are identified, predict the opponent's future offers and pick
+   the turn maximizing (own surplus) x 0.95^(tau-1), including the deadline
+   TIOLI option. Lock in a predicted price p_tau by offering exactly p_tau one
+   turn earlier: AC_next opponents accept an offer at least as good as their
+   own next counter, which saves one breakdown draw versus accepting later.
+
+4. **Seller mirror: the penultimate ask.** As seller, ask high (non-serious),
+   infer the buyer's planned final bid (its shaded reservation for Faratin
+   buyers, r for AA, ...), and at t = 18 ask exactly that; AC_next buyers
+   accept at t = 19 (survival 0.397). Otherwise accept the t = 19 bid at t = 20.
+
+5. **Committed final response (C-S commitment) against code-aware TIOLI.**
+   As seller, accept at the final response only offers at least a committed
+   threshold above cost (between the C-S line (2/3)c + 25 and ceil(c)), so a
+   challenger that infers c and bids ceil(c) at t = 19 gets nothing.
+   Rationale: theory section 7 (CSB committed keeps 5.6 vs 0.44 uncommitted).
+   Cost against fixed opponents: only buyers whose last bid lands in
+   [c, threshold). Tune the threshold; possibly commit only when the buyer
+   looked like a deadline player (bids ~ lo until t = 19).
+
+6. **Reservation concealment (pooling offers).** Make my offer path
+   independent of my own value until late (value-independent opening and
+   schedule, separating only when IR binds), so neither an inferring opponent
+   nor a challenger can invert my reservation. Equilibrium logic: information
+   is bargaining power under incomplete information.
+
+7. **Abreu–Gul obstinacy exploitation.** Against opponents that concede to
+   obstinate players (AGD; also AA, WSLS, Gahboninho in their own ways), hold
+   a fixed demand at the opponent's minimum acceptable price. AGD's opening is
+   its posted price, which reveals c and hence its committed C-S target; a
+   bid held exactly there triggers its AG concession after ~3 own turns plus
+   the hazard (deal around t = 10-12, survival ~0.57 vs 0.377 at the deadline).
+
+8. **Clipped-utility toughness.** AA, Gahboninho and OS measure my concessions
+   in their utility clipped to [0, 1]; offers beyond their reservation have
+   utility 0, so being non-serious keeps them in their softest modes (AA:
+   A falls 0.1 per turn; Gahboninho: compromise mode with u_best = 0, final
+   threshold 0; OS: low acceptance threshold). Make the default early offers
+   non-serious against algorithmic opponents.
+
+9. **OS quick-close.** OS accepts any offer with own utility >= a_k, and a_k is
+   small (~0.04) once my offers are all utility 0 (sd floor 0.05). It plays the
+   linear path, so once r is roughly known (t ~ 4-8) an offer at
+   r + 0.05 (room) is accepted at once: survival ~0.8 with a small premium,
+   much better than the deadline. Distinguish OS from linear by a probe offer.
+
+10. **Fixed-demand detection → immediate acceptance.** Hardliner, PP, Nash,
+    Schelling (after F is set), Zeuthen (holds at ~rhat - 1) and TFT stuck
+    states never move. When the opponent repeats an offer (or its opening fits
+    the hardliner/posted-price formula) and its final-response rule is the
+    same demand, every round of waiting only costs 5%: accept immediately if
+    IR and better than the deadline-TIOLI alternative (which is available
+    against Zeuthen/Nash/TFT, not against hardliner/PP/Schelling).
+
+11. **Schelling-focal anchoring.** The Schelling agent's focal point is the
+    multiple of 10 nearest the midpoint of the two openings. An extreme
+    opening (seller: price_max; buyer: price_min at t = 1) moves F to the
+    midpoint of the range in my favour; then take F at the first chance.
+
+12. **Coasian descending asks against non-revealing acceptors.** Against
+    buyers that accept any ask below a private threshold w and reveal nothing
+    (D: w = round(v/2) at any time; naive: w = floor(v)), screen with an
+    optimal descending ask schedule (dynamic program over the prior of w with
+    discount 0.95^2 per round), and take the t = 19 bid at t = 20 as the last
+    resort. Use the opponent's bids to update the prior of w when they carry
+    information (naive's linear bids reveal v within 19/t points).
+
+13. **Human-calibrated fast close.** Detect human-like play (substantial first
+    counter = rho1 x min(opening, v); random concession fractions; non-schedule
+    offers) and close within 1-2 rounds: open at the extreme (it sets the
+    reference R of the human's relative gap x = gap / R, so a high R makes
+    a given gap in points look smaller), then offer the price maximizing
+    surplus x P(accept | x) using the pooled DEV logit (development knowledge),
+    and accept their counter when its surplus beats the discounted value of
+    continuing given the rising walk hazard.
+
+14. **Breakdown-aware acceptance (AC_continuation).** Accept the standing
+    offer iff its surplus >= 0.95^2 x the expected surplus of the best
+    continuation under the current model (or a generic estimate when no model
+    fits). Replaces AC_next, which ignores the breakdown tax and over-holds
+    against opponents that never move.
+
+15. **Equilibrium fallback: C-S-shaded Boulware with AG concession.** For
+    unknown opponents, a robust default: a Boulware-ish curve toward a
+    Chatterjee–Samuelson shaded target with an Abreu–Gul concession to
+    obstinate opponents (AGD is the best theory delegate at q = 0.05), but
+    with breakdown-aware acceptance (14).
+
+16. **TFT handling by one big concession.** TFT-absolute mirrors my concession
+    in points; one jump to the midpoint of the openings makes it jump too,
+    meeting near 48 (seller 95 after its initial 5). Compare with the
+    deadline TIOLI (TFT accepts any IR final offer but hides r while stuck).
+
+17. **Split-the-difference floor detection.** Split converges geometrically
+    toward my firm offer until its floor (= reservation, margin 0) binds;
+    detect the binding floor (offer differs from the predicted midpoint) and
+    accept at its floor, or take it at the deadline (its final rule accepts any
+    offer at least its floor).
+
+18. **WSLS acceleration.** WSLS repeats CONCEDE after a "win" (my offer moved
+    >= 1% of its room toward it, in clipped utility). Steady small concessions
+    in its positive-utility region make it concede 10% of its room every turn
+    instead of every other turn. Evaluate whether this beats non-serious play.
+
+19. **Randomized commitment.** Draw the final-response threshold (and the
+    deadline TIOLI margin) from a small distribution via self.rng so a
+    code-aware challenger cannot pin the exact acceptance boundary; Myerson's
+    bound allows randomized code to beat deterministic adapted surplus.
+    (Costs exact-evaluation eligibility; use sparingly.)
+
+20. **Generalization guard (model-consistency fallback).** Every exploit
+    branch is gated on its model staying consistent with each new observation;
+    on any mismatch fall back to the robust default (15). Keeps the strategy
+    sane against held-out opponents that resemble but are not F members.
+
+21. **Peer robustness (later generations).** Use the published black-box peers
+    and challengers to test whether my reservation can be inferred and
+    exploited; tighten concealment/commitment if so.
+
+Prioritization for generation 0 (time box ~3 h): 2 + 1/3/4 (model bank and
+end game), 8/10/11 (cheap special cases), 13/14 (human branch and
+breakdown-aware acceptance), 5 (mild commitment) as a variant. Later:
+7, 9, 12, 16-19.
