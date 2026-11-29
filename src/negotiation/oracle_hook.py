@@ -100,7 +100,7 @@ def _u_both_roles(a: StrategySpec, b: StrategySpec, n: int, seed: int, config) -
     return float(0.5 * (rs.seller_payoff.mean() + rb.buyer_payoff.mean()))
 
 
-def dev_exploitability(target_spec: StrategySpec, S_target: float, *, n_check: int = 20_000,
+def dev_exploitability(target_spec: StrategySpec, S_target: float, *, n_check: int = dc.ODEV_CHECK_N,
                        check_seed: int | None = None, **kw) -> dict | None:
     """X_dev = S(target) - U(target; c*_dev); None if the oracle is unavailable."""
     r = run_dev_challenger(target_spec, **kw)
@@ -111,8 +111,10 @@ def dev_exploitability(target_spec: StrategySpec, S_target: float, *, n_check: i
     if u_t is None:
         if r["challenger"] is None:
             raise RuntimeError("O_dev returned neither U(target; challenger) nor a challenger")
-        u_t = _u_both_roles(target_spec, r["challenger"], n_check,
-                            dc.SELECT_SEED if check_seed is None else check_seed, cfg)
+        cs = check_seed if check_seed is not None else kw.get("seed")
+        if cs is None:
+            raise ValueError("re-scoring U(target; challenger) needs a seed (check_seed or seed)")
+        u_t = _u_both_roles(target_spec, r["challenger"], n_check, int(cs), cfg)
         r["u_target_source"] = f"computed here: n={n_check} per role, CRN"
     r["u_target"] = float(u_t)
     r["S_target"] = float(S_target)

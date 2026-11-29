@@ -8,6 +8,7 @@ from negotiation import discovery_config as dc
 from negotiation.baselines import boulware_spec, hardliner_spec
 from negotiation.harness import read_ledger
 from negotiation.pools import human_pool
+from discovery_seeds import TEST_SEEDS
 
 
 @pytest.fixture()
@@ -50,7 +51,7 @@ def test_control_generations_budget_resume_and_refusals(tmp_path, tiny):
     pool, cost = tiny
     sched = [cost * 20, cost * 17 + 5]
     root = tmp_path / "control"
-    out = control.run_to(1, 2, sched, root=root, pool=pool, processes=1)
+    out = control.run_to(1, 2, sched, root=root, pool=pool, seeds=TEST_SEEDS, processes=1)
     assert [s["generation"] for s in out] == [0, 1]
     for g in (0, 1):
         for lid in dc.CONTROL_LINEAGES:
@@ -71,14 +72,14 @@ def test_control_generations_budget_resume_and_refusals(tmp_path, tiny):
     assert sum(e["games_charged"] for e in entries) <= sum(sched)
     # a completed generation is never re-run
     size = led.stat().st_size
-    again = control.run_generation(1, 1, sched, root=root, pool=pool, processes=1)
+    again = control.run_generation(1, 1, sched, root=root, pool=pool, seeds=TEST_SEEDS, processes=1)
     assert again == out[1] and led.stat().st_size == size
     with pytest.raises(ValueError):
-        control.run_generation(1, 2, sched, root=root, pool=pool, processes=1)     # beyond the schedule
+        control.run_generation(1, 2, sched, root=root, pool=pool, seeds=TEST_SEEDS, processes=1)     # beyond the schedule
     with pytest.raises(ValueError):
-        control.run_generation(1, 2, [1, 2, 3], root=root, pool=pool, processes=1)  # schedule conflict
+        control.run_generation(1, 2, [1, 2, 3], root=root, pool=pool, seeds=TEST_SEEDS, processes=1)  # schedule conflict
     with pytest.raises(RuntimeError):
-        control.run_generation(2, 1, sched, root=root, pool=pool, processes=1)     # gen 0 missing
+        control.run_generation(2, 1, sched, root=root, pool=pool, seeds=TEST_SEEDS, processes=1)     # gen 0 missing
     st = control.status(root, 1)
     assert st["completed_generations"] == [0, 1]
 
@@ -87,8 +88,8 @@ def test_control_resume_after_crash_and_parallel_determinism(tmp_path, tiny):
     pool, cost = tiny
     sched = [cost * 18]
     a, b = tmp_path / "a", tmp_path / "b"
-    sa = control.run_generation(3, 0, sched, root=a, pool=pool, processes=1)
-    sb = control.run_generation(3, 0, sched, root=b, pool=pool, processes=2)
+    sa = control.run_generation(3, 0, sched, root=a, pool=pool, seeds=TEST_SEEDS, processes=1)
+    sb = control.run_generation(3, 0, sched, root=b, pool=pool, seeds=TEST_SEEDS, processes=2)
     assert sa["leader"] == sb["leader"]
     ra = json.loads((a / "seed-3" / "gen_00" / "s2.json").read_text())
     rb = json.loads((b / "seed-3" / "gen_00" / "s2.json").read_text())
@@ -98,7 +99,7 @@ def test_control_resume_after_crash_and_parallel_determinism(tmp_path, tiny):
     (b / "seed-3" / "gen_00" / "summary.json").unlink()
     led = b / "seed-3" / "s2" / "ledger.jsonl"
     used = sum(e["games_charged"] for e in read_ledger(led)[0])
-    control.run_generation(3, 0, sched, root=b, pool=pool, processes=1)
+    control.run_generation(3, 0, sched, root=b, pool=pool, seeds=TEST_SEEDS, processes=1)
     rc = json.loads((b / "seed-3" / "gen_00" / "s2.json").read_text())
     assert rc["evaluations"] == ra["evaluations"] and rc["games_charged"] == 0
     assert rc["cached_evals"] == rc["n_evals"]
@@ -113,5 +114,18 @@ def test_odev_report_skips_without_oracle(tmp_path, tiny):
     if importlib.util.find_spec("negotiation.oracle") is not None:
         pytest.skip("oracle present")
     with pytest.warns(RuntimeWarning, match="O_dev skipped"):
-        r = control.odev_report(1, 0, {"name": "x", "theta": [0.5] * 26, "S_eval": 1.0}, root=tmp_path)
+        r = control.odev_report(1, 0, {"name": "x", "theta": [0.5] * 26, "S_eval": 1.0}, root=tmp_path,
+                                 seeds=TEST_SEEDS)
     assert "skipped" in r
+
+
+def test_final_generation_candidates_and_seed_mismatch(tmp_path, tiny):
+    pool, cost = tiny
+    root = tmp_path / "c"
+    control.run_generation(1, 0, [cost * 16], root=root, pool=pool, seeds=TEST_SEEDS, processes=1)
+    cands = control.final_generation_candidates(1, 0, root)
+    assert {c["lineage"] for c in cands} == set(dc.CONTROL_LINEAGES)
+    assert all(c["candidate"] and c["kind"] == "parametric" and "S_eval" in c for c in cands)
+    other = dict(TEST_SEEDS, control_seeds=[9, 9, 9, 9, 9])
+    with pytest.raises(RuntimeError, match="seed file differs"):
+        control.run_generation(1, 1, [cost * 16, cost * 16], root=root, pool=pool, seeds=other, processes=1)

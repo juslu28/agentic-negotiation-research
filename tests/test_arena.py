@@ -11,6 +11,7 @@ from negotiation import discovery_config as dc
 from negotiation.baselines import boulware_spec, hardliner_spec, linear_spec
 from negotiation.parametric import THEORY_PARAMS, encode
 from negotiation.pools import human_pool
+from discovery_seeds import TEST_SEEDS
 
 FIX = Path(__file__).parent / "fixtures" / "strategies" / "good_linear.py"
 NOW = "2026-11-29T12:00:00+00:00"
@@ -40,6 +41,7 @@ def _entries(tmp_path):
 
 def _run(tmp_path, pool, g, entries, **kw):
     kw.setdefault("now", NOW)
+    kw.setdefault("seeds", TEST_SEEDS)
     return arena.run_arena("ai", g, entries, pool=pool, out_root=tmp_path / "arena", n=kw.pop("n", 40),
                            processes=kw.pop("processes", 1), **kw)
 
@@ -148,11 +150,12 @@ def test_beaten_check_reference_leader_and_challengers(tmp_path, pool, monkeypat
     e1.append({"author": "odev-g01", "name": "odev_g01", "kind": "parametric", "challenger": True,
                "params": THEORY_PARAMS["theory_PP"].as_dict()})
     r1 = _run(tmp_path, pool, 1, e1)
-    names = [p["name"] for p in r1["participants"]]
-    assert f"ref:{leader}" in names
-    ref = next(r for r in r1["scores"] if r["name"] == f"ref:{leader}")
-    assert ref["role"] == "reference" and "rank_S" not in ref
-    # the reference plays F with this generation's seed; same strategy, so S differs from r0 only by draws
+    # the retired leader is still the stopping rule's leader, re-evaluated from the private archive
+    pl = r1["previous_leader"]
+    assert pl["name"] == leader and pl["retired"] is True and pl["S_rescore"] is not None
+    assert r1["rescore"]["strategies"][0] == f"ref:{leader}" and "previous generation" in r1["beaten_rule"].lower()
+    assert r1["seeds_used"] == {"arena": TEST_SEEDS["arena_ai"][1], "stop_rule_rescore": TEST_SEEDS["stop_rule_rescore"][1]}
+    assert leader not in {p["name"] for p in r1["participants"]}
     checked = {r["name"] for r in r1["beaten_check"]}
     assert checked == {"w4_conc"}                       # only NEW candidates can beat the leader
     assert {r["name"] for r in r1["challenger_check"]} == {"odev_g01"}
@@ -161,11 +164,12 @@ def test_beaten_check_reference_leader_and_challengers(tmp_path, pool, monkeypat
         assert r["delta_beat"] >= dc.DELTA_BEAT_SE_MULT * r["se"] - 1e-12
     assert r1["beaten"] == any(r["exceeds"] for r in r1["beaten_check"])
     assert r1["stopping"]["unbeaten"] == (0 if r1["beaten"] else 1)
-    # paired SE: recompute from scratch with the per-match series of a direct pool scoring
+    # paired SE: recompute from scratch with the per-match series of a direct pool scoring at the
+    # re-scoring seed (fresh draws, not the arena's)
     from negotiation.arena import entry_spec, normalize_entry, score_against_pool
     sp = [entry_spec(normalize_entry(e)) for e in e0 if e["name"] == leader] + \
          [entry_spec(normalize_entry(e1[-2]))]
-    sc = score_against_pool(sp, pool, n=40, seed=dc.arena_seed(1))
+    sc = score_against_pool(sp, pool, n=40, seed=TEST_SEEDS["stop_rule_rescore"][1])
     d = sc["S_series"][1] - sc["S_series"][0]
     rec = r1["beaten_check"][0]
     assert rec["diff"] == pytest.approx(d.mean(), abs=1e-9)

@@ -21,7 +21,6 @@ from __future__ import annotations
 
 import dataclasses
 import hashlib
-import json
 import math
 from pathlib import Path
 
@@ -85,32 +84,15 @@ CHALLENGER_LIFETIME = 1      # an O_dev challenger stays active for this many ge
 
 # Behavioral identity (deduplication of submissions and of the ranking set): identical own
 # action logs against the probe battery (firewall probes + baselines + theory delegates),
-# both roles, PROBE_N matches at PROBE_SEED, in each listed environment.
+# both roles, PROBE_N matches at PROBE_SEED, in each listed environment. PROBE_SEED is not a
+# production seed: it only fingerprints behavior and never enters a score.
 PROBE_N = 64
+PROBE_SEED = 7_301
 
 # ---------------------------------------------------------------------------
-# Seeds (common random numbers). Every seed is derived from a fixed entropy
-# value and a key, so the schedule is pre-specified and arms never share draws
-# by accident.
+# Production seeds are NOT here: they are read at runtime from a JSON file kept
+# outside git (negotiation.seeds; --seeds PATH or $NEGOTIATION_SEEDS).
 # ---------------------------------------------------------------------------
-_ENTROPY = {"arena": 0x5EED_A2E4A, "select": 0x5EED_5E1EC, "probe": 0x5EED_9208E,
-            "control_eval": 0x5EED_C0E7A, "control_lineage": 0x5EED_C0119, "tune_eval": 0x5EED_70E7A,
-            "tune_search": 0x5EED_70511}
-
-
-def derive_seed(kind: str, *keys: int) -> int:
-    """A 32-bit seed from SeedSequence([entropy(kind), *keys])."""
-    ss = np.random.SeedSequence([_ENTROPY[kind], *[int(k) for k in keys]])
-    return int(ss.generate_state(1, dtype=np.uint32)[0])
-
-
-def arena_seed(g: int) -> int:
-    """CRN seed of arena generation g (the same for every participant and pairing)."""
-    return derive_seed("arena", g)
-
-
-SELECT_SEED = derive_seed("select", 0)
-PROBE_SEED = derive_seed("probe", 0)
 
 # ---------------------------------------------------------------------------
 # Control arm (protocol 5.2 as revised): 4 independent lineages maximizing S
@@ -122,21 +104,7 @@ CONTROL_PROCESSES = 2
 CONTROL_NICE = 10
 RANDOM_FRACTION = 0.20                    # share of evaluations drawn uniformly on the cube
 ODEV_DEFAULT_BUDGET_GAMES = 1_000 * 2_000 * 2   # protocol 6.5: 1,000 evaluations at n = 2,000, 2 roles
-
-
-def control_eval_seed(replicate: int, g: int) -> int:
-    """CRN seed of the control objective in generation g (shared by the lineages of a replicate)."""
-    return derive_seed("control_eval", replicate, g)
-
-
-def control_lineage_seed(replicate: int, lineage: int) -> int:
-    """CMA-ES seed (initial mean, samples) of lineage ``lineage`` (0-based) of replicate ``replicate``."""
-    return derive_seed("control_lineage", replicate, lineage)
-
-
-def control_search_seed(replicate: int, lineage: int) -> int:
-    """Seed of the lineage's uniform random-search stream."""
-    return derive_seed("control_lineage", replicate, lineage, 1)
+ODEV_CHECK_N = 20_000        # U(d; c*) re-scored at this n when the oracle does not report it
 
 
 # Budget: in generation g each lineage may spend schedule[g] = the most games any AI worker's
@@ -193,15 +161,6 @@ TUNE_STATIC_COORDS = ("opening", "psi", "shade", "final_margin")
 TUNE_ADAPTIVE_RANGES = {"initial": (0.0, 1.0), "reciprocity": (0.0, 2.0), "shading": (0.0, 50.0),
                         "floor": (0.0, 0.5)}
 
-
-def tune_eval_seed(family: str, phase: int) -> int:
-    return derive_seed("tune_eval", {"static": 1, "adaptive": 2}[family], phase)
-
-
-def tune_search_seed(family: str) -> int:
-    return derive_seed("tune_search", {"static": 1, "adaptive": 2}[family])
-
-
 # Exact (enumerated) evaluations are charged as this many matches per opponent per role.
 EXACT_CHARGE_N = 10_000
 
@@ -219,11 +178,8 @@ def _public_constants() -> dict:
 
 
 def config_fingerprint() -> str:
-    """sha256 over this file's source and the derived seeds (record it before discovery)."""
-    src = Path(__file__).read_bytes()
-    seeds = {"arena": [arena_seed(g) for g in range(G_MAX)], "select": SELECT_SEED, "probe": PROBE_SEED}
-    payload = json.dumps({"src": hashlib.sha256(src).hexdigest(), "seeds": seeds}, sort_keys=True)
-    return hashlib.sha256(payload.encode()).hexdigest()
+    """sha256 of this file's source (record it before discovery; seeds are not part of it)."""
+    return hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
 
 
 def as_dict() -> dict:

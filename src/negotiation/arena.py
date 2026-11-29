@@ -4,10 +4,9 @@ Participants are the active strategies of the authors (AI workers) and the
 active challengers (each challenger is its own author). They play every other
 participant (self-play included, for the meta-game) and every member of the
 development pool F, in both roles, with common random numbers: ``n`` matches
-per role per ordered pairing at the generation's seed (``arena_seed(g)``).
-F x F cells are never played. If the previous generation's leader is no
-longer active it is re-scored against F only (a *reference* participant), so
-the beaten check is paired under this generation's draws.
+per role per ordered pairing at the generation's seed (``arena_ai[g]`` of the
+production seed file, which is never committed; see ``negotiation.seeds``).
+F x F cells are never played.
 
 Scores (``discovery_config``):
 
@@ -25,8 +24,12 @@ per-match series S_r(d) and a paired difference S(d) - S(e) has the SE of
 S_r(d) - S_r(e).
 
 The *leader* is rank 1 on S among candidates (worker strategies; challengers
-are never candidates). The previous leader is *beaten* when a NEW candidate
-has S above S(previous leader) by more than
+are never candidates). The stopping rule asks whether the PREVIOUS
+generation's leader is *beaten*: it (re-evaluated even if its author retired
+it) and every NEW submission of this generation are re-scored on F with a
+fresh seed (``stop_rule_rescore[g]``, n = N_ARENA), which removes the
+winner's-curse bias of the arena draws; the leader is beaten when a new
+CANDIDATE has S above S(previous leader) by more than
 ``delta_beat = max(DELTA_BEAT_MIN, DELTA_BEAT_SE_MULT * SE(paired difference))``.
 New challengers above that bar are reported in ``challenger_exceeds_leader``
 and never reset the unbeaten counter. Stopping: STOP_UNBEATEN_RUN consecutive
@@ -76,11 +79,18 @@ from .harness import engine_fingerprint, ledger_status
 from .parallel import context, fork_map
 from .parametric import ParametricParams, decode, encode, parametric_spec
 from .pools import dev_pool, pool_fingerprint
+from .seeds import load_seeds
 
 __all__ = ["normalize_entry", "entry_spec", "entry_identity", "run_arena", "score_against_pool",
            "pool_scores", "update_unbeaten", "stopping_decision", "load_results", "gen_dir", "main"]
 
 REVEAL_LABEL = "post-game reveal of private values: for analysis only, never observable during play"
+BEATEN_RULE = ("The leader for the stopping rule is the PREVIOUS generation's leader (rank 1 on S among "
+               "candidates); if its author retired it, it is still re-evaluated as the reference. It and every "
+               "NEW submission of this generation are re-scored on F with a fresh seed (stop_rule_rescore[g]). "
+               "Only new CANDIDATE (worker) submissions can beat it: S(new) - S(leader) > delta_beat = "
+               "max(DELTA_BEAT_MIN, DELTA_BEAT_SE_MULT * paired SE). New challengers above that bar are listed "
+               "in challenger_exceeds_leader and never reset the unbeaten counter.")
 
 
 # ---------------------------------------------------------------------------
@@ -399,15 +409,24 @@ def _budgets_from_ledgers(ledgers: dict) -> dict:
 
 
 def run_arena(arm: str, generation: int, entries, *, pool=None, out_root="arena", archive_root=None,
-              n: int = dc.N_ARENA, seed: int | None = None, processes: int = dc.ARENA_PROCESSES, config=None,
-              previous="auto", now=None, budgets_remaining=None, traces: bool = True, write: bool = True,
-              metagame: bool = True, progress: bool = False) -> dict:
-    """Run generation ``generation`` of arm ``arm``; write and return the results dict."""
+              n: int = dc.N_ARENA, seeds=None, seed: int | None = None, rescore_seed: int | None = None,
+              processes: int = dc.ARENA_PROCESSES, config=None, previous="auto", now=None,
+              budgets_remaining=None, traces: bool = True, write: bool = True, metagame: bool = True,
+              progress: bool = False) -> dict:
+    """Run generation ``generation`` of arm ``arm``; write and return the results dict.
+
+    Seeds: ``seed`` (arena CRN) and ``rescore_seed`` (beaten check) default to
+    ``seeds.arena(g)`` and ``seeds.stop_rule_rescore(g)`` of the production seed file
+    (``seeds``: a path, a ``Seeds`` object, or None for ``$NEGOTIATION_SEEDS``)."""
     t_start = time.time()
     started = datetime.now(timezone.utc).isoformat(timespec="seconds")
     g = int(generation)
     cfg = dc.e0_config() if config is None else config
-    seed = dc.arena_seed(g) if seed is None else int(seed)
+    if seed is None or rescore_seed is None:
+        sd = load_seeds(seeds)
+        seed = sd.arena(g) if seed is None else int(seed)
+        rescore_seed = sd.stop_rule_rescore(g) if rescore_seed is None else int(rescore_seed)
+    seed, rescore_seed = int(seed), int(rescore_seed)
     out_dir = gen_dir(out_root, arm, g)
     if write and out_dir.exists():
         raise FileExistsError(f"{out_dir} exists: an arena generation is never overwritten")
@@ -451,20 +470,17 @@ def run_arena(arm: str, generation: int, entries, *, pool=None, out_root="arena"
         if e.get("new") is None:
             e["new"] = e["identity"] not in prev_ids
         e["role"] = "challenger" if e["challenger"] else "active"
+    # The stopping rule's leader is the PREVIOUS generation's leader. If its author retired it,
+    # it is still re-evaluated as the reference (from the private archive).
     refs = []
     prev_leader = (prev or {}).get("leader")
+    prev_leader_entry, prev_retired = None, None
     if prev_leader:
-        ids = {e["identity"]: e["name"] for e in entries}
+        ids = {e["identity"]: e for e in entries}
         if prev_leader["identity"] in ids:
-            prev_leader_name = ids[prev_leader["identity"]]
+            prev_leader_entry, prev_retired = ids[prev_leader["identity"]], False
         else:
-            ref = _private_leader_entry(prev, prev_leader, archive_root, arm)
-            ref["name"] = "ref:" + prev_leader["name"]
-            ref.update(role="reference", candidate=False, challenger=False, new=False)
-            refs.append(ref)
-            prev_leader_name = ref["name"]
-    else:
-        prev_leader_name = None
+            prev_leader_entry, prev_retired = _private_leader_entry(prev, prev_leader, archive_root, arm), True
 
     P, R = entries, refs
     nP, nR, nF = len(P), len(R), len(f_specs)
@@ -568,25 +584,32 @@ def run_arena(arm: str, generation: int, entries, *, pool=None, out_root="arena"
         leader = {"name": P[li]["name"], "author": P[li]["author"], "S": rows[li]["S"], "S_se": rows[li]["S_se"],
                   "identity": P[li]["identity"], "entry": _public_entry(P[li])}
 
-    # -- beaten check against the previous leader -----------------------------
-    names_all = [e["name"] for e in allP]
-    beaten_detail, chal_detail = [], []
+    # -- beaten check: fresh re-scoring on F (seed stop_rule_rescore[g]) ---------
+    # The previous generation's leader (re-evaluated even if retired) against every NEW
+    # submission of this generation; only new CANDIDATE (worker) submissions can beat it.
+    beaten_detail, chal_detail, rescore = [], [], None
     beaten = False
-    if prev_leader_name is not None:
-        L = names_all.index(prev_leader_name)
-        for i in range(nP):
-            if not P[i]["new"] or i == L:
-                continue
-            d = S_ser[i] - S_ser[L]
-            diff, se = float(d.mean()), _se(d)
-            delta = max(dc.DELTA_BEAT_MIN, dc.DELTA_BEAT_SE_MULT * se)
-            rec = {"name": P[i]["name"], "author": P[i]["author"], "diff": diff, "se": se, "delta_beat": delta,
-                   "exceeds": bool(diff > delta)}
-            (beaten_detail if P[i]["candidate"] else chal_detail).append(rec)
+    prev_info = None
+    if prev_leader_entry is not None:
+        new_idx = [i for i in range(nP) if P[i]["new"] and P[i]["identity"] != prev_leader["identity"]]
+        prev_info = {"name": prev_leader["name"], "author": prev_leader["author"],
+                     "identity": prev_leader["identity"], "retired": bool(prev_retired),
+                     "S_rescore": None, "S_rescore_se": None}
+        if new_idx:
+            ref_spec = entry_spec(dict(prev_leader_entry, name="ref:" + prev_leader["name"]))
+            sc = score_against_pool([ref_spec] + [specs[i] for i in new_idx], (f_specs, strata), n=n,
+                                    seed=rescore_seed, config=cfg, processes=processes)
+            ser = sc["S_series"]
+            prev_info.update(S_rescore=sc["S"][0], S_rescore_se=sc["S_se"][0])
+            for k, i in enumerate(new_idx, start=1):
+                d = ser[k] - ser[0]
+                diff, se = float(d.mean()), _se(d)
+                delta = max(dc.DELTA_BEAT_MIN, dc.DELTA_BEAT_SE_MULT * se)
+                rec = {"name": P[i]["name"], "author": P[i]["author"], "S_rescore": sc["S"][k], "diff": diff,
+                       "se": se, "delta_beat": delta, "exceeds": bool(diff > delta)}
+                (beaten_detail if P[i]["candidate"] else chal_detail).append(rec)
+            rescore = {"n": int(n), "strategies": ["ref:" + prev_leader["name"]] + [P[i]["name"] for i in new_idx]}
         beaten = any(r["exceeds"] for r in beaten_detail)
-        prev_S = rows[L]["S"]
-    else:
-        prev_S = None
     prev_counter = int((prev or {}).get("stopping", {}).get("unbeaten", 0))
     counter = update_unbeaten(prev_counter, g, beaten)
     if budgets_remaining is not None:
@@ -622,9 +645,10 @@ def run_arena(arm: str, generation: int, entries, *, pool=None, out_root="arena"
         "payoff_table": {allP[x]["name"]: table[x] for x in range(X)},
         "pair_stats": [{"seller": s, "buyer": b, **v} for (s, b), v in sorted(pair_stats.items())],
         "leader": leader,
-        "previous_leader": None if prev_leader_name is None else {
-            "name": prev_leader["name"], "scored_as": prev_leader_name, "S_this_generation": prev_S},
-        "beaten": bool(beaten) if prev_leader_name is not None else None,
+        "beaten_rule": BEATEN_RULE,
+        "previous_leader": prev_info,
+        "beaten": bool(beaten) if prev_info is not None else None,
+        "rescore": rescore,
         "beaten_check": beaten_detail,
         "challenger_exceeds_leader": [r for r in chal_detail if r["exceeds"]],
         "challenger_check": chal_detail,
@@ -646,6 +670,8 @@ def run_arena(arm: str, generation: int, entries, *, pool=None, out_root="arena"
         for x, games in tr:
             trace_out["traces"][P[x]["name"]].extend(games)
     results["elapsed_seconds"] = round(time.time() - t_start, 3)
+    # seeds are recorded only now, after the run
+    results["seeds_used"] = {"arena": seed, "stop_rule_rescore": rescore_seed if rescore else None}
     results = _clean(results)
     if write:
         _write_generation(out_dir, results, trace_out, entries, arch_dir)
@@ -757,7 +783,9 @@ def leaderboard_md(res: dict) -> str:
           f"S = {_f(ld['S'])} (SE {_f(ld['S_se'])})." if ld else "No candidates: no leader."]
     pl = res.get("previous_leader")
     if pl:
-        L += ["", f"Previous leader {pl['name']}: S this generation {_f(pl['S_this_generation'])}. "
+        L += ["", f"Previous leader {pl['name']} ({pl['author']}"
+                  f"{'; retired by its author, re-evaluated as the reference' if pl['retired'] else ''}): "
+                  f"S on the fresh re-scoring {_f(pl['S_rescore'])}. Only new candidate submissions can beat it. "
                   f"Beaten: **{'yes' if res['beaten'] else 'no'}**.", "",
               "| new candidate | diff vs previous leader | SE | delta_beat | beats |", "|---|---|---|---|---|"]
         for r in res["beaten_check"]:
@@ -818,6 +846,7 @@ def main(argv=None) -> int:
     r.add_argument("--out-root", default="arena")
     r.add_argument("--archive-root", default=None, help="where file sources are archived (default arena_private)")
     r.add_argument("--n", type=int, default=dc.N_ARENA)
+    r.add_argument("--seeds", default=None, help="production seed file (default: $NEGOTIATION_SEEDS)")
     r.add_argument("--processes", type=int, default=dc.ARENA_PROCESSES)
     r.add_argument("--no-traces", action="store_true")
     r.add_argument("--no-literature", action="store_true", help="build F without the literature hook")
@@ -836,7 +865,7 @@ def main(argv=None) -> int:
     budgets.update({k: int(v) for k, v in _kv(a.budget).items()})
     pool = dev_pool(include_literature=not a.no_literature)
     res = run_arena(a.arm, a.generation, entries, pool=pool, out_root=a.out_root, archive_root=a.archive_root,
-                    n=a.n, processes=a.processes, traces=not a.no_traces,
+                    n=a.n, seeds=a.seeds, processes=a.processes, traces=not a.no_traces,
                     budgets_remaining=budgets or None, progress=True)
     print(leaderboard_md(res))
     print(f"wrote {gen_dir(a.out_root, a.arm, a.generation)}")

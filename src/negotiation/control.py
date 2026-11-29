@@ -13,7 +13,8 @@ against each generation's control leader for description only (``--odev``).
 Per generation and lineage:
 
 1. the objective is S at ``CONTROL_EVAL_N`` matches per role per F opponent
-   with the generation's CRN seed (``control_eval_seed``; shared by the four
+   with the generation's CRN seed (derived from ``control_seeds[K]`` of the
+   production seed file, which is never committed; shared by the four
    lineages, so the objective is deterministic within a generation and S
    values are comparable across lineages);
 2. the lineage first re-evaluates its previous submissions under the new seed,
@@ -70,9 +71,11 @@ from .ledgered import TrustedHarness, objective_S
 from .parallel import context, fork_map
 from .parametric import DIM, decode, parametric_spec
 from .pools import behavior_hash, dev_pool, pool_fingerprint
+from .seeds import load_seeds
 
 __all__ = ["arena_start_times", "ledger_spend_by_generation", "ai_budget_schedule", "replicate_dir",
-           "run_generation", "run_to", "control_leader", "status", "main"]
+           "run_generation", "run_to", "control_leader", "final_generation_candidates", "odev_report", "status",
+           "main"]
 
 
 # ---------------------------------------------------------------------------
@@ -191,10 +194,11 @@ def _now() -> str:
 # ---------------------------------------------------------------------------
 def _lineage_task(li):
     c = context()
-    return _run_lineage(c["root"], c["replicate"], c["g"], li, c["schedule"], c["pool"], c["processes_inner"])
+    return _run_lineage(c["root"], c["replicate"], c["g"], li, c["schedule"], c["pool"], c["seeds"],
+                        c["processes_inner"])
 
 
-def _run_lineage(root, K, g, li, schedule, pool, processes_inner=1) -> dict:
+def _run_lineage(root, K, g, li, schedule, pool, seeds, processes_inner=1) -> dict:
     lid = dc.CONTROL_LINEAGES[li]
     out = _gen(root, K, g) / f"{lid}.json"
     if out.exists():
@@ -203,17 +207,20 @@ def _run_lineage(root, K, g, li, schedule, pool, processes_inner=1) -> dict:
     f_specs, strata = pool
     ldir = replicate_dir(root, K) / lid
     if g == 0:
-        es = CMAES(DIM, seed=dc.control_lineage_seed(K, li))
-        srng = np.random.Generator(np.random.PCG64(dc.control_search_seed(K, li)))
+        es = CMAES(DIM, seed=seeds.control_lineage(K, li))
+        srng = np.random.Generator(np.random.PCG64(seeds.control_search(K, li)))
         prev_sub = []
     else:
+        prev_rec = json.loads((_gen(root, K, g - 1) / f"{lid}.json").read_text())
+        if prev_rec["eval_seed"] != seeds.control_eval(K, g - 1):
+            raise RuntimeError(f"the seed file differs from the one used for generation {g - 1} of replicate {K}")
         st = json.loads((ldir / f"state_gen_{g - 1:02d}.json").read_text())
         es = CMAES.from_dict(st["cma"])
         bg = np.random.PCG64()
         bg.state = st["search_rng"]
         srng = np.random.Generator(bg)
         prev_sub = [np.asarray(s["theta"], float) for s in st["submissions"]]
-    seed = dc.control_eval_seed(K, g)
+    seed = seeds.control_eval(K, g)
     n = dc.CONTROL_EVAL_N
     cost = n * dc.e0_config().K * len(f_specs) * 2
     n_evals = int(schedule[g]) // cost
@@ -280,12 +287,14 @@ def control_leader(records: list) -> dict | None:
     return max(subs, key=lambda s: s["S_eval"]) if subs else None
 
 
-def run_generation(replicate: int, g: int, schedule=None, *, root="control", pool=None,
+def run_generation(replicate: int, g: int, schedule=None, *, root="control", pool=None, seeds=None,
                    processes: int = dc.CONTROL_PROCESSES, odev: bool = False) -> dict:
-    """Run generation g of control replicate ``replicate`` (skipped if already complete)."""
+    """Run generation g of control replicate ``replicate`` (skipped if already complete).
+    ``seeds``: production seed file path / Seeds (default ``$NEGOTIATION_SEEDS``)."""
     done = _gen(root, replicate, g) / "summary.json"
     if done.exists():
         return json.loads(done.read_text())
+    seeds = load_seeds(seeds)
     schedule = _check_schedule(root, replicate, schedule)
     if g >= len(schedule):
         raise ValueError(f"generation {g} is beyond the schedule ({len(schedule)} generations)")
@@ -299,7 +308,8 @@ def run_generation(replicate: int, g: int, schedule=None, *, root="control", poo
             raise RuntimeError("the development pool F changed between generations")
     t0 = time.time()
     n_lin = len(dc.CONTROL_LINEAGES)
-    ctx = dict(root=str(root), replicate=replicate, g=g, schedule=schedule, pool=pool, processes_inner=1)
+    ctx = dict(root=str(root), replicate=replicate, g=g, schedule=schedule, pool=pool, seeds=seeds,
+               processes_inner=1)
     recs = fork_map(_lineage_task, range(n_lin), ctx, min(processes, n_lin), chunksize=1)
     leader = control_leader(recs)
     summ = {"replicate": replicate, "generation": g, "budget_games": int(schedule[g]),
@@ -310,16 +320,32 @@ def run_generation(replicate: int, g: int, schedule=None, *, root="control", poo
             "leader": leader, "pool_fingerprint": fp, "finished_utc": _now(),
             "wall_seconds": round(time.time() - t0, 2)}
     if odev and leader is not None:
-        summ["odev"] = odev_report(replicate, g, leader, root=root)
+        summ["odev"] = odev_report(replicate, g, leader, root=root, seeds=seeds)
     _write_json(done, summ)
     return summ
 
 
-def odev_report(replicate: int, g: int, leader: dict, *, root="control", budget_games=None) -> dict | None:
+def final_generation_candidates(replicate: int, final_gen: int, root="control") -> list:
+    """The control's candidates for selection: the final generation's submissions of all four
+    lineages, each with the lineage's own estimate S_eval (for the selection-regret analysis)."""
+    d = _gen(root, replicate, final_gen)
+    out = []
+    for lid in dc.CONTROL_LINEAGES:
+        rec = json.loads((d / f"{lid}.json").read_text())
+        for rank, s in enumerate(rec["submissions"], start=1):
+            out.append({"author": f"control{replicate}-{lid}", "name": s["name"], "kind": "parametric",
+                        "theta": s["theta"], "candidate": True, "lineage": lid, "lineage_rank": rank,
+                        "S_eval": s["S_eval"], "eval_n": rec["eval_n"], "behavior_hash": s.get("behavior_hash")})
+    return out
+
+
+def odev_report(replicate: int, g: int, leader: dict, *, root="control", budget_games=None,
+                seeds=None) -> dict | None:
     """Descriptive O_dev run against a generation's control leader (charged to its own ledger)."""
     from .oracle_hook import dev_exploitability
+    seeds = load_seeds(seeds)
     spec = parametric_spec(decode(np.asarray(leader["theta"])), name=leader["name"])
-    r = dev_exploitability(spec, leader["S_eval"], budget_games=budget_games, seed=dc.control_eval_seed(replicate, g),
+    r = dev_exploitability(spec, leader["S_eval"], budget_games=budget_games, seed=seeds.control_odev(replicate, g),
                            ledger_path=replicate_dir(root, replicate) / "odev_ledger.jsonl",
                            label=f"control seed {replicate} gen {g}")
     if r is None:
@@ -373,6 +399,7 @@ def main(argv=None) -> int:
     ap.add_argument("--ai-arena-root", default="arena")
     ap.add_argument("--ai-arm", default="ai")
     ap.add_argument("--root", default="control")
+    ap.add_argument("--seeds", default=None, help="production seed file (default: $NEGOTIATION_SEEDS)")
     ap.add_argument("--processes", type=int, default=dc.CONTROL_PROCESSES, help="lineages run in parallel")
     ap.add_argument("--nice", type=int, default=dc.CONTROL_NICE)
     ap.add_argument("--odev", action="store_true", help="descriptive O_dev on each generation's leader")
@@ -395,7 +422,7 @@ def main(argv=None) -> int:
     with warnings.catch_warnings():
         warnings.simplefilter("default")
         pool = dev_pool(include_literature=not a.no_literature)
-    kw = dict(root=a.root, pool=pool, processes=a.processes, odev=a.odev)
+    kw = dict(root=a.root, pool=pool, seeds=a.seeds, processes=a.processes, odev=a.odev)
     if a.generation is not None:
         s = run_generation(a.seed, a.generation, sched, **kw)
         print(json.dumps({k: s[k] for k in ("generation", "lineages", "leader")}, indent=1))

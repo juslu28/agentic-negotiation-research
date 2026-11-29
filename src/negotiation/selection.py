@@ -1,7 +1,8 @@
 """Selection rules (protocol section 7, with the review changes of 2026-11-29).
 
 * S(d) = 2/3 U(d; L_F) + 1/3 U(d; H_F) over ALL of F, at ``N_SELECT`` =
-  20,000 matches per role per opponent, common random numbers (``SELECT_SEED``)
+  20,000 matches per role per opponent, common random numbers (``selection_S`` of
+  the production seed file, never committed)
   for every strategy scored, so all paired differences are paired by match.
 * **Rule** (7.1, also used for C* and within the control): the top S wins;
   every strategy within ``DELTA_TIE_SE`` paired SEs of the top is tied, and
@@ -49,6 +50,7 @@ from .core import StrategySpec
 from .oracle_hook import dev_exploitability
 from .parametric import decode, parametric_spec
 from .pools import behavior_hashes, dev_pool, pool_fingerprint, pooled_human_spec
+from .seeds import load_seeds
 from .theory_delegates import never_trade_spec, theory_specs
 
 __all__ = ["select_by_rule", "ai_candidates", "control_candidates", "comparator_specs", "trivial_specs",
@@ -131,13 +133,8 @@ def ai_candidates(final_gen: int, archive_root="arena_private", arm: str = "ai",
 
 def control_candidates(replicate: int, final_gen: int, root="control") -> list:
     """Final-generation submissions of the four lineages of a control replicate (as entries)."""
-    d = Path(root) / f"seed-{int(replicate)}" / f"gen_{int(final_gen):02d}"
-    out = []
-    for lid in dc.CONTROL_LINEAGES:
-        for s in json.loads((d / f"{lid}.json").read_text())["submissions"]:
-            out.append({"author": f"control{replicate}-{lid}", "name": s["name"], "kind": "parametric",
-                        "theta": s["theta"], "candidate": True})
-    return [normalize_entry(e) for e in out]
+    from .control import final_generation_candidates
+    return [normalize_entry(e) for e in final_generation_candidates(replicate, final_gen, root)]
 
 
 def comparator_specs(tuning_root="tuning") -> dict:
@@ -184,15 +181,19 @@ def dedup(members: list, configs=None, processes: int = 1) -> tuple:
 # ---------------------------------------------------------------------------
 def run_selection(*, ai_final_gen: int, control_final_gen: int | None, out="selection", arena_archive="arena_private",
                   control_root="control", tuning_root="tuning", replicates=dc.CONTROL_REPLICATES, pool=None,
-                  n: int = dc.N_SELECT, seed: int = dc.SELECT_SEED, processes: int = 4, eligibility=None,
-                  use_oracle: bool = True, dedup_configs=None) -> dict:
+                  n: int = dc.N_SELECT, seeds=None, seed: int | None = None, odev_seed: int | None = None,
+                  processes: int = 4, eligibility=None, use_oracle: bool = True, dedup_configs=None) -> dict:
     out = Path(out)
     if out.exists():
         raise FileExistsError(f"{out} exists: selection runs once")
     t0 = time.time()
+    if seed is None or odev_seed is None:
+        sd = load_seeds(seeds)
+        seed = sd.selection if seed is None else int(seed)
+        odev_seed = sd.tie_break_odev if odev_seed is None else int(odev_seed)
     pool = dev_pool() if pool is None else pool
     strata = pool[1]
-    oracle_kw = dict(seed=seed, ledger_path=out.with_name(out.name + "_odev_ledger.jsonl"))
+    oracle_kw = dict(seed=odev_seed, ledger_path=out.with_name(out.name + "_odev_ledger.jsonl"))
     specs, groups = {}, {}
 
     def add(group, nm, spec):
@@ -220,7 +221,7 @@ def run_selection(*, ai_final_gen: int, control_final_gen: int | None, out="sele
     names = list(specs)
     scores = score_against_pool([specs[nm] for nm in names], pool, n=n, seed=seed, processes=processes)
 
-    res = {"n": n, "seed": seed, "weights": dc.S_WEIGHTS, "pool_fingerprint": pool_fingerprint(*pool),
+    res = {"n": n, "weights": dc.S_WEIGHTS, "pool_fingerprint": pool_fingerprint(*pool),
            "constants": dc.as_dict(), "started_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
            "scores": [{"name": nm, "group": list(groups[nm]) if isinstance(groups[nm], tuple) else groups[nm],
                        "S": scores["S"][i], "S_se": scores["S_se"][i], "S_seller": scores["S_seller"][i],
@@ -274,7 +275,16 @@ def run_selection(*, ai_final_gen: int, control_final_gen: int | None, out="sele
     kept, alias = dedup(uniq, configs=dedup_configs, processes=processes)
     res["ranking_set"] = [{"name": nm, **info} for nm, _, info in kept]
     res["ranking_set_aliases"] = alias
+    res["control_candidates"] = {str(K): [{"name": e["name"], "lineage": e.get("lineage"),
+                                          "lineage_rank": e.get("lineage_rank"), "S_eval": e.get("S_eval"),
+                                          "S_select": scores["S"][names.index(e["name"])],
+                                          "S_select_se": scores["S_se"][names.index(e["name"])]} for e in ents]
+                                 for K, ents in ctrl.items()}
+    for c in res["ai_candidates"]:
+        c["S_select"] = scores["S"][names.index(c["name"])]
     res["elapsed_seconds"] = round(time.time() - t0, 1)
+    res["seed"] = seed                                   # recorded only after the run
+    res["seeds_used"] = {"selection_S": seed, "tie_break_odev": odev_seed}
     _write(out, res, kept, ai, ctrl, comps)
     return res
 
@@ -340,12 +350,14 @@ def main(argv=None) -> int:
     ap.add_argument("--out", default="selection")
     ap.add_argument("--n", type=int, default=dc.N_SELECT)
     ap.add_argument("--processes", type=int, default=4)
+    ap.add_argument("--seeds", default=None, help="production seed file (default: $NEGOTIATION_SEEDS)")
     ap.add_argument("--skip-eligibility", action="store_true", help="do not re-run check_strategy on AI files")
     ap.add_argument("--no-oracle", action="store_true", help="keep the top S on ties (record says so)")
     a = ap.parse_args(argv)
     res = run_selection(ai_final_gen=a.ai_final_gen, control_final_gen=a.control_final_gen, out=a.out,
                         arena_archive=a.arena_archive, control_root=a.control_root, tuning_root=a.tuning_root,
-                        n=a.n, processes=a.processes, eligibility=None if a.skip_eligibility else _eligibility,
+                        n=a.n, seeds=a.seeds, processes=a.processes,
+                        eligibility=None if a.skip_eligibility else _eligibility,
                         use_oracle=not a.no_oracle)
     print(_summary_md(res))
     return 0

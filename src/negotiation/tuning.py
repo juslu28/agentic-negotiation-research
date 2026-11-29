@@ -41,6 +41,7 @@ from .harness import engine_fingerprint
 from .ledgered import TrustedHarness, objective_S
 from .parametric import PARAM_NAMES, ParametricParams, decode, encode
 from .pools import dev_pool, pool_fingerprint
+from .seeds import load_seeds
 
 __all__ = ["FAMILIES", "to_candidate", "to_entry", "tune", "tuned_entry", "ADAPTIVE_PATH", "main"]
 
@@ -87,9 +88,10 @@ def _write_json(path: Path, obj) -> None:
     os.replace(tmp, path)
 
 
-def tune(family: str, *, root="tuning", pool=None, budget_games: int = dc.TUNE_BUDGET_GAMES,
+def tune(family: str, *, root="tuning", pool=None, seeds=None, budget_games: int = dc.TUNE_BUDGET_GAMES,
          n: int = dc.TUNE_EVAL_N, processes: int = dc.TUNE_PROCESSES, progress: bool = False) -> dict:
-    """Tune one family (resumable; returns the stored result if already complete)."""
+    """Tune one family (resumable; returns the stored result if already complete). ``seeds``: the
+    production seed file (keys tuning_b / tuning_c; default ``$NEGOTIATION_SEEDS``)."""
     if family not in FAMILIES:
         raise ValueError(f"family must be one of {FAMILIES}")
     fdir = Path(root) / family
@@ -97,6 +99,7 @@ def tune(family: str, *, root="tuning", pool=None, budget_games: int = dc.TUNE_B
     if best_path.exists():
         return json.loads(best_path.read_text())
     t0 = time.time()
+    seeds = load_seeds(seeds)
     f_specs, strata = dev_pool() if pool is None else pool
     fp = pool_fingerprint(f_specs, strata)
     cost = n * dc.e0_config().K * len(f_specs) * 2
@@ -110,7 +113,7 @@ def tune(family: str, *, root="tuning", pool=None, budget_games: int = dc.TUNE_B
     def harness(phase):
         if phase not in harnesses:
             harnesses[phase] = TrustedHarness(f"tune-{family}", fdir / "ledger.jsonl", budget_games, f_specs,
-                                              dc.e0_config(), n, dc.tune_eval_seed(family, phase),
+                                              dc.e0_config(), n, seeds.tune_eval(family, phase),
                                               processes=processes, tags={"family": family, "phase": phase})
         return harnesses[phase]
 
@@ -128,8 +131,8 @@ def tune(family: str, *, root="tuning", pool=None, budget_games: int = dc.TUNE_B
             hist_all += [(np.asarray(h["u"]), h["S"], h["source"], k) for h in st["evaluations"]]
             continue
         if k == 0:
-            es = CMAES(dim, seed=dc.tune_search_seed(family), mean=np.full(dim, 0.5))
-            srng = np.random.Generator(np.random.PCG64(dc.tune_search_seed(family) + 1))
+            es = CMAES(dim, seed=seeds.tune_search(family, 0), mean=np.full(dim, 0.5))
+            srng = np.random.Generator(np.random.PCG64(seeds.tune_search(family, 1)))
             init = []
         else:
             prev = json.loads(st_path(k - 1).read_text())
@@ -140,7 +143,7 @@ def tune(family: str, *, root="tuning", pool=None, budget_games: int = dc.TUNE_B
             init = [np.asarray(prev["best_u"])]
         hist = run_search(es, objective(k), per_phase[k], search_rng=srng, initial=init)
         best = max(hist, key=lambda r: r[1]) if hist else None
-        _write_json(st_path(k), {"phase": k, "seed": dc.tune_eval_seed(family, k), "cma": es.to_dict(),
+        _write_json(st_path(k), {"phase": k, "seed": seeds.tune_eval(family, k), "cma": es.to_dict(),
                                  "search_rng": srng.bit_generator.state,
                                  "best_u": None if best is None else best[0].tolist(),
                                  "evaluations": [{"u": x.tolist(), "S": f, "source": s} for x, f, s in hist]})
@@ -171,7 +174,7 @@ def tune(family: str, *, root="tuning", pool=None, budget_games: int = dc.TUNE_B
     u, s_final, s_phase = max(finals, key=lambda r: r[1])
     st = harness(phases).budget_status()
     res = {"family": family, "entry": to_entry(family, u), "u": [float(x) for x in u], "S_final_seed": s_final,
-           "S_phase": s_phase, "final_seed": dc.tune_eval_seed(family, phases), "eval_n": n,
+           "S_phase": s_phase, "final_seed": seeds.tune_eval(family, phases), "eval_n": n,
            "cost_per_eval": cost, "evaluations": len(hist_all) + len(finals),
            "finals": [{"u": [float(x) for x in a], "S_final_seed": b, "S_phase": c} for a, b, c in finals],
            "games_used": st["used_games"], "budget_games": budget_games, "pool_fingerprint": fp,
@@ -192,6 +195,7 @@ def main(argv=None) -> int:
     ap.add_argument("--family", choices=FAMILIES, required=True)
     ap.add_argument("--root", default="tuning")
     ap.add_argument("--processes", type=int, default=dc.TUNE_PROCESSES)
+    ap.add_argument("--seeds", default=None, help="production seed file (default: $NEGOTIATION_SEEDS)")
     ap.add_argument("--nice", type=int, default=dc.CONTROL_NICE)
     ap.add_argument("--no-literature", action="store_true", help="F without the literature hook (tests only)")
     a = ap.parse_args(argv)
@@ -199,7 +203,7 @@ def main(argv=None) -> int:
         os.nice(a.nice)
     except OSError:
         pass
-    res = tune(a.family, root=a.root, pool=dev_pool(include_literature=not a.no_literature),
+    res = tune(a.family, root=a.root, pool=dev_pool(include_literature=not a.no_literature), seeds=a.seeds,
                processes=a.processes, progress=True)
     print(json.dumps({k: res[k] for k in ("family", "entry", "S_final_seed", "games_used", "wall_seconds")}, indent=1))
     return 0

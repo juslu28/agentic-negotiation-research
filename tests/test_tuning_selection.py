@@ -11,6 +11,7 @@ from negotiation.baselines import boulware_spec, hardliner_spec, time_dependent_
 from negotiation.harness import read_ledger
 from negotiation.parametric import PARAM_NAMES, THEORY_PARAMS, ParametricParams, encode, parametric_spec
 from negotiation.pools import human_pool
+from discovery_seeds import TEST_SEEDS
 
 FIX = Path(__file__).parent / "fixtures" / "strategies" / "good_linear.py"
 NOW = "2026-11-29T12:00:00+00:00"
@@ -40,17 +41,17 @@ def test_tuning_budget_resume_and_output(tmp_path, tiny):
     pool = tiny
     cost = 10 * 3 * 2
     for fam in ("static", "adaptive"):
-        r = tuning.tune(fam, root=tmp_path / "t", pool=pool, budget_games=cost * 40, n=10, processes=1)
+        r = tuning.tune(fam, root=tmp_path / "t", pool=pool, budget_games=cost * 40, n=10, processes=1, seeds=TEST_SEEDS)
         assert r["games_used"] <= cost * 40 and r["evaluations"] <= 40
         assert tuning.tuned_entry(fam, tmp_path / "t")["name"] == f"tuned_{fam}"
-        assert r == tuning.tune(fam, root=tmp_path / "t", pool=pool, budget_games=cost * 40, n=10)
+        assert r == tuning.tune(fam, root=tmp_path / "t", pool=pool, budget_games=cost * 40, n=10, seeds=TEST_SEEDS)
     # resume after losing the last phase and the result: no extra games, same answer
     fdir = tmp_path / "t" / "static"
     before = json.loads((fdir / "best.json").read_text())
     used = sum(e["games_charged"] for e in read_ledger(fdir / "ledger.jsonl")[0])
     (fdir / "best.json").unlink()
     (fdir / f"state_phase_{dc.TUNE_SEED_PHASES - 1:02d}.json").unlink()
-    again = tuning.tune("static", root=tmp_path / "t", pool=pool, budget_games=cost * 40, n=10, processes=1)
+    again = tuning.tune("static", root=tmp_path / "t", pool=pool, budget_games=cost * 40, n=10, processes=1, seeds=TEST_SEEDS)
     assert again["u"] == before["u"] and again["S_final_seed"] == before["S_final_seed"]
     assert sum(e["games_charged"] for e in read_ledger(fdir / "ledger.jsonl")[0]) == used
 
@@ -81,13 +82,14 @@ def test_run_selection_end_to_end(tmp_path, tiny, monkeypatch):
                {"author": "chal", "name": "chal0", "kind": "parametric", "challenger": True,
                 "params": THEORY_PARAMS["theory_D"].as_dict()}]
     arena.run_arena("ai", 0, entries, pool=pool, out_root=tmp_path / "arena", n=20, processes=1, traces=False,
-                    now=NOW)
-    control.run_to(1, 1, [60 * 12], root=tmp_path / "control", pool=pool, processes=1)
+                    now=NOW, seeds=TEST_SEEDS)
+    control.run_to(1, 1, [60 * 12], root=tmp_path / "control", pool=pool, processes=1,
+                    seeds=TEST_SEEDS)
     for fam in ("static", "adaptive"):
-        tuning.tune(fam, root=tmp_path / "tuning", pool=pool, budget_games=60 * 20, n=10, processes=1)
+        tuning.tune(fam, root=tmp_path / "tuning", pool=pool, budget_games=60 * 20, n=10, processes=1, seeds=TEST_SEEDS)
     res = selection.run_selection(ai_final_gen=0, control_final_gen=0, out=tmp_path / "sel",
                                   arena_archive=tmp_path / "arena_private", control_root=tmp_path / "control",
-                                  tuning_root=tmp_path / "tuning", replicates=(1,), pool=pool, n=20, processes=1,
+                                  tuning_root=tmp_path / "tuning", replicates=(1,), pool=pool, n=20, processes=1, seeds=TEST_SEEDS,
                                   dedup_configs=[dc.e0_config()])
     S = {r["name"]: r["S"] for r in res["scores"]}
     ai = ["w1_a", "w1_b", "w2_pp"]
@@ -101,8 +103,12 @@ def test_run_selection_end_to_end(tmp_path, tiny, monkeypatch):
     # w2_pp plays exactly like theory_PP: the comparator copy is deduplicated
     assert res["ranking_set_aliases"].get("theory_PP") == "w2_pp" and "theory_PP" not in names
     assert "human-pooled-A" in names and "never_trade" in names
+    cc = res["control_candidates"]["1"]
+    assert len(cc) >= 4 and all("S_eval" in c and "S_select" in c for c in cc)
+    assert res["seeds_used"] == {"selection_S": TEST_SEEDS["selection_S"], "tie_break_odev": TEST_SEEDS["tie_break_odev"]}
     for f in ("selection.json", "ranking_set.json", "summary.md"):
         assert (tmp_path / "sel" / f).exists()
     with pytest.raises(FileExistsError):
         selection.run_selection(ai_final_gen=0, control_final_gen=None, out=tmp_path / "sel",
-                                arena_archive=tmp_path / "arena_private", pool=pool, n=20)
+                                arena_archive=tmp_path / "arena_private", pool=pool, n=20,
+                                seeds=TEST_SEEDS)
