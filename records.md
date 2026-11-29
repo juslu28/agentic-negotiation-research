@@ -195,3 +195,30 @@ What I take from the contract, theory.md and the code of F:
     the IR bound is floor(v) ~ bid / rho1.
 
 ## Implementation log
+
+### 2026-11-29 17:20 UTC: calibration of reference points (n = 2000, seed 2026, all of F)
+
+| Reference (parametric family) | S | L_F | H_F |
+|---|---|---|---|
+| linear (psi 1) | 5.472 | 4.274 | 7.869 |
+| conceder (psi 5) | **5.957** | 3.977 | **9.918** |
+| theory_AGD | 5.359 | 4.295 | 7.485 |
+| theory_D | 4.239 | 3.905 | 4.908 |
+| bluffer (psi 0.2, shade 15) | 3.400 | 4.200 | 1.801 |
+| boulware (psi 0.2) | 3.376 | 4.047 | 2.034 |
+
+Lessons:
+* H_F swings by 8 points between slow and fast concession (humans walk when
+  the gap stays large). Human-B sellers (cost-anchored openings) are worth
+  12-14 to a fast buyer.
+* The conceder loses heavily to boulware/bluffer/CSB/aspiration/Gahboninho/
+  linear/WSLS/split (0.1-2.6), and does well against naive, GD, Nash,
+  optimal stopping, hardliner, Zeuthen.
+* So the opponent's early concession pattern must decide the pace.
+
+Plan v1 (ideas 1, 2, 4, 6, 7, 18): hold at the extreme; fit the opponent's
+path to a library of concession shapes; classify "fast" (relative concession
+>= kappa_fast of the gap: human-like) with a walk-hazard prior by its offer
+count, "split" (exact midpoints), else schedule; accept iff the standing
+offer beats the forecast continuation value; deadline: fitted TIOLI (buyer),
+ask the predicted last bid at T-2 (seller), accept any IR offer at T.
