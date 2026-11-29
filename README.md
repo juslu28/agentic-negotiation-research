@@ -36,8 +36,12 @@ meta-game tools).
 - `engine.py`: `play_matches`, the vectorized lockstep engine (common random numbers, validation, IR counting, traces).
 - `strategy_utils.py`: helpers for strategy authors and the per-game `ScalarStrategy` adapter.
 - `baselines.py`: Faratin time-dependent tactics (Boulware/Linear/Conceder), hardliner, split-the-difference, tit-for-tat, naive acceptor, truthful conceder, bluffers, credulous receiver; `baseline_specs()`.
-- `parametric.py`: `ParametricDelegate`, a 16-parameter BOA-style family with a unit-cube `decode` for automated search.
+- `parametric.py`: `ParametricDelegate`, a 26-parameter BOA-style family with a unit-cube `decode` for automated search; it nests the time-dependent tactics and the four theory delegates (`THEORY_PARAMS`).
 - `theory.py`: first-best, Myerson–Satterthwaite second-best (exact LP), Chatterjee–Samuelson, Ståhl shares.
+- `theory_delegates.py`: theory-derived delegates D (last-offer take-it-or-leave-it), PP (optimal posted price), CSB (C-S-shaded Boulware), AGD (Abreu–Gul obstinacy detector); `theory_specs()`, `never_trade_spec()`.
+- `exact.py`: exact expectations of deterministic strategies over the type grids (`exact_play`, `exact_metagame`).
+- `exploiters.py`: oracle positive controls: white-box exploiters (`TimeDependentExploiter`, `CodeAwareTIOLI`) and an exact best response for small T.
+- `theory_benchmark.py`: generates `research/theory_tables.md` (`python -m negotiation.theory_benchmark --out research/theory_tables.md`, about 75 s).
 - `tournament.py`: `round_robin` (CRN, match-level standard errors, JSON) and replicator dynamics.
 - `metagame.py`: meta-game analysis: exploitability, replicator dynamics and basins, alpha-Rank, Nash averaging (max-entropy Nash, rating bounds), symmetric Nash equilibria, ESS and invasion barriers, bootstrap.
 - `firewall.py`: eligibility checks for strategy files: AST source scan, opponent-value replay test, determinism, clean-subprocess check, validity/IR, speed.
