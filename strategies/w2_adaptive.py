@@ -35,12 +35,20 @@ class W2Adaptive(Strategy):
     name = "w2_adaptive"
 
     def __init__(self, kappa_fast: float = 0.15, h1: float = 0.03, h2: float = 0.14, h3: float = 0.28,
-                 margin: float = 1.0, margin_rms: float = 1.5, first_frac: float = 0.95):
+                 margin: float = 1.0, margin_rms: float = 1.5, first_frac: float = 0.95,
+                 probe: bool = True, probe_rms: float = 1.0, recip_kmax: float = 0.12, recip_tol: float = 2.0,
+                 probe_max: int = 1, probe_shade: float = 2.0):
         self.kappa_fast = float(kappa_fast)
         self.h1, self.h2, self.h3 = float(h1), float(h2), float(h3)
         self.margin = float(margin)
         self.margin_rms = float(margin_rms)
         self.first_frac = float(first_frac)
+        self.probe = bool(probe)
+        self.probe_rms = float(probe_rms)
+        self.recip_kmax = float(recip_kmax)
+        self.recip_tol = float(recip_tol)
+        self.probe_max = int(probe_max)
+        self.probe_shade = float(probe_shade)
 
     # ------------------------------------------------------------------ setup
     def start_game(self, start) -> None:
@@ -58,6 +66,15 @@ class W2Adaptive(Strategy):
         self.opp_par = 1 if self.seller else 0
         self.my_par = 0 if self.seller else 1
         self.betas = np.asarray(BETAS, dtype=np.float64)
+        self.rstage = np.zeros(self.n, np.int64)      # reciprocity: 0 none, 1 probing, 2 on, -1 off
+        self.nprobe = np.zeros(self.n, np.int64)      # probes at the fitted limit made so far
+        self.probe_px = np.full(self.n, self.ext, np.int64)
+        self.probe_t = np.full(self.n, 10 ** 6, np.int64)
+        self.L_probe = np.zeros(self.n)
+        self.A_probe = np.zeros(self.n)
+        self.beta_probe = np.ones(self.n)
+        self.rms_probe = np.zeros(self.n)
+        self.retracted = np.zeros(self.n, bool)
 
     def gain(self, p):
         return self.s * (np.asarray(p, dtype=np.float64) - self.value)
@@ -169,6 +186,15 @@ class W2Adaptive(Strategy):
 
             # --- schedule forecast from the shape fit --------------------------------------
             A, L, beta, rms = self.fit(opp, taus)
+            # an opponent that retracts after my probe reacts to concessions (aspiration-like):
+            # its later path is distorted, so keep forecasting with the fit made before the probe
+            d_now = s * (opp[:, -1] - opp[:, -2])
+            self.retracted |= (self.nprobe > 0) & (self.probe_t < t - 1) & (d_now < 0)
+            pre = self.retracted
+            A = np.where(pre, self.A_probe, A)
+            L = np.where(pre, self.L_probe, L)
+            beta = np.where(pre, self.beta_probe, beta)
+            rms = np.where(pre, self.rms_probe, rms)
             # the opponent's limit lies beyond its best offer so far, inside the price range
             if self.seller:
                 L = np.clip(L, best_opp, self.hi)
@@ -185,6 +211,58 @@ class W2Adaptive(Strategy):
             v_cont = np.where(fast | moved_split, v_geo, v_fit)
             accept = ir & (g_now >= v_cont)
 
+            # --- probe ask/bid at the fitted limit against linear-path opponents ------------
+            # (an acceptor of any IR offer takes it; AC_next tacticians ignore it)
+            opp_ext = self.lo if self.seller else self.hi
+            if m >= 4 and self.probe:
+                lin = (rms <= self.probe_rms) & (beta >= 0.7) & (beta <= 1.4) & \
+                      (np.abs(A - opp_ext) <= 2.0 * self.pt) & ~fast & ~moved_split
+                total = s * (opp[:, -1] - opp[:, 0])
+                ahead = s * (L - best_opp)
+                moving = (total >= 3.0 * self.pt) & (ahead >= 2.0 * self.pt)
+                p_probe = np.round(L) - s * self.probe_shade * self.pt   # shaded toward the opponent
+                p_probe = np.maximum(p_probe, self.res) if self.seller else np.minimum(p_probe, self.res)
+                better = s * (p_probe - np.where(has, stand, self.ext)) > 0
+                use = lin & moving & better & (s * (p_probe - self.res) >= 0) & (self.nprobe < self.probe_max) \
+                    & (self.rstage <= 0)
+                self.probe_t = np.where(use & (self.nprobe == 0), t, self.probe_t)
+                self.nprobe = self.nprobe + use
+                self.probe_px = np.where(use, p_probe, self.probe_px).astype(np.int64)
+                self.L_probe = np.where(use, L, self.L_probe)
+                self.A_probe = np.where(use, A, self.A_probe)
+                self.beta_probe = np.where(use, beta, self.beta_probe)
+                self.rms_probe = np.where(use, rms, self.rms_probe)
+            # a probe, once made, is held (sticky): a constant offer is not a new concession
+            held = (self.nprobe > 0) & (self.rstage <= 0)
+            offer = np.where(held, self.probe_px, offer).astype(np.int64)
+
+            # --- reciprocity (tit-for-tat-like opponents) -----------------------------------
+            if m >= 3:
+                d_all = s * np.diff(opp, axis=1)                       # [n, m-1] moves toward me
+                tft_sig = (d_all[:, 0] > 0) & (kap[:, 0] <= self.recip_kmax) & \
+                          (d_all[:, 1:] == 0).all(axis=1) & ~fast & ~moved_split
+                flat_ext = (opp == opp_ext).all(axis=1) & (m == 3)          # one-shot reciprocity test
+                start = (self.rstage == 0) & (tft_sig | flat_ext) & (t < T - 2)
+                d_last = d_all[:, -1]
+                confirm = (self.rstage == 1) & (d_last > 0)
+                reject = (self.rstage == 1) & (d_last <= 0)
+                self.rstage = np.where(start, 1, np.where(confirm, 2, np.where(reject, -1, self.rstage)))
+                active = self.rstage >= 1
+                my_last = mine[:, -1]
+                mid = (my_last + np.where(has, stand, my_last)) / 2.0
+                mid = np.ceil(mid) if self.seller else np.floor(mid)
+                mid = np.maximum(mid, self.res) if self.seller else np.minimum(mid, self.res)
+                close = has & (s * (my_last - stand) <= self.recip_tol * self.pt)
+                acc_r = ir & ((s * (stand - mid) >= 0) | close) & (self.rstage == 2)
+                accept = np.where(active, acc_r, accept)
+                offer = np.where(active, mid, offer).astype(np.int64)
+                reverted = self.rstage == -1
+                offer = np.where(reverted & (t < T - 2), self.ext, offer).astype(np.int64)
+            else:
+                active = np.zeros(n, bool)
+        if m < 3:
+            active = np.zeros(n, bool)
+
         # --- deadline offers -------------------------------------------------------------
         if not self.seller and t == T - 1:
             if m >= 2:
@@ -194,14 +272,17 @@ class W2Adaptive(Strategy):
             ok_t = s * (p_t - self.res) >= 0
             p_t = np.where(ok_t, p_t, self.prior_tioli(best_opp))
             ok_t = s * (p_t - self.res) >= 0
-            offer = np.where(ok_t, p_t, self.ext).astype(np.int64)
+            offer = np.where(active, offer, np.where(ok_t, p_t, self.ext)).astype(np.int64)
             # accept the standing ask if it beats the TIOLI (which is decided one turn later)
-            accept = accept | (ir & (g_now >= (1.0 - q) * np.where(ok_t, self.gain(p_t), 0.0)))
+            acc_t = ir & (g_now >= (1.0 - q) * np.where(ok_t, self.gain(p_t), 0.0))
+            accept = accept | (acc_t & ~active)
         elif self.seller and t == T - 2 and m >= 2:
             pred = self.predict(A, L, beta, float(T - 1))
+            moving = pred - best_opp >= 1.0 * self.pt                 # flat paths: keep holding
             ask = np.ceil(np.maximum(pred, best_opp) + 0.5 * self.margin * self.pt)
             ask = np.maximum(ask, self.res)
-            offer = self.clip(ask).astype(np.int64)
+            ask = np.where(moving, ask, self.ext)
+            offer = np.where(active, offer, self.clip(ask)).astype(np.int64)
         offer = self.clip(offer).astype(np.int64)
         accept &= ~self.hopeless
         return make_actions(offer, accept=accept, walk=self.hopeless)

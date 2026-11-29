@@ -234,3 +234,16 @@ to the end), WSLS 1.8, D 1.8 (as seller 0.06: my T-2 ask collapses to my
 reservation when the opponent's path is flat at its extreme), PonPoko 2.4,
 PP 3.8, Zeuthen 4.1, bluffer/CSB 4.2, AGD 4.3, GD 4.6 (AGD, GD, Zeuthen earn
 7.5-8.8 against me: I accept their early offers too readily).
+
+### 21:35-22:10 UTC: v2-v5 (same file, iterated)
+
+| Version | Change | S | L_F | H_F |
+|---|---|---|---|---|
+| v2 | reciprocal mode (TFT signature: one small move then a stall -> concede to the midpoint, verify mirroring, else revert); probe ask at the fitted limit vs linear paths; flat paths hold at T-2 | 7.333 | 5.537 | 10.926 |
+| v3 | probe only when the path moves (bug: flat paths made the probe ask my reservation, sold at cost to D/TFT/Boulware buyers); flat-at-extreme one-shot midpoint test (TFT buyers never make their initial move) | 7.450 | 5.712 | 10.926 |
+| v4 | single sticky probe shaded 2 points | 7.452 | 5.715 | 10.926 |
+| v5 | after a post-probe retraction (aspiration-like reactor) forecast with the pre-probe fit | **7.478** | 5.754 | 10.926 |
+
+TFT-abs 1.5 -> 6.3, TFT-rel 1.3 -> 2.7, D 1.8 -> 2.6, naive 6.7 -> 10.7.
+Aspiration is sensitive to any concession of mine ("success" raises its
+aspiration): v2's repeated probe cost it 1.1; v5 restores 6.1.
