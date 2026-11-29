@@ -709,12 +709,15 @@ def default_opponents(include_baselines: bool = True) -> list:
 
 
 def default_configs() -> list:
-    """Configs covering K > 1, q = 0 and q > 0, claims on and off, a short horizon."""
+    """Configs covering K > 1, q = 0 and q > 0, claims on and off, a short horizon, and the
+    doubled price scale of sensitivity environment S3 (``discovery_config.double_scale_config``)."""
+    from negotiation.discovery_config import double_scale_config
     return [
         EnvConfig(K=1, q=0.0, claims_enabled=True, name="fw_K1_q0_claims"),
         EnvConfig(K=1, q=0.05, claims_enabled=False, name="fw_K1_q05_noclaims"),
         EnvConfig(K=3, q=0.05, claims_enabled=True, name="fw_K3_q05_claims"),
         EnvConfig(T=6, K=2, q=0.1, claims_enabled=True, name="fw_T6_K2_q10"),
+        double_scale_config(),
     ]
 
 

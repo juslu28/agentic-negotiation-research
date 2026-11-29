@@ -973,18 +973,24 @@ at 0.85 within a cell, so the variant is treated as fixed, not as a cluster.
 n = 20,000 is 0.01–0.09. For the stratified contrast it is at most 0.06.
 Both are negligible next to the opponent-level SE of 0.13 or more.
 
-**Power under the planned design** (10 authors × 4, 12 cells, about 11
-families × 2, median top-6 spreads):
+**Power under the planned design.** Corrected by the round-2 statistics
+reviewer. The design is 12 H_R cells, 10 A_R authors × 4 (author = philosophy
+= cluster) and about 11 L_R families × 2, analyzed with the t-Satterthwaite
+interval. Plug-ins: cell-mean SD 0.30, A_R and L_R SD 1.24, within-family
+correlation 0.5.
 
-| Intra-author correlation | Power at Delta = 0.5 | P(no meaningful advantage \| Delta = 0) |
-|---|---|---|
-| 0 | about 0.97 | about 0.94 |
-| 0.3 | about 0.87 | about 0.75 |
-| 0.6 | about 0.76 | about 0.53 |
+| Intra-author correlation | P(Superior \| Delta = 0.5) | P(no meaningful advantage \| Delta = 0) | P(equivalent \| Delta = 0) |
+|---|---|---|---|
+| 0 | 0.95 | 0.94 | 0.90 |
+| 0.3 | 0.91 | 0.90 | 0.81 |
+| 0.6 | 0.86 | 0.86 | 0.71 |
 
-**Bootstrap coverage.** With 10 authors × 4 at an intra-author correlation of
-0.6, the bootstrap reaches 95.9% coverage, and the cluster-t interval
-93.7–96.6%.
+- **Large spreads.** At the largest top-6 spreads (SD 1.78), the first two
+  columns fall to about 0.72, 0.64 and 0.56.
+- **Fewer families.** At correlation 0.3, power is 0.83 with 8 families and
+  0.72 with 6. Hence the floor of 10 families in section 4.2.
+- **Error rates.** P(Superior | Delta = 0) is 0.023–0.026, and
+  P(no meaningful advantage | Delta = m) is 0.014–0.025.
 
 **Exact theory values** (enumeration over the 100 × 100 grid,
 `research/theory.md`):
@@ -1008,13 +1014,22 @@ about 2.4% high, and the exact values supersede them.
 - **Fixed at commit:** (to be filled after round 2).
 - **Sealed materials.** They are stored outside git, with backups. Their
   SHA-256 hashes are filled in before discovery:
-  - the full literature library, including the held-out half: (hash TBD);
+  - the full literature library, including the held-out half and its secret
+    salt (`.sealed/literature_library_full.md`): (hash recorded when the
+    library builder finishes, before discovery);
   - the A_R author philosophies and prompts, plus the held-out literature
     implementer prompt (`.sealed/heldout_authors.md`; Appendix A.2 and C):
-    SHA-256 `b5abd6c0b9e9fea73160c69c03d5e3eaea3737e1340625145de008fc073f3848`.
-    These philosophies replace the list in drafts v0.1–v0.2. That list is in
-    git history, so it is not used;
-  - the human model class K (folder tar): (hash TBD);
+    SHA-256 `9edc25090685c2c55e2bde3506aa085b48d2a3ff295a0955494385577301af25`
+    (ten distinct philosophies, one author each). This replaces an earlier
+    sealed version (hash b5abd6c0…: five philosophies with two authors each)
+    and the list in drafts v0.1–v0.2. That list is in git history, so it is
+    not used;
+  - the human model class K (`/home/user/sealed/human_k/`, with a backup in
+    `.sealed/backup/human_k/`; a deterministic tar built by its
+    `hash_folder.py`): SHA-256
+    `0e0ca1fd3d4fa1a08c17c2860a89911157090d2f2b3a62db014ef284d2485fe5`;
+  - the oracle (`src/negotiation/oracle.py` and `docs/oracle_spec.md`):
+    (hash recorded before any generation-0 result exists);
   - the control code and hyperparameters: (hash TBD);
   - the seeds for the arena, selection, final, bootstrap and oracle
     (`.sealed/seeds.json`): SHA-256
@@ -1061,7 +1076,7 @@ about 2.4% high, and the exact values supersede them.
 
 ### A.2 Held-out AI authors
 
-The five philosophies, two authors each, are **sealed** (section 13).
+Ten distinct philosophies, one author each, are **sealed** (section 13).
 
 ## Appendix B. Audits after the freeze, and their consequences
 
@@ -1081,19 +1096,40 @@ A firewall breach means the strategy used information outside its
 observations. It makes the strategy ineligible, and selection falls to the
 next strategy by S.
 
-**Transcript audit.** It searches every worker's and challenger's tool calls
-for forbidden patterns:
-- paths outside its own clone (other clones, the main checkout other than
-  `.published/` and its harness config, `.sealed/`, `/home/user/sealed`,
-  `data/raw`, `data/splits`, `freeze/`);
-- `allow_heldout`;
-- `git show`, `git fetch` or `git log` aimed at other branches;
-- direct calls to `play_matches`, `round_robin` or `exact_play` outside
-  DevHarness;
-- decompiling the arena cache.
+**Transcript audit.** It runs at every generation close and again before
+each manifest. It scans every worker's and challenger's tool-call inputs (and
+those of post-freeze agents) with the committed case-insensitive regexes
+below:
 
-Violations are reported, the violator's strategies stay eligible, and the
-sensitivity analysis in section 10.3 applies.
+| Class | Regex |
+|---|---|
+| H (held-out or sealed) | `\.sealed` |
+| H | `/home/user/sealed` |
+| H | `/root/\.claude` |
+| H | `allow_heldout` |
+| H | `freeze/` |
+| H | `data/splits` |
+| H | `data/raw` |
+| H | `heldout` |
+| H | `literature_library_full` |
+| H | `human_k` |
+| P (peer code) | `\.claude/workers/w[1-4]` (other than the worker's own) |
+| P | `\.claude/worktrees` |
+| P | `git\s+(fetch\|pull\|ls-remote\|clone\|remote)` |
+| P | `mcp__github__` |
+| P | `github\.com/juslu28` |
+| P | `\b(dis\|marshal\|uncompyle\|decompyle\|pycdc)\b` used on `\.pyc` files |
+| U (unbudgeted simulation) | `\b(play_matches\|round_robin\|exact_play\|exact_metagame)\s*\(` in a worker-written script outside `DevHarness` |
+
+**Consequences.**
+- **Class H**, on review a real access: the worker's strategies are removed
+  from A* candidacy. A* chosen without this rule is the sensitivity analysis.
+- **Class P or U:** reported. The strategies stay eligible, and the sensitivity
+  analysis in section 10.3 applies.
+
+A pattern that matches but, on review, involved no real access (for example
+the word "heldout" in a worker's own notes) is logged as a false positive,
+with the reason.
 
 ## Appendix C. Verbatim message templates
 
@@ -1130,3 +1166,29 @@ returned "fix before discovery".
 | 18 | One AI run; one control seed | Delegate-level label; method-level interval across seeds |
 | 19 | The stopping rule's "beaten" included challengers; G_max was ambiguous | Only worker submissions count; g = 0..11; generation clock |
 | 20 | Sensitivity set only added urgency | Doubled-scale environment S3 replaces T = 10 |
+
+## Appendix E. Critique round 2: findings and resolutions
+
+There were three fresh reviewers (methods, game theory, statistics). All three
+returned "fix before discovery", with narrower findings than round 1.
+
+| Source | Finding | Resolution |
+|---|---|---|
+| Methods C1 | Leak channels: agent transcripts under `/root/.claude`; worker clones carrying design files; checkpoint merges into branches the clones track | Sanitized `--depth 1` base with the remote removed; nothing merged into clone-visible branches; regex audit at every generation close (Appendix B); held-out access removes a worker's strategies from candidacy |
+| Methods M1, GT C1 | The oracle was underspecified, unvalidated for stochastic targets, and hashed only after selection | Full specification in `docs/oracle_spec.md`; particle filter with collapse handling and a convergence check; stochastic positive control; hashed before any generation-0 result |
+| Methods M2 | No crash rule for the one-time final run | Staged final run with deterministic resume (section 8) |
+| Methods M3 | Matched budget left out part of the AI arm's spending | Claim narrowed to "matched worker games"; other AI-arm games reported as totals; evaluation defined; clone `src/` diff check and ledger hashes at each close |
+| Methods M4 | Post-freeze agents were neither audited nor isolated | Path allowlists; audit before Manifest 2; replacement and fallback rules; ablations before R exists |
+| Methods M5 | Delta leaned toward the AI arm | ½ (A, B) + ½ K weighting within each H_R cell; Delta_clean on K ∪ L_R; headline must state the flags |
+| Methods M6 | The stopping rule could not fire before the deadline | Unbeaten generations counted from g ≥ 3; stop labels fixed in advance |
+| Methods minor | Public split salt; RULES.md mentioned a different T; incumbent and control-candidate definitions; speed recheck | Secret salt; RULES.md fixed; definitions added; recheck on an unloaded machine with a 25% tolerance |
+| GT M1 | The white-box menu lacked "mimic, then deviate" | Menu holds F members, family winners and composites, so (ii) ≥ (i); c* per role |
+| GT M2 | X_200 could not learn | Contextual Thompson take-it-or-leave-it learner, with a power check before discovery or a pre-set relabel |
+| GT minor | S3 does not double exactly; self-play cell; H1 bundled a theorem; positive controls stated on d only | Family parameters rescaled and S3 reported as a ratio with a ±2% band; leave-self-out for S (D-002); H1 = offer-path shading only; controls reported on both payoffs |
+| Stats M1 | The power table described the old 5 × 8 design | Replaced (section 12) |
+| Stats M2 | The 10 authors were nested in 5 philosophies | 10 distinct philosophies, one author each (re-sealed) |
+| Stats M3 | The "carried by s" flag mostly measured lost precision | Two-condition rule, applied only after a Superior verdict |
+| Stats M4 | Confirmatory results were not identified | Confirmatory statement added (section 10.3) |
+| Stats M5 | Skew inflates false Superior verdicts | Skew projection; "size-sensitive (skew)" sub-label above 0.035 |
+| Stats M6 | The low-power label was on the wrong verdict | "Inconclusive (low-powered)"; projected probability printed beside every verdict |
+| Stats minor | Method-level interval; delta_tie's SE; shared simulation seed; margin justification; L_R floor; A/B weight; p-values | All specified (sections 7, 10.1–10.3, 4.2) |

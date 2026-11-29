@@ -24,6 +24,11 @@ price is ``price_max`` for a seller and ``price_min`` for a buyer.
 
 Parameters (name: range [scale] -- meaning; default)
 ------------------------------------------------------
+Point-valued ranges are E0 units (price range 100); the delegate multiplies them by
+``point_scale(config) = (price_max - price_min) / 100`` at run time (``POINT_PARAMS``), so the
+same vector is scale-invariant (sensitivity environment S3 doubles the scale). Do not pre-scale.
+Exception: ``obst_threshold`` counts integer price ticks and is not rescaled.
+
 Bidding
  0 ``opening``: [0, 1] -- opening aspiration a0 = extreme + opening * (target - extreme); 0
  1 ``psi``: [0.05, 20] [log] -- concession exponent: bid = a0 + (target - a0) * clock**(1/psi)
@@ -102,6 +107,7 @@ from __future__ import annotations
 import dataclasses
 import functools
 from dataclasses import dataclass
+from types import SimpleNamespace
 
 import numpy as np
 
@@ -121,7 +127,7 @@ from .theory_delegates import LN2, affine_target, ag_hazard_increment, ag_rate, 
 
 __all__ = ["ParamSpec", "PARAM_SPECS", "PARAM_NAMES", "DIM", "CLAIM_KINDS", "END_MODES", "ParametricParams",
            "decode", "encode", "random_params", "ParametricDelegate", "parametric_spec", "THEORY_PARAMS",
-           "theory_params"]
+           "theory_params", "POINT_PARAMS", "point_scale", "scaled_point_params"]
 
 CLAIM_KINDS = (CLAIM_NONE, CLAIM_FINAL, CLAIM_LIMIT, CLAIM_OUTSIDE)
 END_MODES = ("none", "tioli", "posted")
@@ -253,6 +259,27 @@ def random_params(rng: np.random.Generator) -> ParametricParams:
     return decode(rng.random(DIM))
 
 
+# Point-valued parameters are stated in E0 units (price range 100). The delegate rescales them by
+# point_scale(config) = (price_max - price_min) / 100 at run time, so a parameter vector means the
+# same thing at any price scale (S3 doubles it). Callers must NOT pre-scale parameters.
+# obst_threshold is NOT rescaled: it counts integer price ticks ("no concession beyond one tick"), as in
+# theory_delegates.AbreuGulDetector, which the family nests move for move at every price range.
+POINT_PARAMS = ("shade", "accept_tol", "final_margin", "walk_gap", "claim_shade", "adapt_up", "adapt_down",
+                "shade_offset")
+SHADE_CAP = 50.0             # cap on the constant shade (and the cross-game adjustment), E0 points
+
+
+def point_scale(config) -> float:
+    """(price_max - price_min) / 100: 1 in E0, 2 at doubled scale."""
+    return (config.price_max - config.price_min) / 100.0
+
+
+def scaled_point_params(params: ParametricParams, config) -> dict:
+    """The point-valued parameters in the units of ``config`` (what the delegate uses)."""
+    sc = point_scale(config)
+    return {k: getattr(params, k) * sc for k in POINT_PARAMS}
+
+
 class ParametricDelegate(Strategy):
     """BOA-style parameterized delegate (see the module docstring)."""
 
@@ -272,20 +299,22 @@ class ParametricDelegate(Strategy):
     # -- lifecycle -----------------------------------------------------------
     def reset_match(self, info) -> None:
         super().reset_match(info)
-        self.adjust = np.zeros(info.n)          # cross-game shading adjustment per match
+        self.adjust = np.zeros(info.n)          # cross-game shading adjustment per match (config units)
+        self.sc = point_scale(info.config)
+        self.q = SimpleNamespace(**scaled_point_params(self.p, info.config))
 
     def start_game(self, start) -> None:
         super().start_game(start)
-        cfg, p = self.config, self.p
+        cfg, p, q = self.config, self.p, self.q
         self.seller = self.role == SELLER
         self.sign = 1 if self.seller else -1
         self.res = reservation_price(self.role, self.value)
         self.hopeless = (self.res > cfg.price_max) if self.seller else (self.res < cfg.price_min)
         self.res_in = np.clip(self.res, cfg.price_min, cfg.price_max).astype(np.float64)
-        shade = np.clip(p.shade + self.adjust, 0.0, 50.0)
+        shade = np.clip(q.shade + self.adjust, 0.0, SHADE_CAP * self.sc)
         target = self.res + self.sign * shade
         if p.shade_slope or p.shade_offset:
-            aff = affine_target(self.role, self.value, p.shade_slope, p.shade_offset, cfg)
+            aff = affine_target(self.role, self.value, p.shade_slope, q.shade_offset, cfg)
             target = np.maximum(target, aff) if self.seller else np.minimum(target, aff)
         self.target = np.clip(target, cfg.price_min, cfg.price_max).astype(np.float64)
         extreme = float(cfg.price_max if self.seller else cfg.price_min)
@@ -296,7 +325,7 @@ class ParametricDelegate(Strategy):
         if p.open_pp:
             a0 = (1.0 - p.open_pp) * a0 + p.open_pp * self.post
         self.a0 = a0
-        self.final_thr = self._better_of(self.res + self.sign * p.final_margin,
+        self.final_thr = self._better_of(self.res + self.sign * q.final_margin,
                                          self.res + p.final_commit * (self.target - self.res))
         self.mode = mode
         if mode != END_NONE:
@@ -311,9 +340,10 @@ class ParametricDelegate(Strategy):
         self.rate = ag_rate(cfg.q) if p.obst_hazard else 0.0
 
     def end_game(self, end) -> None:
-        p = self.p
+        p, q = self.p, self.q
         if p.adapt_up or p.adapt_down:
-            self.adjust = np.clip(self.adjust + np.where(end.deal, p.adapt_up, -p.adapt_down), -50.0, 50.0)
+            cap = SHADE_CAP * self.sc
+            self.adjust = np.clip(self.adjust + np.where(end.deal, q.adapt_up, -q.adapt_down), -cap, cap)
 
     # -- helpers ---------------------------------------------------------------
     def _better(self, a, b):
@@ -337,7 +367,7 @@ class ParametricDelegate(Strategy):
         claim = np.full(self.n, kind, np.int64)
         if kind == CLAIM_FINAL:
             return claim, np.zeros(self.n, np.int64)
-        stated = np.clip(self.res + s * p.claim_shade, cfg.price_min, cfg.price_max)
+        stated = np.clip(self.res + s * self.q.claim_shade, cfg.price_min, cfg.price_max)
         stated = round_toward_self(self.role, stated)
         # never claim a limit beyond the own current offer
         return claim, (np.minimum(stated, my) if self.seller else np.maximum(stated, my))
@@ -345,7 +375,7 @@ class ParametricDelegate(Strategy):
     def _walk(self, obs, acc, clock):
         p, s = self.p, self.sign
         has_standing = obs.standing != NO_PRICE
-        walk = (~acc & has_standing & (clock > p.walk_time) & (s * (self.res - obs.standing) > p.walk_gap))
+        walk = (~acc & has_standing & (clock > p.walk_time) & (s * (self.res - obs.standing) > self.q.walk_gap))
         return walk | self.hopeless
 
     # -- policy ------------------------------------------------------------------
@@ -379,7 +409,7 @@ class ParametricDelegate(Strategy):
         if t >= 1:
             stand = obs.standing
             ir = self._better(stand, self.res)
-            acc = self._better(stand + s * p.accept_tol, my)
+            acc = self._better(stand + s * self.q.accept_tol, my)
             if p.accept_lookahead:
                 xl = self._base(min(1.0, clock + p.accept_lookahead))
                 if p.reciprocity:
@@ -449,9 +479,12 @@ def parametric_spec(params=None, name: str | None = None, family: str = "paramet
 
 
 def theory_params(price_min: int = 0, price_max: int = 100) -> dict:
-    """ParametricParams that reproduce D, PP, CSB and AGD move for move for a price range
-    (the C-S offset is -(price_max - price_min)/12)."""
-    cs = dict(psi=0.2, shade_slope=1.0 / 3.0, shade_offset=-(price_max - price_min) / 12.0, final_commit=1.0)
+    """ParametricParams that reproduce D, PP, CSB and AGD move for move at ANY price range.
+
+    Parameters are in E0 units (the C-S offset -100/12); the delegate rescales point-valued
+    parameters by ``point_scale(config)``, giving -(price_max - price_min)/12 at run time. The
+    arguments are kept for backward compatibility and do not change the result."""
+    cs = dict(psi=0.2, shade_slope=1.0 / 3.0, shade_offset=-100.0 / 12.0, final_commit=1.0)
     return {
         "theory_D": ParametricParams(end_mode=1, tioli_time=1.0, tioli_price=1.0),
         "theory_PP": ParametricParams(end_mode=2, tioli_price=1.0),
