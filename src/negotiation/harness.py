@@ -24,9 +24,19 @@ torn last line from a crash during the write is detected on load, moved to a
 ``.partial-*`` side file and never counted. Entries made under a different
 engine fingerprint are never served and are reported as stale; their games
 still count against the budget. Candidates must be single self-contained files
-that pass the firewall's static scan, so their source hash is well defined.
+that pass the firewall's static scan, so their source hash is well defined, or
+points of the parametric family (:class:`ParametricCandidate`, keyed by the
+sha256 of ``parametric.py`` and the parameter vector).
 
-CLI: ``python -m negotiation.harness status <ledger.jsonl>``.
+An evaluation in which the candidate makes an invalid action or an IR
+violation is refused (:class:`InvalidPlay`): the games are charged, the ledger
+line records the violations, and no results are returned. Workers build their
+harness with :meth:`DevHarness.for_worker` from the coordinator's budget file;
+exact (enumerated) evaluations go through :meth:`DevHarness.evaluate_exact` and
+are charged as n = 10,000 per opponent per role.
+
+CLI: ``python -m negotiation.harness status <ledger.jsonl>`` (re-executes itself
+with ``PYTHONHASHSEED=0``).
 """
 from __future__ import annotations
 
