@@ -98,10 +98,124 @@ Three scoping agents wrote reports in `research/` (check which exist):
 
 If any is missing, re-run that scoping task before choosing the question.
 
-### Leading candidates
+### What the scoping reports found (all three are complete and committed)
 
-These are the coordinator's view before the scoping reports. Verify them
-against the reports.
+The scripts that produced the numbers below are in
+`research/scoping_scripts/`. Turn the theory numbers into simulator regression
+tests.
+
+**Literature** (`lit_scoping.md`, about 60 verified references)
+- **No precedent for our method.** No published study was found in which AI
+  research agents write and revise negotiation *code* under tournament
+  selection. The closest is a November 2026 preprint (de Avila-Armenta et al.),
+  which compares many negotiator types, none AI-designed, and does not test
+  exploitability. This method gap is the project's clearest novelty, but run
+  your own check.
+- **Pool dependence is real** (the ANAC 2011 evolutionary analysis):
+  - the tournament winner, HardHeaded, was not in the stable mix that
+    evolution reaches;
+  - a non-winner, Gahboninho, had a 92% basin of attraction.
+
+  Use meta-game and evolutionary evaluation, not raw averages.
+- **Plain parameter search is a strong baseline:** it beat all past ANAC agents
+  by 5.1%. The automated-search control must be serious.
+- **Tension over toughness:** code-agent competitions favor tough agents, while
+  the large 2025 LLM-agent competition (Vaccaro et al.) favored warm ones.
+- **Decoupling strategy from text works:** a fixed offer program plus an LLM
+  that only writes the messages raised a buyer's deal rate from 27% to 89%.
+  This supports the hybrid design.
+- **Top gaps:**
+  1. generalization and exploitability of AI-designed strategies;
+  2. the toughness arms race: do populations drift to stubborn delegates that
+     destroy surplus, and which rules restore deals?
+  3. a "safe default" consumer delegate with bounded worst-case loss;
+  8. ranking stability across pools.
+
+**Theory** (`theory_scoping.md`, 51 verified references)
+- **Worked environment:**
+  - buyer value V and seller cost C, i.i.d. uniform on {0.5, 1.5, …, 99.5};
+  - integer prices 0–100;
+  - 20 alternating offers, with the seller opening;
+  - breakdown probability q ∈ {0, 0.05} after each rejection.
+- **Benchmarks:**
+  - the efficient trade rate is 49.5%, with expected surplus 16.67;
+  - the Myerson–Satterthwaite second-best (exact linear program) is 14.20, or
+    85.2% of the efficient surplus, with 28.7% of pairs trading;
+  - Chatterjee–Samuelson: trade iff V − C ≥ 25.
+- **Boulware vs Conceder:**
+  - Boulware takes about 90% of the surplus against Conceder;
+  - all-Boulware is the unique ESS among three strategies;
+  - with q = 0.05, all-Boulware earns 3.46 each against 7.11 for all-Conceder,
+    a social dilemma.
+- **Above the bound means exploitable.** Strategies that concede to their true
+  limit can exceed the 85.2% bound, but are exploitable. Understating your
+  limit by 25 raises the payoff from 8.53 to 11.42 and cuts the deal rate from
+  50.2% to 39.4%.
+- **Top candidates:**
+  - C1: does bluffing about outside options survive? Treatment: cheap claims
+    against commitment-backed claims.
+  - C2: does a tough commitment type dominate adaptive strategies (Abreu–Gul,
+    Ellingsen, Compte–Jehiel)?
+  - C3: do evolved populations land above or below the 85% bound, and does
+    being above it signal exploitability?
+
+**Data** (`data_scoping.md`)
+- **CraigslistBargain basics:** 6,682 dialogues, 74.9% end in a deal. Buyers
+  open at a median 0.70 of the listing price; sellers counter at 0.89; deals
+  close at 0.84; median 7 messages.
+- **Claims are rare:** "cash" appears in 16.7% of dialogues, "lowest/best I
+  can" in 9.7%, "final" in 3.2%, and real "another buyer" claims in about
+  1–2%.
+- **Getting the data:**
+  - the HuggingFace loader is broken;
+  - download the raw JSON from the CodaLab links inside its loading script
+    (about 25 MB);
+  - the CoCoA code is MIT-licensed.
+- **Caveats:**
+  - **No data license.** Publish aggregate statistics with a citation and our
+    own templates, never raw utterances.
+  - **No reservation prices.** The seller's target equals the listing price,
+    and the buyer's target does not bind (20% of deals beat it). Mapping the
+    data to private values needs explicit, disclosed assumptions.
+  - The dialogue acts come from a rule-based parser: 22% are "unknown", and
+    the test split has none.
+  - There are no participant IDs: group splits by post (1,402 posts).
+- **eBay Best Offer** (NBER, public, 5.9 GB) has real-money offer sequences
+  (at most 3 offers per side, no text). It is a good external check.
+- **Other sources:**
+  - CaSiNo (CC BY 4.0) has the best human strategy labels, but is not price
+    bargaining.
+  - NegMAS and the ANAC ports are AGPL-3.0.
+  - "Language of Bargaining" is gated: do not accept its terms without the
+    owner.
+
+### Coordinator's recommendation, to critique before adopting
+
+Make **robustness of AI-discovered delegates** the single question: lit Gap 1,
+which matches the owner's "a winner that cannot be beaten for a long time".
+
+> *Can AI research agents, competing in a co-evolution tournament, discover a
+> haggling delegate that stays on top against held-out opponents and against
+> challengers built specifically to beat it, and what makes it robust?*
+
+- **Primary metric:** the delegate's surplus against a held-out pool:
+  - human-calibrated opponents;
+  - unseen AI-designed strategies, written by an isolated worker after the
+    freeze;
+  - literature agents.
+- **Key secondary metric:** exploitability, the gain of the best challenger
+  found by a fixed-budget search.
+- **Move space:** include cheap-talk claims ("final offer", "another buyer"),
+  so the natural-language demo is rich and bluffing (C1) can be analyzed as a
+  mechanism.
+- **Toughness and welfare** (C2/C3, the 85% bound) serve as explanatory
+  analyses of *why* the winner wins, not as separate questions.
+- **Deciding question for the critique:** is this too broad, or already
+  answered? The alternative is to make C1 (bluffing) the single question. That
+  is narrower and closer to the owner's last project, but risks being decided
+  by environment design.
+
+### Earlier candidates (before the scoping reports)
 
 **A. Cheap talk in price haggling.**
 - *Question:* when AI delegates can attach unverifiable claims to offers ("this
