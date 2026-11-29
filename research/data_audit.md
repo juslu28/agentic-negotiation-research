@@ -372,7 +372,25 @@ most budget claims.
 
 ## 10. eBay Best Offer comparison (optional)
 
-Not done (time-boxed optional task; see the final report).
+**Not done, deliberately.**
+
+- `www.nber.org/bargaining/*` now redirects to `data.nber.org`. With our generic
+  User-Agent, that host answered 403 with a notice that NBER has "disallowed
+  'bots' from downloading datasets" and asks anyone with a legitimate need to
+  contact them.
+- We did not work around this notice by changing the User-Agent. One request
+  with curl's default agent had already returned a 64 KB range before we read
+  the notice; it was deleted unread, and nothing from it was used.
+- **To do this check:** the owner can download `anon_bo_threads.csv.gz` and
+  `anon_bo_lists.csv.gz` manually, or contact NBER as the notice asks. The
+  planned comparison has five measures:
+  - buyer first offer / Buy-It-Now price;
+  - seller counter / Buy-It-Now price;
+  - acceptance and decline rates of buyers' first offers;
+  - offers per thread;
+  - final price / Buy-It-Now price.
+
+  It would run on a streamed prefix of one or two categories.
 
 ## 11. Render templates: provenance
 
