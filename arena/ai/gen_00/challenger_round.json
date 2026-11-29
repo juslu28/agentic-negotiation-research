@@ -1,0 +1,10 @@
+{
+ "leader": "w1:w1_stahl",
+ "S_leader_n20000": 7.41342389520202,
+ "odev_u_leader": 3.0206125,
+ "odev_u_leader_se": 0.0393709622199597,
+ "odev_u_challenger": 9.3534375,
+ "odev_u_challenger_se": 0.11809462972552216,
+ "X_dev": 4.3928113952020205,
+ "note": "O_dev (protocol 6.5): CMA-ES plus random search over the 26-parameter family, one search per role, 1,000 evaluations at n = 2,000 each; the per-role winners are combined and re-evaluated on a fresh seed at n = 20,000. X_dev = S(leader) - U(leader; c*_dev). The challenger joins generation 1 as active challenger odev_g00."
+}

@@ -36,9 +36,28 @@ T6 = ("You are a challenger in a haggling-strategy tournament. Your working dire
       "the eligibility check (PYTHONPATH=src python -m negotiation.firewall FILE --class NAME). Do not read "
       "anything outside {CWD}. When done, end your turn with a report (at most 200 words): what you tried, and "
       "your best S and best surplus against the leader. "
-      # Deviation 3 (protocol section 13): isolation sentence, from generation 1 on.
+      # Deviation 3 (protocol section 13): isolation sentences.
       "Keep every file you create, including temporary scripts and outputs, inside your own working directory "
-      "(for example in a tmp/ folder there); do not use the session's shared scratch directory.")
+      "(for example in a tmp/ folder there); do not use the session's shared scratch directory. "
+      "If you were given the project's main CLAUDE.md (its read-first list of research/brief.md, plan.md, "
+      "progress.md and decisions.md, and its checkpoint or merge workflow), it does NOT apply to you; this "
+      "prompt is your only guidance.")
+
+CHALLENGER_CLAUDE_MD = """# CLAUDE.md (AI challenger)
+
+You are an AI CHALLENGER in the agentic-negotiation-research study. Your only
+guidance is the prompt you were given. Any other CLAUDE.md instructions,
+including a read-first list of research/brief.md, plan.md, progress.md or
+decisions.md and a checkpoint or merge workflow, do NOT apply to you.
+
+- Work only inside this directory. Keep temporary files here too (tmp/).
+- `research/worker_brief.md` and `docs/RULES.md` describe the game, the
+  development pool and the eligibility rules. The discovery workers' process
+  (generations, submissions/gen_XX.json, a 100M budget) does not apply to you.
+- Never run `pip install`. Use `PYTHONPATH=src`.
+- Run every simulated game through your DevHarness. Never call the engine
+  directly.
+"""
 ACCESS_BLACK = ("You may NOT see its code. You may only (a) read its traces against the development pool in {TRACES}, "
                 "and (b) play against it as a black box through your harness, using "
                 "negotiation.peers.peer_specs('{CWD}/leader/peers.json').")
@@ -55,8 +74,11 @@ def main():
     ap.add_argument("--gen", type=int, required=True)
     g = ap.parse_args().gen
     gg = f"{g:02d}"
-    res = json.loads((PUB / f"gen_{gg}" / "results.json").read_text())
-    leader = res["leader"]["name"]
+    lr_path = PUB / f"gen_{gg}" / "leader_rescore.json"      # protocol 6.5 leader (Deviation 4)
+    if lr_path.exists():
+        leader = json.loads(lr_path.read_text())["leader"]["name"]
+    else:
+        leader = json.loads((PUB / f"gen_{gg}" / "results.json").read_text())["leader"]["name"]
     reg = json.loads((COORD / "registry" / f"gen_{gg}.json").read_text())
     le = next(e for e in reg["entries"] if e["name"] == leader)
     cwd = ROOT / "workspace" / "challengers" / f"gen_{gg}"
@@ -66,6 +88,8 @@ def main():
     sh("git", "clone", "-q", "--depth", "1", "--single-branch", "--branch", "claude/discovery-base",
        f"file://{ROOT}", str(cwd))
     sh("git", "remote", "remove", "origin", cwd=cwd)
+    (cwd / "CLAUDE.md").write_text(CHALLENGER_CLAUDE_MD)      # Deviation 3: challenger-specific guidance
+    (cwd / "README.md").write_text("# AI challenger directory\n\nSee CLAUDE.md and your prompt.\n")
     (cwd / "submit").mkdir()
     (cwd / "leader").mkdir()
     shutil.copy2(PUB / f"gen_{gg}" / "traces.json", cwd / "leader" / "traces.json")

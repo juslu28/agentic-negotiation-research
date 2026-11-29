@@ -2,7 +2,57 @@
 
 Newest entries first.
 
-## CURRENT STATE (2026-11-29 21:05 UTC): DISCOVERY GENERATION 0 OPEN (closes by 23:40 UTC)
+## CURRENT STATE (2026-11-29 22:10 UTC): DISCOVERY GENERATION 1 OPEN (closes by 2026-11-30 01:02 UTC)
+
+- **Generation 0 closed at 21:57 UTC** (all four workers submitted; 5
+  strategies, all eligible).
+  - Leader by the protocol-6.5 rescore (n = 20,000): **w1:w1_stahl**,
+    S = 7.413. Runner-up w2:w2_adaptive_g0 is 0.099 lower (paired SE 0.013).
+  - Arena S (n = 5,000): 7.36, 7.27, 7.17, 7.09, 7.05.
+  - O_dev against the leader: U(leader; c*) = 3.02, U(c*; leader) = 9.35,
+    X_dev = 4.39. The role-split challenger `odev_g00` is registered for
+    generation 1 (`.coordinator/registry/challengers_gen_01.json`).
+  - Public files: `arena/ai/gen_00/` and `.published/arena/ai/gen_00/`.
+- **Deviations 3 and 4** (protocol section 13):
+  - Deviation 3: shared-scratch isolation. A sentence was added to T2 and
+    T6/T7, plus the main-CLAUDE.md sentence and a challenger CLAUDE.md.
+  - Deviation 4: protocol-6.5 leader rescore (`leader_rescore.py`) and O_dev
+    role-split registration (`odev_register.py`). Both are wired into
+    `run_generation.py`.
+  - The generation-0 transcript audit is in
+    `research/audits/transcript_audit_gen_00.md`: no H/P/U hits, and one
+    benign scratch collision.
+- **Generation 1 opened at 22:02 UTC.** T2 went to w1–w4 and is logged in
+  `research/discovery_messages.md`. It closes when all four submit, or at
+  01:02 UTC (extend by any usage-limit pause).
+- **Generation-0 AI challenger** (T7 white-box) was launched at 22:04 UTC in
+  `workspace/challengers/gen_00` (harness id c00, 30M games). Its agent ID is
+  in `.coordinator/agents.json`.
+  - When it reports: check each file in `submit/` with the firewall at
+    production settings (n = 2,000, speed 0.5 s at n = 10,000).
+  - Add the passing files to `.coordinator/registry/challengers_gen_GG.json`
+    for the next arena that closes after it finishes, as kind "file" with
+    `challenger: true` and `candidate: false`.
+  - Run the transcript audit.
+- **Worker budgets used** (ledgers, 22:10 UTC): w1 2.4M, w2 5.8M, w3 43.0M,
+  w4 3.2M of 100M each.
+- **Closing generation G:**
+  1. `NEGOTIATION_SEEDS=.sealed/seeds.json python scripts/coordinator/run_generation.py --gen G --reason "..."`.
+     This runs the eligibility checks, the arena, the leader rescore and
+     O_dev, then publishes and commits.
+  2. `python scripts/coordinator/audit_transcripts.py --gen G`. Review the
+     hits and write `research/audits/transcript_audit_gen_GG.md`.
+  3. `python scripts/coordinator/render_t2.py --gen G --reason "..." --close "<open + 3h>"`,
+     then SendMessage the text of `.coordinator/T2_gen_GG.txt` unchanged to
+     w1–w4.
+  4. `python scripts/coordinator/setup_challenger.py --gen G` (T6 on odd G,
+     T7 on even G), then launch a fresh background agent with
+     `.coordinator/challenger_prompt_gen_GG.txt` verbatim.
+- **Usage limits:** the next wake-up is set for 02:02 UTC, plus an hourly
+  check at :14. After a limit, resume the workers with T4 and extend the
+  close by the pause. Resume the challenger with "continue".
+
+## Earlier state (2026-11-29 21:05 UTC): DISCOVERY GENERATION 0 OPEN (closes by 23:40 UTC)
 
 - **Protocol v1.0 is FIXED** at commit 4adad52. Deviation 1 (wording only) is
   logged in its section 13. The pre-discovery manifest is

@@ -64,7 +64,10 @@ def main():
     a = ap.parse_args()
     agents = json.loads((ROOT / ".coordinator" / "agents.json").read_text())
     report = {"generation": a.gen, "workers": {}}
-    for wid, p in agents["transcripts"].items():
+    targets = dict(agents["transcripts"])
+    for key, c in (agents.get("challengers") or {}).items():   # challengers launched so far
+        targets[c.get("harness_id", key)] = c["transcript"]
+    for wid, p in targets.items():
         path = Path(p)
         if not path.exists():
             report["workers"][wid] = {"error": "transcript missing"}

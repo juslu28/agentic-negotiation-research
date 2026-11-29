@@ -37,8 +37,11 @@ def main():
     ap.add_argument("--close", required=True, help="close deadline, 'YYYY-MM-DD HH:MM' (UTC)")
     a = ap.parse_args()
     g = a.gen
-    res = json.loads((PUB / f"gen_{g:02d}" / "results.json").read_text())
-    leader = res["leader"]
+    lr_path = PUB / f"gen_{g:02d}" / "leader_rescore.json"    # protocol 6.5 leader (Deviation 4)
+    if lr_path.exists():
+        leader = json.loads(lr_path.read_text())["leader"]
+    else:
+        leader = json.loads((PUB / f"gen_{g:02d}" / "results.json").read_text())["leader"]
     name = leader["name"]
     author = leader.get("author") or name.split(":")[0]
     msg = T2.format(G=g, GG=f"{g:02d}", REASON=a.reason, PUBLISHED=str(ROOT / ".published"),

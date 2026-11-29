@@ -28,7 +28,11 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from negotiation import arena, firewall  # noqa: E402
 from negotiation import discovery_config as dc  # noqa: E402
-from negotiation import oracle_hook, seeds as seedmod  # noqa: E402
+from negotiation import seeds as seedmod  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import leader_rescore as lr  # noqa: E402  (Deviation 4)
+import odev_register  # noqa: E402  (Deviation 4)
 
 WORKERS = ["w1", "w2", "w3", "w4"]
 COORD = ROOT / ".coordinator"
@@ -156,24 +160,23 @@ def main():
     entries += chal
     (REG / f"gen_{g:02d}.json").write_text(json.dumps({"entries": entries, "rejected": rejected, "status": status}, indent=1))
 
-    # 5: arena (writes OUT/ai/gen_GG; refuses to overwrite)
+    # 5: arena (writes OUT/ai/gen_GG; refuses to overwrite). Deviation 4: the beaten check's
+    # reference is the previous generation's protocol-6.5 leader (S recomputed at n = 20,000).
     ledgers = {w: str(ROOT / "workspace" / w / "ledger.jsonl") for w in WORKERS}
     budgets = arena._budgets_from_ledgers({w: p for w, p in ledgers.items() if Path(p).exists()}) or None
+    previous = lr.previous_with_rescore_leader(g - 1) if g > 0 else None
     res = arena.run_arena("ai", g, entries, out_root=str(OUT), archive_root=str(PRIVATE), seeds=seeds,
-                          budgets_remaining=budgets)
+                          budgets_remaining=budgets, previous=previous if previous is not None else "auto")
 
-    # 6: O_dev on the leader -> challenger for generation g+1
-    leader = res.get("leader")
+    # 5b (Deviation 4): the leader as protocol 6.5 defines it
+    rec = lr.leader_rescore(g, processes=4, seeds=seeds)
+
+    # 6: O_dev on the leader -> role-split challenger file for generation g+1 (Deviation 4:
+    # odev_register writes challenger_round.json and the registry entry)
+    leader = rec.get("leader") or res.get("leader")
     odev = None
     if leader and not a.no_odev:
-        le = next((e for e in entries if e["name"] == leader["name"]), None)
-        if le is not None:
-            spec = arena.entry_spec(arena.normalize_entry(le))
-            odev = oracle_hook.run_dev_challenger(spec, seed=seeds.odev_ai(g), label=f"g{g:02d}")
-            if odev and odev.get("theta") is not None:
-                nxt = [{"author": f"odev_g{g:02d}", "name": f"odev_g{g:02d}", "kind": "parametric",
-                        "theta": odev["theta"], "challenger": True}]
-                (REG / f"challengers_gen_{g + 1:02d}.json").write_text(json.dumps(nxt, indent=1))
+        odev = odev_register.register(g, seeds=seeds)
 
     # 7: publish public results + bytecode peers
     gdir = OUT / "ai" / f"gen_{g:02d}"
@@ -183,10 +186,6 @@ def main():
         if (gdir / f).exists():
             shutil.copy2(gdir / f, pdir / f)
     publish_peers(g, entries)
-    if odev is not None:
-        (pdir / "challenger_round.json").write_text(json.dumps(
-            {"leader": leader["name"], "odev_u_leader": odev.get("u_target"),
-             "odev_u_challenger": odev.get("u_challenger")}, indent=1, default=str))
 
     # 8: integrity checks and log
     checks = {w: {"src_unmodified": src_diff_clean(w),
@@ -194,10 +193,15 @@ def main():
     with LOG.open("a") as fh:
         fh.write(f"\n## Generation {g:02d} closed ({a.reason})\n\n")
         fh.write(f"- status: {json.dumps(status)}\n- rejected: {json.dumps(rejected)}\n")
-        fh.write(f"- leader: {leader['name'] if leader else None}; beaten: {res.get('stopping', {}).get('beaten')}; "
+        fh.write(f"- leader (protocol 6.5, n = 20,000 rescore): {leader['name'] if leader else None}; "
+                 f"beaten: {res.get('beaten')}; unbeaten count: {res.get('stopping', {}).get('unbeaten')}; "
                  f"stop: {res.get('stopping', {}).get('stop')}\n")
+        if odev is not None:
+            fh.write(f"- O_dev: X_dev = {odev['X_dev']:.3f} (U(leader; c*) = {odev['odev_u_leader']:.3f}, "
+                     f"U(c*; leader) = {odev['odev_u_challenger']:.3f})\n")
         fh.write(f"- integrity: {json.dumps(checks)}\n")
-    git("add", str(gdir / "results.json"), str(gdir / "leaderboard.md"), str(LOG))
+    extra = [str(gdir / f) for f in ("leader_rescore.json", "challenger_round.json") if (gdir / f).exists()]
+    git("add", str(gdir / "results.json"), str(gdir / "leaderboard.md"), *extra, str(LOG))
     git("commit", "-q", "-m", f"Arena generation {g:02d} (AI arm): public results\n\n"
         "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n"
         "Claude-Session: https://claude.ai/code/session_01UKa9ZQPVQqKbD7wnsqeGc6")

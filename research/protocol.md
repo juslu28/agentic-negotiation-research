@@ -1129,12 +1129,51 @@ about 2.4% high, and the exact values supersede them.
         including temporary scripts and outputs, inside your own working
         directory (for example in a tmp/ folder there); do not use the
         session's shared scratch directory."
+      - The T6/T7 prompts also add the sentence Deviation 1 added to T1 for
+        the same reason: "If you were given the project's main CLAUDE.md
+        (its read-first list of research/brief.md, plan.md, progress.md and
+        decisions.md, and its checkpoint or merge workflow), it does NOT
+        apply to you; this prompt is your only guidance."
+      - Each challenger directory gets a challenger-specific `CLAUDE.md` in
+        place of the workers' one (same rules; the workers' process does not
+        apply).
       - The coordinator moved its own scratch files out of that directory
         into `.coordinator/`.
       - The transcript audit (Appendix B) adds a class S pattern for the
         directory.
     - Expected effect: none on the analysis. The incident is recorded in the
       generation-0 audit.
+  - **Deviation 4 (2026-11-29 22:10 UTC, at the generation-0 close).** Two
+    coordinator-code defects were found at the first close and fixed. The
+    fixed arena code is unchanged.
+    - Leader definition. Section 6.5 defines the leader as rank 1 on S, with S
+      recomputed at n = 20,000 for every submission within 0.5 points of the
+      top. The arena code ranks on its n = 5,000 scores and recomputes only
+      inside the beaten check.
+      - Change: a coordinator step (`scripts/coordinator/leader_rescore.py`)
+        recomputes S at n = 20,000 for every candidate within 0.5 points of
+        the top arena S. It uses the generation's rescore seed, the seed the
+        beaten check uses, so the two give identical values for the same
+        strategy. The leader is taken from these values.
+      - That leader is the O_dev target, the AI challengers' target and the
+        next generation's beaten-check reference (passed to the arena as
+        `previous`).
+      - Results are published as `leader_rescore.json` next to each
+        generation's results.
+      - In generation 0 this step did not change the leader (w1's Stahl;
+        S = 7.413 at n = 20,000, 0.099 above the runner-up, paired SE 0.013).
+    - O_dev registration. O_dev searches each role separately and returns a
+      role-split challenger. The close script registered only single-vector
+      challengers, so the generation-0 challenger was dropped.
+      - Change: `scripts/coordinator/odev_register.py` re-runs O_dev, writes the
+        role-split challenger as a self-contained strategy file and registers
+        it as an active challenger of the next generation.
+      - The search is deterministic given its seed. The re-run reproduced
+        U(leader; c*) = 3.0206 and U(c*; leader) = 9.3534 exactly, and the file
+        reproduces the oracle's challenger exactly on the fresh seed.
+      - It also publishes X_dev (`challenger_round.json`).
+    - Expected effect: none on selection, which uses its own n and seed
+      (section 7). These steps implement sections 6.5 and 6.6 as fixed.
 
 ---
 
