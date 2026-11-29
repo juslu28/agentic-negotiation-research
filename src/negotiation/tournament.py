@@ -33,6 +33,7 @@ import pathlib
 import sys
 import time
 import traceback
+import warnings
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -204,8 +205,14 @@ def _run_task(task):
 
 
 def round_robin(specs, config: EnvConfig, n: int, seed: int, processes: int = 4,
-                include_self_play: bool = True, progress: bool = False) -> TournamentResult:
-    """Play every ordered (seller, buyer) pairing of ``specs`` with common random numbers."""
+                include_self_play: bool = True, progress: bool = False,
+                start_method: str | None = None) -> TournamentResult:
+    """Play every ordered (seller, buyer) pairing of ``specs`` with common random numbers.
+
+    ``processes <= 1`` runs in-process. ``start_method`` defaults to "fork"
+    where available (specs may then use closures/lambdas as factories);
+    "forkserver" or "spawn" require picklable specs and prototypes.
+    """
     specs = list(specs)
     if not all(isinstance(s, StrategySpec) for s in specs):
         raise TypeError("round_robin expects StrategySpec objects")
@@ -231,13 +238,21 @@ def round_robin(specs, config: EnvConfig, n: int, seed: int, processes: int = 4,
             _CTX.update(saved)
     else:
         methods = mp.get_all_start_methods()
-        ctx = mp.get_context("fork" if "fork" in methods else "spawn")
+        method = start_method or ("fork" if "fork" in methods else "spawn")
+        ctx = mp.get_context(method)
         chunk = max(1, len(tasks) // (processes * 8))
-        with ctx.Pool(processes, initializer=_init_worker, initargs=init) as pool:
-            for k, r in enumerate(pool.imap_unordered(_run_task, tasks, chunksize=chunk)):
-                results.append(r)
-                if progress:
-                    print(f"\r{k + 1}/{len(tasks)} pairs", end="", file=sys.stderr)
+        with warnings.catch_warnings():
+            # Python >= 3.12 warns when forking a multi-threaded process. Here the
+            # extra threads are the idle OpenBLAS pools that numpy/scipy start at
+            # import (OpenBLAS registers fork handlers); workers do no BLAS work,
+            # and tests check that parallel results equal serial ones.
+            warnings.filterwarnings("ignore", message=r".*use of fork\(\) may lead to deadlocks.*",
+                                    category=DeprecationWarning)
+            with ctx.Pool(processes, initializer=_init_worker, initargs=init) as pool:
+                for k, r in enumerate(pool.imap_unordered(_run_task, tasks, chunksize=chunk)):
+                    results.append(r)
+                    if progress:
+                        print(f"\r{k + 1}/{len(tasks)} pairs", end="", file=sys.stderr)
     if progress:
         print(file=sys.stderr)
 

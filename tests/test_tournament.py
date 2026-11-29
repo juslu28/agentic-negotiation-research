@@ -93,3 +93,10 @@ def test_cli_demo(capsys):
     assert main(["--demo", "--n", "30", "--processes", "1", "--T", "6"]) == 0
     out = capsys.readouterr().out
     assert "Leaderboard" in out and "boulware" in out
+
+
+def test_spawn_start_method_with_picklable_specs():
+    specs = [bl.boulware_spec(), bl.hardliner_spec()]
+    a = round_robin(specs, CFG, n=30, seed=2, processes=2, start_method="spawn")
+    b = round_robin(specs, CFG, n=30, seed=2, processes=1)
+    np.testing.assert_array_equal(a.M, b.M)
