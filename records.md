@@ -242,3 +242,27 @@ Results (n = 400, seed 11 unless noted):
   top3 7.312.
 - Sensitivity configs (v5top1, n = 500, seed 93): E0 7.18, S1 (q = 0) 10.09,
   S2 (q = 0.10) 5.98, S3 (double scale) 14.92 = 2.08 x E0 (scale-invariant).
+- v7 (a one-step pause explained by an exact fit is not a stall): worse
+  (7.228 vs 7.318, seed 71); WSLS unchanged. Rejected.
+- Second ES round on v5 (6 x 14, n = 1000, seed 81): 7.769 -> 7.805 (plan_w
+  pushed to its 0.8 bound). Fresh seed 91, n = 2000: v5top1 7.375, b_top1
+  7.408, b_top2 7.399, b_top3 7.396, b_top1 with plan_w 0.75: 7.411 (within
+  noise; trades L for H).
+
+**Generation 0 submission**
+- `strategies/w3_g0b.py` W3G0B (main): v5 with b_top1 baked in. Seed 91,
+  n = 2000: S 7.408 (L 5.517, H 11.190; seller 8.66, buyer 8.30). L_F cells:
+  split 11.84, naive 8.96, Nash 8.89, OptStop 8.65, conceder 8.22, GD 6.75,
+  hardliner 6.73, Schelling 6.37, TFT-abs 5.99, linear 5.71, Gahboninho 5.63,
+  Boulware 5.50, Zeuthen 4.61, AGD 4.04, PP 3.88, CSB 3.61, bluffer 3.52,
+  aspiration 3.28, TFT-rel 2.87, PonPoko 2.53, D 2.28, WSLS 1.49.
+  H_F: variant B 11.6-13.4, variant A 9.1-10.8.
+- `strategies/w3_g0a.py` W3G0A (second): v4 with the first ES optimum
+  (about 0.1-0.19 lower S than W3G0B on common seeds); kept for arena contrast.
+- Budget used so far: ~43M of 100M games (all through the ledger).
+
+Open problems for generation 1: WSLS (opponent takes most of the surplus),
+D buyer (descending ask schedule), TFT-relative (meet point far from the
+midpoint), aspiration (probe conflict), PP/AGD/CSB/bluffer (early
+acceptance and endgame), a human-vs-deterministic detector so thresholds and
+plan weights can differ by opponent type.
