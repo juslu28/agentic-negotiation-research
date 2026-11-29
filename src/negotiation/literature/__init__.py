@@ -37,6 +37,7 @@ DEV_FAMILIES = {
                               {"eps": 0.01, "up": 0.02, "down": 0.10}, {"eps": 0.01, "up": 0.0, "down": 0.05}),
     "Zeuthen risk strategy": ("zeuthen", "ZeuthenRisk", {"strict": False}, {"strict": True}),
     "Nash bargaining seeker": ("nash_seeker", "NashBargainingSeeker", {"alpha": 0.5}, {"alpha": 0.6}),
+    "PonPokoAgent": ("ponpoko", "PonPokoAgent", {"scale": 1.0}, {"scale": 2.0}),
 }
 
 
