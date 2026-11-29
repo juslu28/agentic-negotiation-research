@@ -171,3 +171,23 @@ def behavior_hashes(specs, configs=None, n: int = PROBE_N, seed: int = PROBE_SEE
     ctx = dict(specs=specs, configs=[e0_config()] if configs is None else list(configs),
                battery=probe_battery(), n=n, seed=seed)
     return fork_map(_hash_task, range(len(specs)), ctx, processes)
+
+
+_F_HASHES: dict = {}
+
+
+def f_member_hashes(pool, processes: int = 1) -> dict:
+    """``{F member name: behavior_hash}`` (E0), cached per pool fingerprint in this process."""
+    specs, strata = pool
+    key = pool_fingerprint(specs, strata)
+    if key not in _F_HASHES:
+        _F_HASHES[key] = dict(zip([s.name for s in specs], behavior_hashes(specs, processes=processes)))
+    return _F_HASHES[key]
+
+
+def self_cells(specs, pool, processes: int = 1, hashes=None) -> list:
+    """Leave-self-out (D-002: S excludes self-play): for each spec, the F members that are
+    behaviorally identical to it (identical action logs on the probe battery in E0)."""
+    fh = f_member_hashes(pool, processes)
+    hashes = behavior_hashes(specs, processes=processes) if hashes is None else hashes
+    return [sorted(nm for nm, h in fh.items() if h == hx) for hx in hashes]

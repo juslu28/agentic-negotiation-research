@@ -82,7 +82,7 @@ from .pools import dev_pool, pool_fingerprint
 from .seeds import load_seeds
 
 __all__ = ["normalize_entry", "entry_spec", "entry_identity", "run_arena", "score_against_pool",
-           "pool_scores", "update_unbeaten", "stopping_decision", "load_results", "gen_dir", "main"]
+           "pool_scores", "stratum_variance_shares", "update_unbeaten", "stopping_decision", "load_results", "gen_dir", "main"]
 
 REVEAL_LABEL = "post-game reveal of private values: for analysis only, never observable during play"
 BEATEN_RULE = ("The leader for the stopping rule is the PREVIOUS generation's leader (rank 1 on S among "
@@ -229,52 +229,83 @@ def _strata_series(sums: dict, counts: dict, weights: dict):
 
 
 def score_against_pool(specs, pool=None, *, n: int, seed: int, config=None, processes: int = 1,
-                       weights=None, keep_series: bool = True) -> dict:
+                       weights=None, keep_series: bool = True, self_cells="auto") -> dict:
     """Score each spec against every member of F in both roles with CRN (selection score S).
 
-    Returns ``{"names", "opponents", "strata", "S", "S_se", "U": {stratum: [..]}, "per_opponent":
-    [{opp: mean}], "S_series": [N, n] (if keep_series), "S_seller", "S_buyer"}``.
+    Leave-self-out (``self_cells="auto"``): an F member behaviorally identical to the spec
+    (identical action logs on the probe battery) is dropped from its stratum, which is
+    renormalized (stratum weights unchanged). Pass a list of F-name lists to set the dropped
+    cells, or None to keep every cell. Returns ``{"names", "opponents", "strata", "S", "S_se",
+    "U": {stratum: [..]}, "per_opponent": [{opp: mean}] (all cells), "dropped_F_cells",
+    "S_series": [N, n] (if keep_series), "S_seller", "S_buyer"}``.
     """
     cfg = dc.e0_config() if config is None else config
     weights = dc.S_WEIGHTS if weights is None else weights
     f_specs, strata = dev_pool() if pool is None else pool
     specs = list(specs)
+    if isinstance(self_cells, str) and self_cells == "auto":
+        from .pools import self_cells as _self_cells
+        self_cells = _self_cells(specs, (f_specs, strata), processes)
+    excl = [set(x) for x in self_cells] if self_cells is not None else [set() for _ in specs]
     allspecs = specs + list(f_specs)
     N, nF = len(specs), len(f_specs)
     tasks = [(i, N + j, False) for i in range(N) for j in range(nF)]
     labels = sorted(set(strata[s.name] for s in f_specs))
-    counts = {k: sum(strata[s.name] == k for s in f_specs) for k in labels}
     acc = {role: {k: np.zeros((N, int(n))) for k in labels} for role in ("s", "b")}
     per_opp = [dict() for _ in range(N)]
 
     def consume(r):                  # streamed: per-match vectors are never all held at once
         i, f = r["a"], r["b"] - N
-        k = strata[f_specs[f].name]
+        nm = f_specs[f].name
         sa, ba = r["sa"].astype(np.float64), r["ba"].astype(np.float64)
-        acc["s"][k][i] += sa
-        acc["b"][k][i] += ba
-        per_opp[i][f_specs[f].name] = float(((sa + ba) / 2).mean())
+        per_opp[i][nm] = float(((sa + ba) / 2).mean())
+        if nm in excl[i]:
+            return
+        acc["s"][strata[nm]][i] += sa
+        acc["b"][strata[nm]][i] += ba
 
     fork_map(_pair_task, tasks, dict(specs=allspecs, config=cfg, n=int(n), seed=int(seed)), processes,
              consume=consume)
     out = {"names": [s.name for s in specs], "opponents": [s.name for s in f_specs],
            "strata": {s.name: strata[s.name] for s in f_specs}, "weights": dict(weights),
-           "n": int(n), "seed": int(seed), "per_opponent": per_opp}
+           "n": int(n), "seed": int(seed), "per_opponent": per_opp,
+           "dropped_F_cells": [sorted(x) for x in excl]}
     S_rows, S_ser, U = [], [], {k: [] for k in labels}
     S_sel, S_buy = [], []
     for i in range(N):
+        counts = {k: sum(strata[s.name] == k and s.name not in excl[i] for s in f_specs) for k in labels}
         both = {k: (acc["s"][k][i] + acc["b"][k][i]) / 2 for k in labels}
         ser = _strata_series(both, counts, weights)
         S_rows.append(ser)
         S_sel.append(float(_strata_series({k: acc["s"][k][i] for k in labels}, counts, weights).mean()))
         S_buy.append(float(_strata_series({k: acc["b"][k][i] for k in labels}, counts, weights).mean()))
         for k in labels:
-            U[k].append(float(both[k].mean() / counts[k]))
+            U[k].append(float(both[k].mean() / counts[k]) if counts[k] else None)
     S_rows = np.array(S_rows)
     out.update(S=S_rows.mean(axis=1).tolist(), S_se=[_se(x) for x in S_rows], U=U,
                S_seller=S_sel, S_buyer=S_buy)
     if keep_series:
         out["S_series"] = S_rows
+    return out
+
+
+def stratum_variance_shares(rows, top: int = 10, weights=None) -> dict | None:
+    """Each stratum's share of the variance of S among the ``top`` rows by S.
+
+    With S = w_L U_L + w_H U_H, share_k = Cov(S, w_k U_k) / Var(S) (the shares sum to 1;
+    a share near 1 means S effectively selects on that stratum)."""
+    weights = dc.S_WEIGHTS if weights is None else weights
+    rows = [r for r in rows if r.get(f"U_{dc.STRATUM_L}") is not None and r.get(f"U_{dc.STRATUM_H}") is not None]
+    rows = sorted(rows, key=lambda r: -r["S"])[:top]
+    if len(rows) < 2:
+        return None
+    parts = {k: np.array([weights[k] * r[f"U_{k}"] for r in rows]) for k in (dc.STRATUM_L, dc.STRATUM_H)}
+    S = parts[dc.STRATUM_L] + parts[dc.STRATUM_H]
+    var = float(S.var(ddof=1))
+    out = {"n": len(rows), "names": [r["name"] for r in rows], "var_S": var}
+    for k, v in parts.items():
+        out[k] = float(np.cov(S, v, ddof=1)[0, 1] / var) if var > 0 else None
+        out[f"sd_U_{k}"] = float((v / weights[k]).std(ddof=1))
     return out
 
 
@@ -493,10 +524,12 @@ def run_arena(arm: str, generation: int, entries, *, pool=None, out_root="arena"
               f"{len(tasks)} tasks, n={n}", file=sys.stderr)
     ctx = dict(specs=specs, config=cfg, n=int(n), seed=seed)
     res = fork_map(_pair_task, tasks, ctx, processes)
+    # leave-self-out: F members behaviorally identical to a participant are dropped from its S and A
+    from .pools import self_cells as _self_cells
+    excl = [set(x) for x in _self_cells(specs[:X], (f_specs, strata), processes)]
 
     # -- aggregate -------------------------------------------------------------
     labels = [dc.STRATUM_L, dc.STRATUM_H]
-    counts = {k: sum(strata[nm] == k for nm in f_names) for k in labels}
     acc = {r: {k: np.zeros((X, int(n))) for k in labels} for r in ("s", "b")}
     peer_s = np.zeros((nP, nP, int(n)))
     peer_b = np.zeros((nP, nP, int(n)))
@@ -516,8 +549,9 @@ def run_arena(arm: str, generation: int, entries, *, pool=None, out_root="arena"
         if b >= X:        # participant vs F
             f = b - X
             k = strata[f_names[f]]
-            acc["s"][k][a] += sa
-            acc["b"][k][a] += ba
+            if f_names[f] not in excl[a]:
+                acc["s"][k][a] += sa
+                acc["b"][k][a] += ba
             cell(a, f_names[f], sa, ba)
         else:             # participant vs participant (both in P)
             peer_s[a, b], peer_b[a, b] = sa, ba
@@ -532,11 +566,13 @@ def run_arena(arm: str, generation: int, entries, *, pool=None, out_root="arena"
     rows = []
     for x in range(X):
         e = allP[x]
+        counts = {k: sum(strata[nm] == k and nm not in excl[x] for nm in f_names) for k in labels}
         both = {k: (acc["s"][k][x] + acc["b"][k][x]) / 2 for k in labels}
         s_series = _strata_series(both, counts, dc.S_WEIGHTS)
         S_ser.append(s_series)
         row = {"name": e["name"], "author": e["author"], "role": e["role"], "candidate": e["candidate"],
                "new": bool(e["new"]), "S": float(s_series.mean()), "S_se": _se(s_series),
+               "dropped_F_cells": sorted(excl[x]),
                "S_seller": float(_strata_series({k: acc["s"][k][x] for k in labels}, counts,
                                                 dc.S_WEIGHTS).mean()),
                "S_buyer": float(_strata_series({k: acc["b"][k][x] for k in labels}, counts,
@@ -621,7 +657,7 @@ def run_arena(arm: str, generation: int, entries, *, pool=None, out_root="arena"
     loo = []
     if cand_idx:
         for f in f_names:
-            sc = {i: pool_scores(table[i], strata, dc.S_WEIGHTS, exclude=(f,)) for i in cand_idx}
+            sc = {i: pool_scores(table[i], strata, dc.S_WEIGHTS, exclude={f} | excl[i]) for i in cand_idx}
             order = sorted(cand_idx, key=lambda i: -sc[i])
             loo.append({"removed": f, "stratum": strata[f], "leader": P[order[0]]["name"],
                         "changes_leader": P[order[0]]["name"] != leader["name"],
@@ -655,6 +691,7 @@ def run_arena(arm: str, generation: int, entries, *, pool=None, out_root="arena"
         "stopping": stop,
         "loo": loo,
         "loo_leader_changes": [r["removed"] for r in loo if r["changes_leader"]],
+        "S_variance_shares_top10": stratum_variance_shares([rows[i] for i in cand_idx]),
         "metagame": meta,
     }
     trace_out = None

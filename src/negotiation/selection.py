@@ -43,7 +43,7 @@ from pathlib import Path
 import numpy as np
 
 from . import discovery_config as dc
-from .arena import entry_spec, normalize_entry, pool_scores, score_against_pool
+from .arena import entry_spec, normalize_entry, pool_scores, score_against_pool, stratum_variance_shares
 from .baselines import (boulware_spec, conceder_spec, hardliner_spec, linear_spec, naive_acceptor_spec,
                         split_difference_spec)
 from .core import StrategySpec
@@ -225,7 +225,8 @@ def run_selection(*, ai_final_gen: int, control_final_gen: int | None, out="sele
            "constants": dc.as_dict(), "started_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
            "scores": [{"name": nm, "group": list(groups[nm]) if isinstance(groups[nm], tuple) else groups[nm],
                        "S": scores["S"][i], "S_se": scores["S_se"][i], "S_seller": scores["S_seller"][i],
-                       "S_buyer": scores["S_buyer"][i], **{f"U_{k}": v[i] for k, v in scores["U"].items()}}
+                       "S_buyer": scores["S_buyer"][i], **{f"U_{k}": v[i] for k, v in scores["U"].items()},
+                       "dropped_F_cells": scores["dropped_F_cells"][i]}
                       for i, nm in enumerate(names)],
            "ai_candidates": [{k: e.get(k) for k in ("author", "name", "identity", "eligible")} for e in ai]}
     ai_names = [e["name"] for e in ai]
@@ -282,6 +283,11 @@ def run_selection(*, ai_final_gen: int, control_final_gen: int | None, out="sele
                                  for K, ents in ctrl.items()}
     for c in res["ai_candidates"]:
         c["S_select"] = scores["S"][names.index(c["name"])]
+    rows = {r["name"]: r for r in res["scores"]}
+    res["S_variance_shares_top10"] = {
+        "A_star": stratum_variance_shares([rows[nm] for nm in ai_names]) if ai_names else None,
+        "C_star": stratum_variance_shares([rows[nm] for nm in c_names]),
+        **{f"control_seed_{K}": stratum_variance_shares([rows[e["name"]] for e in ents]) for K, ents in ctrl.items()}}
     res["elapsed_seconds"] = round(time.time() - t0, 1)
     res["seed"] = seed                                   # recorded only after the run
     res["seeds_used"] = {"selection_S": seed, "tie_break_odev": odev_seed}

@@ -195,10 +195,21 @@ def _now() -> str:
 def _lineage_task(li):
     c = context()
     return _run_lineage(c["root"], c["replicate"], c["g"], li, c["schedule"], c["pool"], c["seeds"],
-                        c["processes_inner"])
+                        c["processes_inner"], c["f_hashes"])
 
 
-def _run_lineage(root, K, g, li, schedule, pool, seeds, processes_inner=1) -> dict:
+_F_HASH_CACHE: dict = {}
+
+
+def _f_hashes(pool) -> dict:
+    """Behavior hashes of the F members with this module's ``behavior_hash`` (cached)."""
+    key = (pool_fingerprint(*pool), id(behavior_hash))
+    if key not in _F_HASH_CACHE:
+        _F_HASH_CACHE[key] = {s.name: behavior_hash(s) for s in pool[0]}
+    return _F_HASH_CACHE[key]
+
+
+def _run_lineage(root, K, g, li, schedule, pool, seeds, processes_inner=1, f_hashes=None) -> dict:
     lid = dc.CONTROL_LINEAGES[li]
     out = _gen(root, K, g) / f"{lid}.json"
     if out.exists():
@@ -249,8 +260,14 @@ def _run_lineage(root, K, g, li, schedule, pool, seeds, processes_inner=1) -> di
         if bh in seen:
             continue
         seen.add(bh)
+        # leave-self-out: a submission identical to an F member does not score against it (the
+        # search objective skips this check; exact twins are measure-zero under continuous search)
+        dropped = sorted(nm for nm, fh in (f_hashes or {}).items() if fh == bh)
+        if dropped:
+            f = objective_S(h.evaluate(np.asarray(x, float)).results, strata, exclude=dropped)
         subs.append({"name": f"c{K}_{lid}_g{g:02d}_{len(subs) + 1}", "theta": [float(v) for v in x],
-                     "params": decode(x).as_dict(), "S_eval": f, "source": src, "behavior_hash": bh})
+                     "params": decode(x).as_dict(), "S_eval": f, "source": src, "behavior_hash": bh,
+                     "dropped_F_cells": dropped})
         if len(subs) == dc.MAX_ACTIVE:
             break
     if not hist:                       # no budget this generation: carry the previous submissions
@@ -309,7 +326,7 @@ def run_generation(replicate: int, g: int, schedule=None, *, root="control", poo
     t0 = time.time()
     n_lin = len(dc.CONTROL_LINEAGES)
     ctx = dict(root=str(root), replicate=replicate, g=g, schedule=schedule, pool=pool, seeds=seeds,
-               processes_inner=1)
+               processes_inner=1, f_hashes=_f_hashes(pool))
     recs = fork_map(_lineage_task, range(n_lin), ctx, min(processes, n_lin), chunksize=1)
     leader = control_leader(recs)
     summ = {"replicate": replicate, "generation": g, "budget_games": int(schedule[g]),

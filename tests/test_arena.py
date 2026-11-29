@@ -74,8 +74,9 @@ def test_arena_scores_kin_leader_files_and_refusal(tmp_path, pool):
     # S = 2/3 U(L_F) + 1/3 U(H_F) over all of F, from the payoff table
     for nm, r in rows.items():
         tab = res["payoff_table"][nm]
-        uL = np.mean([tab[s.name]["mean"] for s in specs if strata[s.name] == dc.STRATUM_L])
-        uH = np.mean([tab[s.name]["mean"] for s in specs if strata[s.name] == dc.STRATUM_H])
+        keep = [s.name for s in specs if s.name not in r["dropped_F_cells"]]
+        uL = np.mean([tab[f]["mean"] for f in keep if strata[f] == dc.STRATUM_L])
+        uH = np.mean([tab[f]["mean"] for f in keep if strata[f] == dc.STRATUM_H])
         assert r["S"] == pytest.approx(2 / 3 * uL + 1 / 3 * uH, abs=1e-9)
     # kin: same author and self-play never enter the peer stratum
     assert rows["w1_slow"]["n_nonkin"] == 3 and rows["w2_lin"]["n_nonkin"] == 4
@@ -174,3 +175,23 @@ def test_beaten_check_reference_leader_and_challengers(tmp_path, pool, monkeypat
     rec = r1["beaten_check"][0]
     assert rec["diff"] == pytest.approx(d.mean(), abs=1e-9)
     assert rec["se"] == pytest.approx(d.std(ddof=1) / np.sqrt(d.size), abs=1e-9)
+
+
+def test_leave_self_out_and_variance_shares(tmp_path, pool):
+    entries = [{"author": "x", "name": "x_boul", "kind": "parametric", "params": {"psi": 0.2}},
+               {"author": "y", "name": "y_lin", "kind": "factory", "module": "negotiation.baselines",
+                "qualname": "linear_spec"},
+               {"author": "z", "name": "z_hard", "path": str(FIX), "params": {"psi": 0.3}}]
+    res = _run(tmp_path, pool, 0, entries, write=False, traces=False, metagame=False)
+    rows = {r["name"]: r for r in res["scores"]}
+    assert rows["x_boul"]["dropped_F_cells"] == ["boulware"] and rows["y_lin"]["dropped_F_cells"] == ["linear"]
+    assert rows["z_hard"]["dropped_F_cells"] == []
+    tab = res["payoff_table"]["x_boul"]
+    uL = np.mean([tab[f]["mean"] for f in ("linear", "hardliner")])
+    uH = np.mean([tab[s.name]["mean"] for s in pool[0] if pool[1][s.name] == dc.STRATUM_H])
+    assert rows["x_boul"]["S"] == pytest.approx(2 / 3 * uL + 1 / 3 * uH, abs=1e-9)
+    sh = res["S_variance_shares_top10"]
+    assert sh["n"] == 3 and sh[dc.STRATUM_L] + sh[dc.STRATUM_H] == pytest.approx(1.0)
+    sc = arena.score_against_pool([arena.entry_spec(arena.normalize_entry(entries[0]))], pool, n=40,
+                                  seed=TEST_SEEDS["arena_ai"][0])
+    assert sc["dropped_F_cells"] == [["boulware"]] and sc["S"][0] == pytest.approx(rows["x_boul"]["S"], abs=1e-9)

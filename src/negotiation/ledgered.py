@@ -101,10 +101,12 @@ class TrustedHarness(hz.DevHarness):
         super()._write(entry)
 
 
-def objective_S(results: dict, strata: dict, weights=None) -> float:
-    """The selection score S from a ledger result's per-opponent means."""
+def objective_S(results: dict, strata: dict, weights=None, exclude=()) -> float:
+    """The selection score S from a ledger result's per-opponent means (``exclude``: F cells
+    dropped by leave-self-out)."""
     from .arena import pool_scores
-    return float(pool_scores({k: v["mean"] for k, v in results["per_opponent"].items()}, strata, weights))
+    return float(pool_scores({k: v["mean"] for k, v in results["per_opponent"].items()}, strata, weights,
+                             exclude=exclude))
 
 
 # ---------------------------------------------------------------------------
