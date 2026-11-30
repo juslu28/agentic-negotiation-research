@@ -2,7 +2,7 @@
 
 State: generation 3 SUBMITTED (submissions/gen_03.json = [ProbeD]); waiting for the gen-3 arena.
 Clone: /home/user/agentic-negotiation-research/workspace/w4 (work only here).
-Remaining budget: 72,692,600 games (27,307,400 used; incl. exploiter searches).
+Remaining budget: 72,416,600 games (27,583,400 used; incl. exploiter searches).
 Best: strategies/gen03/probe_d.py::ProbeD. Paired dev: seed 9001 n=2000 S 7.563 (ProbeC 7.427);
 seed 777001 n=4000 S 6.983 (ProbeC 6.866). Own exploiter search (seed 57): adapted surplus 2.66
 (unhardened V4 1.51). Firewall PASS, 0.240 s.
