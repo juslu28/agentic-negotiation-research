@@ -1,9 +1,10 @@
 # STATUS (w1)
 
-State: generation 1 submitted (submissions/gen_01.json: w1_stahl_g1 =
-strategies/stahl.py::Stahl). Full eligibility check PASS (speed 0.203 s).
-Remaining budget: ~95.7M of 100M games.
-Dev score (seed 2026, n=2000): S 7.888 (U_L 6.134, U_H 11.396); gen-0 version 7.781.
-Next step: after gen-1 results, play the O_dev challenger (black box) to see
-which role it exploits; dynamic AA tracking; Faratin psi/shade grid for
-held-out agents; D-buyer screening; PonPoko.
+State: generation 2 open (closes 2026-11-30 09:59 UTC). Leader after gen 1:
+w2_adaptive_g1 (rescore 7.325) vs my w1_stahl_g1 7.283.
+Remaining budget: ~94.8M of 100M games.
+Current best (committed, not yet submitted): strategies/stahl.py::Stahl,
+S 7.960 on F (seed 2026) with top-3 candidates + dynamic AA tracking.
+Next: seed-7 check, speed check, full firewall check, commit
+submissions/gen_02.json early (interruptions are frequent); then human-stratum
+and OS/GD/TFT-abs improvements.

@@ -269,3 +269,22 @@ Next ideas: dynamic AA tracking (AA as seller 4.2: my serious bids make it
 "succeed" and its path leaves the table), Faratin psi/shade grid for held-out
 time-dependent agents (measure the S cost of extra ambiguity), D-buyer
 screening, PonPoko.
+
+## Generation 2 log
+
+Gen-1 arena: w2_adaptive_g1 leads (rescore 7.325); w1_stahl_g1 7.283 (-0.042,
+paired SE 0.008); my g1 beat my g0 by only 0.059 (< delta_beat 0.1).
+Leave-one-out: dropping lit_optimal_stopping flips the lead to me.
+Largest gaps to w2 (w2 - w1, role mean): OS +1.74 (my buyer side 7.26 vs
+10.31), GD +0.54, w3 peer, humans +0.1..+0.4 per profile (seller side vs
+"lo" profiles, buyer side vs B profiles), TFT-abs +0.29 (seller side), AA
++0.19 (buyer side). I lead on WSLS, bluffer, linear, naive, PonPoko.
+odev_g00 as an active challenger: S 5.67 on F but 9.19 against peers.
+New O_dev challenger vs w2: X_dev 4.11.
+
+| change | U_L | U_H | S (seed 2026) | notes |
+|---|---|---|---|---|
+| gen-1 submission | 6.134 | 11.396 | 7.888 | |
+| top-3 sure prices + quantiles of the 2 heaviest models as candidates | 6.171 | 11.395 | 7.912 | OS buyer 7.83 -> 8.82, naive up; AA buyer down to 3.59 |
+| lam 0.92 / 0.97 | 6.169 | 11.370 / 11.363 | 7.902 / 7.900 | keep 0.85 |
+| dynamic AA tracking (window of 24 values; AA no longer killed by my serious bids) | 6.243 | 11.396 | 7.960 | AA buyer 3.59 -> 6.66 |
