@@ -243,3 +243,14 @@ These amend D-002 and D-005 where the protocol (v0.4) now differs.
   42.95M, 13.05M, 25.76M, 15.22M and 6.35M games. The total, 103.3M, exceeds
   one worker's 100M budget because the maximum is taken per generation. The
   control code flags this, and the paper reports it.
+
+## D-008 — Compressed schedule after discovery (owner's request, 2026-11-30 22:30 UTC)
+
+The owner asked to finish within about 18 hours, accepting slightly less thoroughness. Changes:
+- **Model tier.** Every remaining agent runs on Claude Sonnet: builders, reviewers, the ablation auditor, the 18 held-out agents (10 A_R authors and 8 L_R implementers), the T9 challengers and the deliverable writers. The discovery workers ran on Claude Opus.
+  - Protocol 4.2 says the A_R authors are "from the same model family as the discovery workers". Sonnet is the same model family at a different tier.
+  - The A_R stratum may therefore be somewhat weaker opponents than same-tier authors would write. This is reported as a limitation.
+- **Reviews.** One independent reviewer for the final-evaluation code, in place of two. It focuses on the statistics and the guard.
+- **T9 AI challengers.** Two white-box agents, one each against A* and C*, in place of four. Protocol 9.1 (iii) calls them an add-on reported separately. A Deviation entry is added when they run.
+- **Monitoring.** The coordinator's hourly self-check now runs every 3 hours. The wake-ups at each usage reset remain.
+- **Unchanged:** the confirmatory analyses (primary, Family 1 and Family 2), the oracle O_B, X_200, the sensitivity analyses and the held-out pool's size and structure.
