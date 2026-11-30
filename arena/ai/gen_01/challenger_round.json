@@ -1,0 +1,10 @@
+{
+ "leader": "w2:w2_adaptive_g1",
+ "S_leader_n20000": 7.3251323547979785,
+ "odev_u_leader": 3.2154375,
+ "odev_u_leader_se": 0.04367030421468572,
+ "odev_u_challenger": 9.1099125,
+ "odev_u_challenger_se": 0.1161293773985805,
+ "X_dev": 4.109694854797978,
+ "note": "O_dev (protocol 6.5): CMA-ES plus random search over the 26-parameter family, one search per role, 1,000 evaluations at n = 2,000 each; the per-role winners are combined and re-evaluated on a fresh seed at n = 20,000. X_dev = S(leader) - U(leader; c*_dev). The challenger joins generation 2 as active challenger odev_g01."
+}

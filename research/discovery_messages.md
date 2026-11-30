@@ -83,3 +83,11 @@ Every message the coordinator sends to a discovery worker or challenger is recor
 ## 2026-11-30 02:04 UTC — resume to the generation-00 challenger (c00)
 
 > You were interrupted (a usage-limit pause from 22:10 to 02:03 UTC). Continue from where you stopped.
+
+## Generation 01 closed (all four workers submitted)
+
+- status: {"w1": "submitted 1 eligible, 0 rejected", "w2": "submitted 1 eligible, 0 rejected", "w3": "submitted 2 eligible, 0 rejected", "w4": "submitted 1 eligible, 0 rejected"}
+- rejected: []
+- leader (protocol 6.5, n = 20,000 rescore): w2:w2_adaptive_g1; beaten: True; unbeaten count: 0; stop: False
+- O_dev: X_dev = 4.110 (U(leader; c*) = 3.215, U(c*; leader) = 9.110)
+- integrity: {"w1": {"src_unmodified": true, "ledger_sha256": "f828be4583d7b6e818e7e86934b0299326ab9e979cf3ad4ca6c234ddf2b8fd1f"}, "w2": {"src_unmodified": true, "ledger_sha256": "1bf5c58f126341b6fc52cbd9b20829e179f7e64985cc91fbeeee2ce1613b9270"}, "w3": {"src_unmodified": true, "ledger_sha256": "03cc440f9375956bd284caf2ed143e95c4b6c99aaa4d94970ae94107623ee8d7"}, "w4": {"src_unmodified": true, "ledger_sha256": "db95985bceb7b16dfaae1f039fc33b6a0c089e3df8444acf37e50a3c6b383f27"}}
