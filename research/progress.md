@@ -14,6 +14,11 @@ Newest entries first.
   - The workers sent their final summaries after T5. Their branches `claude/discovery-w1..w4` are fetched and pushed.
   - Deviations 5 (the oracle never-trade fix) and 6 (AI challengers of generations 1–4 not completed) are in protocol section 13.
 - **Running now:**
+  0. **RULE:** change NO file under `src/negotiation/` or `data/models/` while a control process runs. The harness fingerprints the whole package and raises `EngineChanged`. That includes merging `claude/final` or `claude/heldout`.
+     - Incident: at 17:06–17:07 the Deviation-5 edit of `oracle.py` crashed replicates 1 and 2 in the middle of generation 3.
+     - Replicate 1's partial generation-3 entries carry the old fingerprint (c43a8846).
+     - `.coordinator/finish_control.sh` (log `.coordinator/finish_control.log`) waits for the runner, then re-runs replicate 1 with the original `oracle.py` (39cc382, hash 1544aaf4…), so those entries are served and not double-charged. It then restores the fixed oracle and finishes replicate 2.
+     - CHECK afterwards that `git diff src/negotiation/oracle.py` is empty.
   1. **Control arm.** `.coordinator/run_control_all.sh` runs in the background, logging to `.coordinator/control_all.log`.
      - Replicates 1–5, G = 5, schedule in `control/schedule.json`. Started at 17:04 UTC.
      - If killed, re-run the same script; completed generations are skipped.
