@@ -1,11 +1,13 @@
 # STATUS (w4)
 
-State: generation 4 SUBMITTED (submissions/gen_04.json = [ProbeE]); final generation (deadline 16:00 UTC).
-Clone: /home/user/agentic-negotiation-research/workspace/w4 (work only here).
-Remaining budget: 68,969,600 games (31,030,400 used; incl. exploiter searches).
-Final active strategy: strategies/gen04/probe_e.py::ProbeE. Paired dev: seed 9001 n=2000 S 7.651
-(ProbeD 7.563); seed 777001 n=4000 S 7.069 (ProbeD 6.983). Exploiter search adapted surplus 2.87.
-Firewall PASS, 0.249 s per pairing.
+State: DISCOVERY STOPPED (deadline 2026-11-30 16:00 UTC, after generation 4). No further submissions.
+Clone: /home/user/agentic-negotiation-research/workspace/w4.
+Budget: 31,030,400 of 100,000,000 games used; 68,969,600 remaining.
+Final active strategy (strongest): strategies/gen04/probe_e.py::ProbeE (submissions/gen_04.json).
+  Gen-4 arena leader: S 7.348 (rescore n=20000: 7.702; +0.132 over w1_stahl_g4, SE 0.009).
+  Dev (paired): seed 9001 n=2000 S 7.651; seed 777001 n=4000 S 7.069. Firewall PASS, 0.249 s.
+  O_dev: X_dev 4.78 (keeps 2.92). Own exploiter search: adapted surplus 2.87.
 Arena history: gen 0 ProbeA 5th; gen 1 ProbeB 3rd; gen 2 ProbeC leader (near-tie); gen 3 ProbeD
-leader (rescore 7.458, +0.056 over w1; O_dev X 4.48).
-Next step: none planned (discovery ends at 16:00 UTC); answer coordinator notices if any.
+leader; gen 4 ProbeE leader.
+Final summary: end of records.md.
+Next step: none.

@@ -423,3 +423,72 @@ stopping; targeted baits (WSLS micro-concessions, TFT mid-point bids, GD belief 
 retractions); and hardening (no reservation-revealing offers, no tiny-surplus closes), which raised
 both S and robustness. Caveat: several exploits are keyed to F's code; on held-out opponents they
 stay dormant unless the signatures match, and the generic fast/hold logic carries the play.
+
+### Gen-4 arena (last completed generation)
+ProbeE leads: arena S 7.348 (seller 7.276 / buyer 7.420; L_F 5.755, H_F 10.534); rescore n = 20000:
+**7.702**. Rescore diffs to ProbeE: w1_stahl_g4 -0.132 (SE 0.009), w3_g4a -0.136, w3_g3a -0.151,
+w2_adaptive_g3 -0.208. Against the previous leader ProbeD (fresh rescore 7.607) ProbeE's gain was
++0.095, just under delta_beat 0.10 ("not beaten"; unbeaten count 1). O_dev vs ProbeE: X_dev 4.78
+(ProbeE keeps 2.92, the challenger takes 9.75). Discovery stopped at the 16:00 UTC deadline while
+generation 5 was open (no gen-5 submission).
+
+## Final summary (2026-11-30, after discovery stopped)
+
+**Strongest strategy: ProbeE** (`strategies/gen04/probe_e.py::ProbeE`, my final active entry).
+Gen-4 arena S 7.348, rescore 7.702, +0.13 over the best other candidate (7 paired SEs); paired dev
+seeds 7.651 (9001, n = 2000) / 7.069 (777001, n = 4000); exploiter-search adapted surplus 2.87;
+O_dev X_dev 4.78; firewall PASS, 0.249 s per pairing; better than its predecessors in the q = 0,
+q = 0.10 and doubled-scale configurations. ProbeD (gen 3) is the same design without the two
+code-keyed buyer exploits for GD and TFT sellers and is the slightly less F-specific alternative.
+
+**Lineage** (dev seeds 9001 / 777001): ProbeA 6.95 / 6.46 (arena 5th) -> ProbeB 7.28 / 6.75 (3rd) ->
+ProbeC 7.43 / 6.87 (leader, near-tie) -> ProbeD 7.56 / 6.98 (leader, clear) -> ProbeE 7.65 / 7.07
+(leader). Budget used: 31.0M of 100M games (incl. ~8M for exploiter searches).
+
+**What I tried and what worked** (idea numbers from the list at the top):
+- Fast close against walk-prone human-calibrated opponents (9-11): open at the price ceiling (the
+  human buyer's first counter is rho1 * min(open, v) and its gap is normalized by the opening), deep
+  probes that draw out large fractional concessions (seller second ask = bid + 40; buyer lowball,
+  "accept if good, else lowball again"), early acceptance against cost-anchored openings (12: accept
+  a sub-ceiling opening when my surplus >= 40, and a first counter <= 0.78 of it). H_F went from ~10.8
+  (gen 0) to the best of the four workers in gen 2. This is the part most likely to transfer to
+  held-out human profiles.
+- Reading reservations off deterministic concession paths (1, 2, 3, 13, 21): exact inversion of
+  Faratin, Gahboninho, aspiration and WSLS step curves for the buyer's T-1 TIOLI and the seller's
+  pre-emptive T-2 ask, plus a breakdown-aware stopping planner (conceder +1.0 per role).
+- Behaviour-based detectors with targeted exploits (16): splitters held at the extreme until capped
+  (split 9.0 -> 11.4); linear lenient acceptors offered their inferred reservation (naive 7.5 -> 11.9,
+  optimal stopping 7.2 -> ~9.9); WSLS micro-concession bait (5; seller role 1.65 -> 4.18) and step
+  fit (buyer 1.8 -> 3.5); late zero-bidder probe for TFT (seller role 0 -> 6); GD belief thresholds
+  (17; seller 5.8 -> 7.6, buyer 5.5 -> 8.7); TFT-abs mid-point bid (buyer 5.2 -> 7.6); PonPoko
+  retraction rule (19; 0.7/2.6 -> 1.9/3.0).
+- Hardening (gen 3): FAST-mode acceptance needs >= 12 points of own surplus and FAST-mode offers stay
+  >= 10 points from my reservation. This raised S (+0.06) AND robustness (exploiter adapted surplus
+  1.5 -> 2.7; O_dev X 5.51 -> 4.48): not revealing the reservation and not closing tiny-surplus
+  deals also pays against F.
+
+**What failed, and why**
+- Tuning and scoring on one CRN seed (gen 0): dev S 7.49 vs arena 7.05. Selection on noise; fixed
+  from gen 1 on by paired validation on fresh seeds (and larger n for decisions).
+- An early seller probe at t = 2 anchored Gahboninho's compromise target on my best offer and
+  misrouted linear buyers; it only works at t = 6, for exact price_min bidders, with a per-match flag.
+- A repeated buyer lowball (great against humans on one seed) hurt GD/Zeuthen/TFT, which react to
+  my bids; a 1-point retraction rule broke the aspiration seller; probe2 at 0.5 v anchored
+  Gahboninho (0.35 v kept most of the human gain).
+- Quick acceptance of non-movers and a concession-to-reservation FAST mode made ProbeC very
+  exploitable by posted-price (TIOLI-mode) challengers (it kept 2.0). The hardening helped; a
+  minimum-surplus rule for non-movers (nm_min) bought more robustness only at ~0.05 S, so I did not
+  adopt it.
+- Not pursued after analysis: obstinacy feint against AGD (4; AG concession too slow at q = 0.05),
+  Dutch descent against D buyers (14; small gain, needs a sub-ceiling opening that costs against
+  humans), final-response commitment (15; dominated against fixed opponents).
+- Remaining gaps: Zeuthen, WSLS buyer role, Gahboninho and aspiration buyer roles, AGD, bluffer.
+  The GD ask multiplier is peaky (0.75 good, 0.70/0.80 much worse): fragile.
+
+**Caveats for the held-out evaluation.** The generic machinery (fast/hold routing, human-model
+closing, curve inversion and stopping, hardening floors) should transfer; the code-keyed baits (GD
+threshold, TFT 100 -> 95, WSLS 0.1 steps, PonPoko retractions, the splitter's exact midpoint) will
+mostly stay dormant on unseen opponents, so the held-out margin over the comparators may be smaller
+than on F. Exploitability remains substantial: an O_dev challenger takes ~9.75 per role and leaves
+ProbeE ~2.9 (X 4.8). All payoffs are in E0 price points; the human-calibrated opponents are
+synthetic stand-ins fitted to CraigslistBargain, not humans.
