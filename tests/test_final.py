@@ -404,15 +404,46 @@ def test_evaluate_common_random_numbers_and_invalid_play():
     assert r["r_member_violations"] and r["r_member_violations"][0]["opponent"] == "bad"
 
 
+def _oracle_defect(mp, target="hardliner"):
+    """Make O_B raise for one target, as the fixed oracle code does for some delegates."""
+    from negotiation import oracle as O
+    real = O.final_oracle
+
+    def fake(spec, **kw):
+        if spec.name == target:
+            raise KeyError("comp_kind")
+        return real(spec, **kw)
+    mp.setattr(O, "final_oracle", fake)
+
+
+def test_oracle_task_records_a_failing_target(monkeypatch):
+    from negotiation.baselines import hardliner_spec, linear_spec
+    from negotiation.parallel import fork_map
+    _oracle_defect(monkeypatch)
+    specs = {"hardliner": hardliner_spec(), "linear": linear_spec()}
+    res = fork_map(F._oracle_task, range(2), dict(targets=list(specs), specs=specs, budget=TINY, seed=5), 1)
+    assert res[0]["failed"] and res[0]["error"].startswith("KeyError('comp_kind')")
+    assert res[1]["failed"] is False and res[1]["summary"]["attackers"]["best"]["S_adv"] is not None
+    out = {"errors": {}}
+
+    def oom():
+        raise MemoryError
+    with pytest.raises(MemoryError):
+        F._guarded(out, "x", oom)                                   # not deterministic: stops the run
+
+
 # ---------------------------------------------------------------------------
-# Dry run end to end (tiny mock R, tiny n): real stages, deterministic across a crash and resume
+# Dry run end to end (tiny mock R, tiny n): real stages, deterministic across a crash and resume.
+# O_B raises for one target (hardliner), as the fixed oracle code does for never-trade.
 # ---------------------------------------------------------------------------
 @pytest.fixture(scope="module")
 def tiny_run():
     work = _scratch()
     seeds = Seeds(seed_dict(3))
     paths = F.write_mock_inputs(ROOT, work / "inputs", seeds, "tiny")
-    res = F.run_final(paths, root=ROOT, seeds=seeds, budget=TINY, out_dir=work / "out")
+    with pytest.MonkeyPatch.context() as mp:
+        _oracle_defect(mp)
+        res = F.run_final(paths, root=ROOT, seeds=seeds, budget=TINY, out_dir=work / "out")
     yield work / "out", res, seeds, paths
     _remove(work)
 
@@ -453,8 +484,11 @@ def test_dry_run_end_to_end(tiny_run):
     assert s4["A_star_without_violators"]["name"] == "mock_w2_x"
     assert s4["carried_by"]["checked"] == (p1["decision"]["verdict"] == "Superior")
     assert set(st["oracle"]["per_target"]) == set(F.parse_ranking_set(F.mock_ranking_set("tiny")).oracle_targets())
+    assert set(st["oracle"]["failures"]) == {"hardliner"} and res["S_adv"]["hardliner"] is None
+    assert "hardliner" not in st["oracle"]["frontier"] and "O_B failed" in (out / F.SUMMARY).read_text()
     for nm, v in st["oracle"]["per_target"].items():
-        assert v["X"] == pytest.approx(v["U_R"] - v["S_adv"])
+        if nm != "hardliner":
+            assert v["X"] == pytest.approx(v["U_R"] - v["S_adv"])
     assert st["x200"]["label"] == F.X200_LABEL and set(st["x200"]["per_target"]) == set(st["oracle"]["per_target"])
     assert "Delta_clean" in res["headline"] and res["verdict"]["label"] in res["headline"]
 
@@ -465,6 +499,7 @@ def test_dry_run_is_deterministic_across_a_crash_and_resume(tiny_run, monkeypatc
     try:
         paths = F.write_mock_inputs(ROOT, work / "inputs", seeds, "tiny")
         real = F.STAGE_FUNCS["sensitivity"]
+        _oracle_defect(monkeypatch)
 
         def crash(run, prev):
             raise RuntimeError("simulated crash in the sensitivity stage")

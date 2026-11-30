@@ -49,6 +49,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import traceback
 import warnings
 from datetime import datetime, timezone
 from pathlib import Path
@@ -1080,6 +1081,26 @@ def _variance_shares(rs: RankingSet) -> dict:
 
 
 # -- stage 5: oracle ------------------------------------------------------------------
+def _error(e: BaseException) -> str:
+    """A deterministic description of an exception raised by the (fixed) oracle code."""
+    tb = traceback.extract_tb(e.__traceback__)
+    where = f" at {Path(tb[-1].filename).name}:{tb[-1].lineno} in {tb[-1].name}" if tb else ""
+    return f"{e!r}{where}"
+
+
+def _guarded(out: dict, key: str, fn) -> None:
+    """``out[key] = fn()``; an exception (other than MemoryError) is recorded in ``out['errors']``.
+    The oracle code is fixed (protocol 13): a deterministic defect for one target is reported as oracle
+    weakness instead of stopping the one-time run."""
+    try:
+        out[key] = fn()
+    except MemoryError:
+        raise
+    except Exception as e:  # noqa: BLE001
+        out[key] = None
+        out["errors"][key] = _error(e)
+
+
 def _oracle_task(i: int) -> dict:
     c = context()
     name, b, seed = c["targets"][i], c["budget"], c["seed"]
@@ -1087,26 +1108,36 @@ def _oracle_task(i: int) -> dict:
     cfg = oracle.E0
     roots = None if b.oracle_roots == "F" else [oracle.clone_spec(spec)]
     t0 = time.perf_counter()
-    res = oracle.final_oracle(spec, config=cfg, n=b.oracle_n, evals=b.oracle_evals, runs=b.oracle_runs,
-                              n_sel=b.oracle_n_sel, n_final=b.oracle_n_final, seed=seed, whitebox=b.oracle_whitebox,
-                              root_specs=roots)
-    det_roles = {r: bool(oracle.is_deterministic(spec, r, cfg)) for r in oracle.ROLES}
-    det = all(det_roles.values())
+    out = {"name": name, "errors": {}}
+    _guarded(out, "deterministic_roles",
+             lambda: {r: bool(oracle.is_deterministic(spec, r, cfg)) for r in oracle.ROLES})
+    det = bool(out["deterministic_roles"]) and all(out["deterministic_roles"].values())
+    out["deterministic"] = det
+    holder = {"errors": {}}
+    _guarded(holder, "res", lambda: oracle.final_oracle(
+        spec, config=cfg, n=b.oracle_n, evals=b.oracle_evals, runs=b.oracle_runs, n_sel=b.oracle_n_sel,
+        n_final=b.oracle_n_final, seed=seed, whitebox=b.oracle_whitebox, root_specs=roots))
+    res = holder["res"]
+    out["failed"] = res is None
+    if res is None:
+        out["error"] = holder["errors"]["res"]
+        out["timings"] = {"task_total": time.perf_counter() - t0}
+        return _clean(out)
     summ = res.summary()
     timings = summ.pop("timings")
-    out = {"name": name, "summary": summ, "deterministic": det, "deterministic_roles": det_roles,
-           "ceiling": oracle.ceiling_check(res, det),
-           "ms_check": oracle.ms_check(spec, res.cstar_spec, cfg, b.ms_n, seed)}
+    out["summary"] = summ
+    _guarded(out, "ceiling", lambda: oracle.ceiling_check(res, det))
+    _guarded(out, "ms_check", lambda: oracle.ms_check(spec, res.cstar_spec, cfg, b.ms_n, seed))
     out["doubling_check"] = None
     if not det and b.doubling_check and b.oracle_whitebox:
         extra = {role: [res.specs[f"family_run{r}"][role] for r in range(b.oracle_runs)] for role in oracle.ROLES}
-        out["doubling_check"] = oracle.doubling_check(spec, cfg, n=b.doubling_n, seed=seed, extra_roots=extra,
-                                                      root_specs=roots)
+        _guarded(out, "doubling_check", lambda: oracle.doubling_check(spec, cfg, n=b.doubling_n, seed=seed,
+                                                                      extra_roots=extra, root_specs=roots))
     out["t4_regret"] = None
     if det and b.t4_regret:
         kw = dict(n=b.oracle_n, evals=b.oracle_evals, runs=b.oracle_runs, n_sel=b.oracle_n_sel,
                   n_final=b.oracle_n_final, seed=seed, whitebox=b.oracle_whitebox, root_specs=roots)
-        out["t4_regret"] = {str(q): oracle.t4_regret(spec, q, **kw) for q in (0.0, 0.05)}
+        _guarded(out, "t4_regret", lambda: {str(q): oracle.t4_regret(spec, q, **kw) for q in (0.0, 0.05)})
     timings["task_total"] = time.perf_counter() - t0
     out["timings"] = timings
     return _clean(out)
@@ -1136,23 +1167,30 @@ def stage_oracle(run: Run, prev: dict) -> dict:
 
     def take(r):
         res.append(r)
-        run.log(f"  O_B {len(res)}/{len(targets)}: {r['name']} S_adv {r['summary']['attackers']['best']['S_adv']:.3f} "
-                f"({r['timings']['task_total']:.0f} s)")
+        what = (f"FAILED: {r['error']}" if r["failed"] else f"S_adv {r['summary']['attackers']['best']['S_adv']:.3f}")
+        run.log(f"  O_B {len(res)}/{len(targets)}: {r['name']} {what} ({r['timings']['task_total']:.0f} s)")
     fork_map(_oracle_task, range(len(targets)), dict(targets=targets, specs=run.specs, budget=b, seed=run.seeds.oracle),
              run.processes, consume=take)
-    per = {}
+    per, failures = {}, {}
     for r in res:
         nm = r["name"]
+        mem = p1["members"][nm]
+        if r["failed"]:
+            failures[nm] = r["error"]
+            per[nm] = {"failed": True, "error": r["error"], "U_R": mem["U_R"], "S_adv": None, "X": None,
+                       "deal_rate_R_seller": mem["deal_rate_R_seller"], "deal_rate_R_buyer": mem["deal_rate_R_buyer"],
+                       "deterministic": r["deterministic"],
+                       "oracle_weakness": [f"O_B raised {r['error']} (oracle code fixed in protocol 13; no S_adv)"]}
+            continue
         att = r["summary"]["attackers"]
         best = att["best"]
-        mem = p1["members"][nm]
         sp = r["summary"]["selfplay"]
         s_adv = best["S_adv"]
         runs = [att[f"family_run{k}"]["S_adv"] for k in range(b.oracle_runs) if f"family_run{k}" in att]
-        weak = []
-        if not r["ceiling"]["passed"]:
+        weak = [f"{k} raised {v}" for k, v in r["errors"].items()]
+        if r["ceiling"] and not r["ceiling"]["passed"]:
             weak.append("ceiling")
-        if not r["ms_check"]["passed"]:
+        if r["ms_check"] and not r["ms_check"]["passed"]:
             weak.append("Myerson-Satterthwaite")
         if r["doubling_check"] and r["doubling_check"]["unconverged"]:
             weak.append("oracle unconverged (particle doubling)")
@@ -1173,24 +1211,28 @@ def stage_oracle(run: Run, prev: dict) -> dict:
             "hard_to_exploit_references": {"PP_S_adv_q005": PP_REFERENCE, "U_d_clone": sp["per_role"]},
         }
     A, C = rs.A_star, rs.C_star
-    cmp_ = {k: {kk: per[nm][kk] for kk in ("S_adv", "S_adv_se", "S_adv_family_runs", "S_adv_family_run_spread",
-                                           "S_adv_whitebox", "X")} | {"name": nm}
-            for k, nm in (("A_star", A), ("C_star", C)) if nm in per}
+    ok = {nm: v for nm, v in per.items() if not v.get("failed")}
+    cmp_ = {k: {kk: ok[nm][kk] for kk in ("S_adv", "S_adv_se", "S_adv_family_runs", "S_adv_family_run_spread",
+                                          "S_adv_whitebox", "X")} | {"name": nm}
+            for k, nm in (("A_star", A), ("C_star", C)) if nm in ok}
     if "A_star" in cmp_ and "C_star" in cmp_:
-        cmp_["difference_S_adv"] = per[A]["S_adv"] - per[C]["S_adv"]
+        cmp_["difference_S_adv"] = ok[A]["S_adv"] - ok[C]["S_adv"]
     tc = rs.roles.get("theory_check")
     theory = None
-    if tc and tc in per and A in per:
-        theory = {"name": tc, "change_in_S_adv": per[tc]["S_adv"] - per[A]["S_adv"],
-                  "change_in_U": per[tc]["U_R"] - per[A]["U_R"]}
-    frontier_pts = {nm: (v["U_R"], v["S_adv"]) for nm, v in per.items() if nm != tc}
+    if tc and tc in ok and A in ok:
+        theory = {"name": tc, "change_in_S_adv": ok[tc]["S_adv"] - ok[A]["S_adv"],
+                  "change_in_U": ok[tc]["U_R"] - ok[A]["U_R"]}
+    frontier_pts = {nm: (v["U_R"], v["S_adv"]) for nm, v in ok.items() if nm != tc}
     return {"stage": "oracle", "label": "key secondary, descriptive (protocol 10.3); X is oracle-dependent and "
                                         "never used alone to rank delegates (protocol 1)",
             "budget": {k: getattr(b, k) for k in ("oracle_n", "oracle_evals", "oracle_runs", "oracle_n_sel",
                                                   "oracle_n_final", "oracle_whitebox", "oracle_roots")},
-            "seed_key": "oracle_runs[0]", "targets": targets, "per_target": per, "A_star_vs_C_star": cmp_,
+            "seed_key": "oracle_runs[0]", "targets": targets, "per_target": per, "failures": failures,
+            "A_star_vs_C_star": cmp_,
             "theory_check": theory, "frontier": _frontier(frontier_pts), "raw": {r["name"]: r for r in res},
-            "notes": ["S_adv of stochastic delegates carries the 'oracle unconverged' caveat of the pre-discovery "
+            "notes": ["A target whose O_B raised an exception is listed in 'failures' with no S_adv: the oracle "
+                      "code is fixed (protocol 13), so the defect is reported as oracle weakness, not patched",
+                      "S_adv of stochastic delegates carries the 'oracle unconverged' caveat of the pre-discovery "
                       "validation (protocol 13)", "'Hard to exploit' is stated relative to PP (8.149 at q = 0.05) "
                       "and to d's clone (protocol 9.5)", "A failed check is reported as oracle weakness and caps "
                       "every 'hard to exploit' statement (protocol 9.5)"]}
@@ -1200,8 +1242,13 @@ def stage_oracle(run: Run, prev: dict) -> dict:
 def _x200_task(i: int) -> dict:
     c = context()
     name, b = c["targets"][i], c["budget"]
-    x = oracle.x200(c["specs"][name], config=oracle.E0, n=b.x200_n, K=b.x200_K, seed=c["seed"])
-    return _clean({"name": name, "summary": x["summary"], "n": x["n"], "K": x["K"], "engine_seed": x["seed"]})
+    out = {"name": name, "errors": {}}
+    _guarded(out, "x", lambda: oracle.x200(c["specs"][name], config=oracle.E0, n=b.x200_n, K=b.x200_K, seed=c["seed"]))
+    x = out.pop("x")
+    if x is None:
+        return _clean({"name": name, "failed": True, "error": out["errors"]["x"], "summary": None})
+    return _clean({"name": name, "failed": False, "summary": x["summary"], "n": x["n"], "K": x["K"],
+                   "engine_seed": x["seed"]})
 
 
 def stage_x200(run: Run, prev: dict) -> dict:
@@ -1212,7 +1259,7 @@ def stage_x200(run: Run, prev: dict) -> dict:
 
     def take(r):
         res.append(r)
-        run.log(f"  X_200 {len(res)}/{len(targets)}: {r['name']}")
+        run.log(f"  X_200 {len(res)}/{len(targets)}: {r['name']}" + (f" FAILED: {r['error']}" if r["failed"] else ""))
     fork_map(_x200_task, range(len(targets)), dict(targets=targets, specs=run.specs, budget=run.budget,
                                                    seed=run.seeds.x200), run.processes, consume=take)
     return {"stage": "x200", "label": X200_LABEL, "seed_key": "x200", "per_target": {r["name"]: r for r in res}}
@@ -1269,11 +1316,12 @@ def assemble_results(run: Run, stages: dict, started: dict, out: Path) -> dict:
     res["flags"] = sens["carried_by"].get("flags", [])
     res["robust_positive"] = sens["robust_positive"]
     if stages.get("oracle"):
-        res["S_adv"] = {nm: v["S_adv"] for nm, v in stages["oracle"]["per_target"].items()}
+        res["S_adv"] = {nm: v.get("S_adv") for nm, v in stages["oracle"]["per_target"].items()}
         res["frontier"] = stages["oracle"]["frontier"]
+        res["oracle_failures"] = stages["oracle"].get("failures", {})
     if stages.get("x200"):
         res["x200_label"] = X200_LABEL
-        res["x200_d_all"] = {nm: v["summary"]["d_all"] for nm, v in stages["x200"]["per_target"].items()}
+        res["x200_d_all"] = {nm: (v["summary"] or {}).get("d_all") for nm, v in stages["x200"]["per_target"].items()}
     return res
 
 
@@ -1290,7 +1338,9 @@ def summary_md(results: dict) -> str:
     L += [f"- {h}: not applicable ({why})" for h, why in results["family2_not_applicable"].items()]
     if results.get("S_adv"):
         L += ["", "## Exploitability (descriptive)", ""]
-        L += [f"- {nm}: S_adv {_f(v)}" for nm, v in results["S_adv"].items()]
+        L += [f"- {nm}: S_adv {_f(v)}" + (f" (O_B failed: {results['oracle_failures'][nm]})"
+                                          if nm in results.get("oracle_failures", {}) else "")
+              for nm, v in results["S_adv"].items()]
         L += ["", f"Frontier of (U(d; R), S_adv(d)): {', '.join(results['frontier'])}."]
     if results.get("x200_d_all"):
         L += ["", f"## {results['x200_label']}", ""]
