@@ -38,7 +38,7 @@ class ProbeV3(Strategy):
                  split: bool = True, lin_s_t: int = 6, lin_b_t: int = 5, lin_width: float = 8.0,
                  lin_os: float = 0.05, curves: bool = True, probe2_flat: bool = True,
                  stuck_serious2: bool = True, planner: bool = True,
-                 b_clip: float = 0.0, b_open_acc: float = 1000.0):
+                 b_clip: float = 0.0, b_open_acc: float = 1000.0, wsls_bait: bool = False):
         self.serious = float(serious)
         self.s_acc = tuple(float(x) for x in s_acc)
         self.s_gap = tuple(float(x) for x in s_gap)
@@ -64,6 +64,7 @@ class ProbeV3(Strategy):
         self.planner = bool(planner)        # breakdown-aware stopping against exact Faratin curves
         self.b_clip = float(b_clip)          # buyer: accept the first counter if <= this share of a sub-ceiling opening
         self.b_open_acc = float(b_open_acc)  # buyer: accept a sub-ceiling opening at once if the surplus is >= this
+        self.wsls_bait = bool(wsls_bait)     # seller: micro-concession bait against win-stay-lose-shift buyers
 
     # ------------------------------------------------------------------ setup
     def start_game(self, start) -> None:
@@ -82,6 +83,8 @@ class ProbeV3(Strategy):
         self.lin_asked = np.zeros(self.n, bool)
         self.lin_val = np.zeros(self.n, np.int64)
         self.k = 0
+        self.bait = np.zeros(self.n, bool)
+        self.bait_ask = np.zeros(self.n, np.int64)
 
     # ------------------------------------------------------------------ helpers
     @staticmethod
@@ -390,6 +393,59 @@ class ProbeV3(Strategy):
             follow, capped = self._splitter(opp, own, m)
             ask = np.where(follow, hi, ask)
             acc = np.where(follow, False, acc) | capped
+        if self.wsls_bait and m >= 2:
+            ask, acc = self._wsls_bait(opp, b, t, ask, acc)
+        return ask, acc
+
+    def _wsls_bait(self, opp, b, t, ask, acc):
+        """Win-stay lose-shift buyer (delta 0.1): bids lo, then floor(0.1 j r) after its j-th
+        CONCEDE. Every ask inside its range that is at least 1 point below my previous ask is a
+        'win' for it, so it repeats CONCEDE each turn. Plan the turn to ask its predicted bid."""
+        n, T = self.n, self.config.T
+        q = float(self.config.q)
+        m = opp.shape[1]
+        lo = float(self.lo)
+        if m == 2:
+            b3 = opp[:, 1].astype(np.float64)
+            start = (opp[:, 0] == self.lo) & (opp[:, 1] > self.lo) & (opp[:, 1] <= self.lo + 0.1 * self.width) \
+                & (self.mode == 2)
+            r_lo = np.ceil(lo + (b3 - lo) / 0.1 - 1e-9)
+            first = np.floor(r_lo - 1).astype(np.int64)
+            start &= first > self.res
+            self.bait = start
+            self.bait_ask = np.where(start, first, 0)
+            return np.where(start, first, ask), np.where(start, False, acc)
+        # consistency: bid j (j = 1 .. m-1) == lo + floor(0.1 j (r - lo)) under continued CONCEDE
+        r_lo = np.full(n, -np.inf)
+        r_hi = np.full(n, np.inf)
+        for j in range(1, m):
+            bj = opp[:, j].astype(np.float64) - lo
+            r_lo = np.maximum(r_lo, lo + bj / (0.1 * j))
+            r_hi = np.minimum(r_hi, lo + (bj + 1.0) / (0.1 * j))
+        rl = np.ceil(r_lo - 1e-9)
+        ok = self.bait & (rl < r_hi - 1e-9) & (opp[:, 0] == self.lo)
+        self.bait = ok
+        if not ok.any():
+            return ask, acc
+        best_val = np.full(n, -np.inf)
+        best_tau = np.full(n, -1, np.int64)
+        best_p = np.zeros(n, np.int64)
+        for tau in range(t + 1, T, 2):
+            jj = (tau - 1) // 2
+            pred = (lo + np.floor(0.1 * jj * (rl - lo) + 1e-9)).astype(np.int64)
+            val = (1.0 - q) ** (tau - t) * self._surplus(pred)
+            better = ok & (pred >= self.res) & (val > best_val)
+            best_val = np.where(better, val, best_val)
+            best_tau = np.where(better, tau, best_tau)
+            best_p = np.where(better, pred, best_p)
+        now = self._surplus(b)
+        acc_w = ok & (now >= best_val)
+        nxt = (lo + np.floor(0.1 * ((t + 1) // 2) * (rl - lo) + 1e-9)).astype(np.int64)
+        bait = np.maximum(self.bait_ask - 1, nxt + 1)
+        ask_w = np.where(best_tau == t + 1, best_p, bait)
+        self.bait_ask = np.where(ok, ask_w, self.bait_ask)
+        ask = np.where(ok, ask_w, ask)
+        acc = np.where(ok, acc_w, acc)
         return ask, acc
 
     # ------------------------------------------------------------------ buyer

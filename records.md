@@ -303,3 +303,13 @@ opening (after my lowball a B seller is usually clipped at ceil(c) by then).
 H_F, seed 5150, n = 1000, buyer role: ProbeB 9.87; clip .78 10.03; open30 10.13; clip .78 +
 open40 10.37 (open35-45 plateau). Full pool: seed 9001 7.281 -> **7.355**; seed 777001 (n = 4000)
 6.745 -> **6.798** (H +0.13..0.18; Nash buyer +0.4, hardliner +0.35).
+
+### 02:51 UTC: WSLS micro-concession bait (idea 5), seller role
+ProbeV3 `wsls_bait`: a buyer that bids price_min, then a first step <= 10% of the range (WSLS's
+forced first CONCEDE = floor(0.1 r)) gets an ask just inside its range (10*b3 - 1) and then
+asks descending by 1 point per turn: each descent is a "win" in its utility, so it keeps
+CONCEDING 0.1 of its range per turn instead of alternating CONCEDE/HOLD. While its bids stay
+consistent with floor(0.1 j r), a planner asks its predicted bid at the best turn
+(survival-discounted); otherwise the bait is dropped. Seed 9001 (n = 2000): WSLS seller role
+1.65 -> 4.18; S 7.355 -> 7.393 (no other cell changed).
+(Session paused 02:52-07:03 UTC; generation 2 extended to 09:59 UTC.)

@@ -1,0 +1,4 @@
+[
+ {"label": "V3 (clip,open)", "params": {"b_clip": 0.78, "b_open_acc": 40}},
+ {"label": "V3 + wsls bait", "params": {"b_clip": 0.78, "b_open_acc": 40, "wsls_bait": true}}
+]
