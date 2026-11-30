@@ -1,0 +1,7 @@
+v17-ep1-m0                   S=7.5374 L=5.9080 H=10.7963 sel=8.551 buy=8.366 naive_acceptor=12.12 lit_optimal_stopping=10.03 linear=6.39 lit_aspiration_adaptation=5.18 human-bike-lo=8.73 human-B-bike-lo=11.68 rem=14367200
+v17-ep1-m1                   S=7.5256 L=5.8909 H=10.7952 sel=8.539 buy=8.360 naive_acceptor=11.76 lit_optimal_stopping=10.01 linear=6.39 lit_aspiration_adaptation=5.19 human-bike-lo=8.73 human-B-bike-lo=11.68 rem=14091200
+v17-ep1-m3                   S=7.4899 L=5.8370 H=10.7958 sel=8.515 buy=8.333 naive_acceptor=11.07 lit_optimal_stopping=9.68 linear=6.39 lit_aspiration_adaptation=5.21 human-bike-lo=8.73 human-B-bike-lo=11.68 rem=13815200
+v17b-vfin0                   S=7.5374 L=5.9080 H=10.7963 sel=8.551 buy=8.366 lit_win_stay_lose_shift=2.97 lit_aspiration_adaptation=5.18 boulware=6.38 linear=6.39 theory_CSB=3.98 lit_gahboninho=6.52 rem=13171200
+v17b-vfin1                   S=7.5349 L=5.9042 H=10.7963 sel=8.551 buy=8.362 lit_win_stay_lose_shift=2.97 lit_aspiration_adaptation=5.18 boulware=6.38 linear=6.33 theory_CSB=3.98 lit_gahboninho=6.52 rem=12895200
+v17c-both                    S=7.5374 L=5.9080 H=10.7963 sel=8.551 buy=8.366 lit_win_stay_lose_shift=2.97 naive_acceptor=12.12 lit_optimal_stopping=10.03 lit_aspiration_adaptation=5.18 linear=6.39 rem=12251200
+v17c-selleronly              S=7.5133 L=5.8680 H=10.8040 sel=8.551 buy=8.336 lit_win_stay_lose_shift=3.57 naive_acceptor=11.00 lit_optimal_stopping=9.92 lit_aspiration_adaptation=5.20 linear=6.39 rem=11975200

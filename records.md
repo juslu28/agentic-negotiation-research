@@ -440,3 +440,18 @@ reservation at t = 20.
   3.95 -> 5.20, linear 6.02 -> 6.39); without (a) 7.486, without (b) 7.491.
   Tolerance 0 / smaller probe margins trade naive (+0.4 to +1.0) against
   optimal stopping (-0.8 to -1.8): rejected.
+- v17: early linear-hypothesis probe. After the first informative offer a
+  linear concession curve pins the reservation (seller: first bid
+  floor(r/19) => r >= 19 b1, ask that at t = 2; buyer: second ask
+  ceil(100 - (100 - r) 2/19) => bid the implied upper bound at t = 3).
+  Rejected probes are retracted. Seed 181: +0.042 (naive 10.48 -> 12.12,
+  optimal stopping +0.17, humans -0.008 H; the buyer-side part costs WSLS
+  -0.6 because a bid above its reservation is a "win" that breaks its
+  staircase, net +0.024). Planning value of the final offer from the
+  best-shape interval instead of the union: no gain (rejected).
+- ES on v16 (4 x 12, n = 1000, seed 191): 7.694 -> 7.706 (noise level).
+- Fresh seed 201, n = 2000: W3G2A 7.235; v17 with W3G2A parameters 7.310;
+  v17 + ES-top1 7.310; **v17 + ES-top2 7.321** (+0.086).
+
+**Generation 3 submission**: `strategies/w3_g3a.py` W3G3A (v17 + ES-top2):
+S 7.321 vs W3G2A 7.235 on fresh seed 201 (n = 2000); W3G2A kept active.
