@@ -20,6 +20,22 @@ Newest entries first.
   - **The final-evaluation builder.** Its worktree is `build/final`, and its brief is `.coordinator/briefs/final_builder.md`.
 - **Tests.** The fast suite passed: 570 passed, 2 skipped, after 1h10m under load (`.coordinator/pytest_fast.log`). The milestone PR to `main` may now be made.
 - **Discovery deadline: 2026-11-30 16:00 UTC** (protocol 6.6). The last completed generation counts. With G < 5 the label is "truncated".
+- **Final-evaluation builder checkpoint (07:33 UTC; `build/final`, branch `claude/final` at 8033c28; not merged).**
+  - Done:
+    - `src/negotiation/analysis.py` (section 10);
+    - `src/negotiation/final.py` and `scripts/final.py` (manifests, started guard, six stages, `--resume`, dry run);
+    - seed accessors;
+    - `docs/final_evaluation.md`;
+    - tests (`test_analysis` 41/41, `test_final` 18/18);
+    - the power projection reproduces the section 12 table;
+    - a full-scale mock-R dry run completed all six stages (18 min 42 s at n = 200).
+  - Remaining: a full `not slow` suite run, its final report, then two independent reviews (statistics; guard and code), then merge before Manifest 1.
+  - Decisions for the coordinator, after discovery:
+    1. The FIXED oracle crashes on the never-trade delegate, which is in the ranking set: `KeyError('comp_kind')` at `oracle.py:906`. Patch it as a labelled deviation before Manifest 1, then re-run the section 9.5 validity checks. `final.py` already records a failing target as oracle weakness.
+    2. `final_oracle` takes one seed, and `oracle_runs[0]` is used. `oracle_runs[1:]` and `oracle_reeval` are unused; document this.
+    3. The section 9.5 positive controls must be re-run before the final run, outside `final.py`.
+    4. Ranking-set files must be copied into the repo (`freeze/strategies/`).
+    5. Every ranking-set member needs an S value from selection.
 
 ### Generation 1 details (state at 22:10 UTC, still valid)
 
