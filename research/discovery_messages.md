@@ -113,3 +113,8 @@ Every message the coordinator sends to a discovery worker or challenger is recor
 > You were interrupted (a usage-limit pause from 02:52 to 07:25 UTC). Continue from where you stopped.
 
 (Operational note: after the 07:03 reset only the four workers were resumed, to keep the short usage windows for the open generation; the challengers were resumed at the generation-2 close, when the workers were idle. The protocol sets no timing for AI challengers.)
+
+## AI challenger c00: submissions admitted to generation 03
+
+- eligible: ['c00_breaker.py']
+- not eligible: [('c00_hydra.py', "expected exactly one Strategy subclass, found ['_StahlBase', 'Hydra']")]
