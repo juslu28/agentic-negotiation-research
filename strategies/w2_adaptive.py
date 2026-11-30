@@ -35,11 +35,12 @@ class W2Adaptive(Strategy):
     name = "w2_adaptive"
 
     def __init__(self, kappa_fast: float = 0.15, h1: float = 0.03, h2: float = 0.45, h3: float = 0.28,
-                 margin: float = 1.0, margin_rms: float = 1.5, first_frac: float = 0.67,
+                 margin: float = 1.0, margin_rms: float = 3.0, first_frac: float = 0.67,
                  probe: bool = True, probe_rms: float = 1.0, recip_kmax: float = 0.12, recip_tol: float = 2.0,
                  probe_max: int = 2, probe_shade: float = 2.0, rho_cap: float = 0.0, ppo: bool = True,
                  erratic: bool = False, recip_ratio: float = 0.25,
-                 probe_rel: float = 0.07, probe_m: int = 3, kappa_fast2: float = 0.15):
+                 probe_rel: float = 0.07, probe_m: int = 3, kappa_fast2: float = 0.15, h2b=None,
+                 pump_on: bool = True, pump_delta: float = 0.1):
         self.kappa_fast = float(kappa_fast)
         self.h1, self.h2, self.h3 = float(h1), float(h2), float(h3)
         self.margin = float(margin)
@@ -58,6 +59,9 @@ class W2Adaptive(Strategy):
         self.probe_rel = float(probe_rel)
         self.probe_m = int(probe_m)
         self.kappa_fast2 = float(kappa_fast2)
+        self.h2b = None if h2b is None else float(h2b)
+        self.pump_on = bool(pump_on)
+        self.pump_delta = float(pump_delta)
 
     # ------------------------------------------------------------------ setup
     def start_game(self, start) -> None:
@@ -86,6 +90,10 @@ class W2Adaptive(Strategy):
         self.retracted = np.zeros(self.n, bool)
         self.pstage = np.zeros(self.n, np.int64)      # posted-price-opener mode: 0 off, 1 on
         self.err = np.zeros(self.n, bool)             # erratic (randomized) opponent detected
+        self.pump = np.zeros(self.n, bool)            # WSLS concession pump on
+        self.pump_px = np.full(self.n, float(self.ext))
+        self.pump_r = np.full(self.n, float(self.ext))
+        self.pump_k = np.zeros(self.n)
         self.ptarget = np.full(self.n, self.ext, dtype=np.float64)
 
     def gain(self, p):
@@ -139,7 +147,8 @@ class W2Adaptive(Strategy):
         return A + (L - A) * g
 
     def hazard(self, m):
-        return self.h1 if m <= 1 else (self.h2 if m == 2 else self.h3)
+        h2 = self.h2 if self.seller else (self.h2 if self.h2b is None else self.h2b)
+        return self.h1 if m <= 1 else (h2 if m == 2 else self.h3)
 
     # ------------------------------------------------------------------- act
     def act(self, obs):
@@ -293,6 +302,39 @@ class W2Adaptive(Strategy):
                 offer = np.where(hold3, my_last, offer).astype(np.int64)
                 reverted = self.rstage == -1
                 offer = np.where(reverted & (t < T - 2), self.ext, offer).astype(np.int64)
+
+                # --- concession pump for win-stay-lose-shift opponents ---------------------
+                # WSLS repeats its last move after a "win" (my offer improved by >= eps of its
+                # room, which needs my offer inside its range) and switches after a loss, so
+                # against a holder it alternates. Its equal steps (delta * room) bound its range:
+                # start just inside it and improve by a point only after each of its concessions.
+                if self.pump_on and m >= 4:
+                    mv = s * np.diff(opp, axis=1)
+                    d1 = mv[:, 0]
+                    eq = ((mv == 0) | (np.abs(mv - d1[:, None]) <= 1.5 * self.pt)).all(axis=1) & \
+                        (mv >= 0).all(axis=1)
+                    nconc = (mv > 0).sum(axis=1)
+                    room_hat = d1 / self.pump_delta
+                    if self.seller:      # buyer opponent: r in [lo + d1/delta, lo + (d1 + 1)/delta)
+                        start_px = self.lo + room_hat - self.pt
+                    else:                # seller opponent: r in (hi - (d1 + 1)/delta, hi - d1/delta]
+                        start_px = self.hi - room_hat + self.pt
+                    trig = (self.rstage == -1) & ~self.pump & eq & (d1 > 0) & ((mv == 0).sum(axis=1) >= 1) \
+                        & (s * (start_px - self.res) >= 0) & (t < T - 2)
+                    step = np.where(room_hat >= 66.0 * self.pt, 2.0, 1.0) * self.pt
+                    adv = self.pump & (mv[:, -1] > 0)
+                    self.pump_px = np.where(trig, start_px, np.where(adv, self.pump_px - s * step, self.pump_px))
+                    self.pump_r = np.where(trig, start_px + s * self.pt, self.pump_r)   # bound on its limit
+                    self.pump = self.pump | trig
+                    cap = stand + s * 2.0 * self.pt                     # never cross its offer
+                    px = np.maximum(self.pump_px, cap) if self.seller else np.minimum(self.pump_px, cap)
+                    px = np.maximum(px, self.res) if self.seller else np.minimum(px, self.res)
+                    self.pump_px = np.where(self.pump, px, self.pump_px)
+                    self.pump_k = np.where(self.pump, nconc, self.pump_k)
+                    pon = self.pump
+                    accept = accept | (pon & ir & (s * (stand - self.pump_px) >= 0))
+                    offer = np.where(pon, np.round(self.pump_px), offer).astype(np.int64)
+                    active = active | pon
             else:
                 active = np.zeros(n, bool)
 
@@ -350,6 +392,18 @@ class W2Adaptive(Strategy):
             # accept the standing ask if it beats the TIOLI (which is decided one turn later)
             acc_t = ir & (g_now >= (1.0 - q) * np.where(ok_t, self.gain(p_t), 0.0))
             accept = accept | (acc_t & ~active)
+            if self.pump_on and m >= 2:
+                # pumped WSLS seller: its offers are r + y (hi - r), y = 1 - delta * concessions
+                y = 1.0 - self.pump_delta * self.pump_k
+                ok_y = (y < 0.85) & (y > 0.0)
+                r_hat = (opp[:, -1] - y * self.hi) / np.where(ok_y, 1.0 - y, 1.0)
+                pp = np.where(ok_y, np.minimum(np.ceil(r_hat + 1.5 * self.pt), self.pump_r + self.pt),
+                              self.pump_r + self.pt)
+                pp = np.minimum(pp, best_opp - 1)
+                ok_p = self.pump & (pp <= self.res)
+                offer = np.where(ok_p, pp, offer).astype(np.int64)
+                accept = np.where(self.pump, ir & (g_now >= (1.0 - q) * np.where(ok_p, self.gain(pp), 0.0)),
+                                  accept)
         elif self.seller and t == T - 2 and m >= 2:
             pred = self.predict(A, L, beta, float(T - 1))
             moving = pred - best_opp >= 1.0 * self.pt                 # flat paths: keep holding

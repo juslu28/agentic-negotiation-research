@@ -334,3 +334,21 @@ All on F, n 2000, seed 2026, paired (CRN) with v8 (7.777):
   openings; the leader also takes good static openings at once).
 * With first_frac 0.67 (S 7.835): TIOLI margin 0 -> 7.822, 2 -> 7.834;
   margin_rms 0.75 -> 7.777, 3.0 -> 7.848.
+
+### v10 (02:05-02:35 UTC, after the pause)
+
+* margin_rms 4.5 -> 7.845, 6.0 -> 7.841 (3.0 best: 7.848 = new default).
+* Role-specific h2 for my buyer role (h2b 0.15 / 0.25 / 0.35 / 0.6 on H_F:
+  11.28 / 11.43 / 11.52 / 11.49 vs 11.53 at 0.45): no gain; the tuned h2
+  stands in for "the human is at its limit", for both roles. h3 0.4: H_F +0.02.
+* Peers (gen-0 registry, through the harness): vs w1 4.95, w3a 2.56,
+  w3b 3.06, w4 3.12, self 4.62 (mean 3.66): few deals with the holders.
+* **WSLS concession pump** (idea 9): after a failed reciprocity test, if the
+  opponent's moves are equal steps (WSLS concedes delta * room per move) with
+  stalls, its first step bounds its limit (room in [d1/delta, (d1+1)/delta),
+  delta = 0.1); start my offer just inside its range and improve it by
+  1-2 points only after each of its concessions (a "win" -> it repeats the
+  concession), never crossing its offer; at T-1 bid its reservation estimated
+  from P(y) = r + y (hi - r) with y = 1 - delta * concessions.
+  WSLS 1.76 -> 4.34 (seller 1.23 -> 3.06, buyer 2.30 -> 5.63), nothing else
+  moves by more than 0.02. **S 7.927** (L_F 6.122, H_F 11.538).
