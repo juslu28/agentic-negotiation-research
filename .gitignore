@@ -24,3 +24,7 @@ data/processed/
 arena/**/traces.json
 workspace/
 build/
+
+# Tuning ledgers (bulky; SHA-256 recorded in tuning/ledger_hashes.json)
+tuning/*/ledger.jsonl
+tuning/*/ledger.jsonl.lock
