@@ -17,7 +17,7 @@ from ev import evaluate, harness  # noqa: E402
 SPACE = {
     "thr_hi": (0.3, 1.0, "f"), "thr_lo": (0.05, 0.6, "f"), "thr_pow": (0.3, 3.0, "f"),
     "open_acc": (0.1, 0.8, "f"), "s_first": (0.2, 1.0, "f"), "stall_acc": (0.0, 0.5, "f"),
-    "b_open": (0.0, 0.5, "f"), "plan_w": (0.8, 1.2, "f"), "w_fit": (0.3, 1.0, "f"),
+    "b_open": (0.0, 0.5, "f"), "plan_w": (0.65, 1.2, "f"), "w_fit": (0.3, 1.0, "f"),
     "fit_tol": (1.0, 5.0, "f"), "min_move": (1.0, 10.0, "f"), "sigma": (0.7, 3.0, "f"),
     "probe_margin": (0.0, 3.0, "f"), "tioli_margin": (0.0, 3.0, "f"), "ask_margin": (0.0, 3.0, "f"),
     "stall_step": (0.2, 0.8, "f"), "rp_frac": (0.2, 0.7, "f"),
@@ -25,7 +25,7 @@ SPACE = {
     "gd_lo": (30.0, 55.0, "f"), "gd_lo_min": (5.0, 20.0, "f"), "open_acc": (0.1, 0.8, "f"),
     "int_tol": (0.0, 0.6, "f"), "int_w": (3.0, 15.0, "f"), "xp_margin": (0.0, 5.0, "f"), "match_w": (0.0, 8.0, "f"),
     "stair_w": (0.02, 1.0, "f"), "feed_off": (0.0, 4.0, "f"), "feed_step": (0.5, 3.0, "f"),
-    "prior_tb": (0.0, 6.0, "f"), "floor_ratio": (0.7, 0.95, "f"),
+    "prior_tb": (0.0, 6.0, "f"), "floor_ratio": (0.7, 0.95, "f"), "gd_min_gain": (0.0, 0.3, "f"),
 }
 
 

@@ -1,0 +1,11 @@
+v18-off                      S=6.8256 L=5.2690 H=9.9386 sel=7.764 buy=7.647 human-electronics-lo=7.69 human-B-car-lo=10.81 human-bike-hi=9.16 lit_gjerstad_dickhaut=6.07 lit_zeuthen=4.12 theory_PP=3.30 rem=9859200
+mg0.02                       S=6.8363 L=5.2738 H=9.9612 sel=7.792 buy=7.647 human-electronics-lo=7.73 human-B-car-lo=10.84 human-bike-hi=9.16 lit_gjerstad_dickhaut=6.07 lit_zeuthen=4.12 theory_PP=3.30 rem=9675200
+mg0.1                        S=6.8378 L=5.2729 H=9.9676 sel=7.797 buy=7.647 human-electronics-lo=7.73 human-B-car-lo=10.85 human-bike-hi=9.17 lit_gjerstad_dickhaut=6.03 lit_zeuthen=4.12 theory_PP=3.30 rem=9491200
+mg0.2                        S=6.8374 L=5.2666 H=9.9792 sel=7.803 buy=7.647 human-electronics-lo=7.75 human-B-car-lo=10.84 human-bike-hi=9.18 lit_gjerstad_dickhaut=5.87 lit_zeuthen=4.12 theory_PP=3.30 rem=9307200
+gdsell0                      S=6.7646 L=5.1362 H=10.0215 sel=7.723 buy=7.647 human-electronics-lo=7.85 human-B-car-lo=10.96 human-bike-hi=9.17 lit_gjerstad_dickhaut=3.55 lit_zeuthen=3.58 theory_PP=3.30 rem=9123200
+hg0.5                        S=6.8233 L=5.2708 H=9.9282 sel=7.754 buy=7.647 human-electronics-lo=7.70 human-B-car-lo=10.79 human-bike-hi=9.14 conceder=7.25 lit_nash_seeker=7.65 hardliner=5.74 rem=8939200
+hg0.6                        S=6.8306 L=5.2726 H=9.9467 sel=7.775 buy=7.647 human-electronics-lo=7.72 human-B-car-lo=10.83 human-bike-hi=9.11 conceder=7.25 lit_nash_seeker=7.68 hardliner=5.74 rem=8755200
+hg0.7                        S=6.8384 L=5.2745 H=9.9661 sel=7.797 buy=7.647 human-electronics-lo=7.76 human-B-car-lo=10.85 human-bike-hi=9.14 conceder=7.27 lit_nash_seeker=7.70 hardliner=5.74 rem=8571200
+hg0.6-lo30                   S=6.8313 L=5.2713 H=9.9512 sel=7.779 buy=7.647 human-electronics-lo=7.73 human-B-car-lo=10.84 human-bike-hi=9.10 conceder=7.25 lit_nash_seeker=7.68 hardliner=5.74 rem=8387200
+t4                           S=6.8005 L=5.1887 H=10.0240 sel=7.776 buy=7.647 lit_gjerstad_dickhaut=4.71 lit_zeuthen=3.58 human-electronics-lo=7.85 human-B-car-lo=10.97 conceder=7.34 theory_PP=3.30 rem=8203200
+t4-margin2                   S=6.7974 L=5.1841 H=10.0239 sel=7.771 buy=7.647 lit_gjerstad_dickhaut=4.60 lit_zeuthen=3.58 human-electronics-lo=7.85 human-B-car-lo=10.97 conceder=7.34 theory_PP=3.30 rem=8019200
