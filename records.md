@@ -455,3 +455,11 @@ reservation at t = 20.
 
 **Generation 3 submission**: `strategies/w3_g3a.py` W3G3A (v17 + ES-top2):
 S 7.321 vs W3G2A 7.235 on fresh seed 201 (n = 2000); W3G2A kept active.
+
+### Generation 4 (opened ~13:03 UTC; closes 16:00 UTC = discovery deadline)
+
+Gen-3 arena (rescore n = 20000): w4_probe_d 7.458 (new leader, beat the
+previous leader by 0.121), w1_stahl_g3 7.402, **W3G3A 7.388** (-0.070),
+w2_adaptive_g3 7.354, W3G2A 7.306. An AI challenger (c00_hydra) scored 7.276
+arena S. W3G3A improved on W3G2A by +0.082 on the rescore (fresh-seed dev
+estimate was +0.086).
