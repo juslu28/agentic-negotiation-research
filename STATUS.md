@@ -1,9 +1,7 @@
 # STATUS (w3)
 
-State: generation 1 open (closes 2026-11-30 04:55 UTC, after a usage-limit
-pause 22:10-02:03). Gen 0: W3G0B 7.173 arena / 7.225 rescore (3rd); leader
-w1:w1_stahl 7.413. New version v8 (strategies/w3a_v8.py, exact-interval
-estimation): S 7.5175 vs 7.4078 for W3G0B on seed 91 (n = 2000).
-Remaining budget: 53,181,200 games.
-Next step: speed check of v8, ES on v8 (fresh seed), re-score, bake defaults
-into a gen-1 file, full firewall, submit gen_01.json well before 04:55.
+State: generation 1 SUBMITTED (submissions/gen_01.json): W3G1A (strategies/w3_g1a.py, v9 +
+ES defaults; S 7.114 vs W3G0B 6.967 on fresh seed 111, n = 2000) and W3G0B.
+Remaining budget: 43,993,200 games.
+Next step (gen 2): human-aware acceptance before the walk-prone third
+response; WSLS (exact final bid misfires), aspiration, Gahboninho.

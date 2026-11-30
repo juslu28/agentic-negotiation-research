@@ -1,0 +1,4 @@
+[
+  {"file": "strategies/w3_g1a.py", "class": "W3G1A", "name": "w3_g1a"},
+  {"file": "strategies/w3_g0b.py", "class": "W3G0B", "name": "w3_g0b"}
+]

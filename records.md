@@ -321,3 +321,25 @@ Same-seed tests (seed 91, n = 2000; W3G0B = 7.408):
   staircase's R is rejected. Fix: union only for the final bid and the
   seller's last ask, best shape elsewhere: **7.5175** (L 5.673, H 11.206;
   linear 5.86, OptStop 8.96, naive 10.91, Boulware 6.11).
+- v9 (`strategies/w3a_v9.py`): the least-squares sums and the consistent
+  intervals are updated incrementally (one new opponent offer per turn),
+  identical results to v8 (S 7.5175 on seed 91), speed 0.419 -> 0.292 s.
+- Against the gen-0 peers (black box, n = 2000, seed 121): v9 vs w1_stahl
+  5.98 (W3G0B 5.61), vs w2 3.52, vs w4 2.89; self-play of my holders is poor
+  (2.2, deals only at the deadline), which matters for A only.
+- WSLS ablations (v9, seed 91): the exact final bid is what hurts WSLS
+  (x_final 0: buyer role 1.06 -> 2.72), but x_final is net positive over F
+  (+0.012 S). Unresolved; WSLS stays the largest single gap (leader 3.00).
+- Human per-role comparison (gen-0 arena): my main human gap is the buyer
+  role vs human-B sellers (13.09 vs w1 13.65). Traces: humans drop to their
+  floor and then walk at their third response (round-3 walk hazard); every
+  worker missed e.g. asks 87, 74, 53 (c = 52.5) followed by a walk. A
+  human-aware acceptance rule before the walk-prone responses is the next
+  idea.
+- ES on v9 (6 x 14, n = 1000, seed 101): +0.03. Fresh seed 111, n = 2000:
+  v9 with W3G0B parameters 7.078, top1 7.112, **top2 7.114**, top3 7.111;
+  W3G0B itself 6.967 on the same seed.
+
+**Generation 1 submission**: `strategies/w3_g1a.py` W3G1A (v9 + top2
+defaults; S 7.114 vs W3G0B 6.967 on fresh seed 111, n = 2000), plus W3G0B
+kept active for contrast. W3G0A retired.
