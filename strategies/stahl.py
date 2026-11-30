@@ -113,12 +113,13 @@ class Stahl(Strategy):
     def __init__(self, human_cut: float = 0.5, commit: float = 0.0, h_cont: float = 0.8, lam: float = 0.85,
                  ncand: int = 4, lam_ad: float = 0.85, stub: bool = True, rec_f: float = 0.4,
                  rec_cut: float = 0.6, clamp: bool = False, blend: bool = True, h_cont_s: float = 1.0,
-                 top3: bool = True):
+                 top3: bool = True, bmix: float = 0.0):
         self.blend = bool(blend)
         self.h_cont_s = float(h_cont_s)
         self.wsls_on = True
         self.top3 = bool(top3)
         self.aa_dynamic = True
+        self.bmix = float(bmix)
         self.gd_exact = True
         self.clamp = bool(clamp)
         self.wmin = 5e-4
@@ -995,6 +996,16 @@ class Stahl(Strategy):
             minask = np.where(opp_cols == NO_PRICE, self.hi + 1, opp_cols).min(axis=1)
             rc = np.ceil(np.asarray(self.config.cost_grid, np.float64))
             post = (rc[None, :] <= minask[:, None]).astype(np.float64)
+            if self.bmix > 0:
+                # an opening below the top of the range usually lists at cost / theta with
+                # theta in ~[0.55, 0.78] (cost-anchored listing): concentrate the belief there
+                a0 = offers[:, 0].astype(np.float64)
+                low_open = (a0 < self.hi)[:, None]
+                band = (rc[None, :] >= 0.5 * a0[:, None]) & (rc[None, :] <= 0.8 * a0[:, None] + 1.0)
+                nb = np.maximum(band.sum(axis=1, keepdims=True), 1)
+                na = np.maximum((rc[None, :] <= a0[:, None]).sum(axis=1, keepdims=True), 1)
+                mixw = self.bmix * band / nb + (1.0 - self.bmix) * (rc[None, :] <= a0[:, None]) / na
+                post = np.where(low_open, post * mixw, post)
             if self.clamp and t >= 3:
                 # its latest counter may sit at its cost floor (IR clamp): point mass there
                 a_prev = offers[:, t - 3].astype(np.float64)
