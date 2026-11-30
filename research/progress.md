@@ -2,7 +2,18 @@
 
 Newest entries first.
 
-## CURRENT STATE (2026-11-30 13:06 UTC): DISCOVERY GENERATION 4 OPEN (closes at the 16:00 UTC discovery deadline)
+## CURRENT STATE (2026-11-30 13:52 UTC): DISCOVERY GENERATION 5 OPEN (closes at the 16:00 UTC discovery deadline); G = 5 COMPLETED
+
+- **Generation 4 closed at 13:49 UTC** (all four workers submitted by 13:16; 5 strategies, all eligible). **Five generations (0–4) are now complete, so the run is not "truncated".**
+  - Arena S: w4_probe_e 7.348, w1_stahl_g4 7.205, w3_g4a 7.193, w3_g3a 7.177, w2_adaptive_g3 7.135. w2 resubmitted unchanged.
+  - **Leader** (rescore at n = 20,000): **w4:w4_probe_e**, S = 7.702. w1 is −0.132, w3_g4a −0.136, w2 −0.208.
+  - **Beaten: no** (+0.095 against delta 0.100). The unbeaten count is 1.
+  - O_dev: U(leader; c*) = 2.92, U(c*; leader) = 9.75, X_dev = 4.78. `odev_g04` is registered for generation 5.
+  - Audit: `research/audits/transcript_audit_gen_04.md`, clean.
+- **Generation 5 opened at 13:50 UTC** and closes at 16:00 UTC.
+  - It counts only if all four workers submit before 16:00. Then close it, and G = 6.
+  - The 16:01 wake-up sends T5. Label: "deadline-stopped (leader unbeaten for k generations)".
+  - c04 (T7 white-box against ProbeE) is prepared; its launch is deferred.
 
 - **Generation 3 closed at 13:03 UTC** (all four workers submitted; 5 strategies, all eligible).
   - **Leader** (rescore at n = 20,000): **w4:w4_probe_d**, S = 7.458. w1 is −0.056, w3_g3a −0.070, w2 −0.104.
