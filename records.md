@@ -512,3 +512,13 @@ about an hour).
   erratic-opponent mode (PonPoko), trusting the pump (humans trigger it).
 * Exploitability: the O_dev challenger took 9.1 against my gen-1 entry
   (X_dev 4.11); I did not work on it.
+
+## Generation 5 (final; opened ~13:48 UTC, closes 16:00 UTC)
+
+Gen-4 results: w4_probe_e S 7.702 (n 20,000); w1_stahl_g4 -0.132, w3_g4a
+-0.136, w3_g3a -0.151, mine (unchanged g3 = v12) -0.208 +- 0.007. Stopping
+counter 1 (gen 4 unbeaten by 0.1 over the previous leader's re-score).
+A 0.2 gap cannot be closed with validated changes in the remaining time
+(remaining fixes are worth ~0.01-0.03 each and need multi-seed checks), so
+**generation 5 submission: unchanged active set (`w2_adaptive_g3`)**, to let
+the final generation close without delay. No games spent in this generation.
