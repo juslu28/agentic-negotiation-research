@@ -41,7 +41,8 @@ class W2Adaptive(Strategy):
                  erratic: bool = False, recip_ratio: float = 0.25,
                  probe_rel: float = 0.07, probe_m: int = 3, kappa_fast2: float = 0.15, h2b=None,
                  pump_on: bool = True, pump_delta: float = 0.1, counter_frac: float = 0.0,
-                 recip_frac_rel: float = 0.5):
+                 recip_frac_rel: float = 0.5, probe2: bool = True, probe2_shade: float = 0.0,
+                 probe2_seller_only: bool = True, pump_any: bool = True):
         self.kappa_fast = float(kappa_fast)
         self.h1, self.h2, self.h3 = float(h1), float(h2), float(h3)
         self.margin = float(margin)
@@ -65,6 +66,10 @@ class W2Adaptive(Strategy):
         self.pump_delta = float(pump_delta)
         self.counter_frac = float(counter_frac)
         self.recip_frac_rel = float(recip_frac_rel)
+        self.probe2 = bool(probe2)
+        self.probe2_shade = float(probe2_shade)
+        self.probe2_seller_only = bool(probe2_seller_only)
+        self.pump_any = bool(pump_any)
 
     # ------------------------------------------------------------------ setup
     def start_game(self, start) -> None:
@@ -269,7 +274,9 @@ class W2Adaptive(Strategy):
             # --- probe ask/bid at the fitted limit against linear-path opponents ------------
             # (an acceptor of any IR offer takes it; AC_next tacticians ignore it)
             opp_ext = self.lo if self.seller else self.hi
-            if m >= self.probe_m and self.probe:
+            early = self.probe2 and (self.seller or not self.probe2_seller_only)
+            first_m = 2 if early else self.probe_m
+            if m >= min(first_m, self.probe_m) and self.probe:
                 lin = (rms <= self.probe_rms) & (beta >= 0.7) & (beta <= 1.4) & \
                       (np.abs(A - opp_ext) <= 2.0 * self.pt) & ~fast & ~moved_split
                 total = s * (opp[:, -1] - opp[:, 0])
@@ -277,6 +284,10 @@ class W2Adaptive(Strategy):
                 moving = (total >= 3.0 * self.pt) & (ahead >= 2.0 * self.pt)
                 room_opp = np.abs(L - opp_ext)                          # the opponent's room
                 shade = np.maximum(self.probe_shade * self.pt, self.probe_rel * room_opp)
+                if early and m < self.probe_m:
+                    # an early, unshaded probe at the exact linear extrapolation: a pure acceptor
+                    # takes it at once; a threshold acceptor (optimal stopping) gets the shaded one
+                    shade = np.full(n, self.probe2_shade * self.pt)
                 p_probe = np.round(L - s * shade)                        # shaded toward the opponent
                 p_probe = np.maximum(p_probe, self.res) if self.seller else np.minimum(p_probe, self.res)
                 better = s * (p_probe - np.where(has, stand, self.ext)) > 0
@@ -346,8 +357,17 @@ class W2Adaptive(Strategy):
                         start_px = self.lo + room_hat - self.pt
                     else:                # seller opponent: r in (hi - (d1 + 1)/delta, hi - d1/delta]
                         start_px = self.hi - room_hat + self.pt
-                    trig = (self.rstage == -1) & ~self.pump & eq & (d1 > 0) & ((mv == 0).sum(axis=1) >= 1) \
+                    nconc = (mv > 0).sum(axis=1)
+                    # after a failed reciprocity test, or (pump_any) whenever the opponent shows the
+                    # WSLS alternation: >= 2 equal concessions with stalls in between
+                    route = (self.rstage == -1) | (self.pump_any & (self.rstage <= 0) & (nconc >= 2)
+                                                   & ~fast & ~moved_split & (self.pstage == 0))
+                    trig = route & ~self.pump & eq & (d1 > 0) & ((mv == 0).sum(axis=1) >= 1) \
                         & (s * (start_px - self.res) >= 0) & (t < T - 2)
+                    # on the direct route, never retract: start no worse for it than my current offer
+                    cur = mine[:, -1]
+                    capped = np.minimum(start_px, cur) if self.seller else np.maximum(start_px, cur)
+                    start_px = np.where(self.rstage == -1, start_px, capped)
                     step = np.where(room_hat >= 66.0 * self.pt, 2.0, 1.0) * self.pt
                     adv = self.pump & (mv[:, -1] > 0)
                     self.pump_px = np.where(trig, start_px, np.where(adv, self.pump_px - s * step, self.pump_px))

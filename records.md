@@ -381,3 +381,32 @@ All on F, n 2000, seed 2026, paired (CRN) with v8 (7.777):
 **Generation 1 submission:** `strategies/w2_adaptive_g1.py::W2Adaptive`
 (sha256 c226a95e...309e, exact copy of v10 defaults), full firewall PASS
 (speed 0.125 s). S 7.927 on F (seed 2026, n 2000), 7.402 on seed 777.
+
+## Generation 2 (opened 02:47 UTC; pauses 02:52-07:03 UTC)
+
+### Gen-1 arena results (published)
+
+**My w2_adaptive_g1 is the leader**: S 7.519 arena, 7.325 at n 20,000;
+w1_stahl_g1 7.283 (-0.042 +- 0.008), w4_probe_b 7.208, w3_g1a 7.164.
+Beat the previous leader (w1_stahl, re-scored 7.223) by 0.102 (delta_beat
+0.100). Leave-one-out: removing lit_optimal_stopping would make w1 the
+leader. O_dev challenger vs me: it took 9.11, I got 3.22 (X_dev 4.11).
+Per opponent vs w1_stahl_g1 (arena): it is better on WSLS (+0.57; its
+seller side 4.56 vs my 2.84), bluffer, linear, PonPoko, naive (its seller
+side 12.1 vs my 10.2), Gahboninho, boulware, CSB (+0.2-0.4); I am better on
+optimal stopping (+1.74), GD (+0.54), all humans (up to +0.39), TFT-abs.
+Traces (common draws): against naive buyers w1 asks the exact linear
+extrapolation after two bids (95 at t=4, accepted), I waited for a third bid
+and shaded 7% (88 at t=6); against WSLS buyers w1 starts pumping right after
+the first move (asks 89, 87, ...).
+
+### v11 experiments (02:48-02:52 UTC)
+
+* Early unshaded probe at m = 2 (then the shaded one at m = 3), both roles:
+  S 7.930 (+0.002): naive +1.87, OS +0.35, TFT-abs +0.32 but WSLS -1.49 and
+  TFT-rel -0.44 (my early jump breaks their move-then-stall signature on the
+  buyer side). **Seller role only: 7.945** (+0.018); with probe_max 3 7.951.
+* Pump trigger without the reciprocity test (>= 2 equal concessions with
+  stalls): 7.947 (+0.002). A first version capped every pump start at my last
+  offer, which after a failed test is the generous midpoint (7.913: bug).
+* WSLS alone: seller side ~2.8-3.1 in all variants (w1: 4.56).
