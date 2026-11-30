@@ -1,0 +1,4 @@
+[
+ {"label": "V2f planner", "params": {}},
+ {"label": "V2f noplan", "params": {"planner": false}}
+]

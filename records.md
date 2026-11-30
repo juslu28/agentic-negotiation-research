@@ -267,3 +267,19 @@ read as concessions, so WSLS "wins" and keeps HOLDing; its curve then no longer 
   offer, delta 0.1/0.2) for the buyer TIOLI, and the non-mover acceptance is suppressed while the
   ask path fits it above its inferred reservation: WSLS buyer role 2.24 -> 3.48.
 Seed 9001, n = 2000: ProbeA 6.953, V2 7.167, **V2e 7.248** (L 5.584, H 10.576).
+
+### 03:00-03:35 UTC: stopping planner, validation, generation-1 submission
+- Breakdown-aware planner (ideas 2-3): when the opponent's offers fit exactly ONE Faratin curve
+  (unique psi, reservations within 2 points), compare accepting now with offering its predicted
+  counter at each later turn (AC_next accepts it), discounted by (1-q)^(turns); buyer also
+  weighs the T-1 TIOLI. Conceder 7.35/6.98 -> 8.58/7.88; seed 9001: 7.248 -> 7.281.
+- Paired validation on a fresh seed (777001, n = 4000): ProbeA 6.464, V2e 6.718, **V2f 6.745**
+  (+0.28 over the gen-0 entry; seed 9001: +0.33). Sensitivity configs (n = 500, seed 4711):
+  doubled scale 15.91 vs 15.15 (doubled units), q = 0.10 5.95 vs 5.66.
+- Frozen as `strategies/gen01/probe_b.py::ProbeB` (= V2f; loop early exits and a WSLS step fit
+  only on rows where the non-mover rule would fire; identical play, 7.281 on seed 9001).
+  Firewall full check PASS; speed 0.221 s per pairing (limit 0.5).
+Submitted generation 1: `submissions/gen_01.json` = [ProbeB] (ProbeA retired, dominated).
+Expected arena S ~ ProbeA's rescore 7.106 + 0.28 ~ 7.38 (w1's gen-0 entry: 7.41).
+Next: GD seller-role exploit (w3b gets 9.16: GD's beliefs collapse after rejected bids),
+PonPoko acceptance windows, human stratum model-based rules, planner speed (0.22 s).

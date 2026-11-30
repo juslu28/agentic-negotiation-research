@@ -37,7 +37,7 @@ class ProbeV2(Strategy):
                  stuck_b_max: float = 0.88, probe_jump: float = 15.0, s_probe_t: int = 6,
                  split: bool = True, lin_s_t: int = 6, lin_b_t: int = 5, lin_width: float = 8.0,
                  lin_os: float = 0.05, curves: bool = True, probe2_flat: bool = True,
-                 stuck_serious2: bool = True):
+                 stuck_serious2: bool = True, planner: bool = True):
         self.serious = float(serious)
         self.s_acc = tuple(float(x) for x in s_acc)
         self.s_gap = tuple(float(x) for x in s_gap)
@@ -60,6 +60,7 @@ class ProbeV2(Strategy):
         self.curves = bool(curves)
         self.probe2_flat = bool(probe2_flat)  # probe2 also when the seller has not moved at all
         self.stuck_serious2 = bool(stuck_serious2)   # seller: 2 equal bids suffice if the first bid was serious
+        self.planner = bool(planner)        # breakdown-aware stopping against exact Faratin curves
 
     # ------------------------------------------------------------------ setup
     def start_game(self, start) -> None:
@@ -144,6 +145,8 @@ class ProbeV2(Strategy):
                 ok = (r >= self.lo) & (r <= self.hi)
                 rf = r.astype(np.float64)
                 for (j, _), v in zip(cols, fv):
+                    if not ok.any():
+                        break
                     xx = E * v + rf * (1.0 - v)
                     sn = np.where(np.abs(xx - np.round(xx)) < 1e-9, np.round(xx), xx)
                     if opp_seller:
@@ -156,6 +159,49 @@ class ProbeV2(Strategy):
                 rmax = np.where(ok, np.maximum(rmax, r), rmax)
                 found |= ok
         return rmin, rmax, found
+
+    def _faratin_plan(self, opp, times, t):
+        """Against an opponent whose offers fit ONE Faratin curve exactly (unique psi, reservations
+        within 2 points): survival-discounted value of accepting its standing offer now versus
+        offering its predicted counter at a later turn (AC_next accepts it). Returns (active,
+        accept_now, offer_now_price, offer_now) where offer_now means 'offer the predicted
+        counter of the next opponent turn now'."""
+        n, T = self.n, self.config.T
+        q = float(self.config.q)
+        opp_seller = not self.seller
+        E = float(self.hi if opp_seller else self.lo)
+        fits = []
+        for psi in PSIS:
+            fam = [lambda tt, p=psi: 1.0 - (tt / (T - 1)) ** (1.0 / p)]
+            rmin, rmax, found = self._fit(opp, times, fam)
+            fits.append((psi, rmin, rmax, found & ((rmax - rmin) <= 2)))
+        nfit = sum(f[3].astype(np.int64) for f in fits)
+        active = nfit == 1
+        best_val = np.full(n, -np.inf)
+        best_tau = np.full(n, -1, np.int64)
+        best_price = np.zeros(n, np.int64)
+        for psi, rmin, rmax, ok in fits:
+            r = (rmax if opp_seller else rmin).astype(np.float64)
+            use = active & ok
+            for tau in range(t + 1, T, 2):
+                frac = (tau / (T - 1)) ** (1.0 / psi)
+                x = E + (r - E) * frac
+                pred = (np.ceil(x) if opp_seller else np.floor(x)).astype(np.int64)
+                val = (1.0 - q) ** (tau - t) * self._surplus(pred)
+                if opp_seller and tau == T - 1:
+                    pass
+                better = use & self._ir(pred) & (val > best_val)
+                best_val = np.where(better, val, best_val)
+                best_tau = np.where(better, tau, best_tau)
+                best_price = np.where(better, pred, best_price)
+            if opp_seller:   # buyer: last-offer TIOLI at its target, accepted at the final response
+                val = (1.0 - q) ** (T - t) * self._surplus(r)
+                rr = r.astype(np.int64)
+                better = use & self._ir(rr) & (val > best_val)
+                best_val = np.where(better, val, best_val)
+                best_tau = np.where(better, T, best_tau)
+                best_price = np.where(better, rr, best_price)
+        return active, best_val, best_tau, best_price
 
     def _steps_fit(self, opp):
         """Seller offers r + y (hi - r) with y = 1 - k delta, k a non-decreasing integer path that
@@ -181,6 +227,8 @@ class ProbeV2(Strategy):
                 ok = start & has & (r >= self.lo) & (R > 0)
                 kprev = np.zeros(n)
                 for i in range(1, m):
+                    if not ok.any():
+                        break
                     kk = np.round((hi - x[:, i]) / np.maximum(delta * R, 1e-9))
                     y = 1.0 - kk * delta
                     pv = r + y * R
@@ -325,6 +373,16 @@ class ProbeV2(Strategy):
         acc_h = b >= ask_h
         ask = np.where(self.mode == 1, ask_f, ask_h)
         acc = np.where(self.mode == 1, acc_f, acc_h) | stuck | (b >= ask)
+        if self.planner and m >= 2:
+            active, bval, btau, bprice = self._faratin_plan(opp, times, t)
+            # keep the lenient-acceptor probes of the linear branch (naive, OS)
+            keep = (t in (self.lin_s_t, self.lin_s_t + 2)) & (ask_h < self.hi) & (self.mode == 2)
+            active &= ~keep
+            now = self._surplus(b)
+            acc_p = active & (now >= bval)
+            ask_p = np.where(btau == t + 1, bprice, hi)
+            ask = np.where(active, ask_p, ask)
+            acc = np.where(active, acc_p, acc)
         if self.split and m >= 2:
             follow, capped = self._splitter(opp, own, m)
             ask = np.where(follow, hi, ask)
@@ -355,9 +413,11 @@ class ProbeV2(Strategy):
         j = k - 1
         stuck = self._stuck(opp, m, lambda x: x <= self.lo + self.stuck_b_max * self.width, self.stuck_min_b)
         stuck &= ~self._wsls_seller(opp, m)
-        if self.curves and m >= 3:
-            srmax, sfound = self._steps_fit(opp)
-            stuck &= ~(sfound & (opp[:, -1] > srmax))
+        if self.curves and m >= 3 and stuck.any():
+            idx = np.flatnonzero(stuck)
+            sub = opp[idx]
+            srmax, sfound = self._steps_fit(sub)
+            stuck[idx] &= ~(sfound & (sub[:, -1] > srmax))
         # FAST
         acc_f = surplus >= self._idx(self.b_acc, j) * self.unit
         bid_f = np.floor(a - self._idx(self.b_gap, j) * self.unit).astype(np.int64)
@@ -392,6 +452,16 @@ class ProbeV2(Strategy):
         bid_p = np.floor(self.b_probe2 * self.value).astype(np.int64)
         bid = np.where(self.mode == 1, bid_f, np.where(self.mode == 3, bid_p, bid_h))
         acc = np.where(self.mode == 1, acc_f, acc_h) | stuck | (a <= bid)
+        if self.planner and m >= 3:
+            active, bval, btau, bprice = self._faratin_plan(opp, times, t)
+            active &= opp[:, -1] < opp[:, 0]          # only sellers that have started to concede
+            keep = (t in (self.lin_b_t, self.lin_b_t + 2)) & (bid_h > self.lo) & (self.mode == 2)
+            active &= ~keep
+            now = self._surplus(a)
+            acc_p = active & (now >= bval)
+            bid_p2 = np.where((btau == t + 1) | ((btau == T) & (t == T - 1)), bprice, lo)
+            bid = np.where(active, bid_p2, bid)
+            acc = np.where(active, acc_p, acc)
         if self.split and m >= 2:
             follow, capped = self._splitter(opp, own, m)
             bid = np.where(follow, lo, bid)
