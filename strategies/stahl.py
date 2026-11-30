@@ -115,6 +115,7 @@ class Stahl(Strategy):
                  rec_cut: float = 0.6, clamp: bool = False, blend: bool = True, h_cont_s: float = 1.0):
         self.blend = bool(blend)
         self.h_cont_s = float(h_cont_s)
+        self.wsls_on = True
         self.gd_exact = True
         self.clamp = bool(clamp)
         self.wmin = 5e-4
@@ -616,6 +617,9 @@ class Stahl(Strategy):
         self.human = np.zeros(n, bool)
         self.hpi = np.full(n, 0.9)          # P(responsive human | human mode) vs a stubborn holder
         self.recip = np.zeros(n, bool)       # reciprocal mode (relative TFT detected)
+        self.wsls = np.zeros(n, bool)        # win-stay-lose-shift buyer mode (me seller)
+        self.ws_lo = np.zeros(n)
+        self.ws_hi = np.zeros(n)
         self.hp_prev = np.full(n, -1.0)      # predicted acceptance prob of my previous human-mode offer
 
     def _xidx(self, p):
@@ -688,6 +692,20 @@ class Stahl(Strategy):
         close = (so * (a - b) <= 1) | stuck | (t >= self.T - 1)
         kind = np.where(ir & close, 1, 0)
         return kind, b
+
+    def _wsls_policy(self, t, obs, rows):
+        """Against a WSLS buyer: asks just below its reservation, lowered by >= 1% of it each turn,
+        so every turn is a 'win' and it concedes 10% of its room per turn; the last ask is at 0.9 r."""
+        rlo, rhi = self.ws_lo[rows], self.ws_hi[rows]
+        k = (t - 4) // 2
+        step = np.ceil(0.0105 * rhi + 1e-9)
+        a = np.floor(0.99 * rlo) - k * step
+        if t >= self.T - 2:
+            a = np.minimum(a, np.floor(0.9 * rlo))
+        a = np.maximum(a, self.res[rows]).astype(np.int64)
+        stand = obs.standing[rows]
+        acc = (stand != NO_PRICE) & (stand >= self.res[rows]) & (stand >= a - 1)
+        return acc.astype(np.int64), a
 
     def _update_reject(self, tau, p, rows):
         xi = self._xidx(p[rows])
@@ -1032,9 +1050,26 @@ class Stahl(Strategy):
             self.recip[rows] |= new_rec
             rec_alive = self.ilo[rows, m_rel] <= self.ihi[rows, m_rel]
             self.recip[rows] &= rec_alive
-            rmask = self.recip[rows]
-            if rmask.any():
-                rr = rows[rmask]
+            if self.seller and self.wsls_on and t == 4:
+                m_w = MODEL_NAMES.index("wsls")
+                ok = (wn[:, m_w] >= 0.6) & (ph < 0.5) & ~self.human[rows] & ~self.recip[rows]
+                lo_i, hi_i = self.ilo[rows, m_w], self.ihi[rows, m_w]
+                ok &= lo_i <= hi_i
+                rlo = self.orr[np.clip(lo_i, 0, self.NV - 1)].astype(np.float64)
+                rhi = self.orr[np.clip(hi_i, 0, self.NV - 1)].astype(np.float64)
+                ok &= (rlo >= 10) & (np.floor(0.9 * rlo) >= self.res[rows] + 1)
+                self.wsls[rows] |= ok
+                self.ws_lo[rows] = np.where(ok, rlo, self.ws_lo[rows])
+                self.ws_hi[rows] = np.where(ok, rhi, self.ws_hi[rows])
+            wmask = self.wsls[rows]
+            if wmask.any():
+                ww = rows[wmask]
+                kk, pp = self._wsls_policy(t, obs, ww)
+                kind[ww] = kk
+                price[ww] = pp
+            rmask = self.recip[rows] | wmask
+            if (self.recip[rows]).any():
+                rr = rows[self.recip[rows]]
                 kk, pp = self._recip_policy(t, obs, rr)
                 kind[rr] = kk
                 price[rr] = pp
