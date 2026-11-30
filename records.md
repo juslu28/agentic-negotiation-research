@@ -266,3 +266,58 @@ D buyer (descending ask schedule), TFT-relative (meet point far from the
 midpoint), aspiration (probe conflict), PP/AGD/CSB/bluffer (early
 acceptance and endgame), a human-vs-deterministic detector so thresholds and
 plan weights can differ by opponent type.
+
+### 2026-11-29 22:02 UTC, housekeeping (audit note)
+Following the coordinator's instruction to keep all files inside the clone, I
+moved my helper files from the session scratchpad into `tmp/`. The scratchpad
+turned out to be shared: the move also caught four files I did not create
+(`prof.out`, `tables.py`, `w1_fw_full.txt`, `w1_prof.out`). I did not open or
+read them and moved them back unchanged (timestamps preserved) within a
+minute. From now on every file I create stays in this clone (`tmp/`, `runs/`).
+
+### Generation 1 (opened 2026-11-29 ~22:00 UTC; usage-limit pause 22:10-02:03 UTC; closes 04:55 UTC)
+
+Gen-0 arena (n = 5000, secret seed): w1:w1_stahl 7.356 (leader; rescore
+n = 20000: 7.413), w2 7.271 (7.314), w3_g0b 7.173 (7.225), w3_g0a 7.094,
+w4 7.046. The O_dev challenger (CMA-ES over the 26-parameter family) cut the
+leader to 3.02 (X_dev 4.39). Per-opponent comparison with the leader (my
+W3G0B vs w1): I lose on naive acceptor as seller (8.56 vs 12.17), on
+time-dependent sellers when I buy (Boulware 4.70 vs 5.98, linear 4.98 vs
+6.18, bluffer 3.25 vs 4.20), aspiration as seller (3.24 vs 5.96), WSLS as
+buyer (1.57 vs 4.26), Gahboninho (-1.0); I win on GD (+2.1), conceder
+(+0.6), Zeuthen, TFT-relative.
+
+Trace analysis (published traces, my own games):
+1. Matching bug: the planner chose "match the opponent's next offer" by
+   comparing matching options only, ignoring the final take-it-or-leave-it
+   option, so late in the game it offered up to my own value (e.g. bid 59 =
+   floor(v) vs Boulware at t = 17).
+2. Shape-averaged reservation estimates are biased (naive buyer with r = 99:
+   my probe ask 78, the leader asked 95).
+3. Aspiration buyers concede at their first bid (0.1r, 0.2r, ...): a
+   staircase starting at d was missing from the shape family.
+4. Probes and the seller's last ask are concessions that raise
+   reinforcement opponents' aspiration (aspiration buyer's final bid fell);
+   the leader simply holds and makes precise final offers.
+
+v8 (`strategies/w3a_v8.py`): consistent-interval estimation. For each
+shape, the opponent's offers bound its target R through its rounding
+(buyer rounds down, seller up; tolerance int_tol); the best consistent shape
+(min SSE) gives [R_lo, R_hi]; "exact" if narrower than int_w with >= 2
+informative offers. Exact fits: probe at the safe end (+ margin, Faratin
+shapes only), match only at the safe predicted offer and only if it beats
+every other option including the final offer, final bid at the interval's
+upper end, seller's last ask only for exact Faratin fits. Off-by-one
+staircases added.
+Same-seed tests (seed 91, n = 2000; W3G0B = 7.408):
+- v8 all on: 7.417 (Boulware +0.84, naive +2.6, bluffer/CSB/aspiration up;
+  optimal-stopping -2.6, linear -0.85, WSLS -0.67).
+- probe margin 1.5: 7.444; 3.0: 7.481 (optimal stopping rejects offers with
+  zero utility for it but accepts small positive utility early).
+- Union of all consistent shapes' intervals everywhere: 7.24 (intervals too
+  wide). Cause of the linear loss: a 0.1-per-turn staircase with a rescaled
+  target reproduces a linear seller's path exactly (r = 30 linear == staircase
+  with R ~ 26.5), so the best-fit choice is arbitrary and a final bid at the
+  staircase's R is rejected. Fix: union only for the final bid and the
+  seller's last ask, best shape elsewhere: **7.5175** (L 5.673, H 11.206;
+  linear 5.86, OptStop 8.96, naive 10.91, Boulware 6.11).

@@ -1,0 +1,5 @@
+[{"name":"v2-default","params":{}},
+ {"name":"probe0","params":{"probe":0}},
+ {"name":"rp_off","params":{"rp_turn":99}},
+ {"name":"wfit1","params":{"w_fit":1.0}},
+ {"name":"wfit0.4","params":{"w_fit":0.4}}]
