@@ -410,3 +410,23 @@ the first move (asks 89, 87, ...).
   stalls): 7.947 (+0.002). A first version capped every pump start at my last
   offer, which after a failed test is the generous midpoint (7.913: bug).
 * WSLS alone: seller side ~2.8-3.1 in all variants (w1: 4.56).
+
+### 07:03-07:10 UTC (after the second pause): v11 and generation 2 submission
+
+* Diagnosis vs WSLS (seller side): deal rate 0.15 and WSLS keeps ~24 points per
+  deal: in pump mode the forecast rule accepted its intermediate bids (its
+  alternating path looks like a slow conceder to the shape fit).
+  pump_trust (accept only a cross in pump mode): WSLS seller 2.91 -> 3.18,
+  buyer 5.63 -> 6.23, but on F: L_F +0.02, H_F -0.11 (some humans trigger the
+  pump: small equal moves near their limit plus stalls); with a minimum pump
+  step of 3 / 5 points H_F still -0.10 / -0.07. Kept off; the 3-point
+  minimum step stays as a guard (neutral on F).
+* The pump starts too late on the seller side (after the reciprocity test,
+  ~t = 8), so WSLS concedes only ~5 more times (final bid ~0.7 r); the
+  leader-to-be pumps from t = 4. Left for later (~+0.02 S).
+* **v11** = v10 + seller-only early unshaded probe (m = 2) + direct pump
+  trigger + min pump step 3: S 7.945 (seed 2026, +0.018 vs g1) and 7.413
+  (seed 777, +0.011 vs g1).
+
+**Generation 2 submission:** `strategies/w2_adaptive_g2.py::W2Adaptive`
+(sha256 1166ac23...a38b), full firewall PASS (speed 0.137 s).

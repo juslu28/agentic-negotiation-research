@@ -42,7 +42,8 @@ class W2Adaptive(Strategy):
                  probe_rel: float = 0.07, probe_m: int = 3, kappa_fast2: float = 0.15, h2b=None,
                  pump_on: bool = True, pump_delta: float = 0.1, counter_frac: float = 0.0,
                  recip_frac_rel: float = 0.5, probe2: bool = True, probe2_shade: float = 0.0,
-                 probe2_seller_only: bool = True, pump_any: bool = True):
+                 probe2_seller_only: bool = True, pump_any: bool = True, pump_trust: bool = False,
+                 pump_min_step: float = 3.0):
         self.kappa_fast = float(kappa_fast)
         self.h1, self.h2, self.h3 = float(h1), float(h2), float(h3)
         self.margin = float(margin)
@@ -70,6 +71,8 @@ class W2Adaptive(Strategy):
         self.probe2_shade = float(probe2_shade)
         self.probe2_seller_only = bool(probe2_seller_only)
         self.pump_any = bool(pump_any)
+        self.pump_trust = bool(pump_trust)
+        self.pump_min_step = float(pump_min_step)
 
     # ------------------------------------------------------------------ setup
     def start_game(self, start) -> None:
@@ -362,7 +365,8 @@ class W2Adaptive(Strategy):
                     # WSLS alternation: >= 2 equal concessions with stalls in between
                     route = (self.rstage == -1) | (self.pump_any & (self.rstage <= 0) & (nconc >= 2)
                                                    & ~fast & ~moved_split & (self.pstage == 0))
-                    trig = route & ~self.pump & eq & (d1 > 0) & ((mv == 0).sum(axis=1) >= 1) \
+                    trig = route & ~self.pump & eq & (d1 >= self.pump_min_step * self.pt) \
+                        & ((mv == 0).sum(axis=1) >= 1) \
                         & (s * (start_px - self.res) >= 0) & (t < T - 2)
                     # on the direct route, never retract: start no worse for it than my current offer
                     cur = mine[:, -1]
@@ -379,7 +383,10 @@ class W2Adaptive(Strategy):
                     self.pump_px = np.where(self.pump, px, self.pump_px)
                     self.pump_k = np.where(self.pump, nconc, self.pump_k)
                     pon = self.pump
-                    accept = accept | (pon & ir & (s * (stand - self.pump_px) >= 0))
+                    # trust the pump: its alternating path looks like a slow conceder to the shape
+                    # fit, so the forecast rule would take an intermediate offer; accept only a cross
+                    cross = pon & ir & (s * (stand - self.pump_px) >= 0)
+                    accept = np.where(pon, cross if self.pump_trust else (accept | cross), accept)
                     offer = np.where(pon, np.round(self.pump_px), offer).astype(np.int64)
                     active = active | pon
             else:
