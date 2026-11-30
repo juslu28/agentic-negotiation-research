@@ -32,3 +32,4 @@ tuning/*/ledger.jsonl.lock
 # Control-arm ledgers (bulky; SHA-256 recorded with the summaries)
 control/**/ledger.jsonl
 control/**/ledger.jsonl.lock
+control/**/gen_*/s[0-9].json
