@@ -413,3 +413,12 @@ behavior is unchanged and every game is budgeted.
 **Generation 2 submission**: `strategies/w3_g2a.py` W3G2A (v15 + ES-top1 +
 floor rule): S 7.012 vs W3G1A 6.874 on fresh seed 171 (+0.138), with W3G1A
 kept active. W3G0B retired.
+
+### Generation 3 (opened ~07:54 UTC; usage-limit pause 07:54-12:02; closes 15:01 UTC; discovery ends 16:00)
+
+Gen-2 arena: w4_probe_c 7.608 (rescore 7.537, leader), w3_g2a 7.598
+(rescore 7.510, -0.027), w2_adaptive_g2 7.578 (7.525), w1_stahl_g2 7.574
+(7.535), w3_g1a 7.423 (7.341). All four new candidates within 0.03 of each
+other on the rescore; none beat the previous leader (w2_g1, rescore 7.508)
+by 0.1. W3G2A has the best L_F in the arena except w1 (5.836 vs 5.908) and
+the best A (7.191). O_dev challenger vs the leader: X_dev 5.51.
