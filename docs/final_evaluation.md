@@ -282,3 +282,32 @@ theory-check variant, candidates, and `w1` as a transcript-audit violator.
 with 20 evaluations per run at n = 50, selection and final re-evaluation at
 n = 200, a white-box menu of d's clone only, 2,000 bootstrap replicates, 500
 Dirichlet draws and 4,000 projection runs.
+
+## 8. TODO (checkpoint 2026-11-30 07:35 UTC)
+
+Done: `analysis.py`, `final.py`, `scripts/final.py`, the seed accessors, this
+document, `tests/test_analysis.py` (41 pass) and `tests/test_final.py` (18 pass,
+about 20 s); a tiny dry run (11 s) and a full-scale dry run (mock R of 58 F
+members, 26 mock ranking-set members, n = 200; all six stages in 18 min 42 s on
+one process).
+
+Unfinished:
+- Run the whole suite `python -m pytest -q -m "not slow"` to completion. It was
+  stopped after 7.6 min at the checkpoint (CPU reserved for the arena close).
+- Final report to the coordinator.
+
+For the coordinator to decide or provide:
+- The never-trade defect in the fixed `oracle.py` (section 2, "Oracle
+  defects"): patch it as a deviation before the run, or accept the recorded
+  failure.
+- The O_B seed: `final_oracle` takes one integer; `oracle_runs[0]` is used, and
+  `oracle_runs[1:]` and `oracle_reeval` have no role.
+- The protocol 9.5 positive controls are re-run before the final run outside
+  `final.py`; the per-target checks (ceiling, M-S, doubling, T = 4 regret) are in
+  stage 5.
+- Ranking-set and candidate files must live inside the repository (for example
+  `freeze/strategies/`; `workspace/` is git-ignored). Give S for every ranking-set
+  member and `U_L_F`/`U_H_F` for candidates.
+- The H_R entries (`human_profile_spec` for A/B) and the format of K's entry.
+- Stage 5 (O_B) is the long stage and has no checkpoint inside it: a crash
+  re-runs all of stage 5.
