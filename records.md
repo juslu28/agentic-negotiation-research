@@ -313,3 +313,18 @@ consistent with floor(0.1 j r), a planner asks its predicted bid at the best tur
 (survival-discounted); otherwise the bait is dropped. Seed 9001 (n = 2000): WSLS seller role
 1.65 -> 4.18; S 7.355 -> 7.393 (no other cell changed).
 (Session paused 02:52-07:03 UTC; generation 2 extended to 09:59 UTC.)
+
+### 07:05-07:25 UTC: lenient-acceptor probe timing, generation-2 submission
+- Seed 777001 (n = 4000): V3 + WSLS bait 6.832 (ProbeB 6.745).
+- Optimal-stopping/naive probes (seed 9001, n = 2000, base 7.393): seller probe at t = 4 instead of
+  6: 7.412 (OS seller 8.57 -> 9.33, naive seller 11.88 -> 12.39); deeper second probe (10% of the
+  room): 7.406 (OS buyer 9.27 -> 9.69); buyer probe at t = 3: worse (7.356; naive buyer 11.57 ->
+  9.15). Combined (t = 4, 10%): **7.427** on 9001; **6.866** on 777001 (ProbeB 7.281 / 6.745:
+  +0.146 / +0.121).
+- Frozen as `strategies/gen02/probe_c.py::ProbeC` (= ProbeV3 with b_clip 0.78, b_open_acc 40,
+  wsls_bait on, lin_s_t 4, lin_os 0.10); reproduces 7.427 on seed 9001; firewall full check PASS,
+  speed 0.223 s per pairing.
+Submitted generation 2: `submissions/gen_02.json` = [ProbeC] (ProbeB retired).
+Expected arena S ~ ProbeB 7.41 + 0.13 ~ 7.54 (rescore ~7.34; gen-1 leader w2 rescore 7.325).
+Next: GD seller (w3 gets 9.6: beliefs collapse after rejected bids), PonPoko seller (0.6 vs 2.5),
+TFT-abs buyer (4.2 vs 7.1), Gahboninho buyer, split, human stratum modelling.

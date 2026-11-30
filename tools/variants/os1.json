@@ -1,0 +1,6 @@
+[
+ {"label": "lin_s_t 4", "params": {"b_clip": 0.78, "b_open_acc": 40, "wsls_bait": true, "lin_s_t": 4}},
+ {"label": "lin_os .10", "params": {"b_clip": 0.78, "b_open_acc": 40, "wsls_bait": true, "lin_os": 0.10}},
+ {"label": "lin_b_t 3", "params": {"b_clip": 0.78, "b_open_acc": 40, "wsls_bait": true, "lin_b_t": 3}},
+ {"label": "lin_os .10 b_t 3 s_t 4", "params": {"b_clip": 0.78, "b_open_acc": 40, "wsls_bait": true, "lin_os": 0.10, "lin_b_t": 3, "lin_s_t": 4}}
+]
