@@ -365,3 +365,19 @@ All on F, n 2000, seed 2026, paired (CRN) with v8 (7.777):
   +0.18 (seed 2026: +0.244). Most gains transfer; the H_F tuning gain is
   smaller on fresh draws (+0.09 vs +0.16). Absolute S differs by ~0.5 between
   seeds (the arena's secret seed gave the gen-0 version 7.27).
+
+### 02:12-02:30 UTC: last checks and generation 1 submission
+
+* Relative-TFT handling (concede a smaller fraction per round when the
+  reciprocator returns < 80% of my concession): on TFT-abs + TFT-rel + WSLS,
+  fraction 0.5 (= v10) 4.45, 0.4 4.36, 0.3 4.05, 0.2 4.04. Kept 0.5.
+* h3 0.4 / 0.5: S 7.931 / 7.930 vs 7.927 (noise); kept 0.28.
+* Fresh seed 777, v10 defaults S 7.402 vs single-change ablations:
+  first_frac 0.95 7.371, margin_rms 1.5 7.389, old probe (rel 0, m 4, max 1)
+  7.345, pump off 7.325. Every recent change also helps on fresh draws.
+* Analysed, not done: Zeuthen decode + TIOLI (buyer side only, ~+0.014 S);
+  D seller screening (~+0.015 S); both F-specific.
+
+**Generation 1 submission:** `strategies/w2_adaptive_g1.py::W2Adaptive`
+(sha256 c226a95e...309e, exact copy of v10 defaults), full firewall PASS
+(speed 0.125 s). S 7.927 on F (seed 2026, n 2000), 7.402 on seed 777.

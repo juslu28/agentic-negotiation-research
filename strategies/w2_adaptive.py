@@ -40,7 +40,8 @@ class W2Adaptive(Strategy):
                  probe_max: int = 2, probe_shade: float = 2.0, rho_cap: float = 0.0, ppo: bool = True,
                  erratic: bool = False, recip_ratio: float = 0.25,
                  probe_rel: float = 0.07, probe_m: int = 3, kappa_fast2: float = 0.15, h2b=None,
-                 pump_on: bool = True, pump_delta: float = 0.1, counter_frac: float = 0.0):
+                 pump_on: bool = True, pump_delta: float = 0.1, counter_frac: float = 0.0,
+                 recip_frac_rel: float = 0.5):
         self.kappa_fast = float(kappa_fast)
         self.h1, self.h2, self.h3 = float(h1), float(h2), float(h3)
         self.margin = float(margin)
@@ -63,6 +64,7 @@ class W2Adaptive(Strategy):
         self.pump_on = bool(pump_on)
         self.pump_delta = float(pump_delta)
         self.counter_frac = float(counter_frac)
+        self.recip_frac_rel = float(recip_frac_rel)
 
     # ------------------------------------------------------------------ setup
     def start_game(self, start) -> None:
@@ -96,6 +98,7 @@ class W2Adaptive(Strategy):
         self.pump_r = np.full(self.n, float(self.ext))
         self.pump_k = np.zeros(self.n)
         self.countered = np.zeros(self.n, np.int64)   # one counter-offer made to a human-like opponent
+        self.rrel = np.zeros(self.n, bool)            # reciprocator mirrors only part of my concession
         self.counter_ref = np.zeros(self.n)
         self.counter_px = np.full(self.n, float(self.ext))
         self.ptarget = np.full(self.n, self.ext, dtype=np.float64)
@@ -309,7 +312,12 @@ class W2Adaptive(Strategy):
                 self.rstage = new
                 active = (self.rstage == 1) | (self.rstage == 2)
                 my_last = mine[:, -1]
-                mid = (my_last + np.where(has, stand, my_last)) / 2.0
+                # absolute mirrors return my whole concession; relative ones the same fraction of
+                # a smaller gap: against those, concede a smaller fraction per round
+                rr = d_last / np.maximum(my_conc, 1.0)
+                self.rrel = np.where((old == 1) & recip_ok, rr < 0.8, self.rrel)
+                frac = np.where(self.rrel & (self.rstage == 2), self.recip_frac_rel, 0.5)
+                mid = my_last + frac * (np.where(has, stand, my_last) - my_last)
                 mid = np.ceil(mid) if self.seller else np.floor(mid)
                 mid = np.maximum(mid, self.res) if self.seller else np.minimum(mid, self.res)
                 close = has & (s * (my_last - stand) <= self.recip_tol * self.pt)

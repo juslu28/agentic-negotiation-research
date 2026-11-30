@@ -1,9 +1,9 @@
 # STATUS (w2)
 
-State: generation 0 SUBMITTED (submissions/gen_00.json:
-strategies/w2_adaptive_g0.py::W2Adaptive, S 7.683 on F, firewall PASS).
-Waiting for the arena results and the gen-1 notice.
-Remaining budget: 94,208,000 games (ledger.jsonl).
-Next step (gen 1): read the gen-0 arena results (peers, challengers); try the
-WSLS concession pump, D seller screening, TFT-rel; evaluate against peers
-through the harness; re-check exploitability of the final-response rule.
+State: generation 1 SUBMITTED (submissions/gen_01.json:
+strategies/w2_adaptive_g1.py::W2Adaptive = v10; S 7.927 on F at seed 2026,
+7.402 at seed 777 vs 7.221 for the gen-0 entry; full firewall PASS).
+Remaining budget: 83,868,000 games (ledger.jsonl).
+Next step (gen 2): read the gen-1 arena results (leader, per-opponent gaps,
+traces, challenger odev_g00 as a peer); candidates: Zeuthen decode-TIOLI,
+D seller screening, AGD/PP separation, humans (H_F) policy class.
