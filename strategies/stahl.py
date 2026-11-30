@@ -113,7 +113,11 @@ class Stahl(Strategy):
     def __init__(self, human_cut: float = 0.5, commit: float = 0.0, h_cont: float = 0.8, lam: float = 0.85,
                  ncand: int = 4, lam_ad: float = 0.85, stub: bool = True, rec_f: float = 0.4,
                  rec_cut: float = 0.6, clamp: bool = False, blend: bool = True, h_cont_s: float = 1.0,
-                 top3: bool = True, bmix: float = 0.0):
+                 top3: bool = True, bmix: float = 0.0, human_cut_s: float = -1.0, hcap: bool = True,
+                 hwalk: float = 1.0):
+        self.human_cut_s = float(human_cut_s)
+        self.hcap = bool(hcap)
+        self.hwalk = float(hwalk)
         self.blend = bool(blend)
         self.h_cont_s = float(h_cont_s)
         self.wsls_on = True
@@ -1022,6 +1026,7 @@ class Stahl(Strategy):
                 post = np.where(valid[:, None], post * L, post)
             post = post / np.maximum(post.sum(axis=1, keepdims=True), 1e-300)
             pir = (post[:, None, :] * (rc[None, None, :] <= cand[:, :, None])).sum(axis=2)
+            cap_w, cap_v = post, rc
             gain = val[:, None] - cand
         else:           # me seller vs a human-like buyer
             bot = np.maximum(stand + 1, res)
@@ -1038,6 +1043,7 @@ class Stahl(Strategy):
             tot = np.maximum(lik.sum(axis=1), 1e-12)
             ge = W[None, None, :] >= cand[:, :, None]
             pir = (lik[:, None, :] * ge).sum(axis=2) / tot[:, None]
+            cap_w, cap_v = lik / tot[:, None], W
             gain = cand - val[:, None]
         pi = self.hpi[rows]
         if self.stub and t >= 3:
@@ -1063,7 +1069,15 @@ class Stahl(Strategy):
             pc = np.clip(1.0 - pa - pw, 0.0, 1.0)
         km = self.h_kmean * (pi if self.stub else 1.0)
         nxt = stand[:, None] + (km[:, None] if self.stub else km) * (cand - stand[:, None])
+        if self.hcap:
+            # its counter never crosses its own reservation: expected counter under my belief
+            if so > 0:      # human seller: counter >= its cost
+                nxt = (cap_w[:, None, :] * np.maximum(cap_v[None, None, :], nxt[:, :, None])).sum(axis=2)
+            else:           # human buyer: counter <= its value
+                nxt = (cap_w[:, None, :] * np.minimum(cap_v[None, None, :], nxt[:, :, None])).sum(axis=2)
         cont = np.maximum(val[:, None] - nxt, 0.0) if so > 0 else np.maximum(nxt - val[:, None], 0.0)
+        if self.hcap:
+            cont = cont * self.hwalk
         if so > 0 and t == T - 1:     # last offer: the seller's final response accepts iff IR
             ev = d * gain * pir
         else:
@@ -1123,7 +1137,8 @@ class Stahl(Strategy):
                 self.ihi[rows, m_aa] = hi_n
             self.llh[rows] += self._human_loglik(t, obs, rows)
             wn, mass, ph, tot_m = self._weights(rows)
-            self.human[rows] |= ((ph > self.human_cut) | (tot_m <= 0)) & ~self.recip[rows]
+            hcut = self.human_cut_s if (self.seller and self.human_cut_s >= 0) else self.human_cut
+            self.human[rows] |= ((ph > hcut) | (tot_m <= 0)) & ~self.recip[rows]
             m_rel = MODEL_NAMES.index("tft_rel")
             new_rec = (wn[:, m_rel] >= self.rec_cut) & (ph < 0.5) & ~self.human[rows]
             self.recip[rows] |= new_rec
