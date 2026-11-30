@@ -2,28 +2,24 @@
 
 Newest entries first.
 
-## CURRENT STATE (2026-11-30 02:10 UTC): DISCOVERY GENERATION 1 OPEN (closes by 2026-11-30 04:55 UTC)
+## CURRENT STATE (2026-11-30 07:05 UTC): DISCOVERY GENERATION 2 OPEN (closes by 09:59 UTC; discovery deadline 16:00 UTC)
 
-- **Usage-limit pause, 22:10 to 02:03 UTC.** The 21:00 window lasted about
-  70 minutes with 7 agents.
-  - All agents were resumed at 02:03 UTC: w1–w4 with T4, the generation-0
-    challenger and the final-evaluation builder with "continue".
-  - Generation 1 had used 8 minutes of its clock, so it now closes at 04:55
-    UTC.
-  - The pause is recorded in `.coordinator/agents.json` ("pauses").
-  - Next wake-up: send_later at 07:02 UTC, plus the hourly check at :14.
-- **Comparator tuning is done** (22:20 UTC, committed in f8de1f6):
-  - tuned static (b): S = 6.245;
-  - tuned adaptive (c): S = 6.503 (final seeds; 99.9M games each);
-  - outputs in `tuning/<family>/best.json`; ledgers are gitignored, with
-    hashes in `tuning/ledger_hashes.json`.
-- **Fast test suite** is running in the background, at nice 10, with output
-  in `.coordinator/pytest_fast.log`. It must pass before the milestone PR to
-  `main` (no PR has ever been made; the branch is 135 or more commits
-  ahead).
-- **Quota plan:** discovery workers have priority until the 16:00 UTC
-  deadline. Start no new builders before the generation-1 close. The A_R
-  author-base builder waits until then or until discovery stops.
+- **Generation 1 closed at 02:47 UTC** (all four workers submitted; 5 strategies, all eligible, plus odev_g00).
+  - Arena S: w2_adaptive_g1 7.519, w1_stahl_g1 7.470, w4_probe_b 7.412, w3_g1a 7.354, w3_g0b 7.227.
+  - **Leader** (protocol-6.5 rescore at n = 20,000): **w2:w2_adaptive_g1**, S = 7.325.
+  - **Beaten: yes.** It is +0.102 over the previous leader Stahl's 7.223, and delta_beat is 0.100.
+  - O_dev on the leader: U(leader; c*) = 3.22, U(c*; leader) = 9.11, X_dev = 4.11. `odev_g01` is registered for generation 2.
+  - Audit: `research/audits/transcript_audit_gen_01.md`. No H/P/U hits.
+- **Generation 2 opened at 02:48 UTC.**
+  - A usage-limit pause ran from 02:52 to 07:03 UTC. The container restarted during it; local state, `.sealed/` and the clones were intact.
+  - T4 went to w1–w4 at 07:03. The close is at 09:59 UTC, after the clock extension.
+  - Wake-ups: T3 at 09:29, deadline check at 10:00, usage reset at 12:02, plus the hourly check at :14.
+- **Quota plan.** Windows last only 49–70 minutes with 6–7 agents. Until 16:00 only the four workers run while a generation is open. These agents are PAUSED on purpose, and are resumed with SendMessage during a generation close or after discovery stops:
+  - **c00**, the generation-0 white-box challenger. It has `workspace/challengers/gen_00/submit/c00_hydra.py` but no report yet.
+  - **c01**, the generation-1 black-box challenger. It has just started; its agent ID is in `.coordinator/agents.json`.
+  - **The final-evaluation builder.** Its worktree is `build/final`, and its brief is `.coordinator/briefs/final_builder.md`.
+- **Tests.** The fast suite passed: 570 passed, 2 skipped, after 1h10m under load (`.coordinator/pytest_fast.log`). The milestone PR to `main` may now be made.
+- **Discovery deadline: 2026-11-30 16:00 UTC** (protocol 6.6). The last completed generation counts. With G < 5 the label is "truncated".
 
 ### Generation 1 details (state at 22:10 UTC, still valid)
 
