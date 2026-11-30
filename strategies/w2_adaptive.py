@@ -35,11 +35,11 @@ class W2Adaptive(Strategy):
     name = "w2_adaptive"
 
     def __init__(self, kappa_fast: float = 0.15, h1: float = 0.03, h2: float = 0.45, h3: float = 0.28,
-                 margin: float = 1.0, margin_rms: float = 1.5, first_frac: float = 0.95,
+                 margin: float = 1.0, margin_rms: float = 1.5, first_frac: float = 0.67,
                  probe: bool = True, probe_rms: float = 1.0, recip_kmax: float = 0.12, recip_tol: float = 2.0,
                  probe_max: int = 2, probe_shade: float = 2.0, rho_cap: float = 0.0, ppo: bool = True,
                  erratic: bool = False, recip_ratio: float = 0.25,
-                 probe_rel: float = 0.07, probe_m: int = 3):
+                 probe_rel: float = 0.07, probe_m: int = 3, kappa_fast2: float = 0.15):
         self.kappa_fast = float(kappa_fast)
         self.h1, self.h2, self.h3 = float(h1), float(h2), float(h3)
         self.margin = float(margin)
@@ -57,6 +57,7 @@ class W2Adaptive(Strategy):
         self.recip_ratio = float(recip_ratio)
         self.probe_rel = float(probe_rel)
         self.probe_m = int(probe_m)
+        self.kappa_fast2 = float(kappa_fast2)
 
     # ------------------------------------------------------------------ setup
     def start_game(self, start) -> None:
@@ -186,7 +187,10 @@ class W2Adaptive(Strategy):
                 at_floor = np.where(exact, False, at_floor | clamp | stall)
                 any_exact |= exact
             kap = np.stack(kap, axis=1)                                  # [n, m-1]
-            first2 = kap[:, :2].max(axis=1)
+            # human-like conceders make their big move at once; a big SECOND move after a
+            # standstill (a probe phase, e.g. Gahboninho) needs more evidence
+            k2 = kap[:, 1] if kap.shape[1] >= 2 else np.zeros(n)
+            first2 = np.maximum(kap[:, 0], np.where(k2 >= self.kappa_fast2, k2, 0.0))
             moved_split = split_ok & any_exact
             fast = (first2 >= self.kappa_fast) & ~moved_split
             last_k = kap[:, -1]

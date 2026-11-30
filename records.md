@@ -309,7 +309,7 @@ Traces (public moves) showed two flaws:
 2. Probe shade: optimal stopping accepts offers worth >= ~6-8% of its room;
    my probe was shaded 2 points, so it slipped to the deadline.
 
-### v8 (22:25 UTC)
+### v8 (22:05 UTC)
 
 | Change | S | L_F | H_F |
 |---|---|---|---|
@@ -321,3 +321,16 @@ Traces (public moves) showed two flaws:
 | **v8 defaults: probe_m 3, rel 0.07, probe_max 2** | **7.777** | 5.978 | 11.375 |
 
 Optimal stopping 7.27 -> 10.57, naive 10.74 -> 10.75, aspiration 6.08 -> 5.88.
+
+### v9 sweeps (22:05-22:10 UTC; then a usage-limit pause until 02:03 UTC)
+
+All on F, n 2000, seed 2026, paired (CRN) with v8 (7.777):
+* kappa_fast2 (threshold for a big SECOND move after a standstill, to stop
+  treating Gahboninho's post-probe jump as human-like): 0.15 (= v8) 7.777,
+  0.25 7.768, 0.35 7.758 (H_F drops more than L_F gains). Kept 0.15.
+* first_frac (accept the opponent's FIRST offer if it gives >= this share of
+  my maximum gain; v8 0.95 = never): 0.80 7.812, 0.75 7.827, 0.70 7.834,
+  0.65 7.835, 0.60 7.832, 0.55 7.825. Set 0.67 (H_F +0.16: cheap human-B
+  openings; the leader also takes good static openings at once).
+* With first_frac 0.67 (S 7.835): TIOLI margin 0 -> 7.822, 2 -> 7.834;
+  margin_rms 0.75 -> 7.777, 3.0 -> 7.848.
