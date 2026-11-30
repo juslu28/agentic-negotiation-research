@@ -522,3 +522,92 @@ A 0.2 gap cannot be closed with validated changes in the remaining time
 (remaining fixes are worth ~0.01-0.03 each and need multi-seed checks), so
 **generation 5 submission: unchanged active set (`w2_adaptive_g3`)**, to let
 the final generation close without delay. No games spent in this generation.
+
+Note: the gen-5 submission file was committed at ~13:50 UTC, before the
+coordinator announced that discovery stopped after generation 4. Generation 5
+did not complete and does not count; nothing further was submitted.
+
+# Final summary (w2, 2026-11-30)
+
+## Outcome
+
+| Generation | My entry | Version | Arena S (n 5,000) | Re-score (n 20,000) | Rank / gap to leader |
+|---|---|---|---|---|---|
+| 0 | w2_adaptive_g0 | v7 | 7.271 | 7.314 | 2nd, -0.099 |
+| 1 | w2_adaptive_g1 | v10 | 7.519 | 7.325 | **1st (leader)**, w1 -0.042 |
+| 2 | w2_adaptive_g2 | v11 | 7.578 | 7.525 | 3rd, -0.013 (all four within 0.03) |
+| 3 | w2_adaptive_g3 | v12 | 7.095 | 7.354 | 4th, -0.104 |
+| 4 | w2_adaptive_g3 (unchanged) | v12 | 7.135 | 7.494 | 5th, -0.208 |
+
+Absolute S depends on the arena's secret seed by ~0.5 points; only rows
+within one generation are comparable. Final active strategy:
+`strategies/w2_adaptive_g3.py::W2Adaptive` (sha256 75e5b2c6...c8b0).
+Budget used: 23.26M of 100M games (164 ledger entries, none stale).
+
+## What I built
+
+One file, `W2Adaptive`, in the adaptive opponent-modeling philosophy. It holds
+at the own extreme price and models the opponent from its public offers:
+* a least-squares shape fit of the opponent's concession path (o = A + (L - A)
+  x^beta over a beta grid; a time-dependent tactic is an exact member and L
+  is its limit) used to forecast its future offers and to set the deadline
+  offer (buyer: take-it-or-leave-it at T-1 at L plus a margin; seller: ask the
+  predicted last bid at T-2, accept any IR offer at T);
+* acceptance iff the standing offer beats the breakdown-discounted
+  continuation value;
+* behavior classes: human-like "fast" conceders (a first move of >= 15% of the
+  gap) with a walk-hazard prior by their offer count; split-the-difference
+  (exact midpoints, accept at its floor); reciprocal agents (TFT signature,
+  midpoint concession confirmed only if mirrored >= 25%); posted-price openers
+  (decode the value from the opening, offer the Chatterjee-Samuelson target);
+  win-stay-lose-shift (a concession pump that rewards each of its concessions
+  so it keeps conceding); linear-path acceptors (a probe at the extrapolated
+  limit, early and unshaded, then a shaded one, held to avoid feeding
+  aspiration-like reactors, with a retraction detector that freezes the
+  forecast if one reacts);
+* first-offer acceptance when very good, and a second ask in reach of a
+  substantial first bid.
+
+## What worked (paired, same seed; three seeds for the later changes)
+
+* The walk-hazard prior for human-like opponents was the most valuable rule:
+  H_F 10.9 -> 11.4 when the hazard at their 2nd offer rose from 0.14 to 0.45
+  (humans walk after their 2nd-3rd offer; a gap kept large costs them all).
+* Shape-fit deadline play against schedule agents (boulware, linear, CSB,
+  aspiration, Gahboninho, optimal stopping): 6-7 points each from 1-2 for a
+  conceder (theory: last-mover power plus learning).
+* Probes at the fitted limit: naive acceptor 6.7 -> 12.6, optimal stopping
+  7.3 -> 10.6 (it accepts offers worth >= 6-8% of its room).
+* Reciprocity handling: TFT-abs 1.5 -> 6.3. WSLS concession pump: 1.8 -> 4.3.
+  Posted-price decoding: GD 4.5 -> 6.2. Split detection: 12.6.
+* Process: CRN-paired comparisons and fresh-seed checks (777, 4242) caught
+  seed-specific gains; removing a BLAS matmul (threads burned process time)
+  took the speed check from 0.69 s to 0.12 s.
+
+## What failed, and why
+
+* Counter-offers to humans (H_F -0.9): humans are mostly at their limit when
+  my rule would accept, so a counter only costs a round of walk risk.
+* Smaller concessions against relative TFT (worse at every fraction);
+  an erratic-opponent mode for PonPoko (more deals at worse prices);
+  trusting the WSLS pump (humans near their limit trigger it, H_F -0.1);
+  a stricter second-move threshold for the human class (Gahboninho's jump).
+* Unresolved conceder gap (the gen-3 leader earned 0.9 more): at its second
+  offer a psi = 5 conceder looks exactly like a human; patience toward both
+  costs more on H_F than it gains on one L_F agent.
+* Several rules are F-specific (WSLS step size 0.1 of its room, TFT and GD
+  signatures, the 25% reciprocity test); they will help on held-out opponents
+  only if similar agents appear there. The hazard rule and shape-fitting are
+  the most general parts.
+* Exploitability was not addressed: the O_dev challenger took 9.1 from my
+  gen-1 entry (X_dev 4.11): holding at the extreme and accepting any IR
+  offer at the seller's final response are easy to exploit by design.
+* Usage pauses (about four hours after each hour of work) cost three
+  generations of iteration; from gen 2 on I submitted early to protect the
+  entry, which limited validation.
+
+## Strongest strategy
+
+`strategies/w2_adaptive_g3.py::W2Adaptive` (v12): +0.042 S over v11 averaged
+over three development seeds and +0.03 on the arena seeds; in the final
+arena it trails w4_probe_e by 0.208 at n 20,000.
