@@ -123,3 +123,11 @@ Every message the coordinator sends to a discovery worker or challenger is recor
 
 - eligible: ['c00_hydra.py']
 - not eligible: []
+
+## Generation 02 closed (all four workers submitted)
+
+- status: {"w1": "submitted 1 eligible, 0 rejected", "w2": "submitted 1 eligible, 0 rejected", "w3": "submitted 2 eligible, 0 rejected", "w4": "submitted 1 eligible, 0 rejected"}
+- rejected: []
+- leader (protocol 6.5, n = 20,000 rescore): w4:w4_probe_c; beaten: False; unbeaten count: 0; stop: False
+- O_dev: X_dev = 5.510 (U(leader; c*) = 2.027, U(c*; leader) = 11.460)
+- integrity: {"w1": {"src_unmodified": true, "ledger_sha256": "76118557ba1cbfa3a3a9a66d56099fb69f10f7737c167237808e15e5a8e7c6ac"}, "w2": {"src_unmodified": true, "ledger_sha256": "aea0f7257e091bf8a6ffee67b3068e590d678fbb1779f2fded5f9e6da2dba342"}, "w3": {"src_unmodified": true, "ledger_sha256": "a316192dba708f5dd70b28bc986b9d7a5a9327de2ccdfa0ea0f14b427aa93b43"}, "w4": {"src_unmodified": true, "ledger_sha256": "0d2ca280343180245e925ff329824b5012663548982c226735350a7bb0247287"}}
