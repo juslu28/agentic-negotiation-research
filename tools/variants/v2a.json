@@ -1,0 +1,7 @@
+[
+ {"label": "V2 full", "params": {}},
+ {"label": "V2 nosplit", "params": {"split": false}},
+ {"label": "V2 nolin", "params": {"lin_s_t": 0, "lin_b_t": 0}},
+ {"label": "V2 nocurves", "params": {"curves": false}},
+ {"label": "V2 noflatp2", "params": {"probe2_flat": false}}
+]

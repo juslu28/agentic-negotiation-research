@@ -232,3 +232,20 @@ back to the posted price instead of inverting its (1-z)^2 curve), optimal_stoppi
 GD 5.59 vs 6.66, Nash 7.96 vs 8.61, conceder 7.37 vs 7.99, AGD 3.73 vs 4.24. Matching the best
 entry on every L_F cell would add ~0.49 to S.
 O_dev challenger (CMA-ES on the 26-parameter family) vs leader w1: X_dev = 4.39.
+
+### ~22:10 UTC: probe_v2 (fresh validation seed 9001, n = 2000, paired)
+`strategies/probe_v2.py::ProbeV2` = ProbeA + splitter detection in both roles (hold the
+extreme while its offers follow the midpoint of its last offer and mine; accept once its
+path is capped at its reservation, which needs >= 1 confirmed midpoint step), a linear
+lenient-acceptor probe (seller: ask the smallest consistent reservation of a buyer whose
+bids fit a linear curve exactly, at t = 6, deeper by 5% of the room at t = 8 for
+optimal-stopping acceptors; buyer: mirror at t = 5/7), and a generic curve inversion for the
+buyer's T-1 TIOLI / the seller's T-2 pre-emptive ask (Faratin psi 0.2/1/5, Gahboninho
+(1 - z)^2, aspiration steps d = 0.10/0.05, WSLS steps 0.1/0.2 against a non-conceder).
+Seed 9001: ProbeA 6.953 (L 5.188, H 10.482) -> V2 **7.167** (L 5.511, H 10.477), +0.214.
+Ablations: no splitter 7.093 (split 11.15/11.72 vs 9.44/8.54), no linear probe 7.045 (naive
+11.88/9.94 vs 6.57/8.51, OS 8.57/8.82 vs 6.57/7.94), no curves 7.136 (Gahboninho buyer 3.59 vs
+2.33), probe2 skipped for flat sellers 7.182 (Gahboninho buyer 5.83, but H_buy -0.11): neutral.
+WSLS buyer role fell to 1.83 (ProbeA 2.70): my bids (probe2 at t = 3, linear probe at t = 5)
+read as concessions, so WSLS "wins" and keeps HOLDing; its curve then no longer fits.
+(Session paused 22:10-02:03 UTC; generation 1 extended to 04:55 UTC.)
