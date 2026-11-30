@@ -47,7 +47,7 @@ MODEL_NAMES = ("boulware", "linear", "conceder", "bluffer", "naive", "csb", "agd
                "wsls", "os", "gahboninho", "zeuthen", "nash", "schelling", "split", "tft_abs", "tft_rel", "d",
                "gd")
 # models whose play depends on my offers (valid only while my offers are non-serious)
-ADAPTIVE = ("aa", "wsls", "os", "gahboninho", "zeuthen", "nash", "schelling", "split", "gd")
+ADAPTIVE = ("wsls", "os", "gahboninho", "zeuthen", "nash", "schelling", "split", "gd")
 DYNAMIC = ("tft_abs", "tft_rel")     # consistency computed from the actual offer history
 # models whose offers do not pin down their value over time
 NON_REVEALING = ("schelling", "tft_abs", "tft_rel", "d")
@@ -112,10 +112,13 @@ class Stahl(Strategy):
 
     def __init__(self, human_cut: float = 0.5, commit: float = 0.0, h_cont: float = 0.8, lam: float = 0.85,
                  ncand: int = 4, lam_ad: float = 0.85, stub: bool = True, rec_f: float = 0.4,
-                 rec_cut: float = 0.6, clamp: bool = False, blend: bool = True, h_cont_s: float = 1.0):
+                 rec_cut: float = 0.6, clamp: bool = False, blend: bool = True, h_cont_s: float = 1.0,
+                 top3: bool = True):
         self.blend = bool(blend)
         self.h_cont_s = float(h_cont_s)
         self.wsls_on = True
+        self.top3 = bool(top3)
+        self.aa_dynamic = True
         self.gd_exact = True
         self.clamp = bool(clamp)
         self.wmin = 5e-4
@@ -300,12 +303,16 @@ class Stahl(Strategy):
         off = np.zeros((T + 1, NV), np.int64)
         thr = np.full((T + 1, NV), never, np.int64)
         A = np.ones(1)
+        self.aa_prev = np.ones(T + 1)          # table aspiration after the AA's previous turn
+        a_before = 1.0
         for t in turns:
+            self.aa_prev[t] = a_before
             if t > 0:
                 a_up = min(1.0, float(A[0]) + 0.02)
                 thr[t] = self._thr_from_accept((U >= a_up) & (U >= 0.01) & IRm)
                 A = np.maximum(np.zeros(1), A - 0.10)
             off[t] = self._price_util(A[0])
+            a_before = float(A[0])
         setm("aa", off, thr)
         # Win-stay lose-shift: non-serious me = loss each turn; a lock-in offer is a win.
         off = np.zeros((T + 1, NV), np.int64)
@@ -617,6 +624,8 @@ class Stahl(Strategy):
         self.human = np.zeros(n, bool)
         self.hpi = np.full(n, 0.9)          # P(responsive human | human mode) vs a stubborn holder
         self.recip = np.zeros(n, bool)       # reciprocal mode (relative TFT detected)
+        self.aaA = np.zeros((n, self.NV))     # dynamic aspiration of the AA model per value
+        self.aa_dyn = np.zeros(n, bool)
         self.wsls = np.zeros(n, bool)        # win-stay-lose-shift buyer mode (me seller)
         self.ws_lo = np.zeros(n)
         self.ws_hi = np.zeros(n)
@@ -672,6 +681,52 @@ class Stahl(Strategy):
                     jhi = np.where(bind, a_r, np.where(eq, NV - 1, -1))
             self.ilo[rows, m] = np.maximum(ilo, jlo)
             self.ihi[rows, m] = np.minimum(ihi, jhi)
+
+    def _aa_dynamic(self, tau, rows, offers, lo0, hi0):
+        """Aspiration adaptation tracked on the actual history (window of values around its
+        interval); returns the new (lo, hi) of the AA model for `rows`."""
+        so, NV, W = self.so, self.NV, 24
+        m_aa = MODEL_NAMES.index("aa")
+        out_lo, out_hi = self.ilo[rows, m_aa].copy(), self.ihi[rows, m_aa].copy()
+        narrow = (lo0 <= hi0) & (hi0 - lo0 < W)
+        if tau == 0 or not narrow.any():
+            return out_lo, out_hi
+        sel = np.flatnonzero(narrow)
+        rr = rows[sel]
+        base = lo0[sel]
+        raw_idx = base[:, None] + np.arange(W)[None, :]
+        idx = np.clip(raw_idx, 0, NV - 1)
+        valid = raw_idx <= hi0[sel][:, None]
+        r = self.orr[idx].astype(np.float64)
+        e = float(self.e_op)
+        R = so * (e - r)
+        A = np.where(self.aa_dyn[rr][:, None], self.aaA[rr[:, None], idx], self.aa_prev[tau])
+
+        def util(p):
+            num = so * (p[:, None].astype(np.float64) - r)
+            x = np.where(R > 0, num / np.where(R > 0, R, 1.0), (num >= 0) * 1.0)
+            return np.clip(x, 0.0, 1.0)
+        ub = util(offers[rr, tau - 1])
+        n_my = tau // 2 if so > 0 else (tau + 1) // 2
+        if n_my >= 2:
+            succ = (ub - util(offers[rr, tau - 3])) >= 0.01
+        else:
+            succ = np.zeros(ub.shape, bool)
+        A = np.where(succ, np.minimum(1.0, A + 0.02), np.maximum(ub, A - 0.10))
+        raw = _snap(r + so * A * np.maximum(R, 0))
+        p = np.ceil(raw) if so > 0 else np.floor(raw)
+        lo_r = np.clip(np.minimum(r, e), self.lo, self.hi)
+        hi_r = np.clip(np.maximum(r, e), self.lo, self.hi)
+        pred = np.clip(p, lo_r, hi_r)
+        cons = valid & (pred == offers[rr, tau].astype(np.float64)[:, None])
+        self.aaA[rr[:, None], idx] = A
+        self.aa_dyn[rr] = True
+        has = cons.any(axis=1)
+        first = np.argmax(cons, axis=1)
+        last = W - 1 - np.argmax(cons[:, ::-1], axis=1)
+        out_lo[sel] = np.where(has, base + first, NV)
+        out_hi[sel] = np.where(has, base + last, -1)
+        return out_lo, out_hi
 
     def _recip_policy(self, t, obs, rows):
         """Against relative TFT: concede a fixed fraction of the gap; it mirrors the fraction."""
@@ -828,19 +883,26 @@ class Stahl(Strategy):
         w2 = wn.copy()
         w2[kk, m1] = -1.0
         m2 = np.argmax(w2, axis=1)
+        w2[kk, m2] = -1.0
+        m3 = np.argmax(w2, axis=1)
         ilo_c = np.clip(ilo, 0, NV - 1)
         ihi_c = np.clip(ihi, 0, NV - 1)
         v_now = np.full(k, -1.0)
         p_now = np.full(k, self.e_me, np.int64)
-        # candidates: the sure price of the two heaviest models, plus the heaviest model's
-        # thresholds at quantiles of its consistent interval (posted-price style screening)
+        # candidates: the sure price of the heaviest models, plus thresholds at quantiles of the
+        # consistent intervals of the heaviest ones (posted-price style screening)
         cands = []
-        for mj in (m1, m2):
+        for mj in ((m1, m2, m3) if self.top3 else (m1, m2)):
             cands.append(th[mj, ihi_c[kk, mj]] if so > 0 else th[mj, ilo_c[kk, mj]])
         lo1, hi1 = ilo_c[kk, m1], ihi_c[kk, m1]
         for qq in self.cand_q:
             jpos = np.rint(lo1 + (hi1 - lo1) * qq).astype(np.int64)
             cands.append(th[m1, jpos])
+        if self.top3:
+            lo2, hi2 = ilo_c[kk, m2], ihi_c[kk, m2]
+            for qq in (0.3, 0.7):
+                jpos = np.rint(lo2 + (hi2 - lo2) * qq).astype(np.int64)
+                cands.append(th[m2, jpos])
         # Offering now can beat waiting only if d * (best possible gain) > V_wait; the best gain
         # comes from the most favourable threshold among the alive (model, value) pairs.
         thr_now = self.THRf[now_tau].ravel()
@@ -1032,6 +1094,8 @@ class Stahl(Strategy):
         if rows.size:
             dcols = [MODEL_NAMES.index(nm) for nm in DYNAMIC]
             saved = (self.ilo[np.ix_(rows, dcols)].copy(), self.ihi[np.ix_(rows, dcols)].copy())
+            m_aa = MODEL_NAMES.index("aa")
+            aa_lo0, aa_hi0 = self.ilo[rows, m_aa].copy(), self.ihi[rows, m_aa].copy()
             if t >= 2:
                 myprev = obs.offers[:, t - 2]
                 rj = rows[myprev[rows] != NO_PRICE]
@@ -1042,6 +1106,10 @@ class Stahl(Strategy):
                         self.ilo[np.ix_(ser, np.flatnonzero(self.adaptive))] = self.NV
             self._update_offer(t - 1, obs.standing, rows)
             self._tft_dynamic(t - 1, rows, obs.offers, saved)
+            if self.aa_dynamic:
+                lo_n, hi_n = self._aa_dynamic(t - 1, rows, obs.offers, aa_lo0, aa_hi0)
+                self.ilo[rows, m_aa] = lo_n
+                self.ihi[rows, m_aa] = hi_n
             self.llh[rows] += self._human_loglik(t, obs, rows)
             wn, mass, ph, tot_m = self._weights(rows)
             self.human[rows] |= ((ph > self.human_cut) | (tot_m <= 0)) & ~self.recip[rows]
