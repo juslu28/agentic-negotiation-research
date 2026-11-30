@@ -1,0 +1,7 @@
+v13-feed1                    S=6.9349 L=5.2169 H=10.3709 sel=7.929 buy=7.883 lit_win_stay_lose_shift=2.09 lit_aspiration_adaptation=3.32 human-bike-lo=8.43 human-bike-hi=9.77 rem=36080000
+v13-feed0                    S=6.9318 L=5.2123 H=10.3709 sel=7.925 buy=7.883 lit_win_stay_lose_shift=1.98 lit_aspiration_adaptation=3.32 human-bike-lo=8.43 human-bike-hi=9.77 rem=35804000
+v13-feed-off3                S=6.9349 L=5.2170 H=10.3709 sel=7.929 buy=7.883 lit_win_stay_lose_shift=2.09 lit_aspiration_adaptation=3.32 human-bike-lo=8.43 human-bike-hi=9.77 rem=35528000
+v13s-feed1                   S=6.9697 L=5.2691 H=10.3709 sel=7.979 buy=7.883 lit_win_stay_lose_shift=3.24 lit_aspiration_adaptation=3.32 human-bike-lo=8.43 boulware=5.65 theory_D=2.17 rem=30651600
+v13s-feed0                   S=6.9318 L=5.2123 H=10.3709 sel=7.925 buy=7.883 lit_win_stay_lose_shift=1.98 lit_aspiration_adaptation=3.32 human-bike-lo=8.43 boulware=5.65 theory_D=2.17 rem=30467600
+v13s-tol1                    S=6.9697 L=5.2691 H=10.3709 sel=7.979 buy=7.883 lit_win_stay_lose_shift=3.24 lit_aspiration_adaptation=3.32 human-bike-lo=8.43 boulware=5.65 theory_D=2.17 rem=30283600
+v13s-step2                   S=6.9692 L=5.2684 H=10.3709 sel=7.978 buy=7.883 lit_win_stay_lose_shift=3.23 lit_aspiration_adaptation=3.32 human-bike-lo=8.43 boulware=5.65 theory_D=2.17 rem=30099600
