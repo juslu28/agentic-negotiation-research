@@ -112,8 +112,9 @@ class Stahl(Strategy):
 
     def __init__(self, human_cut: float = 0.5, commit: float = 0.0, h_cont: float = 0.8, lam: float = 0.85,
                  ncand: int = 4, lam_ad: float = 0.85, stub: bool = True, rec_f: float = 0.4,
-                 rec_cut: float = 0.6, clamp: bool = False, blend: bool = True):
+                 rec_cut: float = 0.6, clamp: bool = False, blend: bool = True, h_cont_s: float = 1.0):
         self.blend = bool(blend)
+        self.h_cont_s = float(h_cont_s)
         self.gd_exact = True
         self.clamp = bool(clamp)
         self.wmin = 5e-4
@@ -975,7 +976,8 @@ class Stahl(Strategy):
         if so > 0 and t == T - 1:     # last offer: the seller's final response accepts iff IR
             ev = d * gain * pir
         else:
-            ev = d * (pa * pir * gain + self.h_cont * d * pc * cont)
+            hc = self.h_cont_s if (self.seller and self.h_cont_s >= 0) else self.h_cont
+            ev = d * (pa * pir * gain + hc * d * pc * cont)
         ev = np.where(gain >= 0, ev, -1.0)
         j = np.argmax(ev, axis=1)
         kk = np.arange(k)

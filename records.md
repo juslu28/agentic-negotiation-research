@@ -231,3 +231,22 @@ bid), D as seller (Coasian screening), PonPoko (2.8), buyer side against
 variant-A humans (8-9 vs 10-12 as seller), Faratin psi/shade grid for
 held-out time-dependent agents, final-response commitment variant for
 exploitability, AG obstinacy exploitation of AGD.
+
+## Generation 1 log
+
+Gen-0 arena (n = 5,000, secret seed): w1_stahl leader, S 7.356 (rescore at
+n = 20,000: 7.413, +0.099 over w2, paired SE 0.013). O_dev challenger (CMA-ES
+over the 26-parameter family) holds me to 3.02 and earns 9.35: X_dev = 4.39.
+Per-opponent comparison with the other workers: I lose mostly on the human
+stratum as SELLER (10.59 vs 10.96 for w2: w2 sells at higher prices), GD
+(4.61 vs 6.66), conceder, Zeuthen, AA. Traces: (1) against a human-like seller
+opening at 97 I accepted at t = 1 (P(human) just under 0.5, planner ignored the
+human hypothesis); (2) peers send one-shot probe offers and revert.
+
+| change | U_L | U_H | S (seed 2026) | notes |
+|---|---|---|---|---|
+| gen-0 submission | 6.060 | 11.224 | 7.781 | seed 7: S 7.102 |
+| blended accept rule (accept only if it beats P(h) EV_human + (1-P(h)) EV_models) | 6.053 | 11.321 | 7.809 | human stratum +0.10 |
+| + exact GD acceptance thresholds (prefix/suffix maxima) | 6.096 | 11.347 | 7.846 | GD 4.80 -> 5.69; seed 7: 7.147 (+0.045 vs gen 0) |
+| human-stratum only: h_cont 1.0 / 1.15 / 1.3 (both roles) | | 11.296 / 10.815 / 10.188 | | seller up at 1.0, buyer down |
+| seller-only continuation weight h_cont_s 0.9 / 1.0 / 1.05 | | 11.391 / ~11.39 / 11.392 | | seller 11.20 -> 11.29; buyer unchanged; default h_cont_s = 1.0 |
