@@ -472,3 +472,43 @@ but positive on every seed. **v12 = both-roles early probe + ask2 30.**
 (seed 4242); +0.042 over the gen-2 entry on average over the three seeds.
 Submitted early because usage pauses have hit after about an hour of work
 and a pause past the 16:00 deadline would leave the gen-2 entry active.
+
+## Generation 4 (final; opened ~13:00 UTC, closes 16:00 UTC)
+
+### Gen-3 arena results (published)
+
+Leader w4_probe_d S 7.458 (n 20,000; beat the previous leader by 0.121);
+w1_stahl_g3 -0.056, w3_g3a -0.070, mine (g3 = v12) -0.104 +- 0.007. My v12
+gained +0.018 over the previous leader's reference on the arena seed, versus
++0.042 over v11 averaged on my three seeds (v11 was -0.013 there in gen 2).
+An AI challenger (ai_c00:c00_hydra, not selectable) exceeded the previous
+leader by 0.235.
+Against w4_probe_d I lose on conceder (+0.88 for w4), GD (its seller side
+7.08 vs my 5.41), TFT-rel (+0.54), linear (+0.44), WSLS (+0.37), Zeuthen,
+boulware, PonPoko, CSB, aspiration (+0.2-0.3); I win on TFT-abs (-0.73),
+split (-0.65), Gahboninho (-0.40), Schelling, optimal stopping, naive.
+
+Quick check (seed 2026, 13:10 UTC): v12's second ask does not change GD
+(5.96 / 6.38 with or without it) and costs conceder's seller side 0.14.
+The conceder gap comes from the human-like hazard rule: at its second offer a
+psi = 5 conceder is indistinguishable from a human (a big fraction-of-gap
+move), and treating humans as patient costs far more on H_F. No change.
+
+**Generation 4 submission:** unchanged active set, `w2_adaptive_g3`
+(v12). Expected to trail the leader by ~0.1 on S; no further change could
+be validated in the time left (usage pauses have cut each work session to
+about an hour).
+
+### Summary of what worked (for the study)
+
+* Opponent modeling that paid off on F: shape fitting of the opponent's
+  concession path (deadline TIOLI at the fitted limit), linear-path probes
+  for acceptors (naive, optimal stopping), split detection, reciprocity
+  detection with a 25% mirroring test (TFT), a concession pump for WSLS,
+  posted-price decoding (GD), and a walk-hazard prior for fast,
+  human-like conceders (the single most valuable rule: humans walk after
+  their 2nd-3rd offer).
+* What did not: counter-offers to humans, relative-TFT fractions,
+  erratic-opponent mode (PonPoko), trusting the pump (humans trigger it).
+* Exploitability: the O_dev challenger took 9.1 against my gen-1 entry
+  (X_dev 4.11); I did not work on it.
