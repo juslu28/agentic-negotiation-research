@@ -250,3 +250,22 @@ human hypothesis); (2) peers send one-shot probe offers and revert.
 | + exact GD acceptance thresholds (prefix/suffix maxima) | 6.096 | 11.347 | 7.846 | GD 4.80 -> 5.69; seed 7: 7.147 (+0.045 vs gen 0) |
 | human-stratum only: h_cont 1.0 / 1.15 / 1.3 (both roles) | | 11.296 / 10.815 / 10.188 | | seller up at 1.0, buyer down |
 | seller-only continuation weight h_cont_s 0.9 / 1.0 / 1.05 | | 11.391 / ~11.39 / 11.392 | | seller 11.20 -> 11.29; buyer unchanged; default h_cont_s = 1.0 |
+| WSLS-buyer "win" mode (me seller): from t = 4, ask 0.99 r_lo and lower by ceil(1.05% r_hi) per turn (every turn a win -> it concedes 10% per turn); last ask <= 0.9 r_lo | 6.134 | 11.396 | 7.888 | WSLS seller 1.88 -> 4.89 |
+
+Gen-1 submission: `strategies/stahl.py::Stahl` (blended accept rule, exact
+GD thresholds, seller continuation weight 1.0, WSLS win mode); S = 7.888 on
+F (seed 2026, n = 2,000) vs 7.781 for the gen-0 version on the same seed.
+
+Exploitability notes (for gen 2): the O_dev challenger (26-parameter family)
+earns 9.35 against me. Hypothesis: shaded concession curves (fake
+reservations) that my inference trusts, with quick concession so that I lock
+in early at the fake reservation, in both roles. Capping my lock-in prices
+(e.g. at the C-S bid/ask) would cost roughly 1 point of S on F, so not done
+yet; once odev_g00 is in a peer registry, measure which role it exploits and
+look for cheap partial defenses (e.g. require extra evidence before trusting
+a quick-concession model, or cap only very early lock-ins).
+
+Next ideas: dynamic AA tracking (AA as seller 4.2: my serious bids make it
+"succeed" and its path leaves the table), Faratin psi/shade grid for held-out
+time-dependent agents (measure the S cost of extra ambiguity), D-buyer
+screening, PonPoko.
