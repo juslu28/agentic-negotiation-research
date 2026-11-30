@@ -1,0 +1,10 @@
+[
+ {"label": "g25 a25 (V2)", "params": {}},
+ {"label": "g35 a25", "params": {"b_gap": [35,10,5,2]}},
+ {"label": "g50 a25", "params": {"b_gap": [50,10,5,2]}},
+ {"label": "g100 a25", "params": {"b_gap": [100,10,5,2]}},
+ {"label": "g35 a35", "params": {"b_gap": [35,10,5,2], "b_acc": [35,12,6,0]}},
+ {"label": "g50 a35", "params": {"b_gap": [50,10,5,2], "b_acc": [35,12,6,0]}},
+ {"label": "g50 a25 g2=20", "params": {"b_gap": [50,20,5,2]}},
+ {"label": "g50 a25 acc2=6", "params": {"b_gap": [50,10,5,2], "b_acc": [25,6,3,0]}}
+]

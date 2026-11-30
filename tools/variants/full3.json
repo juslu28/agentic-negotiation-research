@@ -1,0 +1,4 @@
+[
+ {"label": "V2d (steps, p2 .35)", "params": {}},
+ {"label": "V2d p2 .25", "params": {"b_probe2": 0.25}}
+]

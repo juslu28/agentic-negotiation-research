@@ -30,13 +30,14 @@ class ProbeV2(Strategy):
     name = "w4_probe_v2"
 
     def __init__(self, serious: float = 0.10,
-                 s_acc=(60.0, 25.0, 10.0, 0.0), s_gap=(30.0, 12.0, 6.0, 3.0),
-                 b_acc=(25.0, 12.0, 6.0, 0.0), b_gap=(25.0, 10.0, 5.0, 2.0),
+                 s_acc=(60.0, 25.0, 10.0, 0.0), s_gap=(40.0, 12.0, 6.0, 3.0),
+                 b_acc=(25.0, 12.0, 6.0, 0.0), b_gap=(50.0, 10.0, 5.0, 2.0),
                  fast_concede: float = 12.0, preempt: bool = True, stuck_min: int = 3,
-                 s_probe: float = 0.5, b_probe2: float = 0.5, stuck_min_b: int = 2,
+                 s_probe: float = 0.5, b_probe2: float = 0.35, stuck_min_b: int = 2,
                  stuck_b_max: float = 0.88, probe_jump: float = 15.0, s_probe_t: int = 6,
                  split: bool = True, lin_s_t: int = 6, lin_b_t: int = 5, lin_width: float = 8.0,
-                 lin_os: float = 0.05, curves: bool = True, probe2_flat: bool = True):
+                 lin_os: float = 0.05, curves: bool = True, probe2_flat: bool = True,
+                 stuck_serious2: bool = True):
         self.serious = float(serious)
         self.s_acc = tuple(float(x) for x in s_acc)
         self.s_gap = tuple(float(x) for x in s_gap)
@@ -58,6 +59,7 @@ class ProbeV2(Strategy):
         self.lin_os = float(lin_os)          # ... second probe this fraction of the room deeper (OS acceptors)
         self.curves = bool(curves)
         self.probe2_flat = bool(probe2_flat)  # probe2 also when the seller has not moved at all
+        self.stuck_serious2 = bool(stuck_serious2)   # seller: 2 equal bids suffice if the first bid was serious
 
     # ------------------------------------------------------------------ setup
     def start_game(self, start) -> None:
@@ -154,6 +156,41 @@ class ProbeV2(Strategy):
                 rmax = np.where(ok, np.maximum(rmax, r), rmax)
                 found |= ok
         return rmin, rmax, found
+
+    def _steps_fit(self, opp):
+        """Seller offers r + y (hi - r) with y = 1 - k delta, k a non-decreasing integer path that
+        grows by 0 or 1 per offer (win-stay lose-shift with any CONCEDE/HOLD order), delta in
+        {0.1, 0.2}. Returns (rmax, found) over all consistent (delta, integer r)."""
+        n, m = opp.shape
+        hi = float(self.hi)
+        rmax = np.full(n, -10 ** 9, np.int64)
+        found = np.zeros(n, bool)
+        if m < 3:
+            return rmax, found
+        x = opp.astype(np.float64)
+        start = opp[:, 0] == self.hi
+        moved = opp[:, 1:] < opp[:, :-1]
+        has = moved.any(axis=1)
+        i1 = np.argmax(moved, axis=1) + 1                   # first concession: k = 1 there
+        a1 = x[np.arange(n), i1]
+        for delta in (0.10, 0.20):
+            r_hi = np.floor(hi - (hi - a1) / delta + 1e-7)     # R >= (hi - a1)/delta
+            for d in range(0, int(round(1.0 / delta)) + 2):
+                r = r_hi - d
+                R = hi - r
+                ok = start & has & (r >= self.lo) & (R > 0)
+                kprev = np.zeros(n)
+                for i in range(1, m):
+                    kk = np.round((hi - x[:, i]) / np.maximum(delta * R, 1e-9))
+                    y = 1.0 - kk * delta
+                    pv = r + y * R
+                    pv = np.where(np.abs(pv - np.round(pv)) < 1e-9, np.round(pv), pv)
+                    ok &= (np.ceil(pv) == x[:, i]) & (kk >= kprev) & (kk <= kprev + 1) & (y >= -1e-9)
+                    kprev = kk
+                ri = r.astype(np.int64)
+                rmax = np.where(ok, np.maximum(rmax, ri), rmax)
+                found |= ok
+        return rmax, found
 
     def _posted_price(self):
         """Buyer's optimal take-it-or-leave-it bid against the public cost prior."""
@@ -255,6 +292,8 @@ class ProbeV2(Strategy):
         surplus = self._surplus(b)
         j = k - 1
         stuck = self._stuck(opp, m, lambda x: x >= thr, self.stuck_min)
+        if self.stuck_serious2:
+            stuck |= self._stuck(opp, m, lambda x: x >= thr, 2) & (opp[:, 0] >= thr)
         # FAST
         acc_f = surplus >= self._idx(self.s_acc, j) * self.unit
         ask_f = np.ceil(b + self._idx(self.s_gap, j) * self.unit).astype(np.int64)
@@ -316,6 +355,9 @@ class ProbeV2(Strategy):
         j = k - 1
         stuck = self._stuck(opp, m, lambda x: x <= self.lo + self.stuck_b_max * self.width, self.stuck_min_b)
         stuck &= ~self._wsls_seller(opp, m)
+        if self.curves and m >= 3:
+            srmax, sfound = self._steps_fit(opp)
+            stuck &= ~(sfound & (opp[:, -1] > srmax))
         # FAST
         acc_f = surplus >= self._idx(self.b_acc, j) * self.unit
         bid_f = np.floor(a - self._idx(self.b_gap, j) * self.unit).astype(np.int64)
@@ -339,6 +381,10 @@ class ProbeV2(Strategy):
             fams = self._families(True) if self.curves else \
                 [lambda tt, p=p: 1.0 - (tt / (T - 1)) ** (1.0 / p) for p in PSIS]
             rmin, rmax, found = self._fit(opp, times, fams)
+            if self.curves:
+                srmax, sfound = self._steps_fit(opp)
+                rmax = np.where(sfound & ~found, srmax, np.where(sfound, np.maximum(rmax, srmax), rmax))
+                found |= sfound
             use = found & (rmax <= self.res) & (rmax >= self.lo)
             tioli = np.where(use, rmax, pp)
             bid_h = np.minimum(tioli, a)

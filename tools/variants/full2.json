@@ -1,0 +1,6 @@
+[
+ {"label": "V2c (stuck2s)", "params": {}},
+ {"label": "V2c nostuck2s", "params": {"stuck_serious2": false}},
+ {"label": "V2c p2=.35", "params": {"b_probe2": 0.35}},
+ {"label": "V2c p2 noflat", "params": {"probe2_flat": false}}
+]

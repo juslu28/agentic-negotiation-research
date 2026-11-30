@@ -249,3 +249,21 @@ Ablations: no splitter 7.093 (split 11.15/11.72 vs 9.44/8.54), no linear probe 7
 WSLS buyer role fell to 1.83 (ProbeA 2.70): my bids (probe2 at t = 3, linear probe at t = 5)
 read as concessions, so WSLS "wins" and keeps HOLDing; its curve then no longer fits.
 (Session paused 22:10-02:03 UTC; generation 1 extended to 04:55 UTC.)
+
+### 02:05-02:55 UTC: human schedule revisited, non-movers, Gahboninho, WSLS (ProbeV2 c-e)
+- Logit analysis of the human seller: its counter concedes kappa of the CURRENT gap and the gap
+  is normalized by its opening (100 for variant A), so after its first counter a deep second bid
+  buys a large concession for a modest walk-risk increase (x = 0.5 at round 2: ~15% walk).
+  Seed 4242 (H_F, n = 1000): buyer second-bid gap 25 -> 100 (second lowball) H_buy 9.86 ->
+  10.08, third lowball 10.15; seller second ask +40 over the human's bid (was +30) H_sell
+  10.82 -> 11.13. On the full pool (seed 9001, n = 2000) the repeated lowball hurt buyer-role
+  play against GD/Zeuthen/TFT (they react to my bids) and the H gain shrank to +0.12 (selection
+  on seed 4242). Kept: s_gap (40, 12, 6, 3), b_gap (50, 10, 5, 2) (variants tie within noise).
+- Seller: 2 equal bids suffice as "non-mover" when the buyer's first bid was already serious
+  (Nash seeker 7.34 -> 7.75, PP, hardliner, AGD +0.1); S-neutral, kept as a general rule.
+- probe2 = 0.35 v (was 0.5 v): Gahboninho buyer role 3.59 -> 5.18 (less anchoring of its
+  compromise target), H_buy +0.04; S 7.189 -> 7.228 (seed 9001).
+- WSLS: generalized step-curve fit (offers r + (1 - k delta)(hi - r), k grows by 0 or 1 per
+  offer, delta 0.1/0.2) for the buyer TIOLI, and the non-mover acceptance is suppressed while the
+  ask path fits it above its inferred reservation: WSLS buyer role 2.24 -> 3.48.
+Seed 9001, n = 2000: ProbeA 6.953, V2 7.167, **V2e 7.248** (L 5.584, H 10.576).
