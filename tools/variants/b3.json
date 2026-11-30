@@ -1,0 +1,8 @@
+[
+ {"label": "base (ProbeB)", "params": {}},
+ {"label": "clip .78", "params": {"b_clip": 0.78}},
+ {"label": "clip .70", "params": {"b_clip": 0.70}},
+ {"label": "clip .85", "params": {"b_clip": 0.85}},
+ {"label": "clip .78 open40", "params": {"b_clip": 0.78, "b_open_acc": 40}},
+ {"label": "open30", "params": {"b_open_acc": 30}}
+]

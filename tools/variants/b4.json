@@ -1,0 +1,7 @@
+[
+ {"label": "clip .78 open35", "params": {"b_clip": 0.78, "b_open_acc": 35}},
+ {"label": "clip .78 open45", "params": {"b_clip": 0.78, "b_open_acc": 45}},
+ {"label": "clip .78 open50", "params": {"b_clip": 0.78, "b_open_acc": 50}},
+ {"label": "clip .85 open40", "params": {"b_clip": 0.85, "b_open_acc": 40}},
+ {"label": "clip .78 open25", "params": {"b_clip": 0.78, "b_open_acc": 25}}
+]

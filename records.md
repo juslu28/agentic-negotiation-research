@@ -283,3 +283,23 @@ Submitted generation 1: `submissions/gen_01.json` = [ProbeB] (ProbeA retired, do
 Expected arena S ~ ProbeA's rescore 7.106 + 0.28 ~ 7.38 (w1's gen-0 entry: 7.41).
 Next: GD seller-role exploit (w3b gets 9.16: GD's beliefs collapse after rejected bids),
 PonPoko acceptance windows, human stratum model-based rules, planner speed (0.22 s).
+
+## Generation 2 (opened ~02:45 UTC, closes 05:48 UTC)
+
+### Gen-1 arena (n = 5000; rescore n = 20000)
+S: w2_adaptive_g1 7.519 (leader; rescore 7.325), w1_stahl_g1 7.470, **w4_probe_b 7.412** (rescore
+7.208, paired diff to the leader -0.117, SE 0.008; was -0.307 in gen 0), w3_g1a 7.354.
+Largest gaps (best entry minus mine): WSLS +1.88 (my seller role 1.68 vs w1 4.56), GD +1.38 (w3
+seller 9.63), OS +1.23, PonPoko +1.11 (my seller role 0.59), TFT-abs +0.75, Gahboninho +0.56, split
++0.54, Nash +0.43; and the buyer role against ALL 12 human-B sellers (~ -0.85 each vs w2).
+Pair statistics vs human-B-bike-hi: w2 deal rate 0.407 at mean price 31.0, mean deal turn 2.72;
+mine 0.380 at 31.5, deal turn 3.73: w2 closes a turn earlier at the same price.
+
+### 02:50-03:20 UTC: ProbeV3, early closing against cost-anchored (variant-B-like) sellers
+`strategies/probe_v3.py::ProbeV3` adds two buyer rules for sellers that open below the price
+ceiling (variant B lists at cost/theta, theta 0.55-0.75): accept the opening at once if my surplus
+is >= b_open_acc (40 points), and accept the first counter if it is <= b_clip (0.78) of the
+opening (after my lowball a B seller is usually clipped at ceil(c) by then).
+H_F, seed 5150, n = 1000, buyer role: ProbeB 9.87; clip .78 10.03; open30 10.13; clip .78 +
+open40 10.37 (open35-45 plateau). Full pool: seed 9001 7.281 -> **7.355**; seed 777001 (n = 4000)
+6.745 -> **6.798** (H +0.13..0.18; Nash buyer +0.4, hardliner +0.35).
