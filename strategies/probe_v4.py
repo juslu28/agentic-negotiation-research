@@ -39,7 +39,8 @@ class ProbeV4(Strategy):
                  lin_os: float = 0.10, curves: bool = True, probe2_flat: bool = True,
                  stuck_serious2: bool = True, planner: bool = True,
                  b_clip: float = 0.78, b_open_acc: float = 40.0, wsls_bait: bool = True,
-                 asp_success: bool = True, gd_ask: float = 0.0, gd_t: int = 4, retract: bool = False):
+                 asp_success: bool = True, gd_ask: float = 0.0, gd_t: int = 4, retract: bool = False,
+                 nm_min: float = 0.0, fast_min: float = 0.0, clip_pad: float = 0.0):
         self.serious = float(serious)
         self.s_acc = tuple(float(x) for x in s_acc)
         self.s_gap = tuple(float(x) for x in s_gap)
@@ -70,6 +71,9 @@ class ProbeV4(Strategy):
         self.gd_ask = float(gd_ask)          # seller: ask gd_ask * (2 * first bid) to a creeping belief bidder (0: off)
         self.gd_t = int(gd_t)
         self.retract = bool(retract)         # an opponent that retracts (random offers): offer its best offer so far
+        self.nm_min = float(nm_min)          # hardening: non-mover acceptance needs this much own surplus (points)
+        self.fast_min = float(fast_min)      # hardening: FAST-mode acceptance needs this much own surplus (points)
+        self.clip_pad = float(clip_pad)      # hardening: FAST-mode offers stay this far from the own reservation
 
     # ------------------------------------------------------------------ setup
     def start_game(self, start) -> None:
@@ -362,9 +366,12 @@ class ProbeV4(Strategy):
         stuck = self._stuck(opp, m, lambda x: x >= thr, self.stuck_min)
         if self.stuck_serious2:
             stuck |= self._stuck(opp, m, lambda x: x >= thr, 2) & (opp[:, 0] >= thr)
+        stuck &= surplus >= self.nm_min * self.unit
         # FAST
-        acc_f = surplus >= self._idx(self.s_acc, j) * self.unit
+        acc_f = surplus >= max(self._idx(self.s_acc, j), self.fast_min) * self.unit
         ask_f = np.ceil(b + self._idx(self.s_gap, j) * self.unit).astype(np.int64)
+        if self.clip_pad > 0:
+            ask_f = np.maximum(ask_f, self.res + int(round(self.clip_pad * self.unit)))
         # HOLD
         ask_h = hi.copy()
         if self.s_probe > 0 and t == self.s_probe_t:
@@ -501,14 +508,17 @@ class ProbeV4(Strategy):
         j = k - 1
         stuck = self._stuck(opp, m, lambda x: x <= self.lo + self.stuck_b_max * self.width, self.stuck_min_b)
         stuck &= ~self._wsls_seller(opp, m)
+        stuck &= self._surplus(a) >= self.nm_min * self.unit
         if self.curves and m >= 3 and stuck.any():
             idx = np.flatnonzero(stuck)
             sub = opp[idx]
             srmax, sfound = self._steps_fit(sub)
             stuck[idx] &= ~(sfound & (sub[:, -1] > srmax))
         # FAST
-        acc_f = surplus >= self._idx(self.b_acc, j) * self.unit
+        acc_f = surplus >= max(self._idx(self.b_acc, j), self.fast_min) * self.unit
         bid_f = np.floor(a - self._idx(self.b_gap, j) * self.unit).astype(np.int64)
+        if self.clip_pad > 0:
+            bid_f = np.minimum(bid_f, self.res - int(round(self.clip_pad * self.unit)))
         # HOLD
         bid_h = lo.copy()
         times = list(range(0, t, 2))

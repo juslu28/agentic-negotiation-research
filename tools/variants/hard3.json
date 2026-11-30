@@ -1,0 +1,5 @@
+[
+ {"label": "V4 nm6 f8 p6", "params": {"gd_ask": 0.75, "retract": true, "nm_min": 6, "fast_min": 8, "clip_pad": 6}},
+ {"label": "V4 nm10 f8 p6", "params": {"gd_ask": 0.75, "retract": true, "nm_min": 10, "fast_min": 8, "clip_pad": 6}},
+ {"label": "V4 f10 p8", "params": {"gd_ask": 0.75, "retract": true, "fast_min": 10, "clip_pad": 8}}
+]

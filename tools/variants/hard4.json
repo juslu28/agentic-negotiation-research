@@ -1,0 +1,4 @@
+[
+ {"label": "V4 f12 p10", "params": {"gd_ask": 0.75, "retract": true, "fast_min": 12, "clip_pad": 10}},
+ {"label": "V4 f15 p12", "params": {"gd_ask": 0.75, "retract": true, "fast_min": 15, "clip_pad": 12}}
+]

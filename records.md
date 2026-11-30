@@ -360,3 +360,29 @@ Seed 9001: ProbeC 7.427 -> V4 (gd .75) **7.476**; seed 777001 (n = 4000): 6.866 
   the aspiration seller (its ask rises by 0.02 R after a "success" -> my jump = another success;
   buyer role 4.74 -> 1.07). With 5 points: PonPoko 0.67/2.58 -> 1.91/2.98 (9001).
 V4 (gd .75 + retract): seed 9001 **7.503** (ProbeC 7.427); seed 777001 **6.929** (ProbeC 6.866).
+
+### 12:10-12:30 UTC: exploitability probe and hardening; generation-3 submission
+Own exploiter search (`tmp/exploit_search.py`: CMA-ES + random search over the 26-parameter family,
+challenger = candidate, my strategy = opponent, one search per role, best point re-scored on a
+fresh seed at n = 2000; all through the harness). Seed 31 / 200 evals reproduced O_dev: ProbeC
+adapted surplus 2.38 (O_dev 2.03). Best challengers use the family's TIOLI mode: hold a serious
+opening (blended toward the posted price) and only move late, i.e. a posted-price attack on my
+non-mover acceptance, plus my FAST mode conceding down to (and, when clipped, revealing) my
+reservation. Search values at n = 500 carry a large winner's curse (best 11-13 vs 8-10 re-scored);
+a 400-eval search with another seed (57) is the comparison of record.
+Hardening knobs (ProbeV4): nm_min (non-mover acceptance needs own surplus >= x), fast_min (FAST-mode
+acceptance needs >= x), clip_pad (FAST-mode offers stay >= x from my reservation).
+| variant | S 9001 | S 777001 | S_adv (seed 57, 400 evals) |
+| V4 (gd .75, retract) | 7.503 | 6.929 | 1.51 |
+| + f10 p8 | 7.554 | 6.979 | 2.62 |
+| + f12 p10 | **7.563** | **6.983** | 2.66 |
+| + nm6 f8 p6 | 7.529 | 6.957 | 2.68 |
+| + nm15 f8 p6 | 7.502 | 6.927 | 3.00 |
+fast_min/clip_pad raise S (+0.06 over V4) AND robustness (not revealing the reservation and not
+closing tiny-surplus deals also pays against F); nm_min buys more robustness at ~0.05 S.
+Chosen: S-maximal f12 p10 (selection is by S; a 0.05 S cost is ~3 tie-band widths).
+Frozen as `strategies/gen03/probe_d.py::ProbeD` (= V4 + gd .75 + retract + fast_min 12 + clip_pad 10):
+reproduces 7.563 (9001); firewall PASS, 0.240 s. Sensitivity (n = 500, seed 4711) vs ProbeC:
+doubled scale 16.54 vs 16.27, q = 0.10 6.26 vs 6.20, q = 0 11.66 vs 11.41.
+Submitted generation 3: `submissions/gen_03.json` = [ProbeD] (ProbeC retired).
+Gain over ProbeC on the two validation seeds: +0.136 / +0.117.

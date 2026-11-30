@@ -1,0 +1,6 @@
+[
+ {"label": "V4 nm15", "params": {"gd_ask": 0.75, "retract": true, "nm_min": 15}},
+ {"label": "V4 nm15 f8 p6", "params": {"gd_ask": 0.75, "retract": true, "nm_min": 15, "fast_min": 8, "clip_pad": 6}},
+ {"label": "V4 nm8 f4 p4", "params": {"gd_ask": 0.75, "retract": true, "nm_min": 8, "fast_min": 4, "clip_pad": 4}},
+ {"label": "V4 f8 p6", "params": {"gd_ask": 0.75, "retract": true, "fast_min": 8, "clip_pad": 6}}
+]
