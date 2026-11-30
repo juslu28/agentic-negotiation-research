@@ -107,3 +107,9 @@ Every message the coordinator sends to a discovery worker or challenger is recor
 ## 2026-11-30 07:03 UTC — T4 resume to w1, w2, w3, w4 (generation 02; clock extended by the pause)
 
 > You were interrupted (a usage-limit pause from 02:52 to 07:03 UTC). Continue from your committed STATUS.md and records.md. Generation 2 is open and closes at 2026-11-30 09:59 UTC (extended by the length of the interruption).
+
+## 2026-11-30 07:25 UTC — resume to the generation-00 and generation-01 challengers (c00, c01)
+
+> You were interrupted (a usage-limit pause from 02:52 to 07:25 UTC). Continue from where you stopped.
+
+(Operational note: after the 07:03 reset only the four workers were resumed, to keep the short usage windows for the open generation; the challengers were resumed at the generation-2 close, when the workers were idle. The protocol sets no timing for AI challengers.)
