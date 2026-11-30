@@ -42,8 +42,8 @@ class W2Adaptive(Strategy):
                  probe_rel: float = 0.07, probe_m: int = 3, kappa_fast2: float = 0.15, h2b=None,
                  pump_on: bool = True, pump_delta: float = 0.1, counter_frac: float = 0.0,
                  recip_frac_rel: float = 0.5, probe2: bool = True, probe2_shade: float = 0.0,
-                 probe2_seller_only: bool = True, pump_any: bool = True, pump_trust: bool = False,
-                 pump_min_step: float = 3.0):
+                 probe2_seller_only: bool = False, pump_any: bool = True, pump_trust: bool = False,
+                 pump_min_step: float = 3.0, ask2_delta: float = 30.0, ask2_min: float = 15.0):
         self.kappa_fast = float(kappa_fast)
         self.h1, self.h2, self.h3 = float(h1), float(h2), float(h3)
         self.margin = float(margin)
@@ -73,6 +73,8 @@ class W2Adaptive(Strategy):
         self.pump_any = bool(pump_any)
         self.pump_trust = bool(pump_trust)
         self.pump_min_step = float(pump_min_step)
+        self.ask2_delta = float(ask2_delta)
+        self.ask2_min = float(ask2_min)
 
     # ------------------------------------------------------------------ setup
     def start_game(self, start) -> None:
@@ -191,6 +193,13 @@ class W2Adaptive(Strategy):
             accept = ir & (g_now >= self.first_frac * top)
             v_cont = np.full(n, np.inf)
             A = L = beta = rms = None
+            if self.seller and self.ask2_delta > 0:
+                # a substantial first bid (human-like buyers bid a fraction of their value):
+                # ask a price within reach instead of repeating the extreme
+                sub = has & (stand >= self.ask2_min * self.pt)
+                a2 = np.minimum(self.hi, stand + self.ask2_delta * self.pt)
+                a2 = np.maximum(a2, self.res)
+                offer = np.where(sub & ~accept, a2, offer).astype(np.int64)
         else:
             # --- relative concessions of the opponent's moves -------------------------
             kap = []

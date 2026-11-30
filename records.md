@@ -430,3 +430,38 @@ the first move (asks 89, 87, ...).
 
 **Generation 2 submission:** `strategies/w2_adaptive_g2.py::W2Adaptive`
 (sha256 1166ac23...a38b), full firewall PASS (speed 0.137 s).
+
+## Generation 3 (opened 07:54 UTC; pause 07:54-12:02 UTC; closes 15:01 UTC)
+
+### Gen-2 arena results (published)
+
+Leader w4_probe_c S 7.537 (n 20,000); w1_stahl_g2 7.535 (-0.003), mine
+(g2) 7.525 (-0.013 +- 0.008), w3_g2a 7.510. All four within 0.03; removing
+single F members (linear, conceder, naive, OS, aspiration) changes the leader.
+Against w4_probe_c I lose on my seller side vs every human profile (~0.4-0.6),
+conceder (+0.99 for w4), naive (+1.04, incl. its buyer side), Zeuthen,
+linear, boulware, CSB; I win on PonPoko, TFT-abs, split, GD, Gahboninho,
+AGD, aspiration. Traces (same draws): w4 as seller asks first bid + 40 at
+t = 2 instead of 100; against conceder it waits and asks near its next bid
+(my human-like hazard rule took the conceder's 52 at t = 4; w4 got 62 at t = 7).
+
+### v12 (12:05-12:30 UTC)
+
+* ask2_delta (seller, the opponent's first bid >= 15: ask first bid + delta at
+  t = 2 instead of repeating the extreme): H_F at seed 2026 +-0.01 only.
+* Early probe in BOTH roles again (now with the direct pump trigger): seed
+  2026 +0.009 (naive +1.06, TFT-abs +0.32, OS +0.17; WSLS -0.53, TFT-rel
+  -0.44, aspiration -0.12), seed 777 +0.010.
+* Three seeds (n 2000 each; S vs v11 = seller-only probe, no ask2):
+
+| variant | 2026 | 777 | 4242 | mean gain |
+|---|---|---|---|---|
+| v11 | 7.945 | 7.413 | 7.519 | |
+| both-roles probe | 7.955 | 7.423 | 7.538 | +0.013 |
+| ask2 40 | | 7.441 | 7.564 | (+0.025 over 3 seeds) |
+| both + ask2 30 | 7.959 | 7.460 | 7.585 | **+0.042** |
+| both + ask2 40 | 7.958 | 7.451 | 7.583 | +0.038 |
+| both + ask2 50 | | 7.446 | 7.567 | |
+
+The H_F effect of the second ask is seed-dependent (+0.01 / +0.08 / +0.13)
+but positive on every seed. **v12 = both-roles early probe + ask2 30.**
