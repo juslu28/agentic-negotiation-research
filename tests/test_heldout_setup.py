@@ -375,10 +375,14 @@ def test_kit_contents_are_minimal_and_sanitized(tmp_path):
               "src/negotiation/firewall.py", "harness_config.json"):
         assert SH.forbidden_words((kit / f).read_text()) == [], f
     assert "{" not in (kit / "KIT.md").read_text().split("```")[0]     # placeholders filled
+    assert "`__future__`, `collections`, `dataclasses`, `functools`, `itertools` and `typing`" in \
+        (kit / "KIT.md").read_text()                                   # the firewall's allowed standard modules
     cfg = json.loads((kit / "harness_config.json").read_text())
     assert cfg["workers"]["lr-x"] == {"budget_games": 2_000_000, "ledger": "ledger.jsonl", "pool": "baselines"}
     with pytest.raises(SH.HeldoutError):
         SH.build_kit(kit, "lr-x", "implementer", P)                    # never overwritten
+    with pytest.raises(SH.HeldoutError, match="inside the repository"):
+        SH.build_kit(P.root / "agents" / "a01", "a01", "author", P)    # agent directories live outside it
 
 
 HARNESS_PROBE = r'''
@@ -507,6 +511,9 @@ def test_authors_refuse_before_reveal_and_freeze(tmp_path):
     P = make_world(tmp_path / "x", freeze=False)
     with pytest.raises(SH.HeldoutError, match="freeze"):
         SH.cmd_implementers(P)
+    P = make_world(tmp_path / "y")
+    with pytest.raises(SH.HeldoutError, match="run hr_fit"):
+        SH.cmd_collect(P, final=True, settings=tiny_settings())        # H_R missing: no manifest_r.json
 
 
 def test_command_line(tmp_path, capsys):

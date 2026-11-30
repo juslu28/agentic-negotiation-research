@@ -953,9 +953,11 @@ def check_against_manifest1(P: Paths, rels) -> list:
 def build_kit(dest: Path, agent_id: str, role: str, P: Paths, budget: int = KIT_BUDGET, spec_text: str | None = None,
               claude_md: bool = True) -> dict:
     """Build an author kit at ``dest`` (which must not exist). Returns its manifest."""
-    dest = Path(dest)
+    dest = Path(dest).resolve()
     if dest.exists():
         raise HeldoutError(f"{dest} exists; an agent directory is never overwritten")
+    if dest.is_relative_to(P.root) or dest.is_relative_to(P.src_root):
+        raise HeldoutError(f"{dest} is inside the repository; agent directories live outside it (protocol 4.2)")
     if not 0 < int(budget) <= KIT_BUDGET:
         raise HeldoutError(f"budget must be in (0, {KIT_BUDGET:,}]")
     checked = check_against_manifest1(P, [f"src/negotiation/{f}" for f in KIT_VERBATIM + ("firewall.py",)])
@@ -975,7 +977,10 @@ def build_kit(dest: Path, agent_id: str, role: str, P: Paths, budget: int = KIT_
     (pkg / "firewall.py").write_text(fw_src, encoding="utf-8")
     (tmp / "docs").mkdir()
     shutil.copyfile(P.src_root / "docs" / "RULES.md", tmp / "docs" / "RULES.md")
-    kit_md = (KIT_TEMPLATE / "KIT.md").read_text().replace("{AGENT_ID}", agent_id)
+    from negotiation import firewall as fw
+    std = sorted(fw.ALLOWED_ROOTS - {"numpy", "math"})
+    kit_md = (KIT_TEMPLATE / "KIT.md").read_text().replace("{AGENT_ID}", agent_id).replace(
+        "{ALLOWED_STD}", ", ".join(f"`{m}`" for m in std[:-1]) + f" and `{std[-1]}`")
     (tmp / "KIT.md").write_text(kit_md.replace("{SPEC_LINE}", SPEC_LINE if spec_text is not None else ""))
     if claude_md:
         r, ru = ROLES[role]
@@ -1632,6 +1637,8 @@ def cmd_collect(P: Paths, final: bool = False, processes: int = 1, settings: dic
     hr_rec = json.loads(hr_file.read_text()) if hr_file.is_file() else {}
     hr = hr_rec.get("members") or []
     if not hr:
+        if final:
+            raise HeldoutError(f"no H_R members ({hr_file}): run hr_fit before 'collect --final'")
         print(f"warning: no H_R members ({hr_file} missing): run hr_fit", file=sys.stderr)
     members, agents = gather(P, submit_dir)
     members = [dict(m) for m in hr] + members

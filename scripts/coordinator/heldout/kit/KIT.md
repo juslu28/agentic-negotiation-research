@@ -5,7 +5,7 @@ This directory is your whole working environment. It contains:
 - `docs/RULES.md`: the game and the eligibility rules.
 - `src/negotiation/core.py` and `src/negotiation/strategy_utils.py`: the strategy
   contract and its helpers. A strategy file imports only these, `numpy`, `math`
-  and the standard modules listed in the rules.
+  and the standard modules {ALLOWED_STD}.
 - `src/negotiation/baselines.py`: the source of the classic baselines. The harness
   plays the 9 behaviorally distinct ones: boulware, linear, conceder, hardliner,
   split_difference, tft_absolute, tft_relative, naive_acceptor and bluffer_limit
