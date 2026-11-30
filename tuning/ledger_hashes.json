@@ -1,0 +1,12 @@
+{
+ "static": {
+  "ledger_sha256": "a4aa9bb2bee7012bc7411f47200f875e3a666884e0fb5543f2542e5005ef0c3c",
+  "bytes": 14610879,
+  "entries": 543
+ },
+ "adaptive": {
+  "ledger_sha256": "0c349cfdbcdea697903133f639f2636daabfaa66c5c2ccb3c74f84fb801811e2",
+  "bytes": 14439258,
+  "entries": 543
+ }
+}

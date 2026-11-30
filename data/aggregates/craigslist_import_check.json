@@ -1,0 +1,25 @@
+{
+ "buyer_first_offer_median": 0.699954431341768,
+ "buyer_first_offer_n": 2602,
+ "by_orig_split": {
+  "dev": 597,
+  "test": 838,
+  "train": 5247
+ },
+ "deal_share": 0.7490272373540856,
+ "dialogues": 6682,
+ "end_counts": {
+  "deal": 5005,
+  "none": 635,
+  "quit": 579,
+  "rejected": 463
+ },
+ "final_price_median": 0.84,
+ "final_price_n": 5005,
+ "messages_median": 7.0,
+ "note": "Full-corpus import check; every number was already reported in research/data_scoping.md 3.1. Aggregates only.",
+ "posts": 1402,
+ "scenarios": 4072,
+ "seller_counter_median": 0.8888888888888888,
+ "seller_counter_n": 1942
+}

@@ -1,0 +1,260 @@
+{
+ "by_role": {
+  "buyer": {
+   "messages": 12615,
+   "price_proposals": {
+    "first": 2055,
+    "later": 1135
+   },
+   "tags": {
+    "budget": {
+     "per_dialogue": 0.11684862791383889,
+     "per_first_proposal": 0.0905109489051095,
+     "per_later_proposal": 0.05286343612334802,
+     "per_message": 0.034482758620689655,
+     "position_quartile_shares": [
+      0.1471264367816092,
+      0.28045977011494255,
+      0.4528735632183908,
+      0.11954022988505747
+     ]
+    },
+    "cash": {
+     "per_dialogue": 0.1351431100619652,
+     "per_first_proposal": 0.12068126520681265,
+     "per_later_proposal": 0.08105726872246696,
+     "per_message": 0.038921918351169246,
+     "position_quartile_shares": [
+      0.0835030549898167,
+      0.23014256619144602,
+      0.5071283095723014,
+      0.17922606924643583
+     ]
+    },
+    "final": {
+     "per_dialogue": 0.01416347005016229,
+     "per_first_proposal": 0.0024330900243309003,
+     "per_later_proposal": 0.02026431718061674,
+     "per_message": 0.003963535473642489,
+     "position_quartile_shares": [
+      0.04,
+      0.12,
+      0.36,
+      0.48
+     ]
+    },
+    "firm": {
+     "per_dialogue": 0.007376807317792859,
+     "per_first_proposal": 0.00048661800486618007,
+     "per_later_proposal": 0.0026431718061674008,
+     "per_message": 0.0019817677368212444,
+     "position_quartile_shares": [
+      0.32,
+      0.2,
+      0.32,
+      0.16
+     ]
+    },
+    "lowest": {
+     "per_dialogue": 0.03363824136913544,
+     "per_first_proposal": 0.00583941605839416,
+     "per_later_proposal": 0.03788546255506608,
+     "per_message": 0.009353943717796274,
+     "position_quartile_shares": [
+      0.1864406779661017,
+      0.17796610169491525,
+      0.3813559322033898,
+      0.2542372881355932
+     ]
+    },
+    "outside_broad": {
+     "per_dialogue": 0.007081735025081145,
+     "per_first_proposal": 0.0038929440389294406,
+     "per_later_proposal": 0.004405286343612335,
+     "per_message": 0.0019024970273483948,
+     "position_quartile_shares": [
+      0.041666666666666664,
+      0.4166666666666667,
+      0.4166666666666667,
+      0.125
+     ]
+    },
+    "outside_strict": {
+     "per_dialogue": 0.0011802891708468574,
+     "per_first_proposal": 0.00048661800486618007,
+     "per_later_proposal": 0.000881057268722467,
+     "per_message": 0.0003170828378913991,
+     "position_quartile_shares": [
+      0.0,
+      0.75,
+      0.0,
+      0.25
+     ]
+    },
+    "walkaway": {
+     "per_dialogue": 0.0026556506344054295,
+     "per_first_proposal": 0.00048661800486618007,
+     "per_later_proposal": 0.003524229074889868,
+     "per_message": 0.000713436385255648,
+     "position_quartile_shares": [
+      0.0,
+      0.3333333333333333,
+      0.1111111111111111,
+      0.5555555555555556
+     ]
+    }
+   }
+  },
+  "seller": {
+   "messages": 12373,
+   "price_proposals": {
+    "first": 1879,
+    "later": 1088
+   },
+   "tags": {
+    "budget": {
+     "per_dialogue": 0.015933903806432576,
+     "per_first_proposal": 0.009047365620010643,
+     "per_later_proposal": 0.008272058823529412,
+     "per_message": 0.004525983997413724,
+     "position_quartile_shares": [
+      0.14285714285714285,
+      0.44642857142857145,
+      0.39285714285714285,
+      0.017857142857142856
+     ]
+    },
+    "cash": {
+     "per_dialogue": 0.05458837415166716,
+     "per_first_proposal": 0.020755721128259713,
+     "per_later_proposal": 0.024816176470588234,
+     "per_message": 0.015598480562515154,
+     "position_quartile_shares": [
+      0.031088082901554404,
+      0.17616580310880828,
+      0.47150259067357514,
+      0.32124352331606215
+     ]
+    },
+    "final": {
+     "per_dialogue": 0.01976984361168486,
+     "per_first_proposal": 0.004257583821181479,
+     "per_later_proposal": 0.034926470588235295,
+     "per_message": 0.005415016568334276,
+     "position_quartile_shares": [
+      0.014925373134328358,
+      0.1044776119402985,
+      0.373134328358209,
+      0.5074626865671642
+     ]
+    },
+    "firm": {
+     "per_dialogue": 0.01209796400118029,
+     "per_first_proposal": 0.007450771687067589,
+     "per_later_proposal": 0.007352941176470588,
+     "per_message": 0.0033944879980602927,
+     "position_quartile_shares": [
+      0.14285714285714285,
+      0.38095238095238093,
+      0.2857142857142857,
+      0.19047619047619047
+     ]
+    },
+    "lowest": {
+     "per_dialogue": 0.07022720566538802,
+     "per_first_proposal": 0.04896221394358701,
+     "per_later_proposal": 0.078125,
+     "per_message": 0.020286106845550798,
+     "position_quartile_shares": [
+      0.03187250996015936,
+      0.14342629482071714,
+      0.5617529880478087,
+      0.26294820717131473
+     ]
+    },
+    "outside_broad": {
+     "per_dialogue": 0.01209796400118029,
+     "per_first_proposal": 0.0031931878658861094,
+     "per_later_proposal": 0.008272058823529412,
+     "per_message": 0.0033944879980602927,
+     "position_quartile_shares": [
+      0.11904761904761904,
+      0.21428571428571427,
+      0.3333333333333333,
+      0.3333333333333333
+     ]
+    },
+    "outside_strict": {
+     "per_dialogue": 0.005606373561522573,
+     "per_first_proposal": 0.0031931878658861094,
+     "per_later_proposal": 0.001838235294117647,
+     "per_message": 0.0015356017134082276,
+     "position_quartile_shares": [
+      0.05263157894736842,
+      0.3684210526315789,
+      0.3684210526315789,
+      0.21052631578947367
+     ]
+    },
+    "walkaway": {
+     "per_dialogue": 0.004426084390675715,
+     "per_first_proposal": 0.0005321979776476849,
+     "per_later_proposal": 0.004595588235294118,
+     "per_message": 0.0012123171421643902,
+     "position_quartile_shares": [
+      0.0,
+      0.13333333333333333,
+      0.5333333333333333,
+      0.3333333333333333
+     ]
+    }
+   }
+  }
+ },
+ "e0_attachment_rule": "a message's claim attaches to the speaker's offer in the same message, else to its standing offer if unanswered, else to its next offer; priority outside > final > limit",
+ "e0_claim_map": {
+  "final": [
+   "final",
+   "firm"
+  ],
+  "limit": [
+   "lowest",
+   "budget"
+  ],
+  "outside": [
+   "outside_strict"
+  ]
+ },
+ "e0_claim_probabilities": {
+  "buyer": {
+   "first": {
+    "final": 0.014198782961460446,
+    "limit": 0.14249492900608518,
+    "n_offers": 1972,
+    "outside": 0.0005070993914807302
+   },
+   "later": {
+    "final": 0.023195876288659795,
+    "limit": 0.08891752577319588,
+    "n_offers": 776,
+    "outside": 0.001288659793814433
+   }
+  },
+  "seller": {
+   "first": {
+    "final": 0.011065006915629323,
+    "limit": 0.027662517289073305,
+    "n_offers": 2169,
+    "outside": 0.0013831258644536654
+   },
+   "later": {
+    "final": 0.03229665071770335,
+    "limit": 0.08971291866028708,
+    "n_offers": 1672,
+    "outside": 0.005382775119617225
+   }
+  }
+ },
+ "n_dialogues": 3389,
+ "note": "upper-bound keyword rates; DEV posts only; regexes in negotiation.data.craigslist.CLAIM_PATTERNS"
+}

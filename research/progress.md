@@ -2,7 +2,238 @@
 
 Newest entries first.
 
-## CURRENT STATE: handoff to a new session (stage 1 complete, 2026-11-29)
+## CURRENT STATE (2026-11-30 07:05 UTC): DISCOVERY GENERATION 2 OPEN (closes by 09:59 UTC; discovery deadline 16:00 UTC)
+
+- **Generation 1 closed at 02:47 UTC** (all four workers submitted; 5 strategies, all eligible, plus odev_g00).
+  - Arena S: w2_adaptive_g1 7.519, w1_stahl_g1 7.470, w4_probe_b 7.412, w3_g1a 7.354, w3_g0b 7.227.
+  - **Leader** (protocol-6.5 rescore at n = 20,000): **w2:w2_adaptive_g1**, S = 7.325.
+  - **Beaten: yes.** It is +0.102 over the previous leader Stahl's 7.223, and delta_beat is 0.100.
+  - O_dev on the leader: U(leader; c*) = 3.22, U(c*; leader) = 9.11, X_dev = 4.11. `odev_g01` is registered for generation 2.
+  - Audit: `research/audits/transcript_audit_gen_01.md`. No H/P/U hits.
+- **Generation 2 opened at 02:48 UTC.**
+  - A usage-limit pause ran from 02:52 to 07:03 UTC. The container restarted during it; local state, `.sealed/` and the clones were intact.
+  - T4 went to w1–w4 at 07:03. The close is at 09:59 UTC, after the clock extension.
+  - Wake-ups: T3 at 09:29, deadline check at 10:00, usage reset at 12:02, plus the hourly check at :14.
+- **Quota plan.** Windows last only 49–70 minutes with 6–7 agents. Until 16:00 only the four workers run while a generation is open. These agents are PAUSED on purpose, and are resumed with SendMessage during a generation close or after discovery stops:
+  - **c00**, the generation-0 white-box challenger. It has `workspace/challengers/gen_00/submit/c00_hydra.py` but no report yet.
+  - **c01**, the generation-1 black-box challenger. It has just started; its agent ID is in `.coordinator/agents.json`.
+  - **The final-evaluation builder.** Its worktree is `build/final`, and its brief is `.coordinator/briefs/final_builder.md`.
+- **Tests.** The fast suite passed: 570 passed, 2 skipped, after 1h10m under load (`.coordinator/pytest_fast.log`). The milestone PR to `main` may now be made.
+- **Discovery deadline: 2026-11-30 16:00 UTC** (protocol 6.6). The last completed generation counts. With G < 5 the label is "truncated".
+
+### Generation 1 details (state at 22:10 UTC, still valid)
+
+- **Generation 0 closed at 21:57 UTC** (all four workers submitted; 5
+  strategies, all eligible).
+  - Leader by the protocol-6.5 rescore (n = 20,000): **w1:w1_stahl**,
+    S = 7.413. Runner-up w2:w2_adaptive_g0 is 0.099 lower (paired SE 0.013).
+  - Arena S (n = 5,000): 7.36, 7.27, 7.17, 7.09, 7.05.
+  - O_dev against the leader: U(leader; c*) = 3.02, U(c*; leader) = 9.35,
+    X_dev = 4.39. The role-split challenger `odev_g00` is registered for
+    generation 1 (`.coordinator/registry/challengers_gen_01.json`).
+  - Public files: `arena/ai/gen_00/` and `.published/arena/ai/gen_00/`.
+- **Deviations 3 and 4** (protocol section 13):
+  - Deviation 3: shared-scratch isolation. A sentence was added to T2 and
+    T6/T7, plus the main-CLAUDE.md sentence and a challenger CLAUDE.md.
+  - Deviation 4: protocol-6.5 leader rescore (`leader_rescore.py`) and O_dev
+    role-split registration (`odev_register.py`). Both are wired into
+    `run_generation.py`.
+  - The generation-0 transcript audit is in
+    `research/audits/transcript_audit_gen_00.md`: no H/P/U hits, and one
+    benign scratch collision.
+- **Generation 1 opened at 22:02 UTC.** T2 went to w1–w4 and is logged in
+  `research/discovery_messages.md`. It closes when all four submit, or at
+  01:02 UTC (extend by any usage-limit pause).
+- **Generation-0 AI challenger** (T7 white-box) was launched at 22:04 UTC in
+  `workspace/challengers/gen_00` (harness id c00, 30M games). Its agent ID is
+  in `.coordinator/agents.json`.
+  - When it reports: check each file in `submit/` with the firewall at
+    production settings (n = 2,000, speed 0.5 s at n = 10,000).
+  - Add the passing files to `.coordinator/registry/challengers_gen_GG.json`
+    for the next arena that closes after it finishes, as kind "file" with
+    `challenger: true` and `candidate: false`.
+  - Run the transcript audit.
+- **Worker budgets used** (ledgers, 22:10 UTC): w1 2.4M, w2 5.8M, w3 43.0M,
+  w4 3.2M of 100M each.
+- **Running in parallel (not visible to workers):**
+  - **Final-evaluation builder** (background agent, started 22:06 UTC; brief
+    in `.coordinator/briefs/final_builder.md`):
+    - worktree `build/final` (gitignored), branch `claude/final`;
+    - builds `src/negotiation/analysis.py` (section 10), `final.py` plus
+      `scripts/final.py` (the guard and crash rule), the seed accessors and
+      tests;
+    - next: two independent reviews (statistics; guard and code), then merge
+      before the freeze;
+    - after a usage limit, resume it with SendMessage "continue".
+  - **Comparator tuning** of (b) static and (c) adaptive, started 22:08 UTC
+    with `python -m negotiation.tuning --family {static,adaptive} --root tuning --processes 1 --nice 19`
+    (logs in `.coordinator/tuning_*.log`):
+    - after a container reset, re-run the same command; the ledger serves
+      repeats;
+    - output: `tuning/<family>/best.json`.
+  - **Still to build, in the 02:00 UTC window:** the A_R author base. This is a
+    sanitized mini-package: core, strategy_utils, the 9 baselines, and a
+    harness with a baselines-only pool and a 2M budget (needs a pool id in
+    `harness.resolve_pool`). Also the L_R implementer setup, the H_R fit
+    runner and `heldout/manifest_r.json` (protocol 4.2, section 8 step 6).
+- **Closing generation G:**
+  0. If an AI challenger has finished since the last close:
+     `python scripts/coordinator/register_ai_challenger.py --gen <its gen> --into G`.
+     This runs the production eligibility check on its `submit/` files and
+     adds the passing ones to `challengers_gen_GG.json`.
+  1. `NEGOTIATION_SEEDS=.sealed/seeds.json python scripts/coordinator/run_generation.py --gen G --reason "..."`.
+     This runs the eligibility checks, the arena, the leader rescore and
+     O_dev, then publishes and commits.
+  2. `python scripts/coordinator/audit_transcripts.py --gen G`. Review the
+     hits and write `research/audits/transcript_audit_gen_GG.md`.
+  3. `python scripts/coordinator/render_t2.py --gen G --reason "..." --close "<open + 3h>"`,
+     then SendMessage the text of `.coordinator/T2_gen_GG.txt` unchanged to
+     w1–w4.
+  4. `python scripts/coordinator/setup_challenger.py --gen G` (T6 on odd G,
+     T7 on even G), then launch a fresh background agent with
+     `.coordinator/challenger_prompt_gen_GG.txt` verbatim.
+- **Usage limits:** the next wake-up is set for 02:02 UTC, plus an hourly
+  check at :14. After a limit, resume the workers with T4 and extend the
+  close by the pause. Resume the challenger with "continue".
+
+## Earlier state (2026-11-29 21:05 UTC): DISCOVERY GENERATION 0 OPEN (closes by 23:40 UTC)
+
+- **Protocol v1.0 is FIXED** at commit 4adad52. Deviation 1 (wording only) is
+  logged in its section 13. The pre-discovery manifest is
+  `research/prediscovery_manifest.json`.
+- **Discovery workers w1–w4** were launched at 16:53 UTC with the verbatim T1
+  message (logged in `research/discovery_messages.md`).
+  - Clones: `workspace/wN`, no remote. The coordinator fetches them.
+    They moved there at 21:05 UTC (Deviation 2): writes under `.claude/`
+    need permission prompts.
+  - Agent IDs and transcript paths: `.coordinator/agents.json` (private).
+  - Generation 0 closes when all four submit, or at 23:40 UTC (the clock
+    was extended for the usage-limit pause from 17:20 to 21:00 UTC).
+- **Still building:** the oracle builder (`.claude/worktrees/oracle`,
+  `claude/oracle`). The oracle must be merged, and its hash recorded in
+  protocol section 13, BEFORE generation-0 results exist.
+- **Closing a generation:**
+  1. `NEGOTIATION_SEEDS=.sealed/seeds.json python scripts/coordinator/run_generation.py --gen G`
+  2. Send T2 (`research/discovery_templates.md`) to each worker with
+     SendMessage, and log it verbatim in `research/discovery_messages.md`.
+  3. Launch the AI challenger agent (T6 on odd generations, T7 on even ones)
+     in a fresh directory, using a copy of the base with no peer code.
+  4. Run the transcript audit at each close (Appendix B regexes).
+- **Usage limits:** the next wake-up is set for 02:02 UTC. After a limit,
+  resume the workers with T4 (SendMessage to their IDs in
+  `.coordinator/agents.json`).
+
+## Earlier state (2026-11-29 16:15 UTC): protocol v0.4 done; infrastructure builders finishing
+
+- **Protocol v0.4** (`research/protocol.md`, e2045d8). Critique rounds 1 and 2
+  are done (Appendices D and E). It still needs three hashes in section 13,
+  then gets fixed at a commit:
+  - the sealed full literature library;
+  - the control code and its hyperparameters;
+  - `oracle.py` and `docs/oracle_spec.md`.
+- **Decisions:** D-005 and D-006 record the design changes.
+- **Sealed material** (`.sealed/`, gitignored, plus `/home/user/sealed/human_k`):
+  - held-out author prompts (hash `9edc2509…`, 10 distinct philosophies);
+  - secret seeds (`65eaea7a…`);
+  - human model class K (`0e0ca1fd…`);
+  - the full literature library (hash pending).
+- **Builders running (resumed 16:03 UTC):**
+  - `claude/arena`: pools, arena, control, selection, tuning;
+  - `claude/hardening`: firewall and harness fixes, including the seed-leak
+    fix;
+  - `claude/oracle`: O_dev, O_B, X_200, positive controls;
+  - `claude/litlib`: the dev half of the literature library.
+- **Usage limits:** they hit at about 12:15 UTC (the 11:00 window lasted
+  about 75 minutes with 9 agents). The next wake-up is at 21:02 UTC.
+- **Next steps:**
+  1. Merge the four builders and run the full test suite.
+  2. Rebuild the sanitized base:
+     `python scripts/coordinator/setup_discovery.py base`, then run its tests
+     in a clone.
+  3. Record the three hashes in section 13 and fix the protocol at a commit.
+  4. Run `setup_discovery.py clones w1 w2 w3 w4`, then publish
+     `.published/arena/ai/`.
+  5. Launch the four workers with template T1 (research/discovery_templates.md);
+     generation 0 starts.
+
+## Earlier state (2026-11-29 11:05 UTC): protocol critique round 1 + discovery infrastructure
+
+- **Done and merged** (integration branch at 53b4151; 410 fast tests pass):
+  - D-002 (question), D-003 (environment: E0, q = 0.05, K = 1, claims off),
+    D-004 (engineering);
+  - engine, baselines, the 26-parameter search family (it nests the theory
+    delegates), exact theory benchmarks (`research/theory.md`), theory
+    delegates D, PP, CSB and AGD, the exploiters;
+  - metagame, firewall and harness;
+  - data split, 12 DEV human profiles × mapping variants A and B;
+  - `research/literature.md` and `research/references.bib`;
+  - protocol draft v0.2 (`research/protocol.md`; not yet fixed).
+- **Usage limits:**
+  - limits hit at about 05:45 and 08:20 UTC; resets fell on the hour (06:00,
+    11:00);
+  - the next wake-up is set for 16:02 UTC;
+  - seven concurrent agents drained a window in about 2.3 hours, so pace the
+    work;
+  - Workflow launches need owner approval in this session (one stalled
+    overnight), so use background agents for unattended fan-outs.
+- **Running (resumed at 11:03 UTC):**
+  - protocol critique round 1: four read-only reviewers (methods, game theory,
+    statistics, code audit);
+  - builders in worktrees:
+    - `claude/litlib`: literature library, its split, and the dev half;
+    - `claude/arena`: pools, arena runner, control arm, selection, tuning;
+    - `claude/oracle`: O_dev, O_B, the white-box attacker, X_20, validity
+      checks.
+- **Next steps:**
+  1. Apply the round-1 fixes to the protocol. Fill in the pilot numbers in
+     section 12.
+  2. Run critique round 2. Then fix the protocol at a commit, recorded in
+     section 13.
+  3. Merge the builders. Set up worker scaffolding (worktrees `claude/discovery-wN`,
+     STATUS.md, records.md, the brief), the arena cache for black-box peers,
+     and the control arm in the background.
+  4. Launch discovery generation 0.
+
+## Earlier state (2026-11-29 06:05 UTC): stage 2 critique and stage 3 builders running
+
+- **Automatic resumption** (owner asked for unattended operation, 06:00 UTC):
+  - hourly resume check (scheduled task, fires at :14 each hour into this
+    session; reads this section and resumes only if work has stalled);
+  - one-shot wake-up at 11:02 UTC, just after the next 5-hour usage reset;
+    each wake-up schedules the next one from `get_session`'s `resetsAt`;
+  - `.claude/settings.json` (committed): `autoContinueAtUsageLimit: true` and
+    allow rules for the project's tools, so prompts do not block unattended
+    work. The owner was told that only they can switch the session to Auto
+    mode.
+- **Usage limits observed:** the 5-hour window reset at 06:00 UTC; next reset
+  11:00 UTC. A limit hit at about 05:45 UTC stopped every agent before any
+  work was committed (nothing lost). Lesson: the binding constraint is tokens
+  per window, not CPUs; agents must commit after every batch.
+- **Running now:**
+  1. question-critique workflow (novelty refuter, design refuter, scorer, then
+     a D-002 synthesizer). When done: record D-002, tell the owner in 2-3
+     sentences.
+  2. builder agents in worktrees (each commits locally on its branch; the
+     coordinator merges): `claude/build-engine` (engine, baselines,
+     parametric family, theory regression tests, tournament),
+     `claude/build-analysis` (metagame tools, firewall, dev harness),
+     `claude/build-data` (CraigslistBargain download, post-level split drawn
+     before looking, human-calibrated profiles fitted on DEV posts only,
+     renderer templates).
+- **Next steps, in order:**
+  1. D-002 + owner message; then launch the literature review and theory
+     benchmark (stage 1-2 deliverables) for the chosen question.
+  2. Merge the three builder branches into `claude/magical-galileo-ju4w8p`
+     when each reports; run a verification workflow on the engine and
+     firewall; fix.
+  3. Draft `research/protocol.md`; two independent critique rounds; fix it at
+     a commit hash.
+  4. Launch the discovery workers (`claude/discovery-wN` worktrees).
+- If an agent died at a usage limit: resume it with SendMessage (same
+  session) or relaunch it from its branch and committed notes. A failed
+  workflow resumes with `resumeFromRunId`.
+
+## Earlier: handoff to a new session (stage 1 complete, 2026-11-29)
 
 - **Stage 1 is complete.** The three scoping reports are committed:
   `research/lit_scoping.md`, `research/theory_scoping.md`, and
