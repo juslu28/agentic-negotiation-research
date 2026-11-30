@@ -118,3 +118,8 @@ Every message the coordinator sends to a discovery worker or challenger is recor
 
 - eligible: ['c00_breaker.py']
 - not eligible: [('c00_hydra.py', "expected exactly one Strategy subclass, found ['_StahlBase', 'Hydra']")]
+
+## AI challenger c00: submissions admitted to generation 03
+
+- eligible: ['c00_hydra.py']
+- not eligible: []
