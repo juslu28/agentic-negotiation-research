@@ -1,0 +1,5 @@
+v12-nr1-db0                  S=6.9230 L=5.2123 H=10.3445 sel=7.897 buy=7.883 human-bike-lo=8.39 human-B-bike-lo=11.04 split_difference=10.39 lit_gjerstad_dickhaut=6.39 lit_ponpoko=2.12 lit_zeuthen=4.21 naive_acceptor=9.77 rem=39944000
+v12-nr0-db0                  S=6.9318 L=5.2123 H=10.3709 sel=7.925 buy=7.883 human-bike-lo=8.43 human-B-bike-lo=11.08 split_difference=10.39 lit_gjerstad_dickhaut=6.39 lit_ponpoko=2.12 lit_zeuthen=4.21 naive_acceptor=9.77 rem=39760000
+v12-db0.3                    S=6.9129 L=5.1682 H=10.4021 sel=7.861 buy=7.936 human-bike-lo=8.46 human-B-bike-lo=11.13 split_difference=9.37 lit_gjerstad_dickhaut=6.41 lit_ponpoko=2.21 lit_zeuthen=4.30 naive_acceptor=9.77 rem=39576000
+v12-db0.6                    S=6.8681 L=5.0989 H=10.4064 sel=7.818 buy=7.918 human-bike-lo=8.38 human-B-bike-lo=11.20 split_difference=8.57 lit_gjerstad_dickhaut=6.41 lit_ponpoko=2.20 lit_zeuthen=4.36 naive_acceptor=9.77 rem=39392000
+v12-db1.0                    S=6.8223 L=5.0373 H=10.3923 sel=7.783 buy=7.879 human-bike-lo=8.29 human-B-bike-lo=11.25 split_difference=7.90 lit_gjerstad_dickhaut=6.42 lit_ponpoko=2.16 lit_zeuthen=4.40 naive_acceptor=9.78 rem=39208000
