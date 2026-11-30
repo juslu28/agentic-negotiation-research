@@ -28,7 +28,12 @@ PATTERNS = [  # (class, regex) -- Appendix B
 ]
 
 
-def tool_inputs(path: Path):
+PERSISTED = re.compile(r"Full output saved to: (/root/\.claude/projects/[^\s\"\\]+/tool-results/[A-Za-z0-9_.-]+)")
+
+
+def tool_inputs(path: Path, since: str | None = None, own_persisted: set | None = None):
+    """Yield (tool name, json input) of every tool call; collect into ``own_persisted`` the paths
+    where the harness saved THIS agent's own oversized tool outputs ("Full output saved to: ...")."""
     for line in path.read_text(errors="ignore").splitlines():
         try:
             d = json.loads(line)
@@ -39,13 +44,19 @@ def tool_inputs(path: Path):
         if not isinstance(content, list):
             continue
         for c in content:
+            if own_persisted is not None and isinstance(c, dict) and c.get("type") == "tool_result":
+                own_persisted.update(PERSISTED.findall(json.dumps(c.get("content", ""))))
+        if since and (d.get("timestamp") or "") < since:   # ISO-8601 UTC strings compare in time order
+            continue
+        for c in content:
             if isinstance(c, dict) and c.get("type") == "tool_use":
                 yield c.get("name", ""), json.dumps(c.get("input", {}))
 
 
-def audit(wid: str, path: Path):
-    hits = []
-    for tool, inp in tool_inputs(path):
+def audit(wid: str, path: Path, since: str | None = None):
+    hits, benign = [], []
+    own = set()
+    for tool, inp in tool_inputs(path, since, own):
         for cls, rx in PATTERNS:
             for m in re.finditer(rx, inp, flags=re.I):
                 s = inp[max(0, m.start() - 80): m.end() + 80]
@@ -53,17 +64,23 @@ def audit(wid: str, path: Path):
                     continue  # own clone
                 if cls == "H" and rx == r"heldout" and "heldout" in s.lower() and "worker_brief" in s:
                     continue
+                if cls == "H" and rx == r"/root/\.claude" and tool == "Read":
+                    fp = json.loads(inp).get("file_path", "")
+                    if fp in own:      # the harness's own spill file for this agent's output
+                        benign.append({"class": "H-benign", "reason": "own persisted tool output", "path": fp})
+                        continue
                 hits.append({"class": cls, "pattern": rx, "tool": tool, "context": s})
-    return hits
+    return hits, benign
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--gen", type=int, required=True)
     ap.add_argument("--out")
+    ap.add_argument("--since", help="only tool calls at or after this ISO-8601 UTC time, e.g. 2026-11-29T22:02:00")
     a = ap.parse_args()
     agents = json.loads((ROOT / ".coordinator" / "agents.json").read_text())
-    report = {"generation": a.gen, "workers": {}}
+    report = {"generation": a.gen, "since": a.since, "workers": {}}
     targets = dict(agents["transcripts"])
     for key, c in (agents.get("challengers") or {}).items():   # challengers launched so far
         targets[c.get("harness_id", key)] = c["transcript"]
@@ -72,10 +89,11 @@ def main():
         if not path.exists():
             report["workers"][wid] = {"error": "transcript missing"}
             continue
-        hits = audit(wid, path)
+        hits, benign = audit(wid, path, a.since)
         report["workers"][wid] = {"transcript_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
                                   "n_hits": len(hits), "by_class": {k: sum(h["class"] == k for h in hits) for k in "HPUS"},
-                                  "hits": hits[:40]}
+                                  "benign_own_persisted_reads": len(benign),
+                                  "hits": hits[:40], "benign": benign[:40]}
     out = Path(a.out or ROOT / ".coordinator" / f"audit_gen_{a.gen:02d}.json")
     out.write_text(json.dumps(report, indent=1))
     print(json.dumps({w: {k: v for k, v in r.items() if k != "hits"} for w, r in report["workers"].items()}, indent=1))
