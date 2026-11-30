@@ -167,6 +167,17 @@ def test_mock_r_is_built_from_f():
     assert rs.ablation("H2") == (None, "MOCK: no separate end-game component")
 
 
+def test_human_profile_spec_factory():
+    s = F.human_profile_spec("data/models/human_dev_profiles.json", "bike-hi", "B")
+    assert s.name == "human-B-bike-hi" and s.meta["variant"] == "B"
+    e = F._norm({"kind": "factory", "module": "negotiation.final", "qualname": "human_profile_spec",
+                 "kwargs": {"path": "data/models/human_dev_profiles.json", "profile": "car-lo"}}, "hr-car-lo-A",
+                "heldout-H_R", ROOT)
+    assert F.entry_spec(e).name == "hr-car-lo-A"
+    with pytest.raises(KeyError):
+        F.human_profile_spec("data/models/human_dev_profiles.json", "boat-hi")
+
+
 def test_ranking_set_validation():
     good = F.mock_ranking_set("tiny")
     F.parse_ranking_set(good)
