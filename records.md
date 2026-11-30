@@ -422,3 +422,21 @@ Gen-2 arena: w4_probe_c 7.608 (rescore 7.537, leader), w3_g2a 7.598
 other on the rescore; none beat the previous leader (w2_g1, rescore 7.508)
 by 0.1. W3G2A has the best L_F in the arena except w1 (5.836 vs 5.908) and
 the best A (7.191). O_dev challenger vs the leader: X_dev 5.51.
+Gen-2 gaps to the best other worker (role-avg): aspiration -2.07, naive
+-1.63 (seller side 10.60 vs w4 12.68: w4 asks exactly the lower end of the
+interval, 76 and 57, where I ask 71 and 52 because of the tolerance/F
+amplification and the 3-point probe margin), split -0.76, WSLS -0.72,
+linear -0.53. Published traces: as seller vs aspiration I accepted its rising
+bids early (45 at t = 12, 41 at t = 14) while w1 held and received the full
+reservation at t = 20.
+- Unit test on that history: at t = 12 the consistent shapes are the
+  "staircase from d" with steps 0.1 (true, r = 76) and 0.05 (degenerate,
+  reservation ~152); the tie went to the 0.05 row, whose reservation was then
+  clipped to 100, so the predicted future bids were too low.
+- v16: (a) a shape is inconsistent if its implied reservation lies outside
+  the opponent's feasible range (public value grid); (b) best shape =
+  argmin SSE + prior_tb * (1 - prior) (ties go to the higher prior).
+  Fresh seed 181, n = 2000: W3G2A 7.435, **v16 7.496** (+0.060; aspiration
+  3.95 -> 5.20, linear 6.02 -> 6.39); without (a) 7.486, without (b) 7.491.
+  Tolerance 0 / smaller probe margins trade naive (+0.4 to +1.0) against
+  optimal stopping (-0.8 to -1.8): rejected.
