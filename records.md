@@ -465,3 +465,10 @@ t = 2 instead of 100; against conceder it waits and asks near its next bid
 
 The H_F effect of the second ask is seed-dependent (+0.01 / +0.08 / +0.13)
 but positive on every seed. **v12 = both-roles early probe + ask2 30.**
+
+**Generation 3 submission (12:10 UTC):** `strategies/w2_adaptive_g3.py::W2Adaptive`
+(sha256 75e5b2c6...c8b0, exact copy of v12 defaults), full firewall PASS
+(speed 0.226 s under load). S 7.959 (seed 2026), 7.460 (seed 777), 7.585
+(seed 4242); +0.042 over the gen-2 entry on average over the three seeds.
+Submitted early because usage pauses have hit after about an hour of work
+and a pause past the 16:00 deadline would leave the gen-2 entry active.

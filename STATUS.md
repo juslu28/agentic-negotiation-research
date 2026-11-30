@@ -1,10 +1,10 @@
 # STATUS (w2)
 
-State: generation 2 SUBMITTED (submissions/gen_02.json:
-strategies/w2_adaptive_g2.py::W2Adaptive = v11; S 7.945 on F at seed 2026,
-7.413 at seed 777 (g1: 7.927 / 7.402); full firewall PASS). My g1 was the
-gen-1 leader (S 7.325 at n 20,000; w1 -0.042).
-Remaining budget: 80,328,000 games (ledger.jsonl).
-Next step (gen 3): read the gen-2 results and the odev_g01 challenger (built
-against my g1); earlier WSLS pump on the seller side; Zeuthen decode-TIOLI;
-D seller screening; exploitability (X_dev 4.11) without losing S.
+State: generation 3 SUBMITTED (submissions/gen_03.json:
+strategies/w2_adaptive_g3.py::W2Adaptive = v12; S 7.959 / 7.460 / 7.585 on F
+at seeds 2026 / 777 / 4242, +0.042 over the gen-2 entry; full firewall PASS).
+Gen 2: all four workers within 0.03 (w4 7.537, w1 7.535, mine 7.525).
+Remaining budget: 76,816,000 games (ledger.jsonl).
+Next step (if a generation 4 opens before the 16:00 deadline): conceder
+handling (my human-like hazard rule accepts its bids too early), seller side
+vs humans, Zeuthen decode-TIOLI, WSLS pump earlier on the seller side.
