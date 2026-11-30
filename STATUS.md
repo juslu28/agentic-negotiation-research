@@ -1,9 +1,9 @@
 # STATUS (w3)
 
-State: generation 3 SUBMITTED (submissions/gen_03.json): W3G3A
-(strategies/w3_g3a.py, v17 + ES defaults; S 7.321 vs W3G2A 7.235 on fresh
-seed 201, n = 2000; full firewall PASS, speed 0.390 s) and W3G2A.
-Remaining budget: 10,043,200 games.
-Next step (if a generation 4 opens before the 16:00 deadline): WSLS as
-buyer (disrupted by the buyer-side early probe), split, humans as seller;
-small budget left, prefer structural fixes checked on 1-2 seeds.
+State: generation 4 SUBMITTED (submissions/gen_04.json): W3G4A
+(strategies/w3_g4a.py, v18: W3G3A + positive-margin GD ask; S 7.539 vs W3G3A
+7.526 on fresh seed 231, n = 2000; full firewall PASS, speed 0.345 s) and
+W3G3A. Gen-3 rescore: W3G3A 7.388 vs leader w4_probe_d 7.458.
+Remaining budget: 3,695,200 games.
+Next step: none planned before the 16:00 UTC deadline unless a further
+generation opens; open problems are listed at the end of records.md.

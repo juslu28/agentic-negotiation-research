@@ -475,3 +475,17 @@ below my own cost and the IR clip turned it into an ask at my reservation
   bids outside the GD window: no gain. Moving the GD ask to t = 4 behind a
   GD signature (second bid = first + 1-2): humans recover but GD/Zeuthen
   lose most of their gain (net -0.04). Kept only the margin rule.
+- Final ES on v18 (3 x 12, n = 1000, seed 221): 7.408 -> 7.419 (noise level).
+- Fresh seed 231, n = 2000: W3G3A 7.526, v18 start (W3G3A parameters +
+  gd_min_gain 0.1) 7.539, ES-1 7.540, ES-2 7.541. The margin rule's gain
+  replicates on two fresh seeds (+0.012, +0.013); the ES differences are
+  noise, so the simplest version is submitted.
+
+**Generation 4 submission**: `strategies/w3_g4a.py` W3G4A (v18 = W3G3A's
+mechanism and parameters + positive-margin GD ask), with W3G3A kept active.
+
+Open problems at the end of discovery: the GD-vs-human trade-off at the
+seller's t = 2 (no early signature separates GD buyers from low-opening
+human buyers), WSLS as buyer (disrupted by the buyer-side early probe),
+conceder and AGD (about -0.35 each vs the leader), and the remaining
+"-lo" human gap on the seller side.
