@@ -2,7 +2,40 @@
 
 Newest entries first.
 
-## CURRENT STATE (2026-11-30 13:52 UTC): DISCOVERY GENERATION 5 OPEN (closes at the 16:00 UTC discovery deadline); G = 5 COMPLETED
+## CURRENT STATE (2026-11-30 17:25 UTC): DISCOVERY STOPPED (G = 5); POST-DISCOVERY FREEZE SEQUENCE (protocol 8)
+
+- **Discovery stopped after generation 4** at the 16:00 UTC deadline. Label: "deadline-stopped (leader unbeaten for 1 generation)". See D-007.
+  - Final leader: w4:w4_probe_e (S = 7.702, generation-4 rescore).
+  - The final generation's candidates are:
+    - w1:w1_stahl_g4 (rescore 7.570);
+    - w2:w2_adaptive_g3 (7.494);
+    - w3:w3_g4a (7.566) and w3:w3_g3a (7.551);
+    - w4:w4_probe_e.
+  - The workers sent their final summaries after T5. Their branches `claude/discovery-w1..w4` are fetched and pushed.
+  - Deviations 5 (the oracle never-trade fix) and 6 (AI challengers of generations 1–4 not completed) are in protocol section 13.
+- **Running now:**
+  1. **Control arm.** `.coordinator/run_control_all.sh` runs in the background, logging to `.coordinator/control_all.log`.
+     - Replicates 1–5, G = 5, schedule in `control/schedule.json`. Started at 17:04 UTC.
+     - If killed, re-run the same script; completed generations are skipped.
+     - Commit `control/seed-k/gen_XX/summary.json` and the state files when done.
+  2. **Final-evaluation builder.** Resumed at 17:04 to finish the full suite run and its final report.
+  3. **Held-out pool builder.** Started 17:06. Its brief is `.coordinator/briefs/heldout_builder.md`; its worktree is `build/heldout`, branch `claude/heldout`. It builds `scripts/coordinator/setup_heldout.py` (reveal, authors, implementers, hr_fit, collect, audit, manifest2) and the A_R author kit.
+  4. **The oracle test file**, re-run after Deviation 5.
+- **Next steps, in protocol 8 order:**
+  1. When the control finishes, run selection (`negotiation.selection.run_selection`, protocol 7): A*, C*, the ranking set, and the tie rule (O_dev at `tie_break_odev`). Re-run eligibility.
+  2. Audits:
+     - an independent **code audit** of the final candidates and each worker's best, against the Appendix B checklist;
+     - a final **transcript audit** over the whole transcripts.
+  3. Two independent **reviews of `claude/final`** (statistics; guard and code). Then merge `claude/final` and `claude/heldout` into the integration branch.
+  4. Re-run the **oracle validity checks** (9.5) against `docs/oracle_spec.md` section 9.1. This needs a small script. Also the speed recheck on an unloaded machine (25% tolerance) and the power projection.
+  5. **Manifest 1** (`freeze/manifest.json`): ranking-set files copied to `freeze/strategies/`, everything else per protocol 8 step 4.
+  6. **Ablation auditor** (T8): implements H1–H3 for A*. Add its files to Manifest 1.
+  7. **Reveal and generate R** with `setup_heldout.py`: 10 A_R authors and 8 L_R implementers as fresh isolated agents, plus the H_R fits. Then eligibility and repair, the isolation audit, and **Manifest 2**.
+  8. **Final evaluation**, once: `scripts/final.py` (guarded, staged, committed and pushed per stage). Then the T9 AI challengers against A* and C*.
+  9. **Deliverables:** website, paper and PDF, overview PDF, README, fact-check, final audit.
+- **Wake-ups:** 22:02 UTC reset, then every 5 hours; the hourly check runs at :14.
+
+### Earlier state (2026-11-30 13:52 UTC): generation 5 open
 
 - **Generation 4 closed at 13:49 UTC** (all four workers submitted by 13:16; 5 strategies, all eligible). **Five generations (0–4) are now complete, so the run is not "truncated".**
   - Arena S: w4_probe_e 7.348, w1_stahl_g4 7.205, w3_g4a 7.193, w3_g3a 7.177, w2_adaptive_g3 7.135. w2 resubmitted unchanged.
