@@ -1174,6 +1174,46 @@ about 2.4% high, and the exact values supersede them.
       - It also publishes X_dev (`challenger_round.json`).
     - Expected effect: none on selection, which uses its own n and seed
       (section 7). These steps implement sections 6.5 and 6.6 as fixed.
+  - **Deviation 5 (2026-11-30 17:20 UTC, after discovery, before
+    Manifest 1).** A crash in the fixed oracle code.
+    - What happened: the final-evaluation builder found that
+      `oracle.final_oracle` raises `KeyError('comp_kind')` on the never-trade
+      delegate. That delegate is in the ranking set (section 7.3).
+    - Cause: in the seller-role white-box attacker, the root-policy arrays
+      `comp_kind` and `comp_price` were created only when at least one
+      simulated path was alive at the attacker's last offer turn. Against a
+      target that never trades, none is.
+    - Change: both arrays are now created for every seller attacker, with the
+      same default values as before (INVALID, NO_PRICE). This is a five-line
+      change in `src/negotiation/oracle.py`. Results for every target where
+      at least one path was alive are unchanged.
+    - Tests: a regression test (`tests/test_oracle.py::test_whitebox_seller_attacker_against_never_trade_does_not_crash`)
+      fails on the old code and passes on the new.
+    - The oracle's SHA-256 changes. The new hash goes into Manifest 1, and the
+      section 9.5 validity checks are re-run before the final run, as the
+      protocol already requires.
+    - Expected effect: never-trade receives an S_adv instead of an "oracle
+      weakness" record. Nothing else changes.
+  - **Deviation 6 (2026-11-30, discovery).** The AI challengers of
+    generations 1–4 were not completed.
+    - Usage-limit windows lasted 49–107 minutes per 5 hours. From generation 2
+      on, the coordinator reserved them for the four workers while a
+      generation was open, and ran challengers only while a generation was
+      closing.
+    - c00 (generation 0, white-box) finished. Its two strategies passed
+      eligibility and played in the generation-3 arena.
+    - c01 (generation 1, black-box) ran in part and submitted nothing.
+    - c02–c04 (generations 2–4) were prepared, with their verbatim prompts
+      logged, but never launched.
+    - Discovery has ended, so their strategies can no longer serve as arena
+      opponents, which is the purpose section 6.5 gives them. They are not
+      run.
+    - Still reported: O_dev and X_dev ran at every generation (section 6.5,
+      part 1). A*'s exploitability is measured after the freeze by O_B and the
+      two T9 AI challengers (section 9).
+    - Expected effect: a thinner descriptive record of AI-challenger results
+      across generations. No effect on selection or on the primary and
+      secondary analyses.
 
 ---
 

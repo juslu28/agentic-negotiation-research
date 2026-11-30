@@ -835,6 +835,11 @@ def _build_tables(target: StrategySpec, root_specs, att_role: str, cfg: EnvConfi
         rp["alive_L"] = alive
         ix = np.flatnonzero(alive)
         comp = np.full(m, np.nan)
+        if att_role != BUYER:
+            # Deviation 5: initialized for every seller attacker, also when no root path is alive at L
+            # (e.g. a target that never trades); previously only set inside the branch below.
+            rp["comp_kind"] = np.full(m, INVALID)
+            rp["comp_price"] = np.full(m, NO_PRICE)
         if ix.size:
             # d's decision after the attacker's last offer turn L, from a replay of d on the recorded path
             inst, _ = _replay(target, d_role, cfg1, np.tile(d_vals, own.size)[ix], rp["offers"][ix],
@@ -860,8 +865,6 @@ def _build_tables(target: StrategySpec, root_specs, att_role: str, cfg: EnvConfi
             else:
                 k, pr, _, _ = _probe(inst, L + 1, cfg1, rp["offers"][ix], rp["claims"][ix], rp["cvals"][ix],
                                      np.full(ix.size, H, np.int64))
-                rp["comp_kind"] = np.full(m, INVALID)
-                rp["comp_price"] = np.full(m, NO_PRICE)
                 rp["comp_kind"][ix] = k
                 rp["comp_price"][ix] = pr
         rp["comp"] = comp

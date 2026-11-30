@@ -173,3 +173,16 @@ def test_positive_control_pp_q005_and_ceiling():
 def test_myerson_satterthwaite_truthful_q0(spec):
     res = o.final_oracle(spec, o.Q0, n=2000, evals=400, runs=1, n_sel=5000, n_final=20000)
     assert o.ms_check(spec, res.cstar_spec, o.Q0, n=20000)["passed"]
+
+
+def test_whitebox_seller_attacker_against_never_trade_does_not_crash():
+    """Deviation 5 regression: a seller-role white-box attacker against a target that never trades
+    (no root path alive at the attacker's last offer turn) used to raise KeyError('comp_kind')."""
+    target = td.never_trade_spec()
+    roots = [bl.boulware_spec("truthful_boulware"), bl.hardliner_spec()]
+    att = o.whitebox_spec(target, root_specs=roots)
+    cfg = EnvConfig(T=20, q=0.05, K=1, claims_enabled=False)
+    r_s = play_matches(att, target, cfg, 64, 11)      # attacker sells
+    r_b = play_matches(target, att, cfg, 64, 11)      # attacker buys
+    assert float(np.abs(r_s.seller_payoff).max()) == 0.0
+    assert float(np.abs(r_b.buyer_payoff).max()) == 0.0

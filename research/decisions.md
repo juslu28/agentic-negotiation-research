@@ -215,3 +215,31 @@ These amend D-002 and D-005 where the protocol (v0.4) now differs.
     at every generation close.
 - **The oracle** is fully specified and hashed before discovery results
   exist.
+
+## D-007 — Discovery ran under usage limits and stopped at the deadline (2026-11-30)
+
+- **Stop.** Discovery stopped after generation 4, at the pre-specified
+  deadline of 2026-11-30 16:00 UTC (protocol 6.6).
+  - Generation 5 had opened at 13:50 UTC. A usage-limit pause ran from 13:52
+    to 17:00 UTC, so it never completed, and it does not count.
+  - G = 5 completed generations (0–4). The label is "deadline-stopped
+    (leader unbeaten for 1 generation)", not "truncated".
+  - The final leader was w4:w4_probe_e (S = 7.702 at n = 20,000, rescore
+    seed of generation 4).
+- **Usage limits.** The 5-hour windows lasted 49–107 minutes of agent time
+  with 4–7 agents.
+  - Each pause extended the open generation's clock (protocol 6.2). The
+    pauses are recorded in `research/discovery_messages.md`.
+  - From generation 2 on, only the four workers ran while a generation was
+    open. Challengers and builders ran while generations were closing. See
+    Deviation 6 for the AI challengers that were never completed.
+- **Coordinator defects fixed during discovery**, logged as Deviations 3–5:
+  - shared-scratch isolation;
+  - the protocol-6.5 leader rescore;
+  - O_dev role-split registration;
+  - the never-trade crash in the oracle.
+- **The control arm** runs for the same G = 5 generations. Each generation's
+  budget per lineage is the largest single worker's spend in that generation:
+  42.95M, 13.05M, 25.76M, 15.22M and 6.35M games. The total, 103.3M, exceeds
+  one worker's 100M budget because the maximum is taken per generation. The
+  control code flags this, and the paper reports it.
