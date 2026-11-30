@@ -2,7 +2,26 @@
 
 Newest entries first.
 
-## CURRENT STATE (2026-11-30 12:05 UTC): DISCOVERY GENERATION 3 OPEN (closes by 15:01 UTC); DISCOVERY DEADLINE 16:00 UTC
+## CURRENT STATE (2026-11-30 13:06 UTC): DISCOVERY GENERATION 4 OPEN (closes at the 16:00 UTC discovery deadline)
+
+- **Generation 3 closed at 13:03 UTC** (all four workers submitted; 5 strategies, all eligible).
+  - **Leader** (rescore at n = 20,000): **w4:w4_probe_d**, S = 7.458. w1 is −0.056, w3_g3a −0.070, w2 −0.104.
+  - **Beaten: yes.** It is +0.121 over ProbeC, so the unbeaten count stays 0. Generation 3 is the first counted generation.
+  - The challenger `ai_c00:c00_hydra` exceeds the leader by 0.235 on the rescore. This is reported; it never resets the count.
+  - O_dev: U(leader; c*) = 2.98, U(c*; leader) = 9.91, X_dev = 4.48.
+  - Audit: `research/audits/transcript_audit_gen_03.md`, clean.
+- **Generation 4 opened at 13:04 UTC.** Its close is 16:00 UTC, the discovery deadline.
+  - If all four workers submit before 16:00, close it with `run_generation.py --gen 4`. Then G = 5 (generations 0–4), and the label is not "truncated".
+  - Otherwise discovery stops after generation 3 (G = 4, "truncated").
+  - The 16:01 wake-up handles both cases and sends T5.
+  - Registered challenger: `odev_g03`.
+  - c03 (T6 black-box against ProbeD) is prepared in `workspace/challengers/gen_03`; its launch is deferred.
+- **AI challengers to launch or resume after discovery** (for the record; their results are descriptive):
+  - c01: paused mid-work;
+  - c02: T7 against ProbeC, prepared;
+  - c03: T6 against ProbeD, prepared.
+
+### Earlier state (2026-11-30 12:05 UTC): generation 3 open
 
 - **Generation 2 closed at 07:53 UTC** (all four workers submitted; 5 strategies, all eligible, plus odev_g01).
   - Arena S: w4_probe_c 7.608, w3_g2a 7.598, w2_adaptive_g2 7.578, w1_stahl_g2 7.574, w3_g1a 7.423.
