@@ -343,3 +343,28 @@ Same-seed tests (seed 91, n = 2000; W3G0B = 7.408):
 **Generation 1 submission**: `strategies/w3_g1a.py` W3G1A (v9 + top2
 defaults; S 7.114 vs W3G0B 6.967 on fresh seed 111, n = 2000), plus W3G0B
 kept active for contrast. W3G0A retired.
+
+### Generation 2 (opened ~02:48 UTC; usage-limit pause 02:52-07:03; closes 09:59 UTC)
+
+Gen-1 arena: w2_adaptive_g1 7.519 (rescore 7.325, new leader; beat w1 by
+0.102 > 0.1), w1_stahl_g1 7.283, w4_probe_b 7.208, my W3G1A 7.354 arena /
+7.164 rescore (4th), W3G0B 7.031. O_dev challenger: X_dev(w2) = 4.11.
+Gaps vs the best other worker (role-avg): WSLS -3.6, aspiration -1.7, naive
+-1.2, optimal stopping -1.0, split -1.0, Gahboninho -0.9, linear -0.6; humans
+"-lo" profiles as seller ~-0.5, human-B as buyer ~-0.6. Pair statistics: vs
+WSLS I pay 65.6 on average as buyer (others ~42) and sell at 22 (others
+43-55); vs aspiration I sell at 44 around t = 15 (others 62-67 at t ~ 19-20).
+
+v10 (`strategies/w3a_v10.py`): determinism detector (some shape explains all
+offers within rounding): explained pauses are not stalls, plan weight for
+deterministic opponents, no human threshold rule for them, two-step probe.
+Fresh seed 131, n = 2000: W3G1A 6.897; v10 all on 6.787 (H -0.27: with 2-3
+offers human paths often fit some shape exactly, so humans lose their
+tuned treatment); det_inf 3: 6.886; two-step probe: naive +1.0 but optimal
+stopping -1.6. Aspiration unchanged by every variant: my diagnosis was
+wrong. Rejected.
+
+Diagnostics (`w3tools/diag.py`): my candidate is evaluated through the
+ledgered harness against an instrumented copy of an F member that only
+records the public offer path, its own value and the outcome (end_game); its
+behavior is unchanged and every game is budgeted.
