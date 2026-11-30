@@ -616,7 +616,8 @@ def _opp_task(r: int) -> dict:
     return row
 
 
-def evaluate(member_specs, opp_specs, *, config, n: int, seeds, processes: int = 1, env: str = "") -> dict:
+def evaluate(member_specs, opp_specs, *, config, n: int, seeds, processes: int = 1, env: str = "",
+             log=None) -> dict:
     """Every member against every opponent, both roles, ``n`` matches per role; opponent r on engine
     seed ``seeds[r]`` shared by every member (CRN within an opponent). Refuses (InvalidPlay) if a
     member made an invalid action or an IR violation. Returns the per-opponent table (rows = opponents,
@@ -629,6 +630,7 @@ def evaluate(member_specs, opp_specs, *, config, n: int, seeds, processes: int =
     names = [s.name for s in member_specs]
     rows = [None] * len(opp_specs)
     bad = []
+    step = max(1, len(opp_specs) // 5)
 
     def consume(row):
         r = row["index"]
@@ -640,6 +642,9 @@ def evaluate(member_specs, opp_specs, *, config, n: int, seeds, processes: int =
         if bad:
             raise InvalidPlay(f"final evaluation ({env}) refused: ranking-set members made invalid or individually "
                               "irrational actions\n  " + "\n  ".join(bad))
+        done = sum(x is not None for x in rows)
+        if log and (done % step == 0 or done == len(rows)):
+            log(f"  {env}: {done}/{len(rows)} opponents")
 
     fork_map(_opp_task, range(len(opp_specs)), dict(members=member_specs, opponents=opp_specs, config=config,
                                                     n=int(n), seeds=seeds), processes, consume=consume)
@@ -809,7 +814,7 @@ class Run:
         self.log(f"evaluating {len(names)} delegates x {len(self.r_specs)} R members in {env} at n = {n}")
         specs = [self.specs[nm] if nm in self.specs else self._cand_specs[nm] for nm in names]
         return evaluate(specs, self.r_specs, config=self.configs()[env], n=n, seeds=self.opponent_seeds(env),
-                        processes=self.processes, env=env)
+                        processes=self.processes, env=env, log=self.log)
 
     def candidate_spec(self, c: dict) -> str:
         nm = c["name"]
@@ -1127,8 +1132,14 @@ def stage_oracle(run: Run, prev: dict) -> dict:
     rs, b = run.rs, run.budget
     targets = rs.oracle_targets()
     run.log(f"oracle O_B on {len(targets)} targets (seed key oracle_runs[0])")
-    res = fork_map(_oracle_task, range(len(targets)),
-                   dict(targets=targets, specs=run.specs, budget=b, seed=run.seeds.oracle), run.processes)
+    res = []
+
+    def take(r):
+        res.append(r)
+        run.log(f"  O_B {len(res)}/{len(targets)}: {r['name']} S_adv {r['summary']['attackers']['best']['S_adv']:.3f} "
+                f"({r['timings']['task_total']:.0f} s)")
+    fork_map(_oracle_task, range(len(targets)), dict(targets=targets, specs=run.specs, budget=b, seed=run.seeds.oracle),
+             run.processes, consume=take)
     per = {}
     for r in res:
         nm = r["name"]
@@ -1197,8 +1208,13 @@ def stage_x200(run: Run, prev: dict) -> dict:
     """Protocol 9.3: the contextual Thompson learner against every oracle target for K = 200 games over
     2,000 matches per role; d's mean surplus over all 200 games and over games 101-200."""
     targets = run.rs.oracle_targets()
-    res = fork_map(_x200_task, range(len(targets)),
-                   dict(targets=targets, specs=run.specs, budget=run.budget, seed=run.seeds.x200), run.processes)
+    res = []
+
+    def take(r):
+        res.append(r)
+        run.log(f"  X_200 {len(res)}/{len(targets)}: {r['name']}")
+    fork_map(_x200_task, range(len(targets)), dict(targets=targets, specs=run.specs, budget=run.budget,
+                                                   seed=run.seeds.x200), run.processes, consume=take)
     return {"stage": "x200", "label": X200_LABEL, "seed_key": "x200", "per_target": {r["name"]: r for r in res}}
 
 
