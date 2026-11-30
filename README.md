@@ -80,3 +80,19 @@ human-calibrated profiles as `StrategySpec`s. `variant="B"` gives the same 12
 under the alternative value mapping (cost-anchored seller opening, capped late
 walking). HELDOUT data and profiles stay locked until
 `freeze/manifest.json` exists.
+
+## Held-out pool R (coordinator, after Manifest 1; protocol 4.2 and 8 steps 6-7)
+
+```bash
+python scripts/coordinator/setup_heldout.py reveal          # verify sealed files (protocol 13), copy to heldout/sealed/
+python scripts/coordinator/setup_heldout.py authors         # 10 isolated author kits + verbatim prompts
+python scripts/coordinator/setup_heldout.py implementers    # 8 held-out literature implementer kits + prompts
+python scripts/coordinator/setup_heldout.py hr_fit --seeds PATH   # HELDOUT fits of H_R (A, B, K)
+python scripts/coordinator/setup_heldout.py collect [--final]     # eligibility, heldout/manifest_r.json
+python scripts/coordinator/setup_heldout.py audit --transcripts agents.json   # post-freeze transcript audit
+python scripts/coordinator/setup_heldout.py manifest2       # freeze/manifest2.json
+```
+
+Formats, the author kit and how each H_R member becomes a `StrategySpec` are
+documented in the script's docstring. Tests use fake sealed inputs
+(`tests/fixtures/heldout_fake/`).
