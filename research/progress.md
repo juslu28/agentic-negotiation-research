@@ -81,6 +81,10 @@ Newest entries first.
     `harness.resolve_pool`). Also the L_R implementer setup, the H_R fit
     runner and `heldout/manifest_r.json` (protocol 4.2, section 8 step 6).
 - **Closing generation G:**
+  0. If an AI challenger has finished since the last close:
+     `python scripts/coordinator/register_ai_challenger.py --gen <its gen> --into G`.
+     This runs the production eligibility check on its `submit/` files and
+     adds the passing ones to `challengers_gen_GG.json`.
   1. `NEGOTIATION_SEEDS=.sealed/seeds.json python scripts/coordinator/run_generation.py --gen G --reason "..."`.
      This runs the eligibility checks, the arena, the leader rescore and
      O_dev, then publishes and commits.
