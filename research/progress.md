@@ -2,7 +2,30 @@
 
 Newest entries first.
 
-## CURRENT STATE (2026-11-29 22:10 UTC): DISCOVERY GENERATION 1 OPEN (closes by 2026-11-30 01:02 UTC)
+## CURRENT STATE (2026-11-30 02:10 UTC): DISCOVERY GENERATION 1 OPEN (closes by 2026-11-30 04:55 UTC)
+
+- **Usage-limit pause, 22:10 to 02:03 UTC.** The 21:00 window lasted about
+  70 minutes with 7 agents.
+  - All agents were resumed at 02:03 UTC: w1–w4 with T4, the generation-0
+    challenger and the final-evaluation builder with "continue".
+  - Generation 1 had used 8 minutes of its clock, so it now closes at 04:55
+    UTC.
+  - The pause is recorded in `.coordinator/agents.json` ("pauses").
+  - Next wake-up: send_later at 07:02 UTC, plus the hourly check at :14.
+- **Comparator tuning is done** (22:20 UTC, committed in f8de1f6):
+  - tuned static (b): S = 6.245;
+  - tuned adaptive (c): S = 6.503 (final seeds; 99.9M games each);
+  - outputs in `tuning/<family>/best.json`; ledgers are gitignored, with
+    hashes in `tuning/ledger_hashes.json`.
+- **Fast test suite** is running in the background, at nice 10, with output
+  in `.coordinator/pytest_fast.log`. It must pass before the milestone PR to
+  `main` (no PR has ever been made; the branch is 135 or more commits
+  ahead).
+- **Quota plan:** discovery workers have priority until the 16:00 UTC
+  deadline. Start no new builders before the generation-1 close. The A_R
+  author-base builder waits until then or until discovery stops.
+
+### Generation 1 details (state at 22:10 UTC, still valid)
 
 - **Generation 0 closed at 21:57 UTC** (all four workers submitted; 5
   strategies, all eligible).
