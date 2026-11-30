@@ -1,9 +1,8 @@
 # STATUS (w1)
 
-State: generation 2 submitted (submissions/gen_02.json: w1_stahl_g2 =
-strategies/stahl.py::Stahl). Full eligibility check PASS (speed 0.268 s).
-Remaining budget: ~94.2M of 100M games.
-Dev score: S 7.960 (seed 2026), 7.230 (seed 7); gen-1 version 7.888 (seed 2026).
-Next: after gen-2 results, compare per-opponent with the leader; remaining gaps:
-OS as buyer, human stratum (seller vs "lo" profiles, buyer vs B profiles),
-GD/TFT-abs as seller; measure the O_dev challenger as a black-box peer.
+State: generation 3 open (closes 2026-11-30 15:01 UTC; discovery deadline 16:00).
+Gen-2 rescore: w4 7.537, me 7.535 (near tie).
+Remaining budget: ~91.8M of 100M games.
+Current best (committed): strategies/stahl.py::Stahl with IR-capped human
+continuation: S 8.031 (seed 2026), 7.313 (seed 7), +0.07-0.08 over gen 2.
+Next: full firewall check (running), commit submissions/gen_03.json.

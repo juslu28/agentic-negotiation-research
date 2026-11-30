@@ -288,3 +288,24 @@ New O_dev challenger vs w2: X_dev 4.11.
 | top-3 sure prices + quantiles of the 2 heaviest models as candidates | 6.171 | 11.395 | 7.912 | OS buyer 7.83 -> 8.82, naive up; AA buyer down to 3.59 |
 | lam 0.92 / 0.97 | 6.169 | 11.370 / 11.363 | 7.902 / 7.900 | keep 0.85 |
 | dynamic AA tracking (window of 24 values; AA no longer killed by my serious bids) | 6.243 | 11.396 | 7.960 | AA buyer 3.59 -> 6.66 |
+| (gen 2 submitted: S 7.960 seed 2026 / 7.230 seed 7) | | | | |
+
+## Generation 3 log
+
+Gen-2 arena rescore (n = 20,000): w4_probe_c 7.537, w1_stahl_g2 7.535 (-0.003,
+SE 0.009), w2 7.525, w3 7.510 -- a near-tie. I have the best U_L (5.908) but
+the worst U_H (10.907 vs 11.194 for w4). Role breakdown vs humans: as SELLER I
+sell at ~66 with deal rate 0.31; w4 at 62 with 0.36 (+0.6 per game); buyer
+side equal. Black-box peers (n = 2,000): odev_g01 holds me to 6.47 / 4.53
+(seller / buyer); w3_g2a and w4_probe_c exploit me (my payoffs 2.5-3.1 and
+2.9 as seller).
+
+| change | U_L | U_H | S | notes |
+|---|---|---|---|---|
+| h_cont_s 0.5 / 0.65 / 0.8 / 1.0 (H_F only, seed 7) | | 10.296 / 10.409 / 10.450 / 10.435 | | not the lever |
+| seller-only human cutoff 0.2 / 0.3 / 0.4 (seeds 2026 / 7) | 6.105-6.159 / 5.524-5.564 | 11.41-11.42 / 10.44-10.47 | 7.877-7.908 / 7.171-7.190 | worse than 0.5 |
+| IR-capped human continuation (expected counter = E[min(value, b + k(p - b))] under my belief; mirror for buyer) | 6.273 / 5.654 | 11.547 / 10.632 | 8.031 / 7.313 | seller side vs humans +0.35..0.38; consistent on both seeds |
+
+Diagnosis: at t = 2 I asked 95-98 (others 65-83) because the one-step
+lookahead credited a high ask with a high human counter, ignoring that a
+human never bids above its own value.
