@@ -147,3 +147,11 @@ Every message the coordinator sends to a discovery worker or challenger is recor
 ## 2026-11-30 12:02 UTC — T4 resume to w1, w2, w3, w4 (generation 03; clock extended by the pause)
 
 > You were interrupted (a usage-limit pause from 07:54 to 12:02 UTC). Continue from your committed STATUS.md and records.md. Generation 3 is open and closes at 2026-11-30 15:01 UTC (extended by the length of the interruption).
+
+## Generation 03 closed (all four workers submitted)
+
+- status: {"w1": "submitted 1 eligible, 0 rejected", "w2": "submitted 1 eligible, 0 rejected", "w3": "submitted 2 eligible, 0 rejected", "w4": "submitted 1 eligible, 0 rejected"}
+- rejected: []
+- leader (protocol 6.5, n = 20,000 rescore): w4:w4_probe_d; beaten: True; unbeaten count: 0; stop: False
+- O_dev: X_dev = 4.481 (U(leader; c*) = 2.977, U(c*; leader) = 9.913)
+- integrity: {"w1": {"src_unmodified": true, "ledger_sha256": "4132caca6d4665ceaff78a59e84f26702affe13f4803c1950505d70de2c37ff5"}, "w2": {"src_unmodified": true, "ledger_sha256": "e3b3cb6726a024ce0998131b281f71deb917f1253f686688269bfab316ebc7a2"}, "w3": {"src_unmodified": true, "ledger_sha256": "dcac7f93c82959a7b25e5010f1914b8be933c27387a935f6c4328cfb927b6865"}, "w4": {"src_unmodified": true, "ledger_sha256": "286447f88a5a8e280bdca439cc184f5b9a7307096fd31faa86784da1e5f900c6"}}
