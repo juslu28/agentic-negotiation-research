@@ -328,3 +328,87 @@ responsiveness.
 | gen-3 version | 6.273 / 5.654 | 11.547 / 10.632 | 8.031 / 7.313 | |
 | responsiveness needs a concession >= max(2, 0.1 gap) | 6.264 / 5.648 | 11.568 / 10.663 | 8.032 / 7.320 | GD seller 5.24 (seed 2026); kept |
 | same with 0.2 | 6.255 / 5.642 | 11.582 / 10.678 | 8.031 / 7.321 | same as 0.1 |
+
+## Final summary (discovery stopped after generation 4)
+
+### Arena record (rescore at n = 20,000 on a fresh secret seed; S = 2/3 U(L_F) + 1/3 U(H_F))
+| gen | my entry | my S | leader | leader S | my rank among candidates |
+|---|---|---|---|---|---|
+| 0 | w1_stahl | 7.413 | w1_stahl | 7.413 | 1 |
+| 1 | w1_stahl_g1 | 7.283 | w2_adaptive_g1 | 7.325 | 2 |
+| 2 | w1_stahl_g2 | 7.535 | w4_probe_c | 7.537 | 2 (diff -0.003, SE 0.009) |
+| 3 | w1_stahl_g3 | 7.402 | w4_probe_d | 7.458 | 2 |
+| 4 | w1_stahl_g4 | 7.570 | w4_probe_e | 7.702 | 2 (diff -0.132, SE 0.009) |
+Absolute S values differ by seed; within a generation the comparisons are paired
+(common random numbers). Uncertainty above is simulation-level only; there are
+no opponent-level intervals here.
+
+Budget used: 8.94M of 100M development games (60 ledger entries).
+
+### What I built
+One strategy file throughout, `strategies/stahl.py::Stahl`, refined each generation:
+1. Non-serious early play (own extreme price) so that most opponents' offers are a
+   deterministic function of (turn, their reservation).
+2. A bank of 21 opponent models (Faratin psi 0.2/1/5 and shade 15, naive, CSB,
+   AGD, PP, hardliner, AA, WSLS, OS, Gahboninho, Zeuthen, Nash, Schelling, split,
+   TFT abs/rel, D, GD) with offer and acceptance-threshold tables over the
+   opponent's value grid; per game, the interval of consistent values per
+   model; TFT and AA tracked on the actual offer history.
+3. A planner: accept now vs offer now (candidate prices from the heaviest
+   models' thresholds, EV including a continuation) vs wait (best later
+   lock-in or the last-offer take-it-or-leave-it), all discounted by the
+   breakdown survival.
+4. A human-like fallback (pooled DEV logit, gap-fraction concessions, IR beliefs
+   from the opening/first counter) used when the human likelihood dominates; a
+   blended accept rule when it does not.
+5. Special modes: reciprocal concessions against relative TFT; "every turn a
+   win" asks against a WSLS buyer.
+
+### What worked (development S, seed 2026, n = 2,000; second seed where measured)
+* Expected-value candidate prices instead of "sure" prices: 7.283 -> 7.715
+  (TFT abs 0.1 -> 6.0, D 0.9 -> 2.7, naive and OS much higher).
+* Blended accept rule (human vs model hypotheses): +0.03 (fixed accepting a
+  human's opening of 97 with value 99.5).
+* Exact GD acceptance thresholds (prefix/suffix maxima): +0.04 (GD 4.8 -> 5.7).
+* WSLS win mode as seller: WSLS seller side 1.9 -> 4.9.
+* Top-3 candidates and dynamic AA tracking: 7.888 -> 7.960 (AA buyer 3.6 -> 6.7).
+* IR-capped continuation in human mode (a human's counter never crosses its own
+  reservation): +0.07 / +0.08 on two seeds; it closed my human-stratum gap
+  (seller side +0.35).
+* Engineering: exact skip of the offer-now evaluation, top-6 models per game and
+  flat gathers kept the speed at 0.2-0.3 s per pairing (limit 0.5 s).
+
+### What failed or did not help (and why)
+* Per-pair rejection continuation and adaptive-model penalties: they undervalued
+  probing, so naive/OS gains vanished.
+* Human cutoffs other than 0.5 (both roles or seller only): they trade U_L
+  against U_H one for one or worse.
+* Larger/smaller human continuation weights, a clamp-aware cost belief, a
+  cost-anchored listing belief: neutral or worse; the real issue (found from
+  traces) was the uncapped continuation.
+* Remaining losses to the leader in gen 4 (w4_probe_e minus me, role mean): GD
+  +2.4, naive +1.1, OS +1.0, TFT abs +1.0, conceder +0.9 (together about +0.135
+  in S); the human stratum was equal. Cause: my early probing is too timid
+  when the first offers leave several models plausible (the planner's
+  perfect-information value of waiting dominates), and GD's thresholds go stale
+  after my serious offers because GD is not tracked on the actual history.
+
+### Exploitability (key caveat)
+My strategy is exploitable. The gen-0 O_dev challenger (CMA-ES over the
+26-parameter family) held it to 3.02 while earning 9.35 (X_dev = 4.39); the
+black-box peers w3_g2a and w4_probe_c held it to 2.5-3.1 as seller. The model
+bank trusts inferred reservations, so an opponent that fakes a reservation
+(shaded concession curves) or posts a fixed price is accepted on its terms. I
+did not add commitment (e.g. C-S-bounded lock-ins) because it would have cost
+roughly a point of S on F.
+
+### Generalization caveat
+The bank replicates F's exact code paths; against held-out families the
+strategy relies on the Faratin models (fixed psi set) and the human-like
+fallback. I did not measure out-of-sample performance (no held-out access),
+so I make no claim about it.
+
+### Strongest strategy
+`strategies/stahl.py::Stahl` as submitted in generation 4 (`w1_stahl_g4`,
+commit 980669a): best development S (8.032 / 7.320 on seeds 2026 / 7) and the
+second-highest rescored S in gen 4 (7.570, 0.132 below w4_probe_e).
