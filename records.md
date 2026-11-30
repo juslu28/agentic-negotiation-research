@@ -463,3 +463,15 @@ previous leader by 0.121), w1_stahl_g3 7.402, **W3G3A 7.388** (-0.070),
 w2_adaptive_g3 7.354, W3G2A 7.306. An AI challenger (c00_hydra) scored 7.276
 arena S. W3G3A improved on W3G2A by +0.082 on the rescore (fresh-seed dev
 estimate was +0.086).
+Gen-3 gaps to the leader w4 (role-avg, w4 - me): L_F net +0.37 summed over
+22 opponents (WSLS +0.69, conceder +0.38, AGD +0.35), H_F net +2.81 summed
+over 24 (mostly the "-lo" human buyers, my seller side). Published traces:
+"-lo" human buyers open low (~0.65 v), inside my GD window; the GD ask fell
+below my own cost and the IR clip turned it into an ask at my reservation
+(sold at 60 with c = 59.5) while w4 asked ~bid + 40 and sold at 74-81.
+- v18: the GD ask must leave >= gd_min_gain of my room. Seed 211: 0.1 ->
+  +0.012 (0.02: +0.011, 0.2: +0.012); dropping the GD ask entirely: H +0.08
+  but GD -2.5 (net -0.06). A relative ask (bid + g (100 - bid)) for first
+  bids outside the GD window: no gain. Moving the GD ask to t = 4 behind a
+  GD signature (second bid = first + 1-2): humans recover but GD/Zeuthen
+  lose most of their gain (net -0.04). Kept only the margin rule.
