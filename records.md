@@ -368,3 +368,36 @@ Diagnostics (`w3tools/diag.py`): my candidate is evaluated through the
 ledgered harness against an instrumented copy of an F member that only
 records the public offer path, its own value and the outcome (end_game); its
 behavior is unchanged and every game is budgeted.
+- Instrumented traces vs aspiration: with only 2-3 offers a Faratin curve
+  (psi = 1.5 or linear) and the aspiration staircase are both exactly
+  consistent but imply different reservations (e.g. 24-28 vs 21), and the
+  best-fit pick chose the Faratin shape, so I probed at a wrong price (asked
+  21 from a buyer with r = 39; bid 33 to a seller with r = 21); each probe
+  is also a concession that raises its aspiration.
+- WSLS (unit test on a recorded history): two staircases are both exactly
+  consistent with WSLS's path, "0.1 of room per two turns, r = 60" (true) and
+  "0.2 per two turns, r = 80" (step size and reservation trade off). The safe
+  union bid took the upper end (80), so I accepted its 80 ask instead of
+  bidding 60.
+- v11: buyer's last bid maximizes expected surplus over the consistent
+  shapes (each shape: integer reservations uniform on its interval; prior
+  weight 1 for Faratin curves and 0.1-step staircases, stair_w for other
+  step sizes). Seed 131: 6.932 vs W3G1A 6.897 (WSLS 0.80 -> 1.98). Gating
+  probes on shape agreement (union narrow) or on "no staircase consistent"
+  kills the naive/optimal-stopping probes (9.77 -> 7.3): rejected.
+- v12 (rejected): never-retracting probes (H -0.03); a drop bonus lowering
+  the human threshold after a big concession (humans +0.03 H, but split
+  -1.0 because its 50% halving looks like a big concession).
+- v13: win-stay feeding. WSLS repeats its last move after a "win" (my offer
+  improved for it by >= 1% of its room). As seller against an
+  every-other-turn staircase buyer, ask just below its inferred reservation
+  (0.1-step reading) and lower one point per turn (sticky once detected).
+  WSLS 1.98 -> 3.24, S +0.038 (seed 131), no side effects.
+- Fresh seed 151 (n = 2000): W3G1A 6.978; v13 with W3G1A parameters 7.051;
+  v13 with the v11-ES parameters 7.080.
+- v14: Gahboninho's concession curve (hold the extreme until clock 0.2 or 0.3,
+  then 1 - (1 - z)^2) added to the shapes; its code tracks the utility of my
+  best offer and requires at least that at the end, so matching offers above
+  its reservation made my exact final bid fail: no matching against that
+  shape. Gahboninho 5.37 -> 6.11; S 7.101 (seed 151). Seller-only probe gate
+  psi <= 1.2 (aspiration's first-two-bid ratio 2 vs linear 3): +0.003.
