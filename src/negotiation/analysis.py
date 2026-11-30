@@ -280,15 +280,20 @@ def decide(ci, margin: float = MARGIN, p_no_advantage_at_0: float | None = None,
 def holm(items: Sequence[Mapping], alpha: float = ALPHA) -> dict:
     """Holm's step-down procedure on two-sided p-values with directional conclusions.
 
-    ``items``: ``[{"name", "estimate", "p"}]`` (members without a p-value are skipped, so the family
-    shrinks). Sorted by p (ties keep input order), H_(i) is rejected while p_(i) <= alpha / (k - i + 1);
-    the first non-rejection stops the procedure. A rejected contrast concludes in the direction of its
-    estimate ("A* higher" for a positive contrast, "A* lower" for a negative one). Adjusted p-values:
-    max_{j <= i} min(1, (k - j + 1) p_(j)).
+    ``items``: ``[{"name", "estimate", "p"}]``. Members without a finite p-value are not tested (they
+    stay in the output with ``skipped``), so the family shrinks. Sorted by p (ties keep input order),
+    H_(i) is rejected while p_(i) <= alpha / (k - i + 1); the first non-rejection stops the procedure.
+    A rejected contrast concludes in the direction of its estimate ("A* higher" for a positive
+    contrast, "A* lower" for a negative one). Adjusted p-values: max_{j <= i} min(1, (k - j + 1) p_(j)).
     """
-    rows = [dict(r) for r in items if r.get("p") is not None and math.isfinite(float(r["p"]))]
-    k = len(rows)
-    order = sorted(range(k), key=lambda i: (float(rows[i]["p"]), i))
+    rows = [dict(r) for r in items]
+    valid = [i for i, r in enumerate(rows) if r.get("p") is not None and math.isfinite(float(r["p"]))]
+    for i, r in enumerate(rows):
+        if i not in valid:
+            r.update(holm_rank=None, holm_threshold=None, p_adjusted=None, rejected=False, direction=None,
+                     conclusion="not tested (no p-value)", skipped=True)
+    k = len(valid)
+    order = sorted(valid, key=lambda i: (float(rows[i]["p"]), i))
     stop = False
     running = 0.0
     for rank, i in enumerate(order, start=1):

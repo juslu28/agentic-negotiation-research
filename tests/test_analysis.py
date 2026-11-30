@@ -144,7 +144,8 @@ def test_holm_directions_and_shrinking_family():
     res = A.holm([{"name": "H1", "estimate": 1.0, "p": 0.03}, {"name": "H2", "p": None},
                   {"name": "H3", "estimate": 1.0, "p": 0.02}])
     assert res["family_size"] == 2
-    assert [r["rejected"] for r in res["contrasts"]] == [True, True]
+    assert [r["rejected"] for r in res["contrasts"]] == [True, False, True]
+    assert res["contrasts"][1]["skipped"] and res["contrasts"][1]["conclusion"] == "not tested (no p-value)"
 
 
 # ---------------------------------------------------------------------------

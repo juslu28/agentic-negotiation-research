@@ -71,7 +71,7 @@ __all__ = [
     "FinalRefused", "RankingSet", "Inputs", "load_inputs", "sha256_file", "seeds_digest", "build_manifest1",
     "build_manifest2", "verify_manifest1", "verify_manifest2", "write_new", "production_git", "evaluate",
     "run_final", "f_member_spec", "mock_r_members", "mock_ranking_set", "write_mock_inputs",
-    "add_final_test_keys", "main",
+    "add_final_test_keys", "human_profile_spec", "main",
 ]
 
 FORMAT_RANKING_SET = "final-ranking-set/v1"
@@ -200,6 +200,7 @@ def write_new(path, text: str) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=PARTIAL_PREFIX, suffix=".tmp")
     try:
+        os.chmod(tmp, 0o644)
         with os.fdopen(fd, "w") as f:
             f.write(text)
             f.flush()
@@ -215,12 +216,18 @@ def production_git(root):
     in ``root``. Any failure raises, which stops the run (a crash; ``--resume`` continues)."""
     root = Path(root).resolve()
 
+    def git(*cmd) -> str:
+        r = subprocess.run(["git", "-C", str(root), *cmd], capture_output=True, text=True)
+        if r.returncode != 0:
+            raise RuntimeError(f"git {cmd[0]} failed: {r.stderr.strip() or r.stdout.strip()}")
+        return r.stdout
+
     def run(paths, message: str) -> None:
         rel = [str(Path(p).resolve().relative_to(root)) for p in paths]
-        for cmd in (["add", "--", *rel], ["commit", "-q", "-m", message, "--", *rel], ["push", "-q"]):
-            r = subprocess.run(["git", "-C", str(root), *cmd], capture_output=True, text=True)
-            if r.returncode != 0:
-                raise RuntimeError(f"git {' '.join(cmd[:1])} failed: {r.stderr.strip() or r.stdout.strip()}")
+        git("add", "--", *rel)
+        if git("status", "--porcelain", "--", *rel).strip():       # nothing new after a crash: just push
+            git("commit", "-q", "-m", message, "--", *rel)
+        git("push", "-q")
     return run
 
 
@@ -381,7 +388,11 @@ def load_inputs(root, paths: dict) -> Inputs:
 
 
 def _rel(path, root: Path) -> str:
-    return Path(path).resolve().relative_to(root).as_posix()
+    p = Path(path).resolve()
+    try:
+        return p.relative_to(root).as_posix()
+    except ValueError:
+        raise ManifestError(f"{p} is outside the repository {root}: hashed files must live in it") from None
 
 
 def _entry_files(entries, root: Path) -> list:
@@ -558,6 +569,20 @@ def f_member_spec(name: str) -> StrategySpec:
     """The development-pool member ``name`` (factory for the mock R of dry runs: protocol 8, 'dry runs
     of final.py use only a mock R (F itself)')."""
     return _f_by_name()[name]
+
+
+def human_profile_spec(path: str, profile: str, variant: str = "A") -> StrategySpec:
+    """Factory for H_R members: profile ``profile`` of a fitted profile file in the format of
+    ``data/models/human_dev_profiles.json`` (e.g. the HELDOUT fits under ``heldout/``) under value
+    mapping ``variant`` (A or B); ``path`` relative to the repository root. Synthetic stand-ins for
+    humans."""
+    from .opponents import human
+    p = Path(path)
+    p = p if p.is_absolute() else _repo_root() / p
+    for s in human.profile_specs(path=p, variant=variant):
+        if (s.meta or {}).get("profile") == profile:
+            return s
+    raise KeyError(f"profile {profile!r} not in {p}")
 
 
 # ---------------------------------------------------------------------------
@@ -926,7 +951,8 @@ def stage_sensitivity(run: Run, prev: dict) -> dict:
     out["per_stratum"] = per_stratum
     est = {s: r["estimate"] for s, r in per_stratum.items()}
     out["robust_positive"] = an.robust_positive(verdict, est)
-    out["worst_stratum"] = (min(est.items(), key=lambda kv: kv[1]) if est else None)
+    ws = min(est, key=est.get) if est else None
+    out["worst_stratum"] = {"stratum": ws, "estimate": est[ws], "ci": per_stratum[ws]["ci"]} if ws else None
     out["leave_one_author_out"] = an.leave_one_cluster_out(x_cl, an.A_R)
     out["per_H_R_variant"] = {}
     for v in ("A", "B", "K"):
@@ -1339,8 +1365,9 @@ def run_final(paths: dict, *, root, seeds: Seeds, budget: Budget = PRODUCTION, o
                 entry.append(f"  - {k}: {_canon(started.get(k))[:300]} -> {_canon(record.get(k))[:300]}")
         with open(out / CRASH_LOG, "a") as fh:
             fh.write("\n".join(entry) + "\n\n")
-        if git:
-            git([out / CRASH_LOG], f"Final evaluation: resume at stage {first}")
+        if git:   # also commits completed stage files a crash may have left uncommitted
+            git([out / STARTED] + [out / STAGE_FILES[s] for s in done] + [out / CRASH_LOG],
+                f"Final evaluation: resume at stage {first}")
         log(f"resuming at stage {first}")
     run = Run(inp, seeds, budget, processes, log)
     stages = {}
