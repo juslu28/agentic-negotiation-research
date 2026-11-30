@@ -354,3 +354,9 @@ TFT-abs buyer (4.4 vs 6.5), Gahboninho buyer (5.3 vs 6.5), split (+0.65), WSLS (
   0.75 x (2 x first bid). GD seller role 5.82 -> 7.64 (9001), 5.32 -> 6.91 (777001). Multiplier
   0.70/0.80 give ~6.6, 0.85 worse; t = 6 too late.
 Seed 9001: ProbeC 7.427 -> V4 (gd .75) **7.476**; seed 777001 (n = 4000): 6.866 -> **6.904**.
+- PonPoko (the only F member whose offers retract: random draws in a band, acceptance floor
+  dipping near 0 at regular clock values for patterns 1 and 3): if the opponent retracted by
+  >= 5 points, offer its best offer so far (accept it when standing). A 1-point threshold broke
+  the aspiration seller (its ask rises by 0.02 R after a "success" -> my jump = another success;
+  buyer role 4.74 -> 1.07). With 5 points: PonPoko 0.67/2.58 -> 1.91/2.98 (9001).
+V4 (gd .75 + retract): seed 9001 **7.503** (ProbeC 7.427); seed 777001 **6.929** (ProbeC 6.866).

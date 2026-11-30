@@ -39,7 +39,7 @@ class ProbeV4(Strategy):
                  lin_os: float = 0.10, curves: bool = True, probe2_flat: bool = True,
                  stuck_serious2: bool = True, planner: bool = True,
                  b_clip: float = 0.78, b_open_acc: float = 40.0, wsls_bait: bool = True,
-                 asp_success: bool = True, gd_ask: float = 0.0, gd_t: int = 4):
+                 asp_success: bool = True, gd_ask: float = 0.0, gd_t: int = 4, retract: bool = False):
         self.serious = float(serious)
         self.s_acc = tuple(float(x) for x in s_acc)
         self.s_gap = tuple(float(x) for x in s_gap)
@@ -69,6 +69,7 @@ class ProbeV4(Strategy):
         self.asp_success = bool(asp_success)  # curve families: aspiration with one 'success' after my probe2 bid
         self.gd_ask = float(gd_ask)          # seller: ask gd_ask * (2 * first bid) to a creeping belief bidder (0: off)
         self.gd_t = int(gd_t)
+        self.retract = bool(retract)         # an opponent that retracts (random offers): offer its best offer so far
 
     # ------------------------------------------------------------------ setup
     def start_game(self, start) -> None:
@@ -416,6 +417,12 @@ class ProbeV4(Strategy):
             go = creep & (target > self.res) & (target > b)
             ask = np.where(go, target, ask)
             acc = np.where(go, False, acc)
+        if self.retract and m >= 2:
+            retr = (np.diff(opp, axis=1) <= -5.0 * self.unit).any(axis=1)
+            mb = opp.max(axis=1)
+            go = retr & (mb > self.res)
+            ask = np.where(go, mb, ask)
+            acc = np.where(go, b >= mb, acc)
         return ask, acc
 
     def _wsls_bait(self, opp, b, t, ask, acc):
@@ -550,4 +557,10 @@ class ProbeV4(Strategy):
         if self.b_clip > 0 and m == 2:   # sub-ceiling opening, big first concession: likely at its cost floor
             clip = (opp[:, 0] < self.hi) & (opp[:, 1] <= self.b_clip * opp[:, 0])
             acc = acc | clip
+        if self.retract and m >= 2:
+            retr = (np.diff(opp, axis=1) >= 5.0 * self.unit).any(axis=1)
+            ma = opp.min(axis=1)
+            go = retr & (ma < self.res)
+            bid = np.where(go, ma, bid)
+            acc = np.where(go, a <= ma, acc)
         return bid, acc
