@@ -64,6 +64,16 @@ invalid action or an IR violation stops the run (`InvalidPlay`, protocol 3). An
 R member's violations are recorded (`r_member_violations` in each evaluation
 table) and reported, not refused.
 
+**Oracle defects.** The oracle code is fixed (protocol 13). If `final_oracle`
+(or one of its per-target checks, or `x200`) raises for a target, the stage
+records the error for that target (`failures`, `errors`) as oracle weakness, with
+no S_adv, and continues; the defect is deterministic, so a resume gives the same
+record. A `MemoryError` still stops the run. Known case: the white-box attacker
+raises `KeyError('comp_kind')` (`oracle.py` line 906, `_path_values`) for the
+never-trade delegate, a protocol 7.3 ranking-set member: no menu path reaches
+the attacker's last offer turn, so the seller-role composite table is never
+built. Patching it is a protocol deviation for the coordinator to decide.
+
 ## 3. Input formats
 
 All paths inside these files are relative to the repository root. File entries
@@ -228,7 +238,7 @@ accessors but no role in `final.py`. Stage files record the seeds they used.
 | 2 | `stage2_family1.json` | A* against the best (by S) member of each comparator class other than C*'s; Holm |
 | 3 | `stage3_family2.json` | A* minus each ablation; Holm; the not-applicable ablations; the H1 theory check (change in U) |
 | 4 | `stage4_sensitivity.json` | bootstrap, Dirichlet, Delta_clean, carried-by flags, robust positive, leave-one-author-out, per-stratum / per-variant / per-role Delta, worst stratum, minimum over the classes, the method level, S1-S3 (n = 10,000) with S3 ratios, selection regret, S-vs-U gaps, A* without violators, variance shares |
-| 5 | `stage5_oracle.json` | O_B per target (summary of `final_oracle`), determinism, ceiling, M-S, particle doubling (stochastic), T = 4 regret (deterministic); X(d) and the companion metrics; the frontier; S_adv(A*) against S_adv(C*) |
+| 5 | `stage5_oracle.json` | O_B per target (summary of `final_oracle`), determinism, ceiling, M-S, particle doubling (stochastic), T = 4 regret (deterministic); X(d) and the companion metrics; the frontier; S_adv(A*) against S_adv(C*); `failures` (targets whose O_B raised) |
 | 6 | `stage6_x200.json` | X_200 per target, with the label fixed in protocol 13 |
 | | `summary.md`, `results.json` | headline, verdict, Families 1 and 2, S_adv, X_200, stage-file hashes |
 | | `crash_log.md` | one entry per resume |
