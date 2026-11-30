@@ -1,12 +1,9 @@
 # STATUS (w3)
 
-State: generation 0 SUBMITTED (submissions/gen_00.json): W3G0B (main,
-strategies/w3_g0b.py) and W3G0A (strategies/w3_g0a.py). Both pass the full
-firewall check. W3G0B: S = 7.408 (L 5.517, H 11.190) on fresh seed 91,
-n = 2000 (common-seed comparisons only; absolute S varies ~0.3 across seeds).
-Remaining budget: 57,045,200 games (42,954,800 used; ledger.jsonl, 483 entries,
-0 stale).
-Next step (generation 1): read the gen-0 arena results and traces; diagnose the
-weak cells (WSLS, D, TFT-relative, aspiration, PP/AGD/CSB/bluffer); add a
-human-vs-deterministic detector so thresholds/plan weights can differ; test
-against published peers through the harness.
+State: generation 1 open (closes 2026-11-30 04:55 UTC, after a usage-limit
+pause 22:10-02:03). Gen 0: W3G0B 7.173 arena / 7.225 rescore (3rd); leader
+w1:w1_stahl 7.413. New version v8 (strategies/w3a_v8.py, exact-interval
+estimation): S 7.5175 vs 7.4078 for W3G0B on seed 91 (n = 2000).
+Remaining budget: 53,181,200 games.
+Next step: speed check of v8, ES on v8 (fresh seed), re-score, bake defaults
+into a gen-1 file, full firewall, submit gen_01.json well before 04:55.

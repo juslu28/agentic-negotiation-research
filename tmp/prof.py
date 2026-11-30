@@ -3,7 +3,7 @@ import sys, time, cProfile, pstats
 import numpy as np
 sys.path.insert(0, "src"); sys.path.insert(0, "strategies")
 from negotiation.core import MatchInfo, GameStart, TurnObs, EnvConfig, SELLER, BUYER
-from w3_adapt import W3Adapt
+from w3a_v8 import W3AdaptV8 as W3Adapt
 cfg = EnvConfig(T=20, q=0.05, K=1, claims_enabled=False)
 n = 10000
 def bench(role):
@@ -28,5 +28,5 @@ def bench(role):
     return time.process_time() - t0
 for role in (SELLER, BUYER):
     print(role, round(bench(role), 3))
-cProfile.run("bench(BUYER)", "/tmp/claude-0/-home-user-agentic-negotiation-research/f6b55465-7765-5aac-a4f4-a2e22ef386ff/scratchpad/p.out")
-pstats.Stats("/tmp/claude-0/-home-user-agentic-negotiation-research/f6b55465-7765-5aac-a4f4-a2e22ef386ff/scratchpad/p.out").sort_stats("tottime").print_stats(12)
+cProfile.run("bench(BUYER)", "tmp/p.out")
+pstats.Stats("tmp/p.out").sort_stats("tottime").print_stats(12)
