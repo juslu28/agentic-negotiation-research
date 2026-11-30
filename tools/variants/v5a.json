@@ -1,0 +1,7 @@
+[
+ {"label": "ProbeD", "params": {}},
+ {"label": "gd 2", "params": {"gd_bid": 2}},
+ {"label": "gd 4", "params": {"gd_bid": 4}},
+ {"label": "tft .48", "params": {"tft_bid": 0.48}},
+ {"label": "gd 2 tft .48", "params": {"gd_bid": 2, "tft_bid": 0.48}}
+]

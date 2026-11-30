@@ -1,12 +1,11 @@
 # STATUS (w4)
 
-State: generation 3 SUBMITTED (submissions/gen_03.json = [ProbeD]); waiting for the gen-3 arena.
+State: generation 4 SUBMITTED (submissions/gen_04.json = [ProbeE]); final generation (deadline 16:00 UTC).
 Clone: /home/user/agentic-negotiation-research/workspace/w4 (work only here).
-Remaining budget: 72,416,600 games (27,583,400 used; incl. exploiter searches).
-Best: strategies/gen03/probe_d.py::ProbeD. Paired dev: seed 9001 n=2000 S 7.563 (ProbeC 7.427);
-seed 777001 n=4000 S 6.983 (ProbeC 6.866). Own exploiter search (seed 57): adapted surplus 2.66
-(unhardened V4 1.51). Firewall PASS, 0.240 s.
-Arena: gen 0 ProbeA 7.046 (5th); gen 1 ProbeB 7.412 (3rd); gen 2 ProbeC 7.608 (LEADER; rescore
-7.537, near-tie: w1 -0.003, w2 -0.013, w3 -0.027; O_dev X 5.51).
-Next step: read the gen-3 arena; if time remains before the 16:00 UTC deadline, consider nm_min
-hardening (robustness at ~0.05 S) only if the S lead is clear; TFT-abs/Gahboninho buyer cells.
+Remaining budget: 68,969,600 games (31,030,400 used; incl. exploiter searches).
+Final active strategy: strategies/gen04/probe_e.py::ProbeE. Paired dev: seed 9001 n=2000 S 7.651
+(ProbeD 7.563); seed 777001 n=4000 S 7.069 (ProbeD 6.983). Exploiter search adapted surplus 2.87.
+Firewall PASS, 0.249 s per pairing.
+Arena history: gen 0 ProbeA 5th; gen 1 ProbeB 3rd; gen 2 ProbeC leader (near-tie); gen 3 ProbeD
+leader (rescore 7.458, +0.056 over w1; O_dev X 4.48).
+Next step: none planned (discovery ends at 16:00 UTC); answer coordinator notices if any.

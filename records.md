@@ -386,3 +386,40 @@ reproduces 7.563 (9001); firewall PASS, 0.240 s. Sensitivity (n = 500, seed 4711
 doubled scale 16.54 vs 16.27, q = 0.10 6.26 vs 6.20, q = 0 11.66 vs 11.41.
 Submitted generation 3: `submissions/gen_03.json` = [ProbeD] (ProbeC retired).
 Gain over ProbeC on the two validation seeds: +0.136 / +0.117.
+
+## Generation 4 (opened ~13:03 UTC, closes 16:00 UTC = discovery deadline)
+
+### Gen-3 arena: ProbeD is the leader (7.160; rescore 7.458) and beat ProbeC by +0.121 (> 0.1)
+Rescore diffs to ProbeD: w1_stahl_g3 -0.056, w3_g3a -0.070, w2_adaptive_g3 -0.104 (SE ~0.008):
+no longer a near-tie. O_dev vs ProbeD: X_dev 4.48 (ProbeC 5.51), leader keeps 2.98 (was 2.03): the
+hardening paid. Fresh AI challenger c00_hydra reached S 7.276 in the arena (challengers are
+reported separately; L_F 5.82 vs my 5.48); c00_breaker is a deal-destroyer (mine 1.36, its 0.69).
+Largest gaps (best entry incl. hydra minus mine): GD buyer role (8.17 vs 5.30), WSLS buyer, Zeuthen,
+TFT-abs buyer (6.92 vs 4.77), aspiration and Gahboninho buyer roles, split.
+
+### 13:03-13:15 UTC: ProbeV5 = ProbeD + two buyer-role exploits read off the agents' code
+- Creeping posted-price seller (Gjerstad-Dickhaut): opens at its posted price a0 = (hi + r)/2 and
+  creeps down 1-2 points after each rejection; it accepts a bid whose gain is >= 0.95 x its maximal
+  expected gain ~ (hi - a0)^2 / W. At t = 3 bid r_hat + 0.95 (hi - a0)^2 / W + 2 (r_hat = 2 a0 - hi).
+  GD buyer role 5.51 -> 8.69 (9001), 5.00 -> 8.09 (777001).
+- Mirror seller (TFT absolute: 100 then 95, then mirrors my concessions): bid 48% of the range at t = 3
+  (meet in the middle at once). TFT-abs buyer role 5.22 -> 7.64 (9001), 4.70 -> 7.14 (777001).
+Seed 9001: ProbeD 7.563 -> **7.651**; seed 777001 (n = 4000): 6.983 -> **7.069** (+0.088 / +0.086).
+Exploiter search (seed 57, 400 evals/role): adapted surplus 2.87 (ProbeD 2.66; no degradation).
+Frozen as `strategies/gen04/probe_e.py::ProbeE` (gd_bid 2, tft_bid 0.48): reproduces 7.651; firewall
+PASS, 0.249 s. Sensitivity (n = 500, seed 4711): doubled scale 16.65 (ProbeD 16.54), q = 0.10 6.34
+(6.26), q = 0 11.76 (11.66). Known limitation: the TFT detector expects the first step 5 x unit, so at
+doubled scale (TFT's step stays 5 points) it does not fire (harmless).
+Submitted generation 4 (final): `submissions/gen_04.json` = [ProbeE] (ProbeD retired).
+
+### Lineage summary (paired dev seeds 9001 n = 2000 / 777001 n = 4000)
+ProbeA 6.953 / 6.464 -> ProbeB 7.281 / 6.745 -> ProbeC 7.427 / 6.866 -> ProbeD 7.563 / 6.983 ->
+ProbeE 7.651 / 7.069. Arena: 5th (gen 0) -> 3rd (gen 1) -> leader (gen 2) -> leader (gen 3).
+What carried the gains: closing fast against walk-prone human-calibrated opponents (anchor at the
+ceiling, deep probes that draw out large fractional concessions, early acceptance against
+cost-anchored openings); reading reservations off deterministic concession paths (Faratin, splitter,
+Gahboninho, aspiration, WSLS steps) for last-offer TIOLIs, pre-emptive offers and breakdown-aware
+stopping; targeted baits (WSLS micro-concessions, TFT mid-point bids, GD belief thresholds, PonPoko
+retractions); and hardening (no reservation-revealing offers, no tiny-surplus closes), which raised
+both S and robustness. Caveat: several exploits are keyed to F's code; on held-out opponents they
+stay dormant unless the signatures match, and the generic fast/hold logic carries the play.
