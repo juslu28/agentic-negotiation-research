@@ -848,12 +848,14 @@ def stage_primary(run: Run, prev: dict) -> dict:
 
 # -- stage 2: Family 1 ------------------------------------------------------------
 def best_of_class(rs: RankingSet, cls: str) -> tuple:
-    """(best member by S of a comparator class, note). Members without S are skipped; ties keep the
-    listed order."""
+    """(best member by S of a comparator class, note). C*'s own class is represented by C* (chosen with
+    the tie rule). Otherwise members without S are skipped and ties in S keep the listed order."""
     names = list(rs.roles.get("comparator_classes", {}).get(cls, []))
     scored = [nm for nm in names if rs.S(nm) is not None]
     if not names:
         return None, "class absent"
+    if rs.C_star in names:
+        return rs.C_star, None
     if not scored:
         return names[0], "no member has S: the first listed member is used"
     best = scored[0]
