@@ -2,25 +2,33 @@
 
 Newest entries first.
 
-## CURRENT STATE (2026-11-30 07:05 UTC): DISCOVERY GENERATION 2 OPEN (closes by 09:59 UTC; discovery deadline 16:00 UTC)
+## CURRENT STATE (2026-11-30 12:05 UTC): DISCOVERY GENERATION 3 OPEN (closes by 15:01 UTC); DISCOVERY DEADLINE 16:00 UTC
 
-- **Generation 1 closed at 02:47 UTC** (all four workers submitted; 5 strategies, all eligible, plus odev_g00).
-  - Arena S: w2_adaptive_g1 7.519, w1_stahl_g1 7.470, w4_probe_b 7.412, w3_g1a 7.354, w3_g0b 7.227.
-  - **Leader** (protocol-6.5 rescore at n = 20,000): **w2:w2_adaptive_g1**, S = 7.325.
-  - **Beaten: yes.** It is +0.102 over the previous leader Stahl's 7.223, and delta_beat is 0.100.
-  - O_dev on the leader: U(leader; c*) = 3.22, U(c*; leader) = 9.11, X_dev = 4.11. `odev_g01` is registered for generation 2.
-  - Audit: `research/audits/transcript_audit_gen_01.md`. No H/P/U hits.
-- **Generation 2 opened at 02:48 UTC.**
-  - A usage-limit pause ran from 02:52 to 07:03 UTC. The container restarted during it; local state, `.sealed/` and the clones were intact.
-  - T4 went to w1–w4 at 07:03. The close is at 09:59 UTC, after the clock extension.
-  - Wake-ups: T3 at 09:29, deadline check at 10:00, usage reset at 12:02, plus the hourly check at :14.
-- **Quota plan.** Windows last only 49–70 minutes with 6–7 agents. Until 16:00 only the four workers run while a generation is open. These agents are PAUSED on purpose, and are resumed with SendMessage during a generation close or after discovery stops:
-  - **c00**, the generation-0 white-box challenger. It has `workspace/challengers/gen_00/submit/c00_hydra.py` but no report yet.
-  - **c01**, the generation-1 black-box challenger. It has just started; its agent ID is in `.coordinator/agents.json`.
-  - **The final-evaluation builder.** Its worktree is `build/final`, and its brief is `.coordinator/briefs/final_builder.md`.
-- **Tests.** The fast suite passed: 570 passed, 2 skipped, after 1h10m under load (`.coordinator/pytest_fast.log`). The milestone PR to `main` may now be made.
-- **Discovery deadline: 2026-11-30 16:00 UTC** (protocol 6.6). The last completed generation counts. With G < 5 the label is "truncated".
-- **Final-evaluation builder checkpoint (07:33 UTC; `build/final`, branch `claude/final` at 8033c28; not merged).**
+- **Generation 2 closed at 07:53 UTC** (all four workers submitted; 5 strategies, all eligible, plus odev_g01).
+  - Arena S: w4_probe_c 7.608, w3_g2a 7.598, w2_adaptive_g2 7.578, w1_stahl_g2 7.574, w3_g1a 7.423.
+  - **Leader** (rescore at n = 20,000): **w4:w4_probe_c**, S = 7.537. w1 is −0.003, w2 −0.013, w3 −0.027.
+  - **Beaten: no.** The best new margin over the previous leader is 0.030, against delta_beat 0.100. Generation 2 does not count toward the stopping rule, which counts from generation 3.
+  - O_dev on ProbeC: U(leader; c*) = 2.03, U(c*; leader) = 11.46, X_dev = 5.51.
+  - Audit: `research/audits/transcript_audit_gen_02.md`, clean.
+- **Generation 3 opened at 07:53 UTC.**
+  - The usage limit hit at 07:54. T4 went out at 12:02, and the close is at 15:01 UTC.
+  - Registered challengers for its arena:
+    - `odev_g02`;
+    - `ai_c00:c00_breaker` (c00's exploiter of Stahl; 8.72 per role against it);
+    - `ai_c00:c00_hydra` (white-box: Stahl's planner plus exact copies of eight F agents' rules; c00 reports S = 8.18 on seed 2026).
+    - All passed production eligibility.
+  - Wake-ups: T3 at 14:31, deadline close at 15:02, discovery deadline at 16:01, usage reset at 17:02, plus hourly checks at :14.
+  - **If the usage limit stops the workers before they submit, generation 3 cannot complete before 16:00.** Discovery then stops after generation 2: G = 3, labelled "truncated".
+- **AI challengers:**
+  - c00 is done (report in the discovery log).
+  - c01 (generation 1, black-box, against w2_adaptive_g1) was cut by the limit at 07:56. It is paused.
+  - c02 (generation 2, T7 white-box, against w4_probe_c) is set up in `workspace/challengers/gen_02` with harness id c02. Its prompt is in `.coordinator/challenger_prompt_gen_02.txt`. It has NOT been launched; launch it when the workers are idle.
+- **Control arm, generations 0–2:**
+  - Running since 12:03 UTC, in the background at nice 19, with 4 lineages per replicate, replicates 1 to 5 in sequence. Log: `.coordinator/control_g0-2.log`.
+  - Schedule: `control/schedule_g0-2.json`, per lineage 42.95M, 13.05M and 25.76M games. These are final and computed by `control.ai_budget_schedule`.
+  - Running these generations during discovery changes nothing: their schedules are final, and the runs are deterministic given the seeds.
+  - If generation 3 completes, run each replicate's generation 3 afterwards with the 4-entry schedule (`--run-to 4`).
+- **The final-evaluation builder** is paused at its checkpoint (07:33 UTC; worktree `build/final`, branch `claude/final` at 8033c28, not merged). Resume it after discovery with SendMessage.
   - Done:
     - `src/negotiation/analysis.py` (section 10);
     - `src/negotiation/final.py` and `scripts/final.py` (manifests, started guard, six stages, `--resume`, dry run);
@@ -28,14 +36,16 @@ Newest entries first.
     - `docs/final_evaluation.md`;
     - tests (`test_analysis` 41/41, `test_final` 18/18);
     - the power projection reproduces the section 12 table;
-    - a full-scale mock-R dry run completed all six stages (18 min 42 s at n = 200).
-  - Remaining: a full `not slow` suite run, its final report, then two independent reviews (statistics; guard and code), then merge before Manifest 1.
-  - Decisions for the coordinator, after discovery:
-    1. The FIXED oracle crashes on the never-trade delegate, which is in the ranking set: `KeyError('comp_kind')` at `oracle.py:906`. Patch it as a labelled deviation before Manifest 1, then re-run the section 9.5 validity checks. `final.py` already records a failing target as oracle weakness.
+    - a full-scale mock-R dry run completed all six stages in 18 min 42 s.
+  - Remaining: the full `not slow` suite run, then two independent reviews (statistics; guard and code), then merge before Manifest 1.
+  - Coordinator decisions:
+    1. The FIXED oracle crashes on the never-trade delegate, which is in the ranking set: `KeyError('comp_kind')` at `oracle.py:906`. Patch it as a labelled deviation before Manifest 1, then re-run the section 9.5 checks. `final.py` already records a failing target as oracle weakness.
     2. `final_oracle` takes one seed, and `oracle_runs[0]` is used. `oracle_runs[1:]` and `oracle_reeval` are unused; document this.
-    3. The section 9.5 positive controls must be re-run before the final run, outside `final.py`.
-    4. Ranking-set files must be copied into the repo (`freeze/strategies/`).
+    3. Re-run the section 9.5 positive controls before the final run.
+    4. Copy the ranking-set files into `freeze/strategies/`.
     5. Every ranking-set member needs an S value from selection.
+- **Quota plan:** while a generation is open, only the four workers run. Windows last 49–70 minutes.
+- **Discovery deadline: 2026-11-30 16:00 UTC** (protocol 6.6). The last completed generation counts.
 
 ### Generation 1 details (state at 22:10 UTC, still valid)
 
