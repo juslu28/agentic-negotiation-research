@@ -13,6 +13,21 @@ Newest entries first.
     - w4:w4_probe_e.
   - The workers sent their final summaries after T5. Their branches `claude/discovery-w1..w4` are fetched and pushed.
   - Deviations 5 (the oracle never-trade fix) and 6 (AI challengers of generations 1–4 not completed) are in protocol section 13.
+- **Update at 22:15 UTC:**
+  - Control replicates 1, 2, 3 and 5 are complete (committed in 88b489a).
+  - Replicate 4 double-charged generation 1 after the fingerprint change and hit BudgetExceeded.
+    - Its directory is archived to `.coordinator/control_seed4_archive_20261130`, with ledger hashes in `LEDGER_SHA256`.
+    - It is re-running from scratch under the current code (log `.coordinator/control_rep4_clean.log`).
+    - Generation 0 must equal the archived generation 0; verify this when it finishes.
+  - The code audit is done (`research/audits/code_audit.md`):
+    - no firewall breach in any candidate;
+    - heavy, permitted fingerprinting of F;
+    - no handshakes or copied code;
+    - H1 applies only to ProbeE;
+    - Stahl takes 0.5–0.9 s per pairing against some opponents, which the official speed check (against boulware) does not test.
+  - Oracle tests after Deviation 5: 16 passed (`.coordinator/pytest_oracle_dev5.log`).
+  - Oracle validity re-run tooling is committed: `scripts/coordinator/oracle_validity.py OUTDIR`, then `oracle_validity_compare.py research/audits/oracle_validity_prediscovery OUTDIR`. Run it on a free CPU after the control and selection, about 45 minutes with 4 processes.
+  - The builders and the code auditor were resumed at 22:03. The builders are still running.
 - **Running now:**
   0. **RULE:** change NO file under `src/negotiation/` or `data/models/` while a control process runs. The harness fingerprints the whole package and raises `EngineChanged`. That includes merging `claude/final` or `claude/heldout`.
      - Incident: at 17:06–17:07 the Deviation-5 edit of `oracle.py` crashed replicates 1 and 2 in the middle of generation 3.
