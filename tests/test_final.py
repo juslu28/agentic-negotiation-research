@@ -385,7 +385,7 @@ def test_evaluate_common_random_numbers_and_invalid_play():
     for row, cov in zip(tt["u"], tt["cov"]):
         assert row[0] == row[1] and cov[0][0] == pytest.approx(cov[0][1])
     t3 = F.evaluate([a], opps, config=cfg, n=50, seeds=[11, 13])
-    assert t3["u"][0] == t2["u"][0] and t3["u"][1] != t2["u"][1]
+    assert t3["u"][0][0] == t2["u"][0][0] and t3["u"][1][0] != t2["u"][1][0]   # own seed per opponent
     bad = StrategySpec("bad", _Invalid)
     with pytest.raises(InvalidPlay, match="'bad'"):
         F.evaluate([a, bad], opps, config=cfg, n=20, seeds=seeds)
