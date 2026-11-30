@@ -335,7 +335,7 @@ All on F, n 2000, seed 2026, paired (CRN) with v8 (7.777):
 * With first_frac 0.67 (S 7.835): TIOLI margin 0 -> 7.822, 2 -> 7.834;
   margin_rms 0.75 -> 7.777, 3.0 -> 7.848.
 
-### v10 (02:05-02:35 UTC, after the pause)
+### v10 (02:03-02:08 UTC, after the pause)
 
 * margin_rms 4.5 -> 7.845, 6.0 -> 7.841 (3.0 best: 7.848 = new default).
 * Role-specific h2 for my buyer role (h2b 0.15 / 0.25 / 0.35 / 0.6 on H_F:
@@ -352,3 +352,16 @@ All on F, n 2000, seed 2026, paired (CRN) with v8 (7.777):
   from P(y) = r + y (hi - r) with y = 1 - delta * concessions.
   WSLS 1.76 -> 4.34 (seller 1.23 -> 3.06, buyer 2.30 -> 5.63), nothing else
   moves by more than 0.02. **S 7.927** (L_F 6.122, H_F 11.538).
+
+### 02:08-02:20 UTC: counter-offers against humans (rejected); seed check
+
+* counter_frac (in the human-like class, when my rule would accept, counter
+  at their offer + delta = frac * price range, then accept their next offer):
+  H_F 11.54 -> 10.60 / 10.55 / 10.44 / 10.33 for frac 0.05 / 0.10 / 0.15 /
+  0.20. Humans are mostly at their limit by then, so a counter just costs a
+  round (breakdown + their walk hazard). Disabled (code kept, default 0).
+* Overfitting check, fresh seed 777 (paired, n 2000): gen-0 submission
+  S 7.221 (L_F 5.570, H_F 10.524) vs v10 S 7.402 (L_F 5.798, H_F 10.609):
+  +0.18 (seed 2026: +0.244). Most gains transfer; the H_F tuning gain is
+  smaller on fresh draws (+0.09 vs +0.16). Absolute S differs by ~0.5 between
+  seeds (the arena's secret seed gave the gen-0 version 7.27).

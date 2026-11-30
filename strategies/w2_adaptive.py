@@ -40,7 +40,7 @@ class W2Adaptive(Strategy):
                  probe_max: int = 2, probe_shade: float = 2.0, rho_cap: float = 0.0, ppo: bool = True,
                  erratic: bool = False, recip_ratio: float = 0.25,
                  probe_rel: float = 0.07, probe_m: int = 3, kappa_fast2: float = 0.15, h2b=None,
-                 pump_on: bool = True, pump_delta: float = 0.1):
+                 pump_on: bool = True, pump_delta: float = 0.1, counter_frac: float = 0.0):
         self.kappa_fast = float(kappa_fast)
         self.h1, self.h2, self.h3 = float(h1), float(h2), float(h3)
         self.margin = float(margin)
@@ -62,6 +62,7 @@ class W2Adaptive(Strategy):
         self.h2b = None if h2b is None else float(h2b)
         self.pump_on = bool(pump_on)
         self.pump_delta = float(pump_delta)
+        self.counter_frac = float(counter_frac)
 
     # ------------------------------------------------------------------ setup
     def start_game(self, start) -> None:
@@ -94,6 +95,9 @@ class W2Adaptive(Strategy):
         self.pump_px = np.full(self.n, float(self.ext))
         self.pump_r = np.full(self.n, float(self.ext))
         self.pump_k = np.zeros(self.n)
+        self.countered = np.zeros(self.n, np.int64)   # one counter-offer made to a human-like opponent
+        self.counter_ref = np.zeros(self.n)
+        self.counter_px = np.full(self.n, float(self.ext))
         self.ptarget = np.full(self.n, self.ext, dtype=np.float64)
 
     def gain(self, p):
@@ -243,6 +247,21 @@ class W2Adaptive(Strategy):
                 v_fit = np.maximum(v_fit, np.where(ok_t, self.gain(p_t) * (1.0 - q) ** (T - t), -np.inf))
             v_cont = np.where(fast | moved_split, v_geo, v_fit)
             accept = ir & (g_now >= v_cont)
+
+            # --- human-like opponents: counter just inside their offer instead of accepting ---
+            # (their acceptance probability is high when the gap is small relative to the
+            # opening; if they counter instead, their next offer is at least as good)
+            if self.counter_frac > 0:
+                post = (self.countered == 1)
+                acc_post = post & ir & (s * (stand - self.counter_ref) >= 0)
+                p_c = stand + s * self.counter_frac * (self.hi - self.lo)
+                p_c = np.maximum(p_c, self.res) if self.seller else np.minimum(p_c, self.res)
+                use_c = fast & accept & (self.countered == 0) & has & (s * (p_c - stand) > 0) & (t < T - 2)
+                accept = (accept & ~use_c) | acc_post
+                self.counter_ref = np.where(use_c, stand, self.counter_ref)
+                self.counter_px = np.where(use_c, np.round(p_c), self.counter_px)
+                self.countered = np.where(use_c, 1, self.countered)
+                offer = np.where(use_c | (post & ~acc_post), self.counter_px, offer).astype(np.int64)
 
             # --- probe ask/bid at the fitted limit against linear-path opponents ------------
             # (an acceptor of any IR offer takes it; AC_next tacticians ignore it)
