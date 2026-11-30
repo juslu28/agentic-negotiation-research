@@ -28,3 +28,7 @@ build/
 # Tuning ledgers (bulky; SHA-256 recorded in tuning/ledger_hashes.json)
 tuning/*/ledger.jsonl
 tuning/*/ledger.jsonl.lock
+
+# Control-arm ledgers (bulky; SHA-256 recorded with the summaries)
+control/**/ledger.jsonl
+control/**/ledger.jsonl.lock
