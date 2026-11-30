@@ -1,0 +1,5 @@
+[
+ {"label": "V4 asp only", "params": {}},
+ {"label": "V4 gd .75", "params": {"gd_ask": 0.75}},
+ {"label": "V4 gd .70", "params": {"gd_ask": 0.70}}
+]

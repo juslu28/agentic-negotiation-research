@@ -1,0 +1,5 @@
+[
+ {"label": "V4 gd .70", "params": {"gd_ask": 0.70}},
+ {"label": "V4 gd .65", "params": {"gd_ask": 0.65}},
+ {"label": "V4 gd .75 t6", "params": {"gd_ask": 0.75, "gd_t": 6}}
+]

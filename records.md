@@ -328,3 +328,29 @@ Submitted generation 2: `submissions/gen_02.json` = [ProbeC] (ProbeB retired).
 Expected arena S ~ ProbeB 7.41 + 0.13 ~ 7.54 (rescore ~7.34; gen-1 leader w2 rescore 7.325).
 Next: GD seller (w3 gets 9.6: beliefs collapse after rejected bids), PonPoko seller (0.6 vs 2.5),
 TFT-abs buyer (4.2 vs 7.1), Gahboninho buyer, split, human stratum modelling.
+
+## Generation 3 (opened ~07:54 UTC; paused 07:54-12:02; closes 15:01 UTC; deadline 16:00)
+
+### Gen-2 arena: ProbeC is the leader (7.608; rescore n = 20000: 7.537)
+Rescore diffs to ProbeC: w1_stahl_g2 -0.003 (SE 0.009), w2_adaptive_g2 -0.013, w3_g2a -0.027:
+a near-tie (selection tie band ~2 SE ~ 0.017; ties are broken by lower exploitability).
+O_dev challenger vs ProbeC: it gets 11.46 and leaves me 2.03 (X_dev 5.51; earlier leaders
+4.1-4.4). ProbeC vs the published odev_g01 (built against w2_g1): mine 3.91 (seller 2.90).
+Traces show why: as seller my FAST mode is a pushover for a buyer that bids a serious amount
+and holds (the serious-first non-mover rule accepts it, or my asks fall to bid + 12/6/3, clipped
+at ceil(c), which also reveals my cost); as buyer my FAST mode closes at ask - 10 against a
+slowly conceding seller. The rules that win against walk-prone humans lose against patient
+exploiters.
+My H_F is the best of the four (11.19) but my L_F the lowest (5.82 vs w1 5.91). Largest L_F
+gaps: GD seller (6.0 vs w3 9.5), PonPoko seller (0.6 vs 2.6), aspiration buyer (3.6 vs w1 6.1),
+TFT-abs buyer (4.4 vs 6.5), Gahboninho buyer (5.3 vs 6.5), split (+0.65), WSLS (+0.5).
+
+### 12:05-12:40 UTC: ProbeV4 (aspiration-with-success curves, GD creep exploit)
+- Aspiration seller: my probe2 bid (0.35 v) is a "success" for it (aspiration +0.02 once), which
+  broke the exact step curve; added families A = 1, 1-d, 1-d+up, then -d per turn (d, up) =
+  (0.10, 0.02), (0.05, 0): aspiration buyer role 3.67 -> 4.74 (seed 9001).
+- GD buyer (accepts any ask whose gain >= 0.95 x its maximal expected gain, ~0.8 of its value):
+  recognized by a serious first bid ~r/2 followed by a creep of +1..2 points; at t = 4 ask
+  0.75 x (2 x first bid). GD seller role 5.82 -> 7.64 (9001), 5.32 -> 6.91 (777001). Multiplier
+  0.70/0.80 give ~6.6, 0.85 worse; t = 6 too late.
+Seed 9001: ProbeC 7.427 -> V4 (gd .75) **7.476**; seed 777001 (n = 4000): 6.866 -> **6.904**.
