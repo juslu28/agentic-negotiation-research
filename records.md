@@ -401,3 +401,15 @@ behavior is unchanged and every game is budgeted.
   its reservation made my exact final bid fail: no matching against that
   shape. Gahboninho 5.37 -> 6.11; S 7.101 (seed 151). Seller-only probe gate
   psi <= 1.2 (aspiration's first-two-bid ratio 2 vs linear 3): +0.003.
+- v15: human-B floor rule. Human-B sellers open at about cost/theta
+  (theta 0.55-0.75); if a seller opened below the top of the range and its
+  counter fell to <= 0.85 of its opening, it is probably at its floor, so
+  the buyer accepts at t = 3 (and t = 5) before the walk-prone responses.
+  Seed 151: H +0.13, S +0.044, L_F unchanged.
+- ES on v14 (5 x 14, n = 1000, seed 161): 7.685 -> 7.720.
+- Fresh seed 171, n = 2000: W3G1A 6.874; v15 start + floor 7.004; **v15
+  ES-top1 + floor 7.012**; ES-top1 without the floor rule 6.973.
+
+**Generation 2 submission**: `strategies/w3_g2a.py` W3G2A (v15 + ES-top1 +
+floor rule): S 7.012 vs W3G1A 6.874 on fresh seed 171 (+0.138), with W3G1A
+kept active. W3G0B retired.
