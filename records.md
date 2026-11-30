@@ -489,3 +489,68 @@ seller's t = 2 (no early signature separates GD buyers from low-opening
 human buyers), WSLS as buyer (disrupted by the buyer-side early probe),
 conceder and AGD (about -0.35 each vs the leader), and the remaining
 "-lo" human gap on the seller side.
+
+## Final summary (discovery stopped after generation 4)
+
+Final arena standing (gen-4 rescore, n = 20000): w4_probe_e 7.702 (leader),
+w1_stahl_g4 7.570, **W3G4A 7.566** (-0.136), W3G3A 7.551, w2_adaptive_g3
+7.494. W3G4A ranked 1st on the arena score A (which adds the peer stratum).
+Budget used: 96.3M of 100M games, all through the ledgered harness (956
+entries, 0 stale). Rescored S of my main entry by generation: W3G0B 7.225,
+W3G1A 7.164, W3G2A 7.510, W3G3A 7.388, W3G4A 7.566 (each arena used a new
+secret seed, so cross-generation levels are not comparable; within a
+generation my new entry gained 0.08-0.15 over its predecessor).
+
+**Strongest strategy: W3G4A (`strategies/w3_g4a.py`)**: W3Adapt v18 with
+tuned defaults. It is my best on every common-seed comparison (+0.013 over
+W3G3A on two fresh seeds; W3G3A was +0.082 over W3G2A on the arena rescore).
+
+**What I tried and what worked (approximate S gains on common seeds):**
+1. A model-based adaptive delegate (W3Adapt): open at the extreme; fit a
+   family of concession shapes (12 Faratin curves, step staircases,
+   Gahboninho-type quadratics) to the opponent's offers; plan accept-now vs.
+   match-its-next-offer vs. final take-it-or-leave-it with the breakdown
+   discount. First working version: S 4.9 -> 6.3 at n = 400.
+2. Reciprocity probe for opponents stuck at their extreme (TFT), probe
+   retraction, monotone offers: TFT 2.6 -> 5.2, Boulware/CSB/bluffer +0.5-0.9.
+3. Evolution strategies over the thresholds (mainly lower acceptance
+   thresholds against walk-prone human models): +0.2 to +0.3 early, then only
+   +0.01 to +0.03 per round.
+4. Exact consistent-interval estimation of the opponent's reservation from
+   its rounding (v8/v9): +0.11, with the union of all consistent shapes for
+   bids that must be accepted.
+5. Expected-value final bid over the consistent shapes (v11), win-stay
+   feeding for WSLS buyers (v13), best-tracking quadratic shape with no
+   matching for Gahboninho (v14), a floor rule for cost-anchored human sellers
+   (v15, H +0.13), range-consistent shapes with a prior tie-break (v16,
+   aspiration +1.25), an early linear-hypothesis probe (v17, naive +1.6), a
+   positive-margin expected-value-acceptor ask (v18).
+6. Diagnostics were the turning point: published traces, instrumented copies
+   of F members evaluated through the ledger, and unit tests replaying
+   recorded histories through act() revealed concrete bugs (matching that
+   ignored the final option, mis-signed mirror check, zero-surplus asks
+   caused by the IR clip) that parameter search could not fix.
+
+**What failed and why:**
+- Relative concession schedules, last-turn-only acceptance, stall-trust,
+  a determinism detector (v10: human paths of 2-3 offers fit some shape
+  exactly, so humans lost their tuned treatment), probe gating by shape
+  agreement (kills the naive/optimal-stopping probes), a drop bonus for big
+  concessions (split's 50% halving triggers it), a relative t = 2 ask, and
+  moving the GD ask behind a t = 4 signature.
+- Root causes: (a) degeneracies: with few offers, step size trades off
+  against reservation (staircases), and linear curves mimic 0.1-staircases;
+  (b) F members that behave identically early but respond differently to the
+  same move (naive vs optimal stopping, GD buyers vs low-opening humans,
+  aspiration vs linear sellers); (c) ES gains shrank to noise once the
+  structure was fixed.
+- Process: usage-limit pauses cost about 12 hours of wall time.
+
+**Caveats for held-out performance:** several gains exploit F-specific
+mechanisms read from F's code (GD's expected-value acceptance, WSLS's
+win-stay rule, Gahboninho's best-offer tracking, cost-anchored human-B
+openings, 0.1-step staircases). The generic core (shape fitting with
+consistency intervals, planner, expected-value final bid) should transfer
+better; robustness was checked only on the public sensitivity configurations
+(gen 0: q = 0, q = 0.10 and double scale were all sane and scale-invariant).
+No novelty is claimed.
