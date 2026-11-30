@@ -309,3 +309,22 @@ side equal. Black-box peers (n = 2,000): odev_g01 holds me to 6.47 / 4.53
 Diagnosis: at t = 2 I asked 95-98 (others 65-83) because the one-step
 lookahead credited a high ask with a high human counter, ignoring that a
 human never bids above its own value.
+| (gen 3 submitted: S 8.031 seed 2026 / 7.313 seed 7) | | | | |
+
+## Generation 4 log
+
+Gen-3 rescore: w4_probe_d 7.458 (leader), w1_stahl_g3 7.402 (-0.056, SE 0.008),
+w3 7.388, w2 7.354; an AI challenger (c00_hydra) scored 7.276 in the arena.
+Arena gaps to w4 (w4 - w1, role mean): GD +0.87 (my seller side 4.51 vs 7.08),
+naive +0.86 (buyer 9.06 vs 10.92; w4 probes with low bids at t = 3), OS +0.74,
+conceder +0.73; I lead on AA, Gahboninho, WSLS, split, bluffer, TFT-abs.
+Trace: against the GD buyer I end up in (sticky) human mode after its
+posted-price first bid and keep asking 67-68 while it raises its bid by one
+point per turn; my responsive-vs-stubborn update counted any move as
+responsiveness.
+
+| change | U_L | U_H | S (seed 2026 / 7) | notes |
+|---|---|---|---|---|
+| gen-3 version | 6.273 / 5.654 | 11.547 / 10.632 | 8.031 / 7.313 | |
+| responsiveness needs a concession >= max(2, 0.1 gap) | 6.264 / 5.648 | 11.568 / 10.663 | 8.032 / 7.320 | GD seller 5.24 (seed 2026); kept |
+| same with 0.2 | 6.255 / 5.642 | 11.582 / 10.678 | 8.031 / 7.321 | same as 0.1 |

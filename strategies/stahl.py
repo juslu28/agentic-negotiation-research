@@ -114,9 +114,10 @@ class Stahl(Strategy):
                  ncand: int = 4, lam_ad: float = 0.85, stub: bool = True, rec_f: float = 0.4,
                  rec_cut: float = 0.6, clamp: bool = False, blend: bool = True, h_cont_s: float = 1.0,
                  top3: bool = True, bmix: float = 0.0, human_cut_s: float = -1.0, hcap: bool = True,
-                 hwalk: float = 1.0):
+                 hwalk: float = 1.0, minmove: float = 0.1):
         self.human_cut_s = float(human_cut_s)
         self.hcap = bool(hcap)
+        self.minmove = float(minmove)
         self.hwalk = float(hwalk)
         self.blend = bool(blend)
         self.h_cont_s = float(h_cont_s)
@@ -1054,7 +1055,12 @@ class Stahl(Strategy):
             pi = np.where(okp, num / np.maximum(num + (1.0 - pi), 1e-12), pi)
             # the opponent's latest offer: a concession is evidence of responsiveness
             prev_o = offers[:, t - 3] if t - 3 >= 0 else stand
-            moved = (so * (prev_o - stand) > 0) & (prev_o != NO_PRICE)
+            conc = so * (prev_o - stand)
+            if self.minmove > 0:
+                gap_prev = np.abs(prev_o - offers[:, t - 2]).astype(np.float64) if t - 2 >= 0 else np.ones(k)
+                moved = (conc >= np.maximum(2.0, self.minmove * gap_prev)) & (prev_o != NO_PRICE)
+            else:
+                moved = (conc > 0) & (prev_o != NO_PRICE)
             l_h = np.where(moved, 0.83, 0.17)
             l_s = np.where(moved, 0.05, 0.95)
             pi = pi * l_h / np.maximum(pi * l_h + (1.0 - pi) * l_s, 1e-12)
