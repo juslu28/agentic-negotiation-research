@@ -1214,6 +1214,22 @@ about 2.4% high, and the exact values supersede them.
     - Expected effect: a thinner descriptive record of AI-challenger results
       across generations. No effect on selection or on the primary and
       secondary analyses.
+  - **Deviation 7 (2026-12-01 03:10 UTC, selection).** Class (e) was missing
+    from the selection code.
+    - What happened: `negotiation.selection` scored classes (a)–(d) but
+      omitted class (e), the 9 development literature agents (sections 5.3,
+      7.2 and 7.3).
+    - Change: `scripts/coordinator/selection_class_e.py` scores them exactly
+      as selection scored every other candidate: `score_against_pool` at the
+      selection's n = 20,000 and seed, leave-self-out, all of F. It writes
+      `selection/class_e.json` and `selection/ranking_set_final.json`.
+    - Result:
+      - The best class-(e) member is lit_optimal_stopping, S = 6.162.
+      - That is 0.481 below C* = c1_s2_g04_5 (S = 6.643), so C* is unchanged.
+      - lit_optimal_stopping joins the ranking set as the best of class (e).
+        Family 1 then has its full set of four classes besides C*'s.
+    - Expected effect: none on A* or C*. The ranking set and Family 1 now
+      include class (e) as the protocol specifies.
 
 ---
 
