@@ -2,18 +2,26 @@
 
 Newest entries first.
 
-## CURRENT STATE (2026-12-01 04:00 UTC): R GENERATED (a03 still writing); ELIGIBILITY RUNNING; DELIVERABLE DRAFTS MERGED
+## CURRENT STATE (2026-12-01 05:42 UTC): FINAL EVALUATION RUNNING (started 05:39; stage 1)
 
-- **R generation:** 17 of 18 agents done. Author a03 had 1 of 4 files at 03:55; its first check was killed by a05's `pkill` (logged in `research/heldout_messages.md`). The Bayesian implementer passes speed narrowly (0.457 and 0.493 s against the 0.5 s limit).
-- **Eligibility:** `setup_heldout.py collect --processes 4` (log `.coordinator/collect_1.log`) has been running since 03:50 on 89 members.
-  - The oracle validity re-run is PAUSED with SIGSTOP during collect, so that speed checks are fair. Its PIDs are in `.coordinator/validity_pids.txt`. Resume it with `kill -CONT $(cat .coordinator/validity_pids.txt)`. It has 7 of 22 outputs; it must finish, and `oracle_validity_compare.py` must be checked, before `scripts/final.py run`.
-  - When a03 finishes, re-run collect (only changed members are checked). Repairs go back to the same agent via SendMessage (agent IDs in `.coordinator/heldout_agent_ids.json`). Then run `collect --final`, `audit --transcripts .coordinator/heldout_agents.json` and `manifest2`, and commit.
-- **Final run:** `NEGOTIATION_SEEDS=.sealed/seeds.json PYTHONHASHSEED=0 PYTHONPATH=src python scripts/final.py run --processes 4` in the background. It is guarded and resumes with `--resume`. NEVER start it twice.
-  - Estimate: stage 1 is about 20–40 min, stage 4 about 25–40 min, stage 5 (O_B on 24 targets) 1.5–3 h, and stage 6 0.5–1 h.
-- **T9:** `scripts/coordinator/setup_t9.py setup` (after Manifest 2), then launch two Sonnet agents with `.coordinator/t9_prompt_x1.txt` and `x2.txt`; after they submit, `NEGOTIATION_SEEDS=.sealed/seeds.json python scripts/coordinator/setup_t9.py evaluate`. The A*/C* assignment is private, in `.coordinator/t9_assignment.json`.
-- **Deliverables:** drafts are merged (`report/report.md` + PDF, `report/overview.md` + PDF, `report/strategies.md`, the `app/` site with tests). Follow-ups are in `.coordinator/deliverable_todo.md`.
-  - The harness refuses subagent Writes of report `.md` files. The coordinator writes them from the agent's `<<<FILE>>>` reply with `python3 scripts/coordinator/extract_agent_files.py AGENT_OUTPUT_JSONL WORKTREE`.
-  - Writer agents: paper a54a96e9ce70516b6, site a5ac88d01793de713, strategies aba842b95ee3ede5e.
+- **Final run.** The one-time run was launched at 05:39. `final/started.json` is committed (08a8367).
+  - It runs detached (`nohup setsid`). Log: `.coordinator/final_run.log`; the launch time is in `.coordinator/final_launched.txt`.
+  - NEVER start it again. If its process died (no python `scripts/final.py` process and no `exit` line in the log), run `NEGOTIATION_SEEDS=.sealed/seeds.json PYTHONHASHSEED=0 PYTHONPATH=src python3 scripts/final.py run --resume --processes 4`, detached in the same way.
+  - Do NOT run git commands in the main checkout while it runs, except right after a stage commit. It commits and pushes each stage, and a held `index.lock` would crash it. Edit deliverables in their worktrees (`build/paper`, `build/site`, `build/strategies`).
+  - Estimated durations: stage 1 about 20–40 min, stage 4 about 25–40 min, stage 5 (O_B on 24 targets) 1.5–3 h or more, stage 6 0.5–1 h.
+- **Done before the run:**
+  - R has 92 members, all eligible (`heldout/manifest_r.json`). Manifest 2 is at 48c7f1d.
+  - The isolation audit of the 18 R agents is clean (`research/audits/transcript_audit_heldout.md`). The a10 class-U event is reported there.
+  - The speed recheck passes for all 27 members (`research/audits/speed_recheck.md`).
+  - The oracle validity re-run passes every criterion (`research/audits/oracle_validity_prefinal.md`).
+  - T9 is evaluated (`t9/results.json`; Deviation 9; audit in `research/audits/transcript_audit_t9.md`). The best white-box challenger leaves A* 1.33 and C* 3.23 points per game.
+- **Next steps:**
+  1. When `final/results.json` exists, resume the paper agent (a54a96e9ce70516b6). It runs `report/make_results.py final`, fills section 7 and the overview, and the coordinator writes the `.md` files from the agent's `<<<FILE>>>` reply with `scripts/coordinator/extract_agent_files.py`.
+  2. Resume the site agent (a5ac88d01793de713) to rebuild `app/data` with the real `final/`.
+  3. Fact-check: an independent agent checks the paper against `final/`.
+  4. A fresh-clone reproduction by an independent agent.
+  5. `research/final_audit.md`, then README.
+  6. Open a PR to main, merge it, delete the scheduled tasks, and send the final report.
 
 ### Earlier state (2026-11-30 17:25 UTC)
 
