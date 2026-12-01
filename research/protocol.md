@@ -1273,6 +1273,45 @@ about 2.4% high, and the exact values supersede them.
       S_adv.
     - Expected effect: fewer and weaker AI challengers than planned. T9 has no
       uncertainty estimate.
+  - **Deviation 10 (2026-12-01 14:55 UTC, final evaluation: per-target
+    checkpoints in stages 5 and 6).** Execution robustness only. No
+    computation, seed, budget, target or output format changes.
+    - Why: stage 5 (O_B on 24 targets; one heavy target takes about 1.8 h)
+      lost all its progress twice.
+      - At about 07:37 UTC the memory cgroup (14.3 GB) OOM-killed one of four
+        pool workers. `multiprocessing.Pool` never reschedules a lost task, so
+        the stage would have hung. The run was stopped at 07:43 and resumed
+        with `--processes 3` and a 12 GB swap file (`final/crash_log.md`).
+      - Later the container restarted and killed the run. Only one target
+        had finished (logged at 09:32 UTC: A*, S_adv 3.001, 6,543 s). Its
+        result was not stored anywhere but the log. The coordinator read that
+        logged value before writing this change; the change does not alter
+        any computation (evidence below), so it cannot depend on that value.
+        A* is recomputed on resume, which also checks reproducibility.
+    - Change (`src/negotiation/final.py`): each target's result in stages 5
+      and 6 is appended to a checkpoint in `final/`
+      (`stage5_oracle.targets.jsonl`, `stage6_x200.targets.jsonl`) as soon as
+      it arrives, one fsynced JSON line per target.
+      - A resume serves the stored targets and runs only the rest.
+      - A header pins the stage, the seeds digest, the budget and the target
+        list; a mismatch or a corrupt line refuses, and a line torn by a crash
+        is dropped (that target runs again).
+      - A* and C* run first. This changes only the execution order; results
+        stay in target order.
+      - The checkpoint is removed once the stage file exists.
+    - Evidence of no change: two dry runs on the full mock ranking set (24
+      targets; white-box attacker, T = 4 regret and particle doubling on;
+      n = 60), one with the committed and one with the amended `final.py`,
+      give identical stage files 1 to 6 apart from `meta` and timings. New
+      tests in `tests/test_final.py` crash a dry run inside stage 5, tear the
+      last checkpoint line, resume, and check that every stage file equals the
+      uninterrupted run's. Two independent reviews checked the change before
+      the resume.
+    - Recorded with `scripts/final.py amend --file src/negotiation/final.py
+      --deviation "Deviation 10"` (`final/amendments.json`); the run resumes
+      with `--resume --deviation "Deviation 10"`.
+    - Expected effect: none on any number. Stages 5 and 6 survive crashes and
+      restarts, losing at most the targets in flight.
 
 ---
 

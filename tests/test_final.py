@@ -517,6 +517,69 @@ def test_dry_run_is_deterministic_across_a_crash_and_resume(tiny_run, monkeypatc
         _remove(work)
 
 
+def test_checkpoint_keeps_finished_targets_across_a_crash_in_stage5(tiny_run, monkeypatch):
+    """Deviation 10: a crash inside stage 5 keeps the finished targets (A* and C* run first); a torn last line
+    is dropped; the resume runs only the missing targets; every stage file equals the uninterrupted run's."""
+    out0, _, seeds, _ = tiny_run
+    work = _scratch()
+    try:
+        paths = F.write_mock_inputs(ROOT, work / "inputs", seeds, "tiny")
+        _oracle_defect(monkeypatch)
+        real_fm, ran = F.fork_map, []
+
+        def crashing(fn, tasks, ctx, processes=1, chunksize=None, consume=None):
+            tasks = list(tasks)
+            if fn is F._oracle_task:
+                ran.append([ctx["targets"][i] for i in tasks])
+                k = [0]
+
+                def c(r):
+                    consume(r)
+                    k[0] += 1
+                    if k[0] == 2 and len(ran) == 1:
+                        raise RuntimeError("simulated crash after two oracle targets")
+                return real_fm(fn, tasks, ctx, processes, chunksize, consume=c)
+            return real_fm(fn, tasks, ctx, processes, chunksize, consume=consume)
+        monkeypatch.setattr(F, "fork_map", crashing)
+        kw = dict(root=ROOT, seeds=seeds, budget=TINY, out_dir=work / "out")
+        with pytest.raises(RuntimeError, match="simulated crash"):
+            F.run_final(paths, **kw)
+        ck = F._checkpoint_path(work / "out", "oracle")
+        lines = ck.read_text().splitlines()
+        rs = F.parse_ranking_set(F.mock_ranking_set("tiny"))
+        assert [json.loads(x)["name"] for x in lines[1:]] == [rs.A_star, rs.C_star]
+        with open(ck, "a") as fh:
+            fh.write(lines[1][: len(lines[1]) // 2])                  # a torn last line (crash mid-write)
+        F.run_final(paths, resume=True, reason="test", **kw)
+        assert sorted(ran[1]) == sorted(set(rs.oracle_targets()) - {rs.A_star, rs.C_star})
+        assert not ck.exists() and not F._checkpoint_path(work / "out", "x200").exists()
+        for f in F.STAGE_FILES.values():
+            a = json.loads((out0 / f).read_text())
+            b = json.loads((work / "out" / f).read_text())
+            assert _strip(a) == _strip(b), f
+    finally:
+        _remove(work)
+
+
+def test_checkpoint_refuses_a_foreign_or_corrupt_file(tmp_path):
+    p = tmp_path / "stage5_oracle.targets.jsonl"
+    head = {"format": F.CHECKPOINT_FORMAT, "stage": "oracle", "seeds_digest": "d", "budget": {"n": 1},
+            "targets": ["a", "b"]}
+    assert F._load_checkpoint(p, head) == {} and p.read_text().count("\n") == 1
+    with open(p, "a") as fh:
+        fh.write(json.dumps({"name": "a", "v": 1}) + "\n")
+    assert F._load_checkpoint(p, head) == {"a": {"name": "a", "v": 1}}
+    with pytest.raises(F.FinalRefused, match="header"):
+        F._load_checkpoint(p, {**head, "seeds_digest": "other"})
+    with open(p, "a") as fh:
+        fh.write(json.dumps({"name": "zz"}) + "\n")
+    with pytest.raises(F.FinalRefused, match="not a target"):
+        F._load_checkpoint(p, head)
+    p.write_text(p.read_text().replace('{"name": "zz"}', "{corrupt"))
+    with pytest.raises(F.FinalRefused, match="corrupt"):
+        F._load_checkpoint(p, head)
+
+
 # ---------------------------------------------------------------------------
 # Pre-flight before the started marker (M2), amendments (M1), crash-window fixes (minor findings)
 # ---------------------------------------------------------------------------

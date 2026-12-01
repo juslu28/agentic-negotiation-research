@@ -865,6 +865,7 @@ class Run:
                       for nm, m in inp.rs.members.items()}
         self.r_specs = [build_spec(m["name"], m["entry"], f"heldout-{m['stratum']}", inp.root) for m in inp.r_members]
         self._cand_specs = {}
+        self.out = None      # the output folder, set by run_final: per-target checkpoints of stages 5 and 6
 
     def configs(self) -> dict:
         return {"E0": dc.e0_config(), **dc.sensitivity_configs()}
@@ -1166,6 +1167,100 @@ def _guarded(out: dict, key: str, fn) -> None:
         out["errors"][key] = _error(e)
 
 
+CHECKPOINT_FORMAT = "final-target-checkpoint/v1"
+CHECKPOINT_SUFFIX = ".targets.jsonl"
+
+
+def _checkpoint_path(out, stage: str) -> Path:
+    """``stage5_oracle.targets.jsonl`` etc. in the output folder (never a PARTIAL_PREFIX name)."""
+    return Path(out) / (Path(STAGE_FILES[stage]).stem + CHECKPOINT_SUFFIX)
+
+
+def _replace_text(path: Path, text: str) -> None:
+    tmp = path.with_name(path.name + ".tmp")
+    with open(tmp, "w") as fh:
+        fh.write(text)
+        fh.flush()
+        os.fsync(fh.fileno())
+    os.replace(tmp, path)
+
+
+def _load_checkpoint(path: Path, head: dict) -> dict:
+    """{target: stored result} from the checkpoint at ``path``, creating it (header only) if absent.
+
+    The first line is the header and must equal ``head``; otherwise the checkpoint belongs to another run
+    and the stage refuses. Every complete line ends with a newline, so a last line without one was torn by a
+    crash during its write: it is dropped (that target simply runs again) and the file is rewritten without
+    it before anything is appended. A corrupt complete line refuses."""
+    head_line = json.dumps(head, separators=(",", ":"), sort_keys=True, allow_nan=False)
+    if not path.exists():
+        _replace_text(path, head_line + "\n")
+        return {}
+    lines = path.read_text().split("\n")
+    complete, torn = lines[:-1], lines[-1]
+    if not complete or complete[0] != head_line:
+        raise FinalRefused(f"{path.name}: its header does not match this run (stage, seeds, budget or targets)")
+    done = {}
+    for k, ln in enumerate(complete[1:], start=2):
+        try:
+            r = json.loads(ln)
+        except json.JSONDecodeError:
+            raise FinalRefused(f"{path.name}: line {k} is corrupt") from None
+        if r.get("name") not in head["targets"]:
+            raise FinalRefused(f"{path.name}: line {k} names {r.get('name')!r}, which is not a target")
+        done[r["name"]] = r
+    if torn:
+        _replace_text(path, "\n".join(complete) + "\n")
+    return done
+
+
+def _drop_checkpoint(out, stage: str) -> None:
+    """Remove a stage's checkpoint once its stage file exists (the stage file supersedes it)."""
+    p = _checkpoint_path(out, stage)
+    if p.exists():
+        p.unlink()
+
+
+def _checkpointed_targets(run: "Run", stage: str, task, targets: list, ctx: dict, note) -> list:
+    """``task(i)`` for every target of stage 5 (``oracle``) or 6 (``x200``); the results in target order.
+
+    Deviation 10 (execution robustness; no computation changes). Each result is appended to the stage's
+    checkpoint in the output folder as soon as it arrives, so a crash loses only the targets in flight, and a
+    resume serves the stored targets and runs only the rest. Each target's result depends only on the target,
+    the budget and the stage's seed, so the stage file does not depend on where a crash fell; every result,
+    fresh or stored, passes through the same JSON round trip. The header pins the stage, the seeds digest, the
+    budget and the target list. A* and C* run first: execution order only; results stay in target order.
+    ``note(result, k)`` logs the k-th result. Without an output folder (``run.out`` None) nothing is stored."""
+    targets = list(targets)
+    path = None if run.out is None else _checkpoint_path(run.out, stage)
+    done = {}
+    if path is not None:
+        head = {"format": CHECKPOINT_FORMAT, "stage": stage, "seeds_digest": seeds_digest(run.seeds),
+                "budget": run.budget.as_dict(), "targets": targets}
+        done = _load_checkpoint(path, head)
+        if done:
+            run.log(f"checkpoint: {len(done)} of {len(targets)} targets served from {path.name}")
+    first = [nm for nm in dict.fromkeys((run.rs.A_star, run.rs.C_star)) if nm in targets]
+    order = [targets.index(nm) for nm in first] + [i for i, nm in enumerate(targets) if nm not in first]
+    todo = [i for i in order if targets[i] not in done]
+
+    def take(r):
+        line = json.dumps(_clean(r), separators=(",", ":"), allow_nan=False)
+        if path is not None:
+            with open(path, "a") as fh:
+                fh.write(line + "\n")
+                fh.flush()
+                os.fsync(fh.fileno())
+        done[r["name"]] = json.loads(line)
+        note(done[r["name"]], len(done))
+    if todo:
+        fork_map(task, todo, ctx, run.processes, consume=take)
+    missing = [nm for nm in targets if nm not in done]
+    if missing:
+        raise RuntimeError(f"stage {stage}: no result for {missing}")
+    return [done[nm] for nm in targets]
+
+
 def _oracle_task(i: int) -> dict:
     c = context()
     name, b, seed = c["targets"][i], c["budget"], c["seed"]
@@ -1228,14 +1323,12 @@ def stage_oracle(run: Run, prev: dict) -> dict:
     rs, b = run.rs, run.budget
     targets = rs.oracle_targets()
     run.log(f"oracle O_B on {len(targets)} targets (seed key oracle_runs[0])")
-    res = []
 
-    def take(r):
-        res.append(r)
+    def note(r, k):
         what = (f"FAILED: {r['error']}" if r["failed"] else f"S_adv {r['summary']['attackers']['best']['S_adv']:.3f}")
-        run.log(f"  O_B {len(res)}/{len(targets)}: {r['name']} {what} ({r['timings']['task_total']:.0f} s)")
-    fork_map(_oracle_task, range(len(targets)), dict(targets=targets, specs=run.specs, budget=b, seed=run.seeds.oracle),
-             run.processes, consume=take)
+        run.log(f"  O_B {k}/{len(targets)}: {r['name']} {what} ({r['timings']['task_total']:.0f} s)")
+    res = _checkpointed_targets(run, "oracle", _oracle_task, targets,
+                                dict(targets=targets, specs=run.specs, budget=b, seed=run.seeds.oracle), note)
     per, failures = {}, {}
     for r in res:
         nm = r["name"]
@@ -1320,13 +1413,11 @@ def stage_x200(run: Run, prev: dict) -> dict:
     """Protocol 9.3: the contextual Thompson learner against every oracle target for K = 200 games over
     2,000 matches per role; d's mean surplus over all 200 games and over games 101-200."""
     targets = run.rs.oracle_targets()
-    res = []
 
-    def take(r):
-        res.append(r)
-        run.log(f"  X_200 {len(res)}/{len(targets)}: {r['name']}" + (f" FAILED: {r['error']}" if r["failed"] else ""))
-    fork_map(_x200_task, range(len(targets)), dict(targets=targets, specs=run.specs, budget=run.budget,
-                                                   seed=run.seeds.x200), run.processes, consume=take)
+    def note(r, k):
+        run.log(f"  X_200 {k}/{len(targets)}: {r['name']}" + (f" FAILED: {r['error']}" if r["failed"] else ""))
+    res = _checkpointed_targets(run, "x200", _x200_task, targets,
+                                dict(targets=targets, specs=run.specs, budget=run.budget, seed=run.seeds.x200), note)
     return {"stage": "x200", "label": X200_LABEL, "seed_key": "x200", "per_target": {r["name"]: r for r in res}}
 
 
@@ -1497,6 +1588,7 @@ def run_final(paths: dict, *, root, seeds: Seeds, budget: Budget = PRODUCTION, o
         raise FinalRefused(f"{out / RESULTS} exists: the final evaluation has already run (it runs once)")
     record = started_record(inp, seeds, budget, mode)
     run = Run(inp, seeds, budget, processes, log)           # builds every spec: a failure happens before the marker
+    run.out = out
     if not resume:
         if (out / STARTED).exists():
             raise FinalRefused(f"{out / STARTED} exists: the run has started; after a crash use --resume")
@@ -1548,6 +1640,7 @@ def run_final(paths: dict, *, root, seeds: Seeds, budget: Budget = PRODUCTION, o
         f = out / STAGE_FILES[name]
         if f.exists():
             stages[name] = json.loads(f.read_text())
+            _drop_checkpoint(out, name)                       # left by a crash between the two steps below
             log(f"stage {i} ({name}): complete, loaded")
             continue
         t0 = time.time()
@@ -1555,6 +1648,7 @@ def run_final(paths: dict, *, root, seeds: Seeds, budget: Budget = PRODUCTION, o
         res = STAGE_FUNCS[name](run, stages)
         res["meta"] = {"finished_utc": _utc(), "elapsed_seconds": round(time.time() - t0, 3)}
         write_new(f, _dumps(res))
+        _drop_checkpoint(out, name)
         if git:
             git([f], f"Final evaluation: stage {i} ({name}) complete")
         stages[name] = json.loads(f.read_text())        # later stages see exactly what a resume would load
