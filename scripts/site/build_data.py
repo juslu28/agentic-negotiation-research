@@ -10,8 +10,9 @@ Inputs (all committed; nothing is read from ``.sealed/``, ``.coordinator/`` or h
 * ``arena/ai/gen_*/`` (``results.json``, ``leader_rescore.json``, ``challenger_round.json``) -> ``arena.json``
 * ``control/seed-*/gen_*/summary.json`` and ``control/schedule.json`` -> ``control.json``
 * ``selection/selection.json``, ``class_e.json``, ``summary.md`` and ``freeze/ranking_set.json`` -> ``selection.json``
-* ``final/results.json`` and ``final/stage*.json`` (absent until the one-time final evaluation ran)
-  -> ``final.json`` (``{"status": "pending"}`` while ``final/results.json`` is absent)
+* ``final/results.json`` and ``final/stage*.json`` -> ``final.json``: ``pending`` without stage 1, ``partial`` with
+  stage files but no results.json (stages 5-6 still running), ``complete`` with results.json
+* ``t9/results.json`` -> ``t9.json`` (white-box AI exploit attempts on A* and C*)
 * ``report/strategy_descriptions.json`` (optional; ``{}`` when absent) -> ``strategy_descriptions.json``
 * ``src/negotiation/render_templates.json`` -> copied
 * demo games between frozen ranking-set members, played with the project's engine in E0 -> ``traces.json``
@@ -219,27 +220,78 @@ def build_selection(root: Path) -> dict:
 # ---------------------------------------------------------------------------
 # final results (pending until the one-time evaluation has run)
 # ---------------------------------------------------------------------------
+def _trim_stage(key: str, st: dict) -> dict:
+    if key == "stage1":                # drop the bulky per-opponent table, covariances and stand-ins
+        return _pick(st, ["label", "A_star", "C_star", "C_star_class", "design", "members", "decision",
+                          "power_projection", "skew_projection", "skewness_R_cluster_means", "footnote"])
+    if key in ("stage4", "stage5", "stage6"):
+        return {k: v for k, v in st.items() if k != "meta"}
+    return st
+
+
+def _partial_results(fdir: Path, stages: dict) -> dict:
+    """results.json does not exist yet: assemble the same fields from the stage files that do (stages 1-4).
+    Anything only stages 5-6 (or results.json) can provide stays absent and the page shows it as pending."""
+    s1, s2, s3, s4 = (stages.get(k) for k in ("stage1", "stage2", "stage3", "stage4"))
+    started = _load(fdir / "started.json") if (fdir / "started.json").exists() else {}
+    prim = s1["primary"]
+    res = {"mode": started.get("mode"), "started_utc": started.get("started_utc"),
+           "verdict": s1["decision"],
+           "primary": _pick(prim, ["estimate", "se", "df", "ci", "p_two_sided", "p_one_sided", "weights", "note",
+                                   "simulation_se"]),
+           "A_star": s1["A_star"], "C_star": s1["C_star"], "U_A_star_R": s1["U_A_star_R"],
+           "U_C_star_R": s1["U_C_star_R"],
+           "power_projection": _pick(s1["power_projection"], ["p_no_meaningful_advantage_at_0", "p_superior_at_m", "runs"]),
+           "false_superior_rate": s1["skew_projection"]["false_superior_rate"]}
+    if s2:
+        res["family1"] = [_pick(r, ["name", "class", "estimate", "ci", "p", "p_adjusted", "rejected", "conclusion"])
+                          for r in s2["holm"]["contrasts"]]
+    if s3:
+        res["family2"] = [_pick(r, ["name", "ablation", "estimate", "ci", "p", "p_adjusted", "rejected", "conclusion"])
+                          for r in s3["holm"]["contrasts"]]
+        res["family2_not_applicable"] = s3.get("not_applicable", {})
+    if s4:
+        res["delta_clean"] = _pick(s4["delta_clean"], ["estimate", "ci", "df"])
+        res["flags"] = (s4.get("carried_by") or {}).get("flags", [])
+        res["robust_positive"] = s4.get("robust_positive")
+    res["stage_files"] = {k: {"file": f, "sha256": _sha(fdir / f)} for k, f in zip(
+        ("primary", "family1", "family2", "sensitivity", "oracle", "x200"), STAGE_FILES) if (fdir / f).exists()}
+    return res
+
+
 def build_final(root: Path, final_dir: Path | None = None) -> dict:
+    """``{"status": "pending"}`` without stage 1; ``"partial"`` with stage files but no results.json (stages 5-6
+    still running); ``"complete"`` with results.json."""
     fdir = Path(final_dir) if final_dir else root / "final"
-    rp = fdir / "results.json"
-    if not rp.exists():
-        return {"status": "pending"}
-    res = _load(rp)
-    out = {"status": "complete", "results": res, "stages": {}}
+    stages = {}
     for f in STAGE_FILES:
         p = fdir / f
-        if not p.exists():
-            continue
-        st = _load(p)
-        key = f.split("_", 1)[0]          # stage1 ...
-        if key == "stage1":               # drop the bulky per-opponent table and covariances
-            keep = _pick(st, ["label", "A_star", "C_star", "C_star_class", "design", "members", "decision",
-                              "power_projection", "skew_projection", "skewness_R_cluster_means", "footnote"])
-            st = keep
-        elif key in ("stage4", "stage5", "stage6"):
-            st = {k: v for k, v in st.items() if k != "meta"}
-        out["stages"][key] = st
+        if p.exists():
+            key = f.split("_", 1)[0]
+            stages[key] = _load(p)
+    rp = fdir / "results.json"
+    if rp.exists():
+        out = {"status": "complete", "results": _load(rp), "stages": {}}
+    elif "primary" in stages.get("stage1", {}):
+        out = {"status": "partial", "results": _partial_results(fdir, stages), "stages": {},
+               "pending_stages": [k for k in ("stage5", "stage6") if k not in stages]}
+    else:
+        return {"status": "pending"}
+    for key, st in stages.items():
+        out["stages"][key] = _trim_stage(key, st)
     return out
+
+
+
+def build_t9(root: Path) -> dict:
+    """T9 (protocol 9.1 iii, Deviation 9): fresh white-box AI agents that saw delegate X's source and the harness."""
+    p = root / "t9" / "results.json"
+    if not p.exists():
+        return {"status": "pending"}
+    t = _load(p)
+    return {"status": "complete", "n_per_role": t["n_per_role"], "config": t["config"],
+            "assignment": {"x1": t["assignment"]["x1"], "x2": t["assignment"]["x2"]},
+            "challengers": t["challengers"]}
 
 
 # ---------------------------------------------------------------------------
@@ -331,6 +383,7 @@ def build_all(root: Path = ROOT, out: Path | None = None, traces: bool = True, f
     w("control.json", build_control(root))
     w("selection.json", build_selection(root))
     w("final.json", build_final(root, final_dir))
+    w("t9.json", build_t9(root))
     desc = root / "report" / "strategy_descriptions.json"
     dp = out / "strategy_descriptions.json"
     if desc.exists():

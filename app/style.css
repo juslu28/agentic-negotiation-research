@@ -116,3 +116,4 @@ summary { cursor: pointer; font-size: 14px; font-weight: 600; padding: 4px 0; }
 .md h4 { margin: 10px 0 4px; font-size: 14px; }
 .md code { font: 12.5px ui-monospace, Menlo, Consolas, monospace; background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; overflow-wrap: anywhere; }
 #replay-about div { margin: 2px 0; }
+.scroll svg { min-width: 640px; }

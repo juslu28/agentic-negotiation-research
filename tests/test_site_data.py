@@ -150,12 +150,41 @@ def test_descriptions_optional(tmp_path):
 MOCK_FINAL = ROOT / "tests" / "fixtures" / "MOCK_final"
 
 
-def test_committed_final_json_is_pending_until_real_results_exist():
+def test_committed_final_json_matches_real_files_and_has_no_mock():
     committed = json.loads((ROOT / "app" / "data" / "final.json").read_text())
+    text = json.dumps(committed)
+    assert "MOCK" not in text and "dry-run" not in text      # never commit a final.json built from mock data
     if (ROOT / "final" / "results.json").exists():
         assert committed["status"] == "complete"
+    elif (ROOT / "final" / "stage1_primary.json").exists():
+        assert committed["status"] == "partial" and committed["results"]["mode"] == "production"
     else:
-        assert committed == {"status": "pending"}       # never commit a final.json built from mock data
+        assert committed == {"status": "pending"}
+
+
+@pytest.mark.skipif(not (ROOT / "final" / "stage1_primary.json").exists() or (ROOT / "final" / "results.json").exists(),
+                    reason="needs the interim real stages 1-4 without results.json")
+def test_partial_build_from_real_stages_1_to_4():
+    out = bd.build_final(ROOT)
+    assert out["status"] == "partial" and out["pending_stages"] == ["stage5", "stage6"]
+    r = out["results"]
+    assert r["mode"] == "production"
+    assert "S_adv" not in r and "x200_d_all" not in r          # pending: shown as such, no numbers invented
+    lo, hi = r["primary"]["ci"]
+    assert lo < r["primary"]["estimate"] < hi
+    assert r["verdict"]["label"] and r["family1"] and r["family2"] and "delta_clean" in r
+    assert "table_E0" not in out["stages"]["stage1"]
+    for f, v in r["stage_files"].items():
+        assert len(v["sha256"]) == 64
+
+
+def test_t9_data():
+    t = bd.build_t9(ROOT)
+    if (ROOT / "t9" / "results.json").exists():
+        assert t["status"] == "complete" and set(t["challengers"]) == {"x1", "x2"}
+        assert all(s["U_target"]["mean"] >= 0 for c in t["challengers"].values() for s in c["submissions"])
+    else:
+        assert t == {"status": "pending"}
 
 
 def test_build_final_reads_mock_dry_run_format():

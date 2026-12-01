@@ -527,9 +527,26 @@
     return svg;
   }
 
+  function renderT9(box) {
+    var T = D.t9;
+    if (!T || T.status !== "complete") return;
+    box.appendChild(h("h3", { text: "AI attackers who saw the delegate's code (add-on, protocol 9.1 iii)" }));
+    box.appendChild(h("p", { class: "small muted", text: "One fresh, isolated AI agent per target was given the delegate's source code (renamed \"delegate X\", origin hidden) and the development harness, and asked to write a delegate that exploits it. Deviation 9: one white-box agent per target instead of the planned black-box and white-box pair. Descriptive, one attempt per target, no hypothesis test. n = " + T.n_per_role.toLocaleString("en-US") + " matches per role in " + T.config + ", price points." }));
+    var tb = h("table", {}, [h("tr", {}, ["Target", "Delegate", "Attack file", "Attacker earns", "Target earns", "seller / buyer (target)", "Deal rate (attacker sells / buys)"].map(function (t, i) { return h("th", { class: i === 3 || i === 4 ? "num" : "", text: t }); }))]);
+    [["x1", "A*"], ["x2", "C*"]].forEach(function (k) {
+      var c = T.challengers[k[0]], best = Math.min.apply(null, c.submissions.map(function (x) { return x.U_target.mean; }));
+      c.submissions.forEach(function (x) {
+        tb.appendChild(h("tr", {}, [h("td", { text: k[1] + " (as " + k[0] + ")" }), h("td", { text: c.target }), h("td", { text: x.file + (x.U_target.mean === best && c.submissions.length > 1 ? " (strongest)" : "") + (x.eligible ? "" : " (ineligible)") }),
+          h("td", { class: "num", text: f(x.U_attacker.mean, 2) }), h("td", { class: "num", text: f(x.U_target.mean, 2) }),
+          h("td", { text: f(x.U_target.seller, 2) + " / " + f(x.U_target.buyer, 2) }), h("td", { text: f(x.deal_rate.attacker_sells, 2) + " / " + f(x.deal_rate.attacker_buys, 2) })]));
+      });
+    });
+    box.appendChild(h("div", { class: "scroll" }, [tb]));
+  }
+
   function initFinal() {
     var box = clear($("final-body")), F = D.fin;
-    if (!F || F.status !== "complete") {
+    if (!F || (F.status !== "complete" && F.status !== "partial")) {
       box.appendChild(h("div", { class: "pending" }, [h("b", { text: "Pending. " }),
         "The one-time final evaluation has not been published. When it is, this panel fills in automatically from the committed result files: the primary contrast between the AI winner A* and the strongest non-AI comparator C* on the held-out opponent pool, with an interval that treats opponents (not simulated games) as the unit of uncertainty, the comparisons against the other comparator classes and the ablations, and the exploitability results. Nothing is shown here before then."]));
       var d = h("div", { class: "cards" });
@@ -542,6 +559,7 @@
       return;
     }
     var R = F.results || {}, P = R.primary || {}, V = R.verdict || {};
+    if (F.status === "partial") box.appendChild(h("div", { class: "pending", text: "Interim: stages 1 to 4 of the final evaluation are complete (primary contrast, comparator families, ablations, sensitivity). Stages 5 and 6 (exploitability) are still running, so the final summary file does not exist yet." }));
     if (R.mode && R.mode !== "production") box.appendChild(h("div", { class: "pending", text: "Dry run: these numbers come from a test run of the final-evaluation code and are not results." }));
     box.appendChild(h("div", { class: "verdict", text: V.label_with_power || V.label || "Result" }));
     if (R.headline) box.appendChild(h("p", { text: R.headline }));
@@ -560,6 +578,8 @@
     var cards = h("div", { class: "cards" });
     cards.appendChild(h("div", { class: "card" }, [h("h4", { text: "U(A*; held-out pool)" }), h("p", { text: val(R.U_A_star_R) })]));
     cards.appendChild(h("div", { class: "card" }, [h("h4", { text: "U(C*; held-out pool)" }), h("p", { text: val(R.U_C_star_R) })]));
+    if (!R.S_adv) cards.appendChild(h("div", { class: "card" }, [h("h4", { text: "Exploitability S_adv (O_B, stage 5)" }), h("p", { text: "Pending: stage 5 is still running." })]));
+    if (!R.x200_d_all) cards.appendChild(h("div", { class: "card" }, [h("h4", { text: "Repeated encounter X_200 (stage 6)" }), h("p", { text: "Pending: stage 6 has not started." })]));
     if (R.S_adv) Object.keys(R.S_adv).forEach(function (k) { cards.appendChild(h("div", { class: "card" }, [h("h4", { text: "Exploitability S_adv: " + k }), h("p", { text: f(R.S_adv[k], 3) + " price points" })])); });
     if (R.x200_d_all) Object.keys(R.x200_d_all).forEach(function (k) { cards.appendChild(h("div", { class: "card" }, [h("h4", { text: "X_200: " + k }), h("p", { text: val(R.x200_d_all[k]) })])); });
     box.appendChild(cards);
@@ -572,6 +592,7 @@
     if (R.x200_label) xs.push(R.x200_label);
     if (R.family2_not_applicable) Object.keys(R.family2_not_applicable).forEach(function (k) { xs.push("Ablation " + k + " not applicable: " + R.family2_not_applicable[k]); });
     if (xs.length) { var ul = h("ul", { class: "small" }); xs.forEach(function (t) { ul.appendChild(h("li", { text: t })); }); box.appendChild(ul); }
+    renderT9(box);
     var st = F.stages && F.stages.stage1;
     if (st && st.design && st.design.strata) {
       var dt = h("table", {}, [h("tr", {}, [h("th", { text: "Held-out stratum" }), h("th", { class: "num", text: "Clusters (independent units)" }), h("th", { class: "num", text: "Opponents" }), h("th", { text: "Underpowered?" }), h("th", { class: "num", text: "U(A*)" }), h("th", { class: "num", text: "U(C*)" })])]);
@@ -631,11 +652,11 @@
   initTheme();
   Promise.all([
     getJSON("data/arena.json"), getJSON("data/control.json"), getJSON("data/selection.json"), getJSON("data/final.json"),
-    getJSON("data/traces.json"), getJSON("data/render_templates.json"), getJSON("data/strategy_descriptions.json")
+    getJSON("data/traces.json"), getJSON("data/render_templates.json"), getJSON("data/strategy_descriptions.json"), getJSON("data/t9.json")
   ]).then(function (r) {
-    D.arena = r[0]; D.ctl = r[1]; D.sel = r[2]; D.fin = r[3]; D.traces = r[4]; D.tpl = r[5]; D.desc = r[6];
+    D.arena = r[0]; D.ctl = r[1]; D.sel = r[2]; D.fin = r[3]; D.traces = r[4]; D.tpl = r[5]; D.desc = r[6]; D.t9 = r[7];
     $("build-note").textContent = "Data: " + D.arena.generations.length + " arena generations, " + Object.keys(D.ctl.replicates).length +
-      " control replicates, " + Object.keys(D.traces.games).length + " demo pairings. Final results: " + (D.fin.status === "complete" ? "published" : "pending") + ".";
+      " control replicates, " + Object.keys(D.traces.games).length + " demo pairings. Final results: " + (D.fin.status === "complete" ? "published" : D.fin.status === "partial" ? "stages 1 to 4 published, 5 and 6 pending" : "pending") + ".";
     initHow(); initFinal(); initReplay(); initLeaderboard(); initEvolution(); initChallengers();
   }).catch(fail);
 })();
