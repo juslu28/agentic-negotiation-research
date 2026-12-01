@@ -219,8 +219,8 @@ def build_selection(root: Path) -> dict:
 # ---------------------------------------------------------------------------
 # final results (pending until the one-time evaluation has run)
 # ---------------------------------------------------------------------------
-def build_final(root: Path) -> dict:
-    fdir = root / "final"
+def build_final(root: Path, final_dir: Path | None = None) -> dict:
+    fdir = Path(final_dir) if final_dir else root / "final"
     rp = fdir / "results.json"
     if not rp.exists():
         return {"status": "pending"}
@@ -317,7 +317,7 @@ def build_traces(root: Path) -> dict:
 # ---------------------------------------------------------------------------
 # driver
 # ---------------------------------------------------------------------------
-def build_all(root: Path = ROOT, out: Path | None = None, traces: bool = True) -> list[str]:
+def build_all(root: Path = ROOT, out: Path | None = None, traces: bool = True, final_dir: Path | None = None) -> list[str]:
     root = Path(root)
     out = Path(out) if out else root / "app" / "data"
     out.mkdir(parents=True, exist_ok=True)
@@ -330,7 +330,7 @@ def build_all(root: Path = ROOT, out: Path | None = None, traces: bool = True) -
     w("arena.json", build_arena(root))
     w("control.json", build_control(root))
     w("selection.json", build_selection(root))
-    w("final.json", build_final(root))
+    w("final.json", build_final(root, final_dir))
     desc = root / "report" / "strategy_descriptions.json"
     dp = out / "strategy_descriptions.json"
     if desc.exists():
@@ -353,8 +353,13 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--out", default=None, help="output directory (default app/data)")
     ap.add_argument("--no-traces", action="store_true")
+    ap.add_argument("--final-dir", default=None,
+                    help="read final results from this directory instead of final/ (for testing against a copy; "
+                         "never commit the resulting final.json unless it is the real one)")
     a = ap.parse_args(argv)
-    written = build_all(ROOT, a.out, traces=not a.no_traces)
+    if a.final_dir and not a.out:
+        ap.error("--final-dir requires --out, so that app/data/final.json is not overwritten")
+    written = build_all(ROOT, a.out, traces=not a.no_traces, final_dir=a.final_dir)
     out = Path(a.out) if a.out else ROOT / "app" / "data"
     for n in written:
         print(f"{n}: {(out / n).stat().st_size:,} bytes")

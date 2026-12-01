@@ -542,6 +542,7 @@
       return;
     }
     var R = F.results || {}, P = R.primary || {}, V = R.verdict || {};
+    if (R.mode && R.mode !== "production") box.appendChild(h("div", { class: "pending", text: "Dry run: these numbers come from a test run of the final-evaluation code and are not results." }));
     box.appendChild(h("div", { class: "verdict", text: V.label_with_power || V.label || "Result" }));
     if (R.headline) box.appendChild(h("p", { text: R.headline }));
     var rows = [];
@@ -562,7 +563,26 @@
     if (R.S_adv) Object.keys(R.S_adv).forEach(function (k) { cards.appendChild(h("div", { class: "card" }, [h("h4", { text: "Exploitability S_adv: " + k }), h("p", { text: f(R.S_adv[k], 3) + " price points" })])); });
     if (R.x200_d_all) Object.keys(R.x200_d_all).forEach(function (k) { cards.appendChild(h("div", { class: "card" }, [h("h4", { text: "X_200: " + k }), h("p", { text: val(R.x200_d_all[k]) })])); });
     box.appendChild(cards);
+    var xs = [];
+    if (R.delta_clean) xs.push("Delta_clean (protocol 10.3 sensitivity): " + val(R.delta_clean));
+    if (R.robust_positive != null) xs.push("Robustly positive across the sensitivity checks: " + (R.robust_positive ? "yes" : "no"));
+    if (R.flags && R.flags.length) xs.push("Carried-by flags: " + R.flags.join(", ")); else if (R.flags) xs.push("No carried-by flag fires.");
+    if (R.power_projection) xs.push("Projected P(no meaningful advantage | Delta = 0) = " + f(R.power_projection.p_no_meaningful_advantage_at_0, 3) + "; projected false-Superior rate " + f(R.false_superior_rate, 3));
+    if (R.frontier) xs.push("Frontier of (score, exploitability): " + R.frontier.join(", "));
+    if (R.x200_label) xs.push(R.x200_label);
+    if (R.family2_not_applicable) Object.keys(R.family2_not_applicable).forEach(function (k) { xs.push("Ablation " + k + " not applicable: " + R.family2_not_applicable[k]); });
+    if (xs.length) { var ul = h("ul", { class: "small" }); xs.forEach(function (t) { ul.appendChild(h("li", { text: t })); }); box.appendChild(ul); }
     var st = F.stages && F.stages.stage1;
+    if (st && st.design && st.design.strata) {
+      var dt = h("table", {}, [h("tr", {}, [h("th", { text: "Held-out stratum" }), h("th", { class: "num", text: "Clusters (independent units)" }), h("th", { class: "num", text: "Opponents" }), h("th", { text: "Underpowered?" }), h("th", { class: "num", text: "U(A*)" }), h("th", { class: "num", text: "U(C*)" })])]);
+      Object.keys(st.design.strata).forEach(function (k) {
+        var d = st.design.strata[k], ua = st.members && st.members[st.A_star], uc = st.members && st.members[st.C_star];
+        dt.appendChild(h("tr", {}, [h("td", { text: k }), h("td", { class: "num", text: String(d.clusters) }), h("td", { class: "num", text: String(d.members) }),
+          h("td", { text: d.underpowered ? "yes (minimum " + d.minimum + ")" : "no" }), h("td", { class: "num", text: ua ? f(ua.U_stratum[k], 2) : "n/a" }), h("td", { class: "num", text: uc ? f(uc.U_stratum[k], 2) : "n/a" })]));
+      });
+      box.appendChild(h("h3", { text: "Opponent-level design: what the interval rests on" }));
+      box.appendChild(h("div", { class: "scroll" }, [dt]));
+    }
     if (st && st.members) {
       var mt = h("table", {}, [h("tr", {}, [h("th", { text: "Delegate" }), h("th", { class: "num", text: "U on held-out pool" }), h("th", { class: "num", text: "as seller" }), h("th", { class: "num", text: "as buyer" })])]);
       Object.keys(st.members).forEach(function (nm) {

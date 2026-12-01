@@ -1,0 +1,281 @@
+{
+ "format": "final-results/v1",
+ "mode": "dry-run",
+ "started_utc": "2026-12-01T03:18:37+00:00",
+ "finished_utc": "2026-12-01T03:18:47+00:00",
+ "headline": "Delta = U(A*; R) - U(C*; R) = 2.419 points (95% CI -0.366 to 5.204): inconclusive (low-powered) [projected P(no meaningful advantage | Delta = 0) = 0.056]. Delta_clean (K and L_R) = 2.899 (95% CI -1.246 to 7.044). No carried-by flag fires. Delegate level; conditional on one AI discovery run and on control seed 1. U(C*; R) = 3.003 points.",
+ "verdict": {
+  "verdict": "inconclusive",
+  "sublabels": [
+   "low-powered"
+  ],
+  "label": "inconclusive (low-powered)",
+  "label_with_power": "inconclusive (low-powered) [projected P(no meaningful advantage | Delta = 0) = 0.056]",
+  "margin": 0.5,
+  "ci": [
+   -0.36579170013354245,
+   5.203523181615024
+  ],
+  "p_no_meaningful_advantage_at_0": 0.05575,
+  "false_superior_rate": 0.01425
+ },
+ "primary": {
+  "estimate": 2.418865740740741,
+  "se": 0.7032364833125215,
+  "df": 2.1927538038193513,
+  "ci": [
+   -0.36579170013354245,
+   5.203523181615024
+  ],
+  "p_two_sided": 0.06587549829055063,
+  "p_one_sided": {
+   "superior": 0.032937749145275315,
+   "beyond_margin": 0.05078560854098185,
+   "below_margin": 0.9492143914590181,
+   "above_minus_margin": 0.02276002605191428,
+   "worse": 0.9670622508547246
+  },
+  "weights": {
+   "H_R": 0.3333333333333333,
+   "A_R": 0.3333333333333333,
+   "L_R": 0.3333333333333333
+  },
+  "note": null,
+  "simulation_se": 0.341078498441828
+ },
+ "A_star": "mock_w1_a",
+ "C_star": "mock_ctrl_1",
+ "U_A_star_R": 5.422106481481482,
+ "U_C_star_R": 3.0032407407407407,
+ "power_projection": {
+  "p_no_meaningful_advantage_at_0": 0.05575,
+  "p_superior_at_m": 0.0485,
+  "runs": 4000
+ },
+ "false_superior_rate": 0.01425,
+ "family1": [
+  {
+   "name": "mock_tuned_static",
+   "class": "b",
+   "estimate": 2.4105324074074073,
+   "ci": [
+    -0.3086626908254506,
+    5.129727505640265
+   ],
+   "p": 0.0636204701158503,
+   "p_adjusted": 0.1272409402317006,
+   "rejected": false,
+   "conclusion": "no conclusion"
+  },
+  {
+   "name": "theory_PP",
+   "class": "d",
+   "estimate": 0.5726851851851849,
+   "ci": [
+    -2.6191322749032278,
+    3.7645026452735975
+   ],
+   "p": 0.290681442220817,
+   "p_adjusted": 0.290681442220817,
+   "rejected": false,
+   "conclusion": "no conclusion"
+  }
+ ],
+ "family2": [
+  {
+   "name": "mock_w1_a_H1",
+   "ablation": "H1",
+   "estimate": 0.07025462962962965,
+   "ci": [
+    -1.0095099714389142,
+    1.1500192306981734
+   ],
+   "p": 0.8067722824324918,
+   "p_adjusted": 0.8209064595644232,
+   "rejected": false,
+   "conclusion": "no conclusion"
+  },
+  {
+   "name": "mock_w1_a_H3",
+   "ablation": "H3",
+   "estimate": 0.1629629629629631,
+   "ci": [
+    -1.3629340433214088,
+    1.6888599692473352
+   ],
+   "p": 0.4104532297822116,
+   "p_adjusted": 0.8209064595644232,
+   "rejected": false,
+   "conclusion": "no conclusion"
+  }
+ ],
+ "family2_not_applicable": {
+  "H2": "MOCK: no separate end-game component"
+ },
+ "stage_files": {
+  "primary": {
+   "file": "stage1_primary.json",
+   "sha256": "8c5010d3a45ff514c3dac012d850be801f3aa7fd4f58bddd248faf1a51a0db38"
+  },
+  "family1": {
+   "file": "stage2_family1.json",
+   "sha256": "c6f76216ba5b23731e99fff9b91893185da9c685d5c33059bdde386292ce8d76"
+  },
+  "family2": {
+   "file": "stage3_family2.json",
+   "sha256": "85b0c5b14ac1e43464ef459dd99d456559e89bc48d51e814f6a6579530c069cd"
+  },
+  "sensitivity": {
+   "file": "stage4_sensitivity.json",
+   "sha256": "f1466ff82bfb7aeac97a1f57fe05030c96a6b02f71dc93a88b9eae41b5d0dc91"
+  },
+  "oracle": {
+   "file": "stage5_oracle.json",
+   "sha256": "5fedb521682cb94b010d8defea385074c18fd0918e39c85ccecea66daa26494f"
+  },
+  "x200": {
+   "file": "stage6_x200.json",
+   "sha256": "88af95b77d6ff6c61fa5c8b49cd7a331b4c4bc82dc7031a8b6be7ba074091d5a"
+  }
+ },
+ "started": {
+  "format": "final-started/v1",
+  "mode": "dry-run",
+  "started_utc": "2026-12-01T03:18:37+00:00",
+  "inputs": {
+   "manifest1": {
+    "path": "tmp/final_dry_tiny/inputs/manifest.json",
+    "sha256": "4c577c7fc886068dc3fb123c4af85b951715f1f713c2e9c78476078084f302e8"
+   },
+   "manifest2": {
+    "path": "tmp/final_dry_tiny/inputs/manifest2.json",
+    "sha256": "658686399749d2ed16284409eb52a9cd64f8f6c9946dcf99b10ea9444cae6bc0"
+   },
+   "ranking_set": {
+    "path": "tmp/final_dry_tiny/inputs/ranking_set.json",
+    "sha256": "4673a91bff8a436d476f5ed6198a5b78cba6b86d73944d8e7473c374c3f015a8"
+   },
+   "manifest_r": {
+    "path": "tmp/final_dry_tiny/inputs/heldout/manifest_r.json",
+    "sha256": "af20c4394aa1cba956876de089fc0a0362c383cb63c398727a5b441946fd178c"
+   }
+  },
+  "code": {
+   "src/negotiation/final.py": "b41a85ae356df3441924fbed8f9e227aa3aadc56d3f3d40d240b188a3988b2a3",
+   "src/negotiation/analysis.py": "80f03e282004862f5a1384bb5b7eb3ed14c591ce1a6a74bb2ffd9c6d20adfe75",
+   "src/negotiation/oracle.py": "af33d73bd89d2c3399171010aecd8abe335d5916b5c72e41adc17a23815b77e1",
+   "scripts/final.py": "9eb1281790a84051350958d9bf5fd620cfbd65963cc61b89220adb0f70ade442",
+   "docs/oracle_spec.md": "a42281eb5b99a2757faac3846ed0550ce87a4835611271159b2e8c85b53056a3"
+  },
+  "seeds_digest": "9fa1e3605d0f4c2ef5dbd69b8123b0f66cbcff79497945bf668e855712443cae",
+  "budget": {
+   "n_e0": 60,
+   "n_sens": 30,
+   "preflight_n": 60,
+   "n_f": 60,
+   "f_leave_self_out": false,
+   "oracle_n": 20,
+   "oracle_evals": 20,
+   "oracle_runs": 3,
+   "oracle_n_sel": 60,
+   "oracle_n_final": 60,
+   "oracle_whitebox": false,
+   "oracle_roots": "clone",
+   "ms_n": 60,
+   "doubling_check": false,
+   "doubling_n": 20,
+   "t4_regret": false,
+   "x200_n": 10,
+   "x200_K": 20,
+   "bootstrap_B": 2000,
+   "dirichlet_draws": 500,
+   "power_runs": 4000
+  },
+  "stages": [
+   "primary",
+   "family1",
+   "family2",
+   "sensitivity",
+   "oracle",
+   "x200"
+  ],
+  "stage_files": {
+   "primary": "stage1_primary.json",
+   "family1": "stage2_family1.json",
+   "family2": "stage3_family2.json",
+   "sensitivity": "stage4_sensitivity.json",
+   "oracle": "stage5_oracle.json",
+   "x200": "stage6_x200.json"
+  },
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "hashseed_active": true,
+  "preflight": {
+   "specs_built": {
+    "ranking_set": 8,
+    "R": 17
+   },
+   "git": "skipped (no git function)",
+   "screen": {
+    "n_per_role": 60,
+    "seed": 20250117,
+    "environments": {
+     "E0": {
+      "members_invalid": 0,
+      "members_ir": 0,
+      "r_member_violations": 0
+     },
+     "S1": {
+      "members_invalid": 0,
+      "members_ir": 0,
+      "r_member_violations": 0
+     },
+     "S2": {
+      "members_invalid": 0,
+      "members_ir": 0,
+      "r_member_violations": 0
+     },
+     "S3": {
+      "members_invalid": 0,
+      "members_ir": 0,
+      "r_member_violations": 0
+     }
+    },
+    "passed": true,
+    "note": "throwaway: results discarded, seed independent of the hashed seeds"
+   }
+  }
+ },
+ "delta_clean": {
+  "estimate": 2.8993055555555554,
+  "ci": [
+   -1.2458621246881982,
+   7.044473235799309
+  ],
+  "df": 2.3660180905546273
+ },
+ "flags": [],
+ "robust_positive": false,
+ "S_adv": {
+  "mock_w1_a": 2.5041666666666664,
+  "mock_ctrl_1": 0.8708333333333333,
+  "mock_ctrl_2": 0.9416666666666667,
+  "mock_tuned_static": 1.1708333333333334,
+  "theory_PP": 8.641666666666666,
+  "hardliner": 6.3375
+ },
+ "frontier": [
+  "mock_w1_a",
+  "theory_PP"
+ ],
+ "oracle_failures": {},
+ "x200_label": "X_200, relabeled under protocol 9.3 (its power check failed before discovery): \"payoff against a uniform mix of 5 tactics\"",
+ "x200_d_all": {
+  "mock_w1_a": 1.04875,
+  "mock_ctrl_1": 1.69375,
+  "mock_ctrl_2": 1.705,
+  "mock_tuned_static": 2.02,
+  "theory_PP": 1.27625,
+  "hardliner": 1.21125
+ }
+}
