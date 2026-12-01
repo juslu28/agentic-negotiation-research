@@ -1247,7 +1247,7 @@ about 2.4% high, and the exact values supersede them.
       with A, B and K).
     - Expected effect: A_R may be weaker opponents than same-tier authors
       would write (D-008). Nothing else changes.
-  - **Deviation 9 (2026-12-01 05:10 UTC, T9 AI challengers).** Protocol 9.1
+  - **Deviation 9 (2026-12-01 05:04 UTC, T9 AI challengers).** Protocol 9.1
     (iii) planned one black-box and one white-box agent per target, four in
     all. Under D-008, two white-box agents ran, one per target, on Claude
     Sonnet.
