@@ -18,6 +18,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const shot = arg("--shot", path.join(root, "site_smoke.png"));
 const port = +arg("--port", "8765");
+const finalJson = arg("--final", null);   // serve this file as data/final.json (to test the formal panel on a copy)
 const dark = process.argv.includes("--dark"), mobile = process.argv.includes("--mobile");
 
 const srv = spawn("python3", ["-m", "http.server", String(port), "--bind", "127.0.0.1"], { cwd: path.join(root, "app"), stdio: "ignore" });
@@ -30,6 +31,7 @@ try {
   const page = await ctx.newPage();
   page.on("console", m => { if (["error", "warning"].includes(m.type())) errors.push(`console.${m.type()}: ${m.text()}`); });
   page.on("pageerror", e => errors.push(`pageerror: ${e}`));
+  if (finalJson) await page.route("**/data/final.json", r => r.fulfill({ path: finalJson, contentType: "application/json" }));
   await page.goto(`http://127.0.0.1:${port}/index.html`);
   await page.waitForFunction(() => document.getElementById("build-note").textContent.startsWith("Data:"), null, { timeout: 10000 });
   await page.click("#btn-all");
@@ -39,7 +41,8 @@ try {
   await page.click("#btn-next");
   const nsvg = await page.locator("svg").count();
   if (nsvg < 4) errors.push(`expected charts, found ${nsvg} svg`);
-  if (!(await page.innerText("#final-body")).includes("Pending")) errors.push("final panel should say pending");
+  const ftxt = await page.innerText("#final-body");
+  if (finalJson ? !ftxt.includes("Primary contrast") : !ftxt.includes("Pending")) errors.push("final panel not as expected: " + ftxt.slice(0, 80));
   await page.selectOption("#sel-seller", { index: 0 }); await page.selectOption("#sel-buyer", { index: 1 }); await page.selectOption("#sel-game", { index: 0 });
   await page.click("#btn-all");
   await page.screenshot({ path: shot, fullPage: true });

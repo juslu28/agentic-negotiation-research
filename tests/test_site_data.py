@@ -144,3 +144,38 @@ def test_descriptions_optional(tmp_path):
         assert all({"label", "summary", "description"} <= set(v) for v in d.values())
     else:
         assert d == {}
+
+
+# ---- final-results reader, tested against MOCK output (made-up numbers; never quote them) ----
+MOCK_FINAL = ROOT / "tests" / "fixtures" / "MOCK_final"
+
+
+def test_committed_final_json_is_pending_until_real_results_exist():
+    committed = json.loads((ROOT / "app" / "data" / "final.json").read_text())
+    if (ROOT / "final" / "results.json").exists():
+        assert committed["status"] == "complete"
+    else:
+        assert committed == {"status": "pending"}       # never commit a final.json built from mock data
+
+
+def test_build_final_reads_mock_dry_run_format():
+    out = bd.build_final(ROOT, MOCK_FINAL)
+    assert out["status"] == "complete"
+    r = out["results"]
+    assert r["mode"] == "dry-run"                         # the page flags non-production modes
+    for k in ("headline", "verdict", "primary", "family1", "family2", "U_A_star_R", "U_C_star_R", "S_adv", "x200_d_all"):
+        assert k in r, k
+    lo, hi = r["primary"]["ci"]
+    assert lo < r["primary"]["estimate"] < hi
+    s1 = out["stages"]["stage1"]
+    assert "table_E0" not in s1 and set(s1["design"]["strata"]) == {"H_R", "A_R", "L_R"}
+    assert s1["A_star"] in s1["members"] and "U_stratum" in s1["members"][s1["A_star"]]
+    json.dumps(out, allow_nan=False)
+
+
+def test_final_dir_option_never_writes_into_final(tmp_path):
+    before = sorted(p.name for p in (ROOT / "final").glob("*")) if (ROOT / "final").exists() else None
+    bd.build_all(ROOT, tmp_path, traces=False, final_dir=MOCK_FINAL)
+    assert json.loads((tmp_path / "final.json").read_text())["status"] == "complete"
+    after = sorted(p.name for p in (ROOT / "final").glob("*")) if (ROOT / "final").exists() else None
+    assert before == after
