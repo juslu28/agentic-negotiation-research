@@ -2,7 +2,30 @@
 
 Newest entries first.
 
-## CURRENT STATE (2026-11-30 17:25 UTC): DISCOVERY STOPPED (G = 5); POST-DISCOVERY FREEZE SEQUENCE (protocol 8)
+## CURRENT STATE (2026-12-01 03:35 UTC): FROZEN (Manifest 1); HELD-OUT POOL R BEING GENERATED
+
+- **Selection** (protocol 7):
+  - A* = w4:w4_probe_e, S = 7.749.
+  - C* = c1_s2_g04_5, control seed 1, S = 6.643.
+  - Class (e) was added by Deviation 7. Its best member is lit_optimal_stopping, S = 6.162.
+  - The ranking set has 27 members, including H1–H3 (`freeze/ranking_set.json`).
+- **Audits:** the code audit and the final transcript audit are clean. The ablations are in `research/audits/ablations/`.
+- **Final-evaluation code:** one review (`research/audits/final_code_review.md`, no blockers). Its fixes are merged: pre-flight, amendments, crash windows.
+- **Manifest 1** is at commit 9d998de. The reveal is committed (`heldout/sealed`).
+- **R generation** (Deviation 8; D-008 Sonnet):
+  - 10 authors in `/home/user/heldout_work/authors/aNN`.
+  - 8 implementers in `/home/user/heldout_work/lr/<family>`.
+  - Agent IDs and transcripts are in `.coordinator/heldout_agents.json`.
+  - H_R fits are done: 36 members in `heldout/H_R/members.json`.
+- **Next steps:**
+  1. When the agents finish, run `setup_heldout.py collect --processes 4`. It checks eligibility. Send failures back to the same agent with SendMessage, then run `collect --final`.
+  2. Run `setup_heldout.py audit --transcripts .coordinator/heldout_agents.json`, then `manifest2`, and commit.
+  3. Run `NEGOTIATION_SEEDS=.sealed/seeds.json PYTHONHASHSEED=0 PYTHONPATH=src python scripts/final.py run --processes 4` in the background. It is guarded and staged, commits and pushes each stage, and resumes with `--resume`. NEVER start it twice.
+  4. Launch the T9 challengers: two Sonnet white-box agents, against A* and C*, each named only "delegate X".
+  5. Deliverables (Sonnet writers): paper (report.md plus PDF), website (app/ plus Vercel), overview PDF, README. Then a fact-check and `final_audit.md`.
+- **Oracle validity re-run** (protocol 9.5): it runs in the background (`.coordinator/oracle_validity_prefinal`). Check `.coordinator/oracle_validity_compare.json` before the final run.
+
+### Earlier state (2026-11-30 17:25 UTC)
 
 - **Discovery stopped after generation 4** at the 16:00 UTC deadline. Label: "deadline-stopped (leader unbeaten for 1 generation)". See D-007.
   - Final leader: w4:w4_probe_e (S = 7.702, generation-4 rescore).
