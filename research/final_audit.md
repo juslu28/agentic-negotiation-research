@@ -49,7 +49,9 @@ their files without recomputing them.
      only in the log, so several hours of compute were lost.
 3. **Coordinator saw one stage 5 value before a code change.** The coordinator read A*'s logged S_adv (3.001)
    before writing Deviation 10. Deviation 10 changes no computation (section 3), so it cannot depend on that
-   value. As a pre-specified go/no-go check, the recomputed A* value had to equal 3.001. Outcome: PENDING.
+   value. As a pre-specified go/no-go check, the recomputed A* value had to equal 3.001. Outcome: **passed**. The
+   recomputation after resume 2 logged S_adv 3.001 (4,763 s), equal to the pre-restart value at the log's
+   precision of three decimals.
 
 ## 3. Changes after the start: Deviation 10
 
@@ -81,7 +83,7 @@ Evidence that no number changed:
   the first version. Results reached the checkpoint in dispatch order, behind the slowest target; this was
   fixed. An adversarial re-review then judged the revision "ok to resume", and its minor findings were
   addressed before the amendment.
-- **Go/no-go:** A*'s recomputed S_adv must again be 3.001. PENDING.
+- **Go/no-go:** A*'s recomputed S_adv must again be 3.001. Passed: 3.001 at the log's precision.
 
 ## 4. Checks before the run
 
