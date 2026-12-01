@@ -102,7 +102,27 @@ Evidence that no number changed:
   the overview, 13 on the website), all applied, and rejected one claimed defect. The corrections include the
   abstract's missing Δ_clean and power statement (protocol 10.2 and 10.3), several rounding and range errors,
   and wording that overstated certainty.
-- **Fresh-clone reproduction:** PENDING.
+- **Fresh-clone reproduction** (independent agent, 2026-12-01 at about 16:00–16:35, commit f13b87c, stages 1–4).
+  - Clone and install: the HTTPS clone and `pip install -r requirements.txt && pip install -e .` worked.
+    `pip install -r requirements-lock.txt` fails only because `pillow==13.0.0.post1` is no longer on the
+    package index. The lock is hashed in Manifest 1 and is left as frozen; the README gives the
+    workaround (`pillow==13.0.0`).
+  - Regenerated outputs: byte-identical to the committed copies. This covers `report/results_tables.md`,
+    all eight `app/data/*.json`, `fig_strata.png`, `fig_arena_s.png` and `strategy_descriptions.json`.
+    `fig_arena_s.svg` differs only in its embedded date and matplotlib's random element IDs.
+  - Hashes: Manifest 2, 77 of 77 match. Manifest 1, 64 of 65 match; the one difference,
+    `src/negotiation/final.py`, equals the new hash in `final/amendments.json`. The `started.json` input
+    hashes and the stage file hashes recorded in `app/data/final.json` match. The seed digest needs the
+    sealed seed file, which is deliberately not in the repository.
+  - Defects found:
+    - `scripts/final.py verify` does not apply `final/amendments.json`. A fix would amend a hashed file
+      during the run, so it is deferred until stages 5 and 6 are committed; the README documents it.
+    - Six tests still assumed that the freeze had not happened. They now test the held-out guard against a
+      temporary manifest path, so they pass whatever the freeze state.
+    - The README's setup instructions and test-time claim were out of date and have been corrected.
+  - Tests: 614 of 697 collected passed in the clone, 6 failed (the stale guard tests), 11 were skipped by
+    design (raw data absent) and 36 deselected (slow or multi-process). Another 30 were not reached within
+    the checker's 10-minute per-file limit.
 - **Fact-check of the stage 5 and 6 numbers:** PENDING.
 
 ## 6. Results (pointer)
