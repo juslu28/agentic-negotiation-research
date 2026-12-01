@@ -33,3 +33,6 @@ tuning/*/ledger.jsonl.lock
 control/**/ledger.jsonl
 control/**/ledger.jsonl.lock
 control/**/gen_*/s[0-9].json
+
+# smoke-test screenshot (scripts/site/smoke_test.mjs)
+site_smoke.png
