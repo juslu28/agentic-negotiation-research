@@ -205,7 +205,7 @@ def build_selection(root: Path) -> dict:
         "n": sel["n"], "weights": sel["weights"],
         "A_star": sel["A_star"]["winner"], "C_star": sel["C_star"]["winner"],
         "dev_difference_A_minus_C": sel["dev_difference_A_minus_C"],
-        "control_winners": {k: {"name": v["winner"], "S": v["top_S"]} for k, v in sel["control_winners"].items()},
+        "control_winners": {k: {"name": v["winner"], "S": next(s["S"] for s in sel["scores"] if s["name"] == v["winner"])} for k, v in sel["control_winners"].items()},
         "best_per_worker": sel["best_per_worker"],
         "ai_candidates": [_pick(c, ["author", "name", "eligible", "S_select"]) for c in sel["ai_candidates"]],
         "S_variance_shares_top10": sel.get("S_variance_shares_top10"),
