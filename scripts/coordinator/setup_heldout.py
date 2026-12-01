@@ -40,6 +40,9 @@ authors / implementers
     and appended verbatim (fenced, with its SHA-256) to ``research/heldout_messages.md``. A
     replacement agent (protocol 8 step 6: a violator, or an agent that died) gets a fresh directory
     ``<name>-rK`` and the same template and philosophy (``--replace aNN --reason TEXT``).
+    ``--append-isolation`` appends Deviation 3's two isolation sentences after the verbatim template
+    (the sealed templates predate Deviation 3; log it as a deviation); ``--philosophy-field
+    title_text`` renders {PHILOSOPHY} as "Title: text".
 hr_fit
     A and B: ``negotiation.data.fit_human.fit_heldout_profiles(allow_heldout=True, write=False)``
     (the H_F model code refitted on HELDOUT posts), written to
@@ -62,8 +65,9 @@ collect
     agent for repair by the same agent (protocol 4.2) and no ``manifest_r.json`` is written; after the
     repairs, ``--final`` drops what still fails, applies the minimum cluster counts (H_R 10 cells,
     A_R 8 authors, L_R 8 families; below: "underpowered") and writes ``heldout/manifest_r.json`` in
-    the ``heldout-manifest-r/v1`` format of ``docs/final_evaluation.md``. Unchanged members that
-    already passed are not re-checked (``--no-reuse`` re-checks).
+    the ``heldout-manifest-r/v1`` format of ``docs/final_evaluation.md``. A failing K member drops K
+    in its cell (``--k-rule cell``, default) or in every cell (``--k-rule all``); cells use mean(A, B)
+    without K. Unchanged members that already passed are not re-checked (``--no-reuse`` re-checks).
 audit
     Appendix B's regexes (``scripts/coordinator/audit_transcripts.py``), plus ``workspace/`` (the
     worker clones; ``freeze/`` is already in Appendix B), plus the repository path (supplementary),
@@ -90,13 +94,17 @@ The author kit (``scripts/coordinator/heldout/kit``)
     the frozen firewall with four hooks replaced (``_local_dev_pool``, ``dev_pool_specs``,
     ``production_configs``, ``_production_members``) so that its battery is the 8 probes plus the 9
     classic baselines, and its prose sanitized (no mention of the project's pools); every other
-    function and class is AST-identical to the frozen one (checked at build time), and the kit's
-    production configs must equal the project's; ``harness.py``: ``DevHarness`` limited to the 9
-    baselines, budget capped at 2,000,000 games, ledgered (exact repeats free), refusing any other
-    opponent; ``__init__.py``. Plus ``docs/RULES.md``, ``KIT.md`` (usage), ``CLAUDE.md`` (process rules:
-    this directory only, no shared scratch directory, no pip; ``--no-claude-md`` omits it),
-    ``harness_config.json``, ``submit/``, ``tmp/``. The kit contains no development-pool member other
-    than the 9 baselines and imports nothing outside itself.
+    function and class is AST-identical to the frozen one apart from docstrings and the message
+    strings of ``_speed_opponent`` and ``main`` (checked at build time), and the kit's production
+    configs must equal the project's; ``harness.py``: ``DevHarness`` limited to the 9 baselines,
+    budget capped at 2,000,000 games, ledgered (exact repeats free), refusing any other opponent;
+    ``__init__.py``. Files listed in Manifest 1 must still have their Manifest 1 hashes. Plus
+    ``docs/RULES.md``, ``KIT.md`` (usage), ``CLAUDE.md`` (process rules: this directory only, no
+    shared scratch directory, no pip; ``--no-claude-md`` omits it), ``harness_config.json``,
+    ``submit/``, ``tmp/``, and relative links ``negotiation`` -> ``src/negotiation`` in the directory,
+    ``submit/`` and ``tmp/``, so that Python started there imports the kit even without
+    ``PYTHONPATH=src`` (the editable install would otherwise supply the full package). The kit contains
+    no development-pool member other than the 9 baselines and imports nothing outside itself.
 """
 from __future__ import annotations
 
