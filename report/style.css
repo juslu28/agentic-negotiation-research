@@ -1,0 +1,33 @@
+:root { --fg:#111827; --muted:#6b7280; --rule:#d1d5db; --accent:#0b6e99; --ph-bg:#fef3c7; --ph-fg:#92400e; }
+html { font-size: 9.5pt; }
+body { font-family: "Charter","Georgia","Times New Roman",serif; color: var(--fg); background:#fff; line-height: 1.34; max-width: 46rem; margin: 0 auto; padding: 0 16px; }
+header#title-block-header { margin-bottom: 1.2em; }
+h1.title { font-size: 1.7rem; line-height: 1.2; margin: .6em 0 .2em; }
+p.subtitle { color: var(--muted); font-size: 1rem; margin: 0 0 .4em; }
+p.date { color: var(--muted); font-size: .85rem; }
+h1, h2, h3, h4 { font-family: "Helvetica Neue","Arial",sans-serif; line-height: 1.25; break-after: avoid; page-break-after: avoid; }
+h2 { font-size: 1.3rem; margin: 1.6em 0 .5em; border-bottom: 1px solid var(--rule); padding-bottom: .15em; }
+h3 { font-size: 1.05rem; margin: 1.2em 0 .4em; }
+h1, h2, h3, h4 { orphans: 3; widows: 3; }
+p, li { orphans: 3; widows: 3; }
+p { margin: .5em 0; text-align: left; hyphens: auto; }
+table { border-collapse: collapse; width: 100%; margin: .8em 0; font-size: .82rem; }
+tr { break-inside: avoid; page-break-inside: avoid; }
+thead { display: table-header-group; }
+th, td { border-bottom: 1px solid var(--rule); padding: 3px 6px; text-align: left; vertical-align: top; }
+th { border-bottom: 2px solid var(--fg); font-family: "Helvetica Neue","Arial",sans-serif; }
+caption { caption-side: bottom; text-align: left; color: var(--muted); font-size: .8rem; padding-top: 4px; }
+figure { margin: 1em 0; break-inside: avoid; page-break-inside: avoid; }
+figure img { max-width: 92%; height: auto; display: block; margin: 0 auto; }
+figcaption { font-size: .82rem; color: var(--muted); margin-top: 4px; }
+blockquote { margin: .8em 1em; padding-left: .8em; border-left: 3px solid var(--accent); color: #1f2937; }
+code { font-family: "DejaVu Sans Mono","Menlo",monospace; font-size: .82em; background: #f3f4f6; padding: 0 2px; }
+.status { border: 1px solid var(--ph-fg); background: var(--ph-bg); padding: .4em .8em; font-size: .88rem; margin: 1em 0; }
+.ph { background: var(--ph-bg); color: var(--ph-fg); font-family: "DejaVu Sans Mono","Menlo",monospace; font-size: .78em; padding: 0 3px; border-radius: 2px; }
+nav#TOC { font-size: .85rem; margin: 1em 0 1.5em; break-after: page; }
+nav#TOC ul { list-style: none; padding-left: 1em; margin: 0; }
+.footnotes { font-size: .8rem; color: #374151; }
+#refs { font-size: .8rem; }
+a { color: var(--accent); text-decoration: none; }
+@page { size: A4; margin: 14mm 16mm; }
+@media print { body { max-width: none; padding: 0; } h2 { break-before: auto; } }

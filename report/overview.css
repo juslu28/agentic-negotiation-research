@@ -1,0 +1,6 @@
+html { font-size: 9.7pt; }
+body { max-width: 46rem; line-height: 1.4; }
+h1.title { font-size: 1.9rem; }
+h2 { border-bottom: none; font-size: 1.25rem; margin-top: 1.4em; }
+.ph { font-size: .8em; }
+.callout { border-left: 4px solid #0b6e99; background: #f0f7fb; padding: .5em .9em; margin: 1em 0; break-inside: avoid; }
