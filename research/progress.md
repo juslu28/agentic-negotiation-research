@@ -2,9 +2,14 @@
 
 Newest entries first.
 
-## CURRENT STATE (2026-12-01 15:05 UTC): FINAL EVALUATION AT STAGE 5, RESUMING WITH CHECKPOINTS (Deviation 10)
+## CURRENT STATE (2026-12-01 20:25 UTC): FINAL EVALUATION AT STAGE 5 (21 of 24 targets stored; auto-resume armed)
 
-- **Final run.** Launched at 05:39 (`final/started.json`, 08a8367). Stages 1–4 are committed (841c2db, 7be9cb7, e3d3caf, 6651983).
+- **Now:**
+  - Stage 5 has 21 of 24 targets stored in `final/stage5_oracle.targets.jsonl`. A* was resumed at 15:35 and the go/no-go passed: A* recomputed S_adv 3.001.
+  - **Incident 4:** at about 20:17 a target's process (8.5 GB resident) was OOM-killed. As Deviation 10 specifies, the run is draining: w1 (running since 15:35) and one more target finish and are stored, then it exits with an error.
+  - **Auto-resume:** a detached `.coordinator/auto_resume.sh` waits for that exit and then resumes once with `--processes 2`; it writes to `.coordinator/final_run.log`.
+  - If it did not run (no new "resuming at stage oracle" line after the exit), resume by hand with the command below and `--processes 2`.
+- **Final run.** Launched at 05:36:50 (`final/started.json`, 08a8367). Stages 1–4 are committed (841c2db, 7be9cb7, e3d3caf, 6651983).
   - Primary: Delta = 0.647 (95% CI 0.19 to 1.10), "Superior". Delta_clean = 0.715 (0.07 to 1.36). Families 1 and 2: every Holm contrast rejected.
   - **Incident 1.** At about 07:37 the memory cgroup (limit 14.3 GB) OOM-killed one of four stage 5 pool workers. `multiprocessing.Pool` never reschedules a lost task, so the run was stopped at 07:43 and resumed with `--processes 3` (b24e6f2). The crash log's "07:5x" is a typo for 07:43. Do not edit `final/`; note it in `research/final_audit.md`.
   - **Incidents 2 and 3.** The container restarted (before 12:14 and again before 14:41), killing the run. Only A* had finished (log at 09:32: S_adv 3.001, 6,543 s), and it was not stored.
