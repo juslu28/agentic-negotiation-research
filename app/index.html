@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="color-scheme" content="light dark">
+<title>Agentic Negotiation Research</title>
+<meta name="description" content="Demo site: haggling delegates designed by AI research agents, tournaments, challenger rounds and the frozen final results.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232c5fb3'/%3E%3Cpath d='M7 12h14l-4-4M25 20H11l4 4' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <div class="brand">Agentic Negotiation Research</div>
+    <nav aria-label="Sections">
+      <a href="#how">How it works</a>
+      <a href="#final" class="nav-formal">Final results</a>
+      <a href="#replay">Replay</a>
+      <a href="#leaderboard">Leaderboard</a>
+      <a href="#evolution">Evolution</a>
+      <a href="#challengers">Challengers</a>
+    </nav>
+    <button id="theme" class="btn small" type="button" aria-label="Switch colour theme">Theme: auto</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>Can AI-invented haggling bots beat what automated search and bargaining theory already give us?</h1>
+    <p class="lead">AI research agents wrote negotiation delegates and tested them against each other in tournaments. The delegate they picked is then compared, once, with the best delegate built without AI designers, against opponents nobody had seen. Payoffs are in the game's own price points.</p>
+    <p class="note" id="build-note">Loading data...</p>
+  </section>
+
+  <section id="how" class="panel" aria-labelledby="how-h">
+    <div class="tag tag-process">Design</div>
+    <h2 id="how-h">(f) How the experiment works</h2>
+    <div id="how-body"></div>
+  </section>
+
+  <section id="final" class="panel formal" aria-labelledby="final-h">
+    <div class="tag tag-formal">Formal result</div>
+    <h2 id="final-h">(e) Frozen final results</h2>
+    <p class="muted small">Built only from the final evaluation's result files. This is the one pre-specified test; everything below it is process or exploratory.</p>
+    <div id="final-body"></div>
+  </section>
+
+  <div class="divider"><span>Process and exploratory views (development data, not the test)</span></div>
+
+  <section id="replay" class="panel" aria-labelledby="replay-h">
+    <div class="tag tag-demo">Illustrative demo games, not results</div>
+    <h2 id="replay-h">(a) Replay a haggle</h2>
+    <p class="muted small">Pick a seller and a buyer. The moves were played by the project's Python engine; the words come from original message templates. Prices are in price points.</p>
+    <div class="controls">
+      <label>Seller <select id="sel-seller"></select></label>
+      <label>Buyer <select id="sel-buyer"></select></label>
+      <label>Game <select id="sel-game"></select></label>
+    </div>
+    <p class="small" id="replay-about"></p>
+    <div class="chat" id="chat" role="log" aria-live="polite"></div>
+    <div class="controls">
+      <button class="btn" id="btn-next" type="button">Next message</button>
+      <button class="btn" id="btn-all" type="button">Play all</button>
+      <button class="btn ghost" id="btn-reset" type="button">Reset</button>
+    </div>
+    <div id="outcome" class="outcome" hidden></div>
+    <p class="fine" id="replay-fine"></p>
+  </section>
+
+  <section id="leaderboard" class="panel" aria-labelledby="lb-h">
+    <div class="tag tag-process">Process view</div>
+    <h2 id="lb-h">(b) Leaderboard and meta-game</h2>
+    <div class="controls">
+      <label>View <select id="sel-lb"></select></label>
+    </div>
+    <p class="muted small" id="lb-desc"></p>
+    <div id="lb-chart"></div>
+    <h3>Who beats whom</h3>
+    <div class="controls">
+      <label>Heatmap <select id="sel-hm"><option value="diff">Row minus column (who beats whom)</option><option value="pay">Payoff to the row delegate</option></select></label>
+    </div>
+    <div class="scroll" id="hm-chart"></div>
+    <p class="muted small" id="hm-desc"></p>
+  </section>
+
+  <section id="evolution" class="panel" aria-labelledby="ev-h">
+    <div class="tag tag-process">Process view</div>
+    <h2 id="ev-h">(c) Evolution across generations</h2>
+    <p class="muted small">Selection score S on the development pool (higher is better), AI arm against five automated-search replicates.</p>
+    <div id="ev-chart"></div>
+    <div id="ev-legend" class="legend"></div>
+    <div id="ev-table" class="scroll"></div>
+    <p class="muted small" id="ev-note"></p>
+  </section>
+
+  <section id="challengers" class="panel" aria-labelledby="ch-h">
+    <div class="tag tag-process">Process view</div>
+    <h2 id="ch-h">(d) Challenger rounds and exploitability</h2>
+    <p class="muted small">After each generation a search (O_dev) tries to build a delegate that exploits the current leader. The gap between what the leader earns normally and what it earns against that challenger is X_dev: how much surplus an exploiter could take.</p>
+    <div id="ch-chart"></div>
+    <div id="ch-legend" class="legend"></div>
+    <div id="ch-table" class="scroll"></div>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <p>Payoffs are in price points (the game's own units). Human-calibrated opponents are models fitted to CraigslistBargain data (He, Chen, Balakrishnan and Liang, EMNLP 2018), not people. Chat wording comes from original templates informed only by aggregate patterns in that data set; no utterance is copied. Development-pool numbers carry simulation standard errors only; uncertainty at the opponent level appears in the formal panel.</p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

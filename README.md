@@ -101,3 +101,16 @@ python scripts/coordinator/setup_heldout.py manifest2       # freeze/manifest2.j
 Formats, the author kit and how each H_R member becomes a `StrategySpec` are
 documented in the script's docstring. Tests use fake sealed inputs
 (`tests/fixtures/heldout_fake/`).
+
+## Demo site
+
+Static site in `app/` (vanilla JS, same-origin only; Vercel serves it via `vercel.json`).
+
+```bash
+PYTHONPATH=src python scripts/site/build_data.py        # rebuild app/data/*.json from committed files
+python -m http.server -d app 8000                       # view it
+node scripts/site/smoke_test.mjs --shot /tmp/site.png   # Playwright smoke test (console must be clean)
+python -m pytest -q tests/test_site_data.py tests/test_vercel_config.py
+```
+
+The final-results panel shows "pending" until `final/results.json` is committed; then rebuild the data.
