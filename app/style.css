@@ -108,3 +108,11 @@ svg .hl { stroke: var(--text); stroke-width: 2; fill: none; }
   .msg { max-width: 92%; }
   .panel { padding: 12px; }
 }
+details { margin: 6px 0; border: 1px solid var(--border); border-radius: 8px; padding: 4px 10px; background: var(--bg); }
+summary { cursor: pointer; font-size: 14px; font-weight: 600; padding: 4px 0; }
+.md { font-size: 14px; }
+.md p { margin: 6px 0; }
+.md ul, .md ol { margin: 6px 0; padding-left: 22px; }
+.md h4 { margin: 10px 0 4px; font-size: 14px; }
+.md code { font: 12.5px ui-monospace, Menlo, Consolas, monospace; background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; overflow-wrap: anywhere; }
+#replay-about div { margin: 2px 0; }

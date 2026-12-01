@@ -61,11 +61,53 @@
   }
 
   // ---------- descriptions ----------
-  function describe(name) {
-    var d = D.desc || {};
-    var v = d[name] || (d.strategies && d.strategies[name]);
-    if (!v) return null;
-    return typeof v === "string" ? v : (v.summary || v.description || v.text || null);
+  function descOf(name) {
+    var v = (D.desc || {})[name];
+    return v && typeof v === "object" ? v : null;
+  }
+  function labelOf(name) {
+    var v = descOf(name), d = D.traces.delegates.filter(function (x) { return x.name === name; })[0];
+    return (v && v.label) || (d && d.label) || name;
+  }
+  function summaryOf(name) {
+    var v = descOf(name), d = D.traces.delegates.filter(function (x) { return x.name === name; })[0];
+    return (v && v.summary) || (d && d.about) || "";
+  }
+
+  // Minimal safe markdown: paragraphs, bullet and numbered lists, headings, **bold**, *italic*, `code`.
+  // Everything is built from text nodes; raw HTML in the source is shown as plain text, never parsed.
+  function inlineMd(text, parent) {
+    var re = /(\*\*[^*]+\*\*|\*[^*\s][^*]*\*|`[^`]+`)/g, last = 0, m;
+    while ((m = re.exec(text))) {
+      if (m.index > last) parent.appendChild(document.createTextNode(text.slice(last, m.index)));
+      var t = m[0];
+      if (t.charAt(0) === "`") parent.appendChild(h("code", { text: t.slice(1, -1) }));
+      else if (t.slice(0, 2) === "**") parent.appendChild(h("strong", { text: t.slice(2, -2) }));
+      else parent.appendChild(h("em", { text: t.slice(1, -1) }));
+      last = m.index + t.length;
+    }
+    if (last < text.length) parent.appendChild(document.createTextNode(text.slice(last)));
+    return parent;
+  }
+  function renderMd(src) {
+    var box = h("div", { class: "md" }), list = null, para = [];
+    function flushPara() { if (para.length) { box.appendChild(inlineMd(para.join(" "), h("p"))); para = []; } }
+    String(src || "").split("\n").forEach(function (line) {
+      var b = /^\s*[-*]\s+(.*)$/.exec(line), o = /^\s*\d+[.)]\s+(.*)$/.exec(line), hd = /^(#{1,4})\s+(.*)$/.exec(line);
+      if (b || o) {
+        flushPara();
+        var tag = b ? "ul" : "ol";
+        if (!list || list.tagName.toLowerCase() !== tag) { list = h(tag); box.appendChild(list); }
+        list.appendChild(inlineMd((b || o)[1], h("li")));
+      } else {
+        list = null;
+        if (!line.trim()) flushPara();
+        else if (hd) { flushPara(); box.appendChild(inlineMd(hd[2], h("h4"))); }
+        else para.push(line.trim());
+      }
+    });
+    flushPara();
+    return box;
   }
 
   // ======================================================================
@@ -74,8 +116,7 @@
   var R = { shown: 0, timeline: [], game: null };
 
   function delegateLabel(name) {
-    var d = D.traces.delegates.filter(function (x) { return x.name === name; })[0];
-    return d ? d.label : name;
+    return labelOf(name);
   }
 
   function pickTemplate(role, move, key, t) {
@@ -133,12 +174,16 @@
     R.game = g; R.shown = 0;
     R.timeline = buildTimeline(sname, bname, gi, g);
     R.sname = sname; R.bname = bname;
-    var about = [];
+    var about = clear($("replay-about")), desc = clear($("replay-desc"));
     [["Seller", sname], ["Buyer", bname]].forEach(function (p) {
-      var d = D.traces.delegates.filter(function (x) { return x.name === p[1]; })[0];
-      about.push(p[0] + " " + (d ? d.label : p[1]) + ": " + (describe(p[1]) || (d && d.about) || ""));
+      about.appendChild(h("div", {}, [h("strong", { text: p[0] + ": " + labelOf(p[1]) + ". " }), summaryOf(p[1])]));
+      var v = descOf(p[1]);
+      if (v && v.description) {
+        var det = h("details", {}, [h("summary", { text: "About the " + p[0].toLowerCase() + ": " + labelOf(p[1]) })]);
+        det.appendChild(renderMd(v.description));
+        desc.appendChild(det);
+      }
     });
-    $("replay-about").textContent = about.join("  |  ");
     drawChat();
   }
 
@@ -187,7 +232,9 @@
   function initReplay() {
     var T = D.traces;
     var ss = $("sel-seller"), bs = $("sel-buyer"), gs = $("sel-game");
-    T.delegates.forEach(function (d) { opt(ss, d.name, d.label); opt(bs, d.name, d.label); });
+    T.delegates.forEach(function (d) {
+      [ss, bs].forEach(function (sel) { opt(sel, d.name, labelOf(d.name)); sel.lastChild.title = summaryOf(d.name); });
+    });
     ss.value = T.delegates[0].name; bs.value = T.delegates[1].name;
     for (var i = 0; i < T.games_per_pair; i++) opt(gs, String(i), "Game " + (i + 1));
     [ss, bs, gs].forEach(function (e) { e.addEventListener("change", renderReplay); });
@@ -196,10 +243,10 @@
     $("btn-reset").addEventListener("click", function () { R.shown = 0; drawChat(); });
     $("replay-fine").textContent = T.label + " " + T.description + " Environment " + T.env.name + ": " + T.env.T +
       " offer turns, a " + Math.round(T.env.q * 100) + "% breakdown chance after each rejection, prices " + T.env.price_min + " to " + T.env.price_max +
-      ". Private values of the three games were set by hand (costs " + T.demo_costs.join(", ") + "; values " + T.demo_values.join(", ") +
-      ") so that every game has room for a deal. Message wording: " + D.tpl.meta.provenance;
+      ". Games are drawn from E0 conditional on gains from trade (v > c); in E0 about half of all value pairs have none (research/theory.md). The three games come from the engine\u0027s own E0 draws at a fixed demo seed and the outcome shown is whatever the engine produced, deal or no deal. Message wording: " + D.tpl.meta.provenance;
     renderReplay();
   }
+
 
   // ======================================================================
   // (b) Leaderboard and heatmap
