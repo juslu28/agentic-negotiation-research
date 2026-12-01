@@ -1,0 +1,522 @@
+{
+ "files": {
+  "final_AGD_q0.0.json": {
+   "n_diffs": 26,
+   "first_diffs": [
+    [
+     "attackers.best.S_adv",
+     5.575234999999999,
+     5.575335
+    ],
+    [
+     "attackers.best.U_c",
+     10.238315,
+     10.238215
+    ],
+    [
+     "attackers.best.buyer.se_c",
+     0.07487067641850012,
+     0.07487102488685027
+    ],
+    [
+     "attackers.best.buyer.se_d",
+     0.03729622741248214,
+     0.037296101404511436
+    ],
+    [
+     "attackers.best.buyer.u_c",
+     10.2225,
+     10.2223
+    ]
+   ]
+  },
+  "final_AGD_q0.05.json": {
+   "n_diffs": 39,
+   "first_diffs": [
+    [
+     "attackers.best.S_adv",
+     4.779245,
+     4.777855000000001
+    ],
+    [
+     "attackers.best.U_c",
+     5.669245,
+     5.669155
+    ],
+    [
+     "attackers.best.buyer.deal_rate",
+     0.2468,
+     0.24664
+    ],
+    [
+     "attackers.best.buyer.efficiency",
+     0.6456657649425557,
+     0.6454875871476022
+    ],
+    [
+     "attackers.best.buyer.se_c",
+     0.05429128584001639,
+     0.0542916400105532
+    ]
+   ]
+  },
+  "final_CSB_q0.0.json": {
+   "n_diffs": 35,
+   "first_diffs": [
+    [
+     "attackers.best.S_adv",
+     5.580629999999999,
+     5.58859
+    ],
+    [
+     "attackers.best.U_c",
+     10.227039999999999,
+     10.21908
+    ],
+    [
+     "attackers.best.buyer.se_c",
+     0.07469393204015753,
+     0.07467047122368692
+    ],
+    [
+     "attackers.best.buyer.se_d",
+     0.037525530226905204,
+     0.037759563176634155
+    ],
+    [
+     "attackers.best.buyer.u_c",
+     10.19995,
+     10.18403
+    ]
+   ]
+  },
+  "final_CSB_q0.05.json": {
+   "n_diffs": 39,
+   "first_diffs": [
+    [
+     "attackers.best.S_adv",
+     2.133045,
+     2.1361299999999996
+    ],
+    [
+     "attackers.best.U_c",
+     3.905585,
+     3.90285
+    ],
+    [
+     "attackers.best.buyer.deal_rate",
+     0.14816,
+     0.14818
+    ],
+    [
+     "attackers.best.buyer.efficiency",
+     0.35424996177604734,
+     0.3542920984167458
+    ],
+    [
+     "attackers.best.buyer.se_c",
+     0.05095545417289693,
+     0.050927566160596176
+    ]
+   ]
+  },
+  "final_D_q0.0.json": {
+   "n_diffs": 5,
+   "first_diffs": [
+    [
+     "timings.family_search",
+     196.60601240999995,
+     220.82107115599956
+    ],
+    [
+     "timings.final",
+     524.2470007939996,
+     669.3335438590002
+    ],
+    [
+     "timings.selection",
+     243.67038419699975,
+     351.65616231700005
+    ],
+    [
+     "timings.total",
+     973.5559752300001,
+     1258.856845964
+    ],
+    [
+     "timings.whitebox_tables",
+     8.918180757999835,
+     16.642076060999898
+    ]
+   ]
+  },
+  "final_D_q0.05.json": {
+   "n_diffs": 5,
+   "first_diffs": [
+    [
+     "timings.family_search",
+     180.98894955000014,
+     236.16325768200022
+    ],
+    [
+     "timings.final",
+     249.08043165000026,
+     343.87656022600004
+    ],
+    [
+     "timings.selection",
+     114.07067514100027,
+     166.93171493499995
+    ],
+    [
+     "timings.total",
+     551.5900363420001,
+     766.949698077
+    ],
+    [
+     "timings.whitebox_tables",
+     7.236461611999857,
+     19.781532498999695
+    ]
+   ]
+  },
+  "final_PP_q0.0.json": {
+   "n_diffs": 5,
+   "first_diffs": [
+    [
+     "timings.family_search",
+     245.94586364499992,
+     219.322841846
+    ],
+    [
+     "timings.final",
+     89.50509125200006,
+     122.66603966900004
+    ],
+    [
+     "timings.selection",
+     70.34036044100003,
+     97.22329175200002
+    ],
+    [
+     "timings.total",
+     424.3340094649998,
+     467.734631928
+    ],
+    [
+     "timings.whitebox_tables",
+     18.274950185999842,
+     28.34226081899999
+    ]
+   ]
+  },
+  "final_PP_q0.05.json": {
+   "n_diffs": 25,
+   "first_diffs": [
+    [
+     "attackers.whitebox.S_adv",
+     8.11146,
+     8.11275
+    ],
+    [
+     "attackers.whitebox.U_c",
+     4.04799,
+     4.0467
+    ],
+    [
+     "attackers.whitebox.se_c",
+     0.03891618787332043,
+     0.03890611013591719
+    ],
+    [
+     "attackers.whitebox.se_d",
+     0.06543940884278061,
+     0.06545302575680986
+    ],
+    [
+     "attackers.whitebox.seller.se_c",
+     0.04077544133573936,
+     0.04076749184789066
+    ]
+   ]
+  },
+  "final_boulware_q0.0.json": {
+   "n_diffs": 38,
+   "first_diffs": [
+    [
+     "attackers.best.S_adv",
+     0.268525,
+     0.272175
+    ],
+    [
+     "attackers.best.U_c",
+     16.343805,
+     16.340155
+    ],
+    [
+     "attackers.best.buyer.se_c",
+     0.1042437757156441,
+     0.10424325406278506
+    ],
+    [
+     "attackers.best.buyer.se_d",
+     0.0015938504036396215,
+     0.0025539317518970366
+    ],
+    [
+     "attackers.best.buyer.u_c",
+     16.32161,
+     16.31431
+    ]
+   ]
+  },
+  "final_boulware_q0.05.json": {
+   "n_diffs": 39,
+   "first_diffs": [
+    [
+     "attackers.best.S_adv",
+     0.118055,
+     0.12016
+    ],
+    [
+     "attackers.best.U_c",
+     6.234215,
+     6.23244
+    ],
+    [
+     "attackers.best.buyer.deal_rate",
+     0.18366,
+     0.18368
+    ],
+    [
+     "attackers.best.buyer.efficiency",
+     0.37299956298284076,
+     0.3730392918154993
+    ],
+    [
+     "attackers.best.buyer.se_c",
+     0.07306121673485745,
+     0.07305054255401085
+    ]
+   ]
+  },
+  "jb_JB_q0.0.json": {
+   "n_diffs": 0,
+   "first_diffs": []
+  },
+  "jb_JB_q0.05.json": {
+   "n_diffs": 0,
+   "first_diffs": []
+  },
+  "t4_AGD_q0.0.json": {
+   "n_diffs": 4,
+   "first_diffs": [
+    [
+     "buyer.oracle",
+     9.92965,
+     9.99933
+    ],
+    [
+     "buyer.oracle_d",
+     5.83887,
+     5.76919
+    ],
+    [
+     "buyer.oracle_se",
+     0.07347822193365847,
+     0.07345206324626902
+    ],
+    [
+     "buyer.regret",
+     0.23460000000000036,
+     0.1649200000000004
+    ]
+   ]
+  },
+  "t4_AGD_q0.05.json": {
+   "n_diffs": 4,
+   "first_diffs": [
+    [
+     "buyer.oracle",
+     8.55065,
+     8.61858
+    ],
+    [
+     "buyer.oracle_d",
+     5.05319,
+     4.98102
+    ],
+    [
+     "buyer.oracle_se",
+     0.06992957596369286,
+     0.06998869583027591
+    ],
+    [
+     "buyer.regret",
+     0.16392384374999835,
+     0.09599384374999786
+    ]
+   ]
+  },
+  "t4_CSB_q0.0.json": {
+   "n_diffs": 4,
+   "first_diffs": [
+    [
+     "buyer.oracle",
+     9.05747,
+     9.05267
+    ],
+    [
+     "buyer.oracle_d",
+     6.36025,
+     6.36505
+    ],
+    [
+     "buyer.oracle_se",
+     0.06939174121073029,
+     0.06935272318680982
+    ],
+    [
+     "buyer.regret",
+     0.04437999999999853,
+     0.049179999999998
+    ]
+   ]
+  },
+  "t4_CSB_q0.05.json": {
+   "n_diffs": 4,
+   "first_diffs": [
+    [
+     "buyer.oracle",
+     7.78217,
+     7.77737
+    ],
+    [
+     "buyer.oracle_d",
+     5.45403,
+     5.45883
+    ],
+    [
+     "buyer.oracle_se",
+     0.06592879973088149,
+     0.0658858728152457
+    ],
+    [
+     "buyer.regret",
+     0.02152864374999819,
+     0.02632864374999766
+    ]
+   ]
+  },
+  "t4_D_q0.0.json": {
+   "n_diffs": 0,
+   "first_diffs": []
+  },
+  "t4_D_q0.05.json": {
+   "n_diffs": 4,
+   "first_diffs": [
+    [
+     "seller.oracle",
+     3.66786,
+     3.66818
+    ],
+    [
+     "seller.oracle_d",
+     7.45928,
+     7.45662
+    ],
+    [
+     "seller.oracle_se",
+     0.039238112250681224,
+     0.03924360726240925
+    ],
+    [
+     "seller.regret",
+     0.006529049999999259,
+     0.006209049999999383
+    ]
+   ]
+  },
+  "t4_PP_q0.0.json": {
+   "n_diffs": 0,
+   "first_diffs": []
+  },
+  "t4_PP_q0.05.json": {
+   "n_diffs": 4,
+   "first_diffs": [
+    [
+     "seller.oracle",
+     3.97546,
+     3.96079
+    ],
+    [
+     "seller.oracle_d",
+     7.94424,
+     7.89471
+    ],
+    [
+     "seller.oracle_se",
+     0.04088053057536806,
+     0.0408717379309619
+    ],
+    [
+     "seller.regret",
+     -0.000860000000000305,
+     0.013809999999999878
+    ]
+   ]
+  },
+  "t4_boulware_q0.0.json": {
+   "n_diffs": 4,
+   "first_diffs": [
+    [
+     "buyer.oracle",
+     14.87024,
+     14.87498
+    ],
+    [
+     "buyer.oracle_d",
+     1.65534,
+     1.6506
+    ],
+    [
+     "buyer.oracle_se",
+     0.09893916628929375,
+     0.0989679003156976
+    ],
+    [
+     "buyer.regret",
+     0.06851000000000163,
+     0.06377000000000166
+    ]
+   ]
+  },
+  "t4_boulware_q0.05.json": {
+   "n_diffs": 4,
+   "first_diffs": [
+    [
+     "buyer.oracle",
+     12.76673,
+     12.77342
+    ],
+    [
+     "buyer.oracle_d",
+     1.41893,
+     1.4142
+    ],
+    [
+     "buyer.oracle_se",
+     0.09471303929944529,
+     0.09475943655957618
+    ],
+    [
+     "buyer.regret",
+     0.04138078124999822,
+     0.03469078124999925
+    ]
+   ]
+  }
+ },
+ "all_identical": false,
+ "failed_flags": []
+}
