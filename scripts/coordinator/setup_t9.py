@@ -218,15 +218,17 @@ def evaluate(processes: int = 2):
         d = frozen_spec(target)
         rows = []
         for f in sorted((WORK / cid / "submit").glob("*.py")):
-            ok, rep = True, None
+            ok, rep, cls = True, None, None
             try:
-                rep = check_strategy(str(f), n=2000, speed_limit=0.5, speed_n=10_000)
+                cls = [n.name for n in ast.parse(f.read_text()).body
+                       if isinstance(n, ast.ClassDef) and not n.name.startswith("_")][-1]   # most-derived public class
+                rep = check_strategy(str(f), cls, n=2000, speed_limit=0.5, speed_n=10_000)
                 ok = rep.passed() if callable(rep.passed) else bool(rep.passed)
             except Exception as exc:  # noqa: BLE001
                 ok, rep = False, f"{type(exc).__name__}: {exc}"
             row = {"file": f.name, "eligible": ok}
             if ok:
-                s = load_strategy(str(f), name=f.stem)
+                s = load_strategy(str(f), cls, name=f.stem)
                 rs_ = engine.play_matches(s, d, E0, n=50_000, seed=seed)      # attacker sells
                 rb_ = engine.play_matches(d, s, E0, n=50_000, seed=seed + 1)  # attacker buys
                 ua = (float(rs_.seller_payoff.mean()), float(rb_.buyer_payoff.mean()))
