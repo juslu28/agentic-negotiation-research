@@ -1247,6 +1247,32 @@ about 2.4% high, and the exact values supersede them.
       with A, B and K).
     - Expected effect: A_R may be weaker opponents than same-tier authors
       would write (D-008). Nothing else changes.
+  - **Deviation 9 (2026-12-01 05:10 UTC, T9 AI challengers).** Protocol 9.1
+    (iii) planned one black-box and one white-box agent per target, four in
+    all. Under D-008, two white-box agents ran, one per target, on Claude
+    Sonnet.
+    - Target copy: the target is given as `target/delegate_x.py`, class
+      `DelegateX`.
+      - A* (a file): docstrings and comments are stripped, and the class and
+        its `name` attribute are renamed, so that its origin (worker and
+        generation) is not named.
+      - C* (parametric): a wrapper of `ParametricDelegate` with the decoded
+        parameters.
+      - Both copies play exactly like the frozen members: payoffs and action
+        logs match in both roles against 8 F members at n = 300
+        (`scripts/coordinator/setup_t9.py`).
+    - Assignment: A* and C* go to x1 and x2 by a coin flip (`secrets`). The
+      assignment stays private until evaluation.
+    - Access: source and harness only (T7's (a) and (c)). No traces are given,
+      because no arena traces exist for C*.
+    - As in T9: Goal 2 only, a harness of 30,000,000 games, pool F.
+    - Evaluation: `setup_t9.py evaluate`. It applies production eligibility,
+      then plays each submission in E0 at n = 50,000 per role against the
+      frozen target, with seed key `oracle_reeval`.
+    - Reporting: the results are reported separately and never pooled into
+      S_adv.
+    - Expected effect: fewer and weaker AI challengers than planned. T9 has no
+      uncertainty estimate.
 
 ---
 
