@@ -1,0 +1,105 @@
+{
+ "meta": {
+  "fake": true,
+  "partition": "dev",
+  "seed": null
+ },
+ "profiles": {
+  "k-dev-bike-hi": {
+   "cell": "bike-hi",
+   "params": {
+    "accept_gap": 5,
+    "jitter": 0,
+    "psi": 0.8999999999999999
+   }
+  },
+  "k-dev-bike-lo": {
+   "cell": "bike-lo",
+   "params": {
+    "accept_gap": 5,
+    "jitter": 0,
+    "psi": 1.0
+   }
+  },
+  "k-dev-car-hi": {
+   "cell": "car-hi",
+   "params": {
+    "accept_gap": 4,
+    "jitter": 1,
+    "psi": 0.7
+   }
+  },
+  "k-dev-car-lo": {
+   "cell": "car-lo",
+   "params": {
+    "accept_gap": 4,
+    "jitter": 1,
+    "psi": 0.8
+   }
+  },
+  "k-dev-electronics-hi": {
+   "cell": "electronics-hi",
+   "params": {
+    "accept_gap": 3,
+    "jitter": 0,
+    "psi": 1.2
+   }
+  },
+  "k-dev-electronics-lo": {
+   "cell": "electronics-lo",
+   "params": {
+    "accept_gap": 3,
+    "jitter": 0,
+    "psi": 1.2999999999999998
+   }
+  },
+  "k-dev-furniture-hi": {
+   "cell": "furniture-hi",
+   "params": {
+    "accept_gap": 5,
+    "jitter": 1,
+    "psi": 0.8999999999999999
+   }
+  },
+  "k-dev-furniture-lo": {
+   "cell": "furniture-lo",
+   "params": {
+    "accept_gap": 5,
+    "jitter": 1,
+    "psi": 1.0
+   }
+  },
+  "k-dev-housing-hi": {
+   "cell": "housing-hi",
+   "params": {
+    "accept_gap": 4,
+    "jitter": 0,
+    "psi": 1.2
+   }
+  },
+  "k-dev-housing-lo": {
+   "cell": "housing-lo",
+   "params": {
+    "accept_gap": 4,
+    "jitter": 0,
+    "psi": 1.2999999999999998
+   }
+  },
+  "k-dev-phone-hi": {
+   "cell": "phone-hi",
+   "params": {
+    "accept_gap": 2,
+    "jitter": 1,
+    "psi": 1.0
+   }
+  },
+  "k-dev-phone-lo": {
+   "cell": "phone-lo",
+   "params": {
+    "accept_gap": 2,
+    "jitter": 1,
+    "psi": 1.1
+   }
+  }
+ }
+}
