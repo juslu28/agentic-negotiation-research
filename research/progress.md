@@ -12,7 +12,7 @@ Newest entries first.
   - Estimate: stage 1 is about 20–40 min, stage 4 about 25–40 min, stage 5 (O_B on 24 targets) 1.5–3 h, and stage 6 0.5–1 h.
 - **T9:** `scripts/coordinator/setup_t9.py setup` (after Manifest 2), then launch two Sonnet agents with `.coordinator/t9_prompt_x1.txt` and `x2.txt`; after they submit, `NEGOTIATION_SEEDS=.sealed/seeds.json python scripts/coordinator/setup_t9.py evaluate`. The A*/C* assignment is private, in `.coordinator/t9_assignment.json`.
 - **Deliverables:** drafts are merged (`report/report.md` + PDF, `report/overview.md` + PDF, `report/strategies.md`, the `app/` site with tests). Follow-ups are in `.coordinator/deliverable_todo.md`.
-  - The harness refuses subagent Writes of report `.md` files. The coordinator writes them from the agent's `<<<FILE>>>` reply with `scratchpad/extract_files.py`; that script is not in the repository, so recreate it if needed.
+  - The harness refuses subagent Writes of report `.md` files. The coordinator writes them from the agent's `<<<FILE>>>` reply with `python3 scripts/coordinator/extract_agent_files.py AGENT_OUTPUT_JSONL WORKTREE`.
   - Writer agents: paper a54a96e9ce70516b6, site a5ac88d01793de713, strategies aba842b95ee3ede5e.
 
 ### Earlier state (2026-11-30 17:25 UTC)
