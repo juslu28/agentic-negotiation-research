@@ -5,7 +5,6 @@ import shutil
 import sys
 from pathlib import Path
 
-import numpy as np
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -75,9 +74,7 @@ def test_traces_replay_in_engine(built):
     rs = json.loads((ROOT / "freeze" / "ranking_set.json").read_text())
     members = {m["name"]: m for m in rs["members"]}
     cfg = e0_config()
-    n = tr["games_per_pair"]
-    sv = np.array(tr["demo_costs"], float).reshape(-1, 1)
-    bv = np.array(tr["demo_values"], float).reshape(-1, 1)
+    n = tr["n_draw"]
     specs = {d["name"]: build_spec(d["name"], members[d["name"]]["entry"], members[d["name"]].get("author") or "x", ROOT)
              for d in tr["delegates"]}
     for key, games in tr["games"].items():
@@ -86,9 +83,10 @@ def test_traces_replay_in_engine(built):
             _check_rules(g, cfg.T)
     for key, games in tr["games"].items():        # full engine replay of every pairing
         s, b = key.split("|")
-        res = play_matches(specs[s], specs[b], cfg, n, tr["demo_seed"], record=True, seller_values=sv, buyer_values=bv)
+        res = play_matches(specs[s], specs[b], cfg, n, tr["demo_seed"], record=True)
         for g in games:
-            moves, end = bd._moves_from_trace(res.trace(g["i"]))
+            moves, end = bd._moves_from_trace(res.trace(g["m"]))
+            assert g["value"] > g["cost"]
             assert moves == g["moves"], key
             assert end["end"] == g["end"] and bool(end["deal"]) == g["deal"]
             assert (int(end["price"]) if end["deal"] else None) == g["price"]
@@ -143,5 +141,6 @@ def test_descriptions_optional(tmp_path):
     d = json.loads((out / "strategy_descriptions.json").read_text())
     if (ROOT / "report" / "strategy_descriptions.json").exists():
         assert d == json.loads((ROOT / "report" / "strategy_descriptions.json").read_text())
+        assert all({"label", "summary", "description"} <= set(v) for v in d.values())
     else:
         assert d == {}

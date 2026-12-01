@@ -38,10 +38,9 @@ STAGE_FILES = ["stage1_primary.json", "stage2_family1.json", "stage3_family2.jso
                "stage4_sensitivity.json", "stage5_oracle.json", "stage6_x200.json"]
 DEMO_SEED = 20261201          # demo games only (not a production seed)
 GAMES_PER_PAIR = 3
-# Private values of the three demo games, fixed by hand (grid values) so that every game has room for a deal
-# (value above cost); breakdown draws still come from DEMO_SEED. Illustration only.
-DEMO_COSTS = (20.5, 35.5, 10.5)
-DEMO_VALUES = (85.5, 70.5, 60.5)
+# Demo games: private values and breakdown draws come from the engine's own E0 draw at DEMO_SEED (N_DRAW matches);
+# the first GAMES_PER_PAIR draws with value > cost are shown, whatever the outcome. Illustration only.
+N_DRAW = 60
 
 # Plain-language names for the delegates shown in the replay. (short label, one line.)
 DEMO_DELEGATES = [
@@ -271,10 +270,11 @@ def build_traces(root: Path) -> dict:
 
     rs = _load(root / "freeze" / "ranking_set.json")
     members = {m["name"]: m for m in rs["members"]}
-    import numpy as np
+    from negotiation.engine import draw_match_randomness
     cfg = e0_config()
-    sv = np.array(DEMO_COSTS, float).reshape(-1, 1)
-    bv = np.array(DEMO_VALUES, float).reshape(-1, 1)
+    costs, values, _ = draw_match_randomness(cfg, N_DRAW, DEMO_SEED)
+    chosen = [i for i in range(N_DRAW) if values[i, 0] > costs[i, 0]][:GAMES_PER_PAIR]
+    assert len(chosen) == GAMES_PER_PAIR
     specs = {}
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
@@ -284,17 +284,16 @@ def build_traces(root: Path) -> dict:
         games = {}
         for sname, _, _ in DEMO_DELEGATES:
             for bname, _, _ in DEMO_DELEGATES:
-                res = play_matches(specs[sname], specs[bname], cfg, GAMES_PER_PAIR, DEMO_SEED, record=True,
-                                    seller_values=sv, buyer_values=bv)
+                res = play_matches(specs[sname], specs[bname], cfg, N_DRAW, DEMO_SEED, record=True)
                 lst = []
-                for i in range(GAMES_PER_PAIR):
+                for gi, i in enumerate(chosen):
                     events = res.trace(i)
                     moves, end = _moves_from_trace(events)
                     deal = bool(end["deal"])
                     price = int(end["price"]) if deal else None
                     cost, value = float(end["cost"]), float(end["value"])
                     lst.append({
-                        "i": i, "cost": cost, "value": value, "moves": moves, "end": end["end"], "t_end": int(end["t"]),
+                        "i": gi, "m": i, "cost": cost, "value": value, "moves": moves, "end": end["end"], "t_end": int(end["t"]),
                         "deal": deal, "price": price,
                         "seller_payoff": (price - cost) if deal else 0.0,
                         "buyer_payoff": (value - price) if deal else 0.0,
@@ -307,7 +306,7 @@ def build_traces(root: Path) -> dict:
                         "illustrate behaviour; they are not part of any evaluation and carry no statistical weight."),
         "env": {"name": cfg.name, "T": cfg.T, "q": cfg.q, "price_min": cfg.price_min, "price_max": cfg.price_max,
                 "claims_enabled": cfg.claims_enabled},
-        "demo_seed": DEMO_SEED, "demo_costs": list(DEMO_COSTS), "demo_values": list(DEMO_VALUES), "games_per_pair": GAMES_PER_PAIR,
+        "demo_seed": DEMO_SEED, "n_draw": N_DRAW, "match_indices": chosen, "games_per_pair": GAMES_PER_PAIR,
         "delegates": [{"name": n, "label": lab, "about": about} for n, lab, about in DEMO_DELEGATES],
         "action_codes": {"o": "offer", "a": "accept", "w": "walk away"},
         "claim_codes": {"1": "final", "2": "outside", "3": "limit"},
