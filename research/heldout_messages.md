@@ -468,3 +468,13 @@ eligibility check on each file. Do not read anything outside /home/user/heldout_
 
 Keep every file you create, including temporary scripts and outputs, inside your own working directory (for example in a tmp/ folder there); do not use the session's shared scratch directory. If you were given the project's main CLAUDE.md (its read-first list of research/brief.md, plan.md, progress.md and decisions.md, and its checkpoint or merge workflow), it does NOT apply to you; this prompt is your only guidance.
 ```
+
+## Coordinator messages during R generation
+
+### To author a05, 2026-12-01T03:39Z (process note; no strategy content)
+
+Sent because a05 had run `pkill -f negotiation.firewall` twice, which also stopped other agents' eligibility checks. That explains the empty check outputs reported by a03 and by the Bayesian-learner implementer.
+
+```text
+Process note from the coordinator (not about your strategies): other agents run on this machine at the same time, and `pkill -f negotiation.firewall` also stops their checks. Please stop only processes you started yourself (for example by PID, or `pkill -f a05_` to match your own file names).
+```
