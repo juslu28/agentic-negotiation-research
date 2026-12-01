@@ -1541,10 +1541,11 @@ def _elig_task(i: int) -> dict:
     return out
 
 
-def run_eligibility(members: list, root: Path, settings: dict, policy: str, processes: int = 1) -> list:
+def run_eligibility(members: list, root: Path, settings: dict, policy: str, processes: int = 1, consume=None):
+    """Check every member; with ``consume``, each result is handed over in member order as it arrives."""
     from negotiation.parallel import fork_map
     return fork_map(_elig_task, range(len(members)), {"members": members, "root": Path(root), "settings": settings,
-                                                       "policy": policy}, processes, chunksize=1)
+                                                       "policy": policy}, processes, chunksize=1, consume=consume)
 
 
 def validate_manifest_r(data: dict, root=None) -> None:
@@ -1630,7 +1631,7 @@ def gather(P: Paths, submit_dir: str = "submit") -> tuple:
 
 
 def cmd_collect(P: Paths, final: bool = False, processes: int = 1, settings: dict | None = None, policy: str = "full",
-                submit_dir: str = "submit", reuse: bool = True, k_rule: str = "cell") -> int:
+                submit_dir: str = "submit", reuse: bool = True, k_rule: str = "cell", resume: bool = False) -> int:
     """Collect, check and (when everything passes, or with ``final``) write manifest_r.json. ``k_rule``:
     a failing K member is dropped in its cell only ("cell"), or K is dropped from every cell ("all");
     protocol 4.2: "If a HELDOUT fit of K fails eligibility, K is dropped"."""
@@ -1663,7 +1664,37 @@ def cmd_collect(P: Paths, final: bool = False, processes: int = 1, settings: dic
     todo = [m for m in members if not (m["name"] in prev and prev[m["name"]]["fingerprint"] == m["fingerprint"])]
     print(f"eligibility: {len(todo)} of {len(members)} members to check ({len(members) - len(todo)} unchanged and "
           f"passed before); settings {srec}")
-    fresh = dict(zip([m["name"] for m in todo], run_eligibility(todo, P.root, settings, policy, processes)))
+    # Crash safety: every result is appended to a cache as it arrives. ``resume`` serves the cached results of
+    # an interrupted run (same fingerprints); the cache is deleted once eligibility.json is written, so a later
+    # collect re-checks failures as before.
+    cache_path = P.root / ".coordinator" / "eligibility_cache.jsonl"
+    cached = {}
+    if resume and cache_path.is_file():
+        for ln in cache_path.read_text().splitlines():
+            try:
+                rec = json.loads(ln)
+            except ValueError:
+                continue
+            cached[rec["fingerprint"]] = rec["result"]
+    elif cache_path.exists():
+        cache_path.unlink()
+    run = [m for m in todo if m["fingerprint"] not in cached]
+    if cached:
+        print(f"resume: {len(todo) - len(run)} results served from {cache_path}")
+    got = {}
+    cache_path.parent.mkdir(parents=True, exist_ok=True)
+    with cache_path.open("a") as fh:
+        order = iter(run)
+
+        def keep(res):
+            m = next(order)
+            got[m["name"]] = res
+            fh.write(json.dumps({"fingerprint": m["fingerprint"], "name": m["name"], "result": res}) + "\n")
+            fh.flush()
+
+        if run:
+            run_eligibility(run, P.root, settings, policy, processes, consume=keep)
+    fresh = {m["name"]: (got[m["name"]] if m["name"] in got else cached[m["fingerprint"]]) for m in todo}
     rows = []
     for m in members:
         r = dict(prev[m["name"]], reused=True) if m["name"] not in fresh else dict(fresh[m["name"]], reused=False,
@@ -1691,6 +1722,8 @@ def cmd_collect(P: Paths, final: bool = False, processes: int = 1, settings: dic
             "engine_fingerprint": efp, "summary": summary, "clusters_if_final": cluster_counts(kept),
             "agents": agents, "repairs": repairs, "h_r_failed": hr_failed, "members": rows}
     write_json(elig_path, elig)
+    if cache_path.exists():
+        cache_path.unlink()
     print(json.dumps(summary))
     for key, items in repairs.items():
         print(f"repair {key}: " + "; ".join(str(it.get("submission") or f"{it['name']} ({it['file']}): {it['failed']}")
@@ -1919,6 +1952,8 @@ def main(argv=None) -> int:
     c.add_argument("--no-subprocess", action="store_true",
                    help="skip the clean-subprocess check (then not required; dry runs only, never production)")
     c.add_argument("--no-reuse", action="store_true", help="re-check members that passed before")
+    c.add_argument("--resume", action="store_true",
+                   help="serve the results an interrupted collect cached in .coordinator/eligibility_cache.jsonl")
     c.add_argument("--submit-dir", default="submit")
     c.add_argument("--k-rule", choices=("cell", "all"), default="cell",
                    help="a failing K member drops K in its cell (default) or in every cell (protocol 4.2)")
@@ -1949,7 +1984,8 @@ def main(argv=None) -> int:
                         "production_sizes": tuple(int(x) for x in a.production_sizes.split(",") if x.strip())}
             if a.no_subprocess:
                 settings["subprocess_check"] = False
-            return cmd_collect(P, a.final, a.processes, settings, a.policy, a.submit_dir, not a.no_reuse, a.k_rule)
+            return cmd_collect(P, a.final, a.processes, settings, a.policy, a.submit_dir, not a.no_reuse, a.k_rule,
+                               a.resume)
         elif a.cmd == "audit":
             cmd_audit(P, a.transcripts, a.out_json, a.out_md)
         elif a.cmd == "manifest2":

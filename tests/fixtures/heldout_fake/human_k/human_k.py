@@ -53,3 +53,6 @@ def profile_specs(path, variant="K"):
                                 family="human-calibrated",
                                 meta={"profile": name, "cell": p["cell"], "variant": variant}))
     return out
+
+
+k_profile_specs = profile_specs   # the real sealed K module's loader name (adapter K_LOADER)
