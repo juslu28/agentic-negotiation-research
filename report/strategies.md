@@ -58,16 +58,16 @@ In both modes it accepts a bid repeated three times (twice if the first bid was 
 
 **Sees.** Public parameters (it also reads the public cost distribution to compute the posted price), its own value, the offers so far. The audit found no breach and no randomness.
 
-**Weak spot.** Many of its tests copy the formulas of opponents in the development pool, so its edge may not carry over to unfamiliar opponents. When it cannot classify an opponent it waits, so two holders meet late or not at all. In my 200-game demo of A* against itself, only 31% of the games in which v exceeded c ended in a deal.
+**Weak spot.** Many of its tests copy the formulas of opponents in the development pool, so its edge may not carry over to unfamiliar opponents. When it cannot classify an opponent it waits, so two holders meet late or not at all (in an informal 200-game demo of A* against itself, run while writing this note and not part of the study, 31% of the games in which v exceeded c ended in a deal).
 
 ### `c1_s2_g04_5` — C* (best non-AI comparator)
 > A fixed concession schedule that gives in quickly at first, holds a small cushion above its limit, and accepts anything near its next move.
 
 **Role and score.** C*. S = 6.64 (standard error 0.08; seller 6.72, buyer 6.57). It is the winner of control seed 1: the best of the strategies found by a CMA-ES search (an automatic parameter search) with no AI agent writing code. It is a point in a 26-parameter family (`src/negotiation/parametric.py`). Its 26 numbers are in `ranking_set.json`.
 
-**As seller.** It opens at 99 (for cost 30.5). It then concedes along a curve toward a target of its cost plus 6.4 (37.4 for cost 30.5). The curve is steep at first: 24% of the distance to the target at turn 1, 34% at turn 2, 52% at turn 5, 73% at turn 10, 97% at turn 18 and all of it at turn 19. Against a buyer that never concedes, a seller with cost 30.5 asks 99, 79 and 54 at turns 0, 2 and 10 (traced), and about 39 at turn 18 (from the formula, not traced).
+**As seller.** It opens at 99 (for cost 30.5). It then concedes along a curve toward a target of its reservation price plus 6.4 (31 + 6.4 = 37.4 for cost 30.5). The curve is steep at first: 24% of the distance to the target at turn 1, 34% at turn 2, 52% at turn 5, 73% at turn 10, 97% at turn 18 and all of it at turn 19. Against a buyer that never concedes, a seller with cost 30.5 asks 99, 79 and 54 at turns 0, 2 and 10 (traced), and about 39 at turn 18 (from the formula, not traced).
 
-**As buyer.** It bids about 24% of the way to its target at turn 1 (18 for value 80.5, whose target is 73.6, i.e. value minus 6.4), and reaches the target at turn 19.
+**As buyer.** It bids about 24% of the way to its target at turn 1 (18 for value 80.5, whose target is 73.6, i.e. its reservation price 80 minus 6.4), and reaches the target at turn 19.
 
 **When it accepts.** It accepts an offer if the offer is within 3.2 points of its own next move, or at least as good as what its curve would give about 3.6 turns later (0.192 of the clock). The seller's last-chance response at turn 20 accepts an offer of at least cost plus 5.8 points.
 
@@ -189,7 +189,7 @@ Exponent 0.09, cushion 13.2, reciprocity 1.81, accept margin 7.8. See the shared
 ### `tuned_adaptive` — Tuned adaptive (class c)
 > It concedes about half of its remaining room each turn, and a little more if the other side conceded.
 
-**Role and score.** Comparator class (c), `RelativeTFT` (`src/negotiation/comparators/relative_tft.py`). S = 6.44 (se 0.07; seller 6.45, buyer 6.43).
+**Role and score.** Comparator class (c), `RelativeTFT` (`src/negotiation/comparators/relative_tft.py`). S = 6.44 (se 0.08; seller 6.45, buyer 6.43).
 
 **As seller and as buyer.** It opens at the extreme. Its limit is the reservation shaded by 5.7 points. Each counter-offer concedes the larger of two things. One is 0.04 times the fraction of the gap that the other side just conceded, applied to the current gap. The other is at least 47% of its remaining room to the limit. In the traces the second term dominates: a seller with cost 30.5 went 100, 71, 55, 47, 43, 41 against a linear buyer. The first counter concedes 12.7% of the gap.
 
