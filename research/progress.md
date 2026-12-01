@@ -2,13 +2,20 @@
 
 Newest entries first.
 
-## CURRENT STATE (2026-12-01 05:42 UTC): FINAL EVALUATION RUNNING (started 05:39; stage 1)
+## CURRENT STATE (2026-12-01 07:55 UTC): FINAL EVALUATION AT STAGE 5 (resumed 07:43 with 3 processes)
 
-- **Final run.** The one-time run was launched at 05:39. `final/started.json` is committed (08a8367).
-  - It runs detached (`nohup setsid`). Log: `.coordinator/final_run.log`; the launch time is in `.coordinator/final_launched.txt`.
-  - NEVER start it again. If its process died (no python `scripts/final.py` process and no `exit` line in the log), run `NEGOTIATION_SEEDS=.sealed/seeds.json PYTHONHASHSEED=0 PYTHONPATH=src python3 scripts/final.py run --resume --processes 4`, detached in the same way.
+- **Final run.** Launched at 05:39 (`final/started.json`, 08a8367). Stages 1–4 are committed (841c2db, 7be9cb7, e3d3caf, 6651983).
+  - Primary: Delta = 0.647 (95% CI 0.19 to 1.10), "Superior". Delta_clean = 0.715 (0.07 to 1.36). Families 1 and 2: every Holm contrast rejected.
+  - **Incident.** At about 07:37 the memory cgroup (limit 14.3 GB) OOM-killed one of the four stage 5 pool workers (5.5 GB resident; another worker peaked at 7.8 GB).
+    - `multiprocessing.Pool` never reschedules a lost task, so the stage would have hung.
+    - The run was stopped at 07:43 and resumed with `--resume --processes 3` (b24e6f2; `final/crash_log.md`).
+    - The crash log's "07:5x" is a typo for 07:43. Do not edit `final/`; note it in `research/final_audit.md`.
+  - **Swap.** A 12 GB swap file (`/var/swapfile_oracle`, outside the repository) is on as a memory safety net. After a container reset it is gone: recreate it with `fallocate -l 12G`, `mkswap`, `swapon`.
+  - It runs detached (`nohup setsid`). Log: `.coordinator/final_run.log`.
+  - NEVER start it again. If its process died (no python `scripts/final.py` process and no `exit` line in the log), or a pool worker was OOM-killed (`oom_kill` count in the cgroup's `memory.oom_control`), stop it and run `NEGOTIATION_SEEDS=.sealed/seeds.json PYTHONHASHSEED=0 PYTHONPATH=src python3 scripts/final.py run --resume --reason "..." --processes 3` (use 2 after another OOM), detached in the same way.
   - Do NOT run git commands in the main checkout while it runs, except right after a stage commit. It commits and pushes each stage, and a held `index.lock` would crash it. Edit deliverables in their worktrees (`build/paper`, `build/site`, `build/strategies`).
-  - Estimated durations: stage 1 about 20–40 min, stage 4 about 25–40 min, stage 5 (O_B on 24 targets) 1.5–3 h or more, stage 6 0.5–1 h.
+  - Durations: stage 1 took 12 min and stage 4 49 min. In the first try, stage 5 finished no target within an hour with 4 workers; expect many hours. Stage 6 is about 0.5–1 h.
+  - The paper and site agents were resumed at 07:50 to fill in stages 1–4 now, with stages 5 and 6 marked "pending".
 - **Done before the run:**
   - R has 92 members, all eligible (`heldout/manifest_r.json`). Manifest 2 is at 48c7f1d.
   - The isolation audit of the 18 R agents is clean (`research/audits/transcript_audit_heldout.md`). The a10 class-U event is reported there.
