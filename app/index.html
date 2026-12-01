@@ -42,7 +42,7 @@
   <section id="final" class="panel formal" aria-labelledby="final-h">
     <div class="tag tag-formal">Formal result</div>
     <h2 id="final-h">(e) Frozen final results</h2>
-    <p class="muted small">Built only from the final evaluation's result files. This is the one pre-specified test; everything below it is process or exploratory.</p>
+    <p class="muted small">Built only from the final evaluation's result files (final/), plus t9/results.json for the AI-attacker add-on. This is the one pre-specified test; everything below it is process or exploratory.</p>
     <div id="final-body"></div>
   </section>
 
@@ -76,7 +76,7 @@
       <label>View <select id="sel-lb"></select></label>
     </div>
     <p class="muted small" id="lb-desc"></p>
-    <div id="lb-chart"></div>
+    <div id="lb-chart" class="scroll"></div>
     <h3>Who beats whom</h3>
     <div class="controls">
       <label>Heatmap <select id="sel-hm"><option value="diff">Row minus column (who beats whom)</option><option value="pay">Payoff to the row delegate</option></select></label>
@@ -89,7 +89,7 @@
     <div class="tag tag-process">Process view</div>
     <h2 id="ev-h">(c) Evolution across generations</h2>
     <p class="muted small">Selection score S on the development pool (higher is better), AI arm against five automated-search replicates.</p>
-    <div id="ev-chart"></div>
+    <div id="ev-chart" class="scroll"></div>
     <div id="ev-legend" class="legend"></div>
     <div id="ev-table" class="scroll"></div>
     <p class="muted small" id="ev-note"></p>
@@ -99,7 +99,7 @@
     <div class="tag tag-process">Process view</div>
     <h2 id="ch-h">(d) Challenger rounds and exploitability</h2>
     <p class="muted small">After each generation a search (O_dev) tries to build a delegate that exploits the current leader. The gap between what the leader earns normally and what it earns against that challenger is X_dev: how much surplus an exploiter could take.</p>
-    <div id="ch-chart"></div>
+    <div id="ch-chart" class="scroll"></div>
     <div id="ch-legend" class="legend"></div>
     <div id="ch-table" class="scroll"></div>
   </section>

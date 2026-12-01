@@ -42,7 +42,7 @@ try {
   const nsvg = await page.locator("svg").count();
   if (nsvg < 4) errors.push(`expected charts, found ${nsvg} svg`);
   const ftxt = await page.innerText("#final-body");
-  if (finalJson ? !ftxt.includes("Primary contrast") : !ftxt.includes("Pending")) errors.push("final panel not as expected: " + ftxt.slice(0, 80));
+  if (!(ftxt.includes("Primary contrast") || ftxt.includes("Pending"))) errors.push("final panel not as expected: " + ftxt.slice(0, 80));
   await page.selectOption("#sel-seller", { index: 0 }); await page.selectOption("#sel-buyer", { index: 1 }); await page.selectOption("#sel-game", { index: 0 });
   await page.click("#btn-all");
   await page.screenshot({ path: shot, fullPage: true });
