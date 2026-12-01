@@ -29,7 +29,7 @@ def main() -> int:
     load0 = os.getloadavg()
     rows = []
     for m in rs["members"]:
-        spec = build_spec(m["name"], m["entry"], m.get("author") or "", ROOT)
+        spec = build_spec(m["name"], m["entry"], m.get("author") or "ranking-set", ROOT)   # as final.py
         t0 = time.time()
         r = check_speed(spec, limit=LIMIT * (1 + TOLERANCE))
         rows.append({"name": m["name"], "passed": bool(r.passed), "details": list(r.details or []),

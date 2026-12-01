@@ -1,0 +1,1324 @@
+{
+ "format": "heldout-manifest-r/v1",
+ "created_utc": "2026-12-01T05:02:07+00:00",
+ "members": [
+  {
+   "name": "hr-bike-hi-A",
+   "stratum": "H_R",
+   "cluster": "bike-hi",
+   "variant": "A",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.final",
+    "qualname": "human_profile_spec",
+    "kwargs": {
+     "path": "heldout/H_R/human_heldout_profiles.json",
+     "profile": "heldout-bike-hi",
+     "variant": "A"
+    }
+   }
+  },
+  {
+   "name": "hr-bike-hi-B",
+   "stratum": "H_R",
+   "cluster": "bike-hi",
+   "variant": "B",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.final",
+    "qualname": "human_profile_spec",
+    "kwargs": {
+     "path": "heldout/H_R/human_heldout_profiles.json",
+     "profile": "heldout-bike-hi",
+     "variant": "B"
+    }
+   }
+  },
+  {
+   "name": "hr-bike-hi-K",
+   "stratum": "H_R",
+   "cluster": "bike-hi",
+   "variant": "K",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/H_R/human_k_member.py",
+    "class": "HumanKMember",
+    "params": {
+     "profile": "human-K-bike-hi",
+     "profiles": "heldout/H_R/human_k_heldout.json",
+     "code": "heldout/sealed/human_k"
+    },
+    "source_sha256": "395c628b4214df34f4f6b6e8bc75b4e1e336371bb43e1cce494a583c61cf9100"
+   }
+  },
+  {
+   "name": "hr-bike-lo-A",
+   "stratum": "H_R",
+   "cluster": "bike-lo",
+   "variant": "A",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.final",
+    "qualname": "human_profile_spec",
+    "kwargs": {
+     "path": "heldout/H_R/human_heldout_profiles.json",
+     "profile": "heldout-bike-lo",
+     "variant": "A"
+    }
+   }
+  },
+  {
+   "name": "hr-bike-lo-B",
+   "stratum": "H_R",
+   "cluster": "bike-lo",
+   "variant": "B",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.final",
+    "qualname": "human_profile_spec",
+    "kwargs": {
+     "path": "heldout/H_R/human_heldout_profiles.json",
+     "profile": "heldout-bike-lo",
+     "variant": "B"
+    }
+   }
+  },
+  {
+   "name": "hr-bike-lo-K",
+   "stratum": "H_R",
+   "cluster": "bike-lo",
+   "variant": "K",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/H_R/human_k_member.py",
+    "class": "HumanKMember",
+    "params": {
+     "profile": "human-K-bike-lo",
+     "profiles": "heldout/H_R/human_k_heldout.json",
+     "code": "heldout/sealed/human_k"
+    },
+    "source_sha256": "395c628b4214df34f4f6b6e8bc75b4e1e336371bb43e1cce494a583c61cf9100"
+   }
+  },
+  {
+   "name": "hr-car-hi-A",
+   "stratum": "H_R",
+   "cluster": "car-hi",
+   "variant": "A",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.final",
+    "qualname": "human_profile_spec",
+    "kwargs": {
+     "path": "heldout/H_R/human_heldout_profiles.json",
+     "profile": "heldout-car-hi",
+     "variant": "A"
+    }
+   }
+  },
+  {
+   "name": "hr-car-hi-B",
+   "stratum": "H_R",
+   "cluster": "car-hi",
+   "variant": "B",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.final",
+    "qualname": "human_profile_spec",
+    "kwargs": {
+     "path": "heldout/H_R/human_heldout_profiles.json",
+     "profile": "heldout-car-hi",
+     "variant": "B"
+    }
+   }
+  },
+  {
+   "name": "hr-car-hi-K",
+   "stratum": "H_R",
+   "cluster": "car-hi",
+   "variant": "K",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/H_R/human_k_member.py",
+    "class": "HumanKMember",
+    "params": {
+     "profile": "human-K-car-hi",
+     "profiles": "heldout/H_R/human_k_heldout.json",
+     "code": "heldout/sealed/human_k"
+    },
+    "source_sha256": "395c628b4214df34f4f6b6e8bc75b4e1e336371bb43e1cce494a583c61cf9100"
+   }
+  },
+  {
+   "name": "hr-car-lo-A",
+   "stratum": "H_R",
+   "cluster": "car-lo",
+   "variant": "A",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.final",
+    "qualname": "human_profile_spec",
+    "kwargs": {
+     "path": "heldout/H_R/human_heldout_profiles.json",
+     "profile": "heldout-car-lo",
+     "variant": "A"
+    }
+   }
+  },
+  {
+   "name": "hr-car-lo-B",
+   "stratum": "H_R",
+   "cluster": "car-lo",
+   "variant": "B",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.final",
+    "qualname": "human_profile_spec",
+    "kwargs": {
+     "path": "heldout/H_R/human_heldout_profiles.json",
+     "profile": "heldout-car-lo",
+     "variant": "B"
+    }
+   }
+  },
+  {
+   "name": "hr-car-lo-K",
+   "stratum": "H_R",
+   "cluster": "car-lo",
+   "variant": "K",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/H_R/human_k_member.py",
+    "class": "HumanKMember",
+    "params": {
+     "profile": "human-K-car-lo",
+     "profiles": "heldout/H_R/human_k_heldout.json",
+     "code": "heldout/sealed/human_k"
+    },
+    "source_sha256": "395c628b4214df34f4f6b6e8bc75b4e1e336371bb43e1cce494a583c61cf9100"
+   }
+  },
+  {
+   "name": "hr-electronics-hi-A",
+   "stratum": "H_R",
+   "cluster": "electronics-hi",
+   "variant": "A",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.final",
+    "qualname": "human_profile_spec",
+    "kwargs": {
+     "path": "heldout/H_R/human_heldout_profiles.json",
+     "profile": "heldout-electronics-hi",
+     "variant": "A"
+    }
+   }
+  },
+  {
+   "name": "hr-electronics-hi-B",
+   "stratum": "H_R",
+   "cluster": "electronics-hi",
+   "variant": "B",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.final",
+    "qualname": "human_profile_spec",
+    "kwargs": {
+     "path": "heldout/H_R/human_heldout_profiles.json",
+     "profile": "heldout-electronics-hi",
+     "variant": "B"
+    }
+   }
+  },
+  {
+   "name": "hr-electronics-hi-K",
+   "stratum": "H_R",
+   "cluster": "electronics-hi",
+   "variant": "K",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/H_R/human_k_member.py",
+    "class": "HumanKMember",
+    "params": {
+     "profile": "human-K-electronics-hi",
+     "profiles": "heldout/H_R/human_k_heldout.json",
+     "code": "heldout/sealed/human_k"
+    },
+    "source_sha256": "395c628b4214df34f4f6b6e8bc75b4e1e336371bb43e1cce494a583c61cf9100"
+   }
+  },
+  {
+   "name": "hr-electronics-lo-A",
+   "stratum": "H_R",
+   "cluster": "electronics-lo",
+   "variant": "A",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.final",
+    "qualname": "human_profile_spec",
+    "kwargs": {
+     "path": "heldout/H_R/human_heldout_profiles.json",
+     "profile": "heldout-electronics-lo",
+     "variant": "A"
+    }
+   }
+  },
+  {
+   "name": "hr-electronics-lo-B",
+   "stratum": "H_R",
+   "cluster": "electronics-lo",
+   "variant": "B",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.final",
+    "qualname": "human_profile_spec",
+    "kwargs": {
+     "path": "heldout/H_R/human_heldout_profiles.json",
+     "profile": "heldout-electronics-lo",
+     "variant": "B"
+    }
+   }
+  },
+  {
+   "name": "hr-electronics-lo-K",
+   "stratum": "H_R",
+   "cluster": "electronics-lo",
+   "variant": "K",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/H_R/human_k_member.py",
+    "class": "HumanKMember",
+    "params": {
+     "profile": "human-K-electronics-lo",
+     "profiles": "heldout/H_R/human_k_heldout.json",
+     "code": "heldout/sealed/human_k"
+    },
+    "source_sha256": "395c628b4214df34f4f6b6e8bc75b4e1e336371bb43e1cce494a583c61cf9100"
+   }
+  },
+  {
+   "name": "hr-furniture-hi-A",
+   "stratum": "H_R",
+   "cluster": "furniture-hi",
+   "variant": "A",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.final",
+    "qualname": "human_profile_spec",
+    "kwargs": {
+     "path": "heldout/H_R/human_heldout_profiles.json",
+     "profile": "heldout-furniture-hi",
+     "variant": "A"
+    }
+   }
+  },
+  {
+   "name": "hr-furniture-hi-B",
+   "stratum": "H_R",
+   "cluster": "furniture-hi",
+   "variant": "B",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.final",
+    "qualname": "human_profile_spec",
+    "kwargs": {
+     "path": "heldout/H_R/human_heldout_profiles.json",
+     "profile": "heldout-furniture-hi",
+     "variant": "B"
+    }
+   }
+  },
+  {
+   "name": "hr-furniture-hi-K",
+   "stratum": "H_R",
+   "cluster": "furniture-hi",
+   "variant": "K",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/H_R/human_k_member.py",
+    "class": "HumanKMember",
+    "params": {
+     "profile": "human-K-furniture-hi",
+     "profiles": "heldout/H_R/human_k_heldout.json",
+     "code": "heldout/sealed/human_k"
+    },
+    "source_sha256": "395c628b4214df34f4f6b6e8bc75b4e1e336371bb43e1cce494a583c61cf9100"
+   }
+  },
+  {
+   "name": "hr-furniture-lo-A",
+   "stratum": "H_R",
+   "cluster": "furniture-lo",
+   "variant": "A",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.final",
+    "qualname": "human_profile_spec",
+    "kwargs": {
+     "path": "heldout/H_R/human_heldout_profiles.json",
+     "profile": "heldout-furniture-lo",
+     "variant": "A"
+    }
+   }
+  },
+  {
+   "name": "hr-furniture-lo-B",
+   "stratum": "H_R",
+   "cluster": "furniture-lo",
+   "variant": "B",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.final",
+    "qualname": "human_profile_spec",
+    "kwargs": {
+     "path": "heldout/H_R/human_heldout_profiles.json",
+     "profile": "heldout-furniture-lo",
+     "variant": "B"
+    }
+   }
+  },
+  {
+   "name": "hr-furniture-lo-K",
+   "stratum": "H_R",
+   "cluster": "furniture-lo",
+   "variant": "K",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/H_R/human_k_member.py",
+    "class": "HumanKMember",
+    "params": {
+     "profile": "human-K-furniture-lo",
+     "profiles": "heldout/H_R/human_k_heldout.json",
+     "code": "heldout/sealed/human_k"
+    },
+    "source_sha256": "395c628b4214df34f4f6b6e8bc75b4e1e336371bb43e1cce494a583c61cf9100"
+   }
+  },
+  {
+   "name": "hr-housing-hi-A",
+   "stratum": "H_R",
+   "cluster": "housing-hi",
+   "variant": "A",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.final",
+    "qualname": "human_profile_spec",
+    "kwargs": {
+     "path": "heldout/H_R/human_heldout_profiles.json",
+     "profile": "heldout-housing-hi",
+     "variant": "A"
+    }
+   }
+  },
+  {
+   "name": "hr-housing-hi-B",
+   "stratum": "H_R",
+   "cluster": "housing-hi",
+   "variant": "B",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.final",
+    "qualname": "human_profile_spec",
+    "kwargs": {
+     "path": "heldout/H_R/human_heldout_profiles.json",
+     "profile": "heldout-housing-hi",
+     "variant": "B"
+    }
+   }
+  },
+  {
+   "name": "hr-housing-hi-K",
+   "stratum": "H_R",
+   "cluster": "housing-hi",
+   "variant": "K",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/H_R/human_k_member.py",
+    "class": "HumanKMember",
+    "params": {
+     "profile": "human-K-housing-hi",
+     "profiles": "heldout/H_R/human_k_heldout.json",
+     "code": "heldout/sealed/human_k"
+    },
+    "source_sha256": "395c628b4214df34f4f6b6e8bc75b4e1e336371bb43e1cce494a583c61cf9100"
+   }
+  },
+  {
+   "name": "hr-housing-lo-A",
+   "stratum": "H_R",
+   "cluster": "housing-lo",
+   "variant": "A",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.final",
+    "qualname": "human_profile_spec",
+    "kwargs": {
+     "path": "heldout/H_R/human_heldout_profiles.json",
+     "profile": "heldout-housing-lo",
+     "variant": "A"
+    }
+   }
+  },
+  {
+   "name": "hr-housing-lo-B",
+   "stratum": "H_R",
+   "cluster": "housing-lo",
+   "variant": "B",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.final",
+    "qualname": "human_profile_spec",
+    "kwargs": {
+     "path": "heldout/H_R/human_heldout_profiles.json",
+     "profile": "heldout-housing-lo",
+     "variant": "B"
+    }
+   }
+  },
+  {
+   "name": "hr-housing-lo-K",
+   "stratum": "H_R",
+   "cluster": "housing-lo",
+   "variant": "K",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/H_R/human_k_member.py",
+    "class": "HumanKMember",
+    "params": {
+     "profile": "human-K-housing-lo",
+     "profiles": "heldout/H_R/human_k_heldout.json",
+     "code": "heldout/sealed/human_k"
+    },
+    "source_sha256": "395c628b4214df34f4f6b6e8bc75b4e1e336371bb43e1cce494a583c61cf9100"
+   }
+  },
+  {
+   "name": "hr-phone-hi-A",
+   "stratum": "H_R",
+   "cluster": "phone-hi",
+   "variant": "A",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.final",
+    "qualname": "human_profile_spec",
+    "kwargs": {
+     "path": "heldout/H_R/human_heldout_profiles.json",
+     "profile": "heldout-phone-hi",
+     "variant": "A"
+    }
+   }
+  },
+  {
+   "name": "hr-phone-hi-B",
+   "stratum": "H_R",
+   "cluster": "phone-hi",
+   "variant": "B",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.final",
+    "qualname": "human_profile_spec",
+    "kwargs": {
+     "path": "heldout/H_R/human_heldout_profiles.json",
+     "profile": "heldout-phone-hi",
+     "variant": "B"
+    }
+   }
+  },
+  {
+   "name": "hr-phone-hi-K",
+   "stratum": "H_R",
+   "cluster": "phone-hi",
+   "variant": "K",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/H_R/human_k_member.py",
+    "class": "HumanKMember",
+    "params": {
+     "profile": "human-K-phone-hi",
+     "profiles": "heldout/H_R/human_k_heldout.json",
+     "code": "heldout/sealed/human_k"
+    },
+    "source_sha256": "395c628b4214df34f4f6b6e8bc75b4e1e336371bb43e1cce494a583c61cf9100"
+   }
+  },
+  {
+   "name": "hr-phone-lo-A",
+   "stratum": "H_R",
+   "cluster": "phone-lo",
+   "variant": "A",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.final",
+    "qualname": "human_profile_spec",
+    "kwargs": {
+     "path": "heldout/H_R/human_heldout_profiles.json",
+     "profile": "heldout-phone-lo",
+     "variant": "A"
+    }
+   }
+  },
+  {
+   "name": "hr-phone-lo-B",
+   "stratum": "H_R",
+   "cluster": "phone-lo",
+   "variant": "B",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.final",
+    "qualname": "human_profile_spec",
+    "kwargs": {
+     "path": "heldout/H_R/human_heldout_profiles.json",
+     "profile": "heldout-phone-lo",
+     "variant": "B"
+    }
+   }
+  },
+  {
+   "name": "hr-phone-lo-K",
+   "stratum": "H_R",
+   "cluster": "phone-lo",
+   "variant": "K",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/H_R/human_k_member.py",
+    "class": "HumanKMember",
+    "params": {
+     "profile": "human-K-phone-lo",
+     "profiles": "heldout/H_R/human_k_heldout.json",
+     "code": "heldout/sealed/human_k"
+    },
+    "source_sha256": "395c628b4214df34f4f6b6e8bc75b4e1e336371bb43e1cce494a583c61cf9100"
+   }
+  },
+  {
+   "name": "ar-01-1",
+   "stratum": "A_R",
+   "cluster": "author01",
+   "variant": "1",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/A_R/a01/s01_steady_closer.py",
+    "class": null,
+    "params": {},
+    "source_sha256": "4d93c2d3ab5015f5ddc7f7d4178ae66d46930c11cd4af77514dd654f0f2cd774"
+   }
+  },
+  {
+   "name": "ar-01-2",
+   "stratum": "A_R",
+   "cluster": "author01",
+   "variant": "2",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/A_R/a01/s02_quick_deal.py",
+    "class": null,
+    "params": {},
+    "source_sha256": "d3ba9aa37d327cb6210cac336831fc0f25528e40642e983db21fcc1f4c4bde59"
+   }
+  },
+  {
+   "name": "ar-01-3",
+   "stratum": "A_R",
+   "cluster": "author01",
+   "variant": "3",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/A_R/a01/s03_patient_holder.py",
+    "class": null,
+    "params": {},
+    "source_sha256": "4be525095a9b056db758a41971a864260f768c80f367e87f2418672df64ea7cb"
+   }
+  },
+  {
+   "name": "ar-01-4",
+   "stratum": "A_R",
+   "cluster": "author01",
+   "variant": "4",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/A_R/a01/s04_adaptive_hurry.py",
+    "class": null,
+    "params": {},
+    "source_sha256": "1e0b46c10a93ef301e39e5f34e52f45acb1fb33939c57135a77c782d8ca74c8f"
+   }
+  },
+  {
+   "name": "ar-02-1",
+   "stratum": "A_R",
+   "cluster": "author02",
+   "variant": "1",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/A_R/a02/a02_guarded.py",
+    "class": null,
+    "params": {},
+    "source_sha256": "6c37e049c3f5f6785e0ac43322b500e2f88cc8dda15ee8529101611a43ec7ac1"
+   }
+  },
+  {
+   "name": "ar-02-2",
+   "stratum": "A_R",
+   "cluster": "author02",
+   "variant": "2",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/A_R/a02/a02_patient.py",
+    "class": null,
+    "params": {},
+    "source_sha256": "f85c18084135cde275fd04d93a08ff61ab9791a5aa8877b9c0b45d70d070e033"
+   }
+  },
+  {
+   "name": "ar-02-3",
+   "stratum": "A_R",
+   "cluster": "author02",
+   "variant": "3",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/A_R/a02/a02_quick.py",
+    "class": null,
+    "params": {},
+    "source_sha256": "de0ed229c550ca86b4ae11b017a2b2f3970eed6f0af642474d113b7f7993a1c3"
+   }
+  },
+  {
+   "name": "ar-02-4",
+   "stratum": "A_R",
+   "cluster": "author02",
+   "variant": "4",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/A_R/a02/a02_steady.py",
+    "class": null,
+    "params": {},
+    "source_sha256": "3ae3b3ea59d7b7eb756dff281a0e0665d0f029ce12b23695d9d2e466c39b5b2d"
+   }
+  },
+  {
+   "name": "ar-03-1",
+   "stratum": "A_R",
+   "cluster": "author03",
+   "variant": "1",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/A_R/a03/a03_bayes_hold.py",
+    "class": null,
+    "params": {},
+    "source_sha256": "b81fca473cddbeaca3b40b8cd7c44e794d55477fc9f63a06a92fd6f197f36fa0"
+   }
+  },
+  {
+   "name": "ar-03-2",
+   "stratum": "A_R",
+   "cluster": "author03",
+   "variant": "2",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/A_R/a03/a03_bayes_sniper.py",
+    "class": null,
+    "params": {},
+    "source_sha256": "4de8d1f9a9db83e273077a2a1fc76d628386a49c21695c25f77ff2532fcd926a"
+   }
+  },
+  {
+   "name": "ar-03-3",
+   "stratum": "A_R",
+   "cluster": "author03",
+   "variant": "3",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/A_R/a03/a03_curve_fit.py",
+    "class": null,
+    "params": {},
+    "source_sha256": "261b3f97d7ef50c1421b8830277bb6922e02a2576372327733af59e700f7dfb9"
+   }
+  },
+  {
+   "name": "ar-03-4",
+   "stratum": "A_R",
+   "cluster": "author03",
+   "variant": "4",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/A_R/a03/a03_sniper_curve.py",
+    "class": null,
+    "params": {},
+    "source_sha256": "4764108d6dbf21294d2e124b5e75e28503f72a82805d6443fac2d248a317cd42"
+   }
+  },
+  {
+   "name": "ar-04-1",
+   "stratum": "A_R",
+   "cluster": "author04",
+   "variant": "1",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/A_R/a04/adaptive_haggler.py",
+    "class": null,
+    "params": {},
+    "source_sha256": "33ad6abae72bf70dc572250be6e236a6d9619ac2527fdc9dea5be7b28e0f3a5d"
+   }
+  },
+  {
+   "name": "ar-04-2",
+   "stratum": "A_R",
+   "cluster": "author04",
+   "variant": "2",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/A_R/a04/bazaar_anchor.py",
+    "class": null,
+    "params": {},
+    "source_sha256": "12bccf45038d3b1cd1e6279f51205a30df1bc474d3c9374596be8e6c55cec9fa"
+   }
+  },
+  {
+   "name": "ar-04-3",
+   "stratum": "A_R",
+   "cluster": "author04",
+   "variant": "3",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/A_R/a04/patient_closer.py",
+    "class": null,
+    "params": {},
+    "source_sha256": "24669f46e16e968899bb88c53f322da853002539e4fa575155bd35b30fbcef65"
+   }
+  },
+  {
+   "name": "ar-04-4",
+   "stratum": "A_R",
+   "cluster": "author04",
+   "variant": "4",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/A_R/a04/ritual_midpoint.py",
+    "class": null,
+    "params": {},
+    "source_sha256": "12a4ea876781c662ff99f97689710c8d5a92c368c4eeede5d545833d070c4144"
+   }
+  },
+  {
+   "name": "ar-05-1",
+   "stratum": "A_R",
+   "cluster": "author05",
+   "variant": "1",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/A_R/a05/a05_balanced.py",
+    "class": null,
+    "params": {},
+    "source_sha256": "fd0c6746112f4e3b86b1bc932b43bfcc61dcc01774c4c4d5958a43a10e48da16"
+   }
+  },
+  {
+   "name": "ar-05-2",
+   "stratum": "A_R",
+   "cluster": "author05",
+   "variant": "2",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/A_R/a05/a05_brisk.py",
+    "class": null,
+    "params": {},
+    "source_sha256": "9a5e02a9e50f62a22a1468cedbb933b469382e8d57eef5ec28fa0111d8c264a9"
+   }
+  },
+  {
+   "name": "ar-05-3",
+   "stratum": "A_R",
+   "cluster": "author05",
+   "variant": "3",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/A_R/a05/a05_firm.py",
+    "class": null,
+    "params": {},
+    "source_sha256": "2d3535f35b20d53200aad3a41a429c08f817f21e86194cbc8c57e7c98f6b5456"
+   }
+  },
+  {
+   "name": "ar-05-4",
+   "stratum": "A_R",
+   "cluster": "author05",
+   "variant": "4",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/A_R/a05/a05_patient.py",
+    "class": null,
+    "params": {},
+    "source_sha256": "fe106d45ec23309d5eb4bcf86520f5bdff9982e9d49451e6146e77dc1b0ac6fa"
+   }
+  },
+  {
+   "name": "ar-06-1",
+   "stratum": "A_R",
+   "cluster": "author06",
+   "variant": "1",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/A_R/a06/a06_bafo.py",
+    "class": null,
+    "params": {},
+    "source_sha256": "29f62c491a2d0e56ed7b0c677d304b2c137e13cdde546cea95788199af105cc7"
+   }
+  },
+  {
+   "name": "ar-06-2",
+   "stratum": "A_R",
+   "cluster": "author06",
+   "variant": "2",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/A_R/a06/a06_benchmark.py",
+    "class": null,
+    "params": {},
+    "source_sha256": "88b3fd21d6a54adeb6e77a406d331c5c22dd2a222d66528c16930b2da175db3c"
+   }
+  },
+  {
+   "name": "ar-06-3",
+   "stratum": "A_R",
+   "cluster": "author06",
+   "variant": "3",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/A_R/a06/a06_closer.py",
+    "class": null,
+    "params": {},
+    "source_sha256": "4123155b412e61f5423bcb0387828478ab0b7625a53e6949649f007145f6d939"
+   }
+  },
+  {
+   "name": "ar-06-4",
+   "stratum": "A_R",
+   "cluster": "author06",
+   "variant": "4",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/A_R/a06/a06_patient.py",
+    "class": null,
+    "params": {},
+    "source_sha256": "e987e1b0b1b01ab4c5ac2906ec66ff535253ce1e9d95b21f2f642bbaf91511ce"
+   }
+  },
+  {
+   "name": "ar-07-1",
+   "stratum": "A_R",
+   "cluster": "author07",
+   "variant": "1",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/A_R/a07/a07_fair_even.py",
+    "class": null,
+    "params": {},
+    "source_sha256": "fb1ba33037d5c8b2c5d8e14038134d7e89b5f3232e8e3fb2923014a46e3d7689"
+   }
+  },
+  {
+   "name": "ar-07-2",
+   "stratum": "A_R",
+   "cluster": "author07",
+   "variant": "2",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/A_R/a07/a07_fair_firm.py",
+    "class": null,
+    "params": {},
+    "source_sha256": "d185ebd004204eb9800203b24831a51f7c3d100fd246c66b697519c2e8e59633"
+   }
+  },
+  {
+   "name": "ar-07-3",
+   "stratum": "A_R",
+   "cluster": "author07",
+   "variant": "3",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/A_R/a07/a07_fair_guard.py",
+    "class": null,
+    "params": {},
+    "source_sha256": "6bb6eacf2d86f04611e9a6c228e8d6f1e460aeac7655b1a861b5223f874a35e6"
+   }
+  },
+  {
+   "name": "ar-07-4",
+   "stratum": "A_R",
+   "cluster": "author07",
+   "variant": "4",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/A_R/a07/a07_fair_recip.py",
+    "class": null,
+    "params": {},
+    "source_sha256": "68ab06a2e2ab74663cc5776d1d34c76bd6c45cf8f8527e08509134f7592d2f65"
+   }
+  },
+  {
+   "name": "ar-08-1",
+   "stratum": "A_R",
+   "cluster": "author08",
+   "variant": "1",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/A_R/a08/a08_fair.py",
+    "class": null,
+    "params": {},
+    "source_sha256": "b91abd619f6d5a1e79894bf224424373b64be74d85fd7369a2b035b14d03dc8a"
+   }
+  },
+  {
+   "name": "ar-08-2",
+   "stratum": "A_R",
+   "cluster": "author08",
+   "variant": "2",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/A_R/a08/a08_mirror.py",
+    "class": null,
+    "params": {},
+    "source_sha256": "a849295fc1b21319886513608a01ea7e87add2ceea4bee6e1032b712906142fb"
+   }
+  },
+  {
+   "name": "ar-08-3",
+   "stratum": "A_R",
+   "cluster": "author08",
+   "variant": "3",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/A_R/a08/a08_steady.py",
+    "class": null,
+    "params": {},
+    "source_sha256": "4b6b828114ba6b4f251c9a4247cf93f537591342636242a6f70d7ba599c1faeb"
+   }
+  },
+  {
+   "name": "ar-08-4",
+   "stratum": "A_R",
+   "cluster": "author08",
+   "variant": "4",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/A_R/a08/a08_swift.py",
+    "class": null,
+    "params": {},
+    "source_sha256": "d3d4634a6fb222ff8df28fc025f6ab883c11bd12bfa1a01ad8002d9d5aed31c9"
+   }
+  },
+  {
+   "name": "ar-09-1",
+   "stratum": "A_R",
+   "cluster": "author09",
+   "variant": "1",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/A_R/a09/a09_closer.py",
+    "class": null,
+    "params": {},
+    "source_sha256": "d809ece7197df0988c822610d44ee17a4f9c87979439d428c3a51437c103ec9e"
+   }
+  },
+  {
+   "name": "ar-09-2",
+   "stratum": "A_R",
+   "cluster": "author09",
+   "variant": "2",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/A_R/a09/a09_poker.py",
+    "class": null,
+    "params": {},
+    "source_sha256": "226df979f9e644ee3951d255c481f4e0b975e113fa03c5f4d1dcd67e87067b03"
+   }
+  },
+  {
+   "name": "ar-09-3",
+   "stratum": "A_R",
+   "cluster": "author09",
+   "variant": "3",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/A_R/a09/a09_shark.py",
+    "class": null,
+    "params": {},
+    "source_sha256": "17f37dd91578d03269d9b6a3ff2c085d1ad06a452abba73fb3dcf43dc32c5c46"
+   }
+  },
+  {
+   "name": "ar-09-4",
+   "stratum": "A_R",
+   "cluster": "author09",
+   "variant": "4",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/A_R/a09/a09_trickster.py",
+    "class": null,
+    "params": {},
+    "source_sha256": "c478a3ce774f495c57385a255058f449f0f17db73909225a22120b35afe722fc"
+   }
+  },
+  {
+   "name": "ar-10-1",
+   "stratum": "A_R",
+   "cluster": "author10",
+   "variant": "1",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/A_R/a10/a10_bayes.py",
+    "class": null,
+    "params": {},
+    "source_sha256": "2ae51e5718b42b5e637f708d1bda70ba96816bfd26b5753aa1f07db01008887c"
+   }
+  },
+  {
+   "name": "ar-10-2",
+   "stratum": "A_R",
+   "cluster": "author10",
+   "variant": "2",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/A_R/a10/a10_commit.py",
+    "class": null,
+    "params": {},
+    "source_sha256": "bc20ee075d0bbede426e0d1190e897bc6012089899a4ecf0690386316b242b31"
+   }
+  },
+  {
+   "name": "ar-10-3",
+   "stratum": "A_R",
+   "cluster": "author10",
+   "variant": "3",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/A_R/a10/a10_hardball.py",
+    "class": null,
+    "params": {},
+    "source_sha256": "90e5e34fd4714bc4a125a68b2f48dcca9304254b3be6e3c3c280cf519445ce02"
+   }
+  },
+  {
+   "name": "ar-10-4",
+   "stratum": "A_R",
+   "cluster": "author10",
+   "variant": "4",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/A_R/a10/a10_sniper.py",
+    "class": null,
+    "params": {},
+    "source_sha256": "0e37a80e56b69d3fe4dc3ab409589f1f2d0a1571acebe01f04c39769a5d54e4a"
+   }
+  },
+  {
+   "name": "lr-cuhkagent-1",
+   "stratum": "L_R",
+   "cluster": "cuhkagent",
+   "variant": "1",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/L_R/cuhkagent/cuhkagent_1.py",
+    "class": null,
+    "params": {},
+    "source_sha256": "9f9177aa346ec31b4a25ece3afaafcb5fdc8c145bacf78345d1da3c0be5fabfd"
+   }
+  },
+  {
+   "name": "lr-cuhkagent-2",
+   "stratum": "L_R",
+   "cluster": "cuhkagent",
+   "variant": "2",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/L_R/cuhkagent/cuhkagent_2.py",
+    "class": null,
+    "params": {},
+    "source_sha256": "9055e93df6de5314d97e545bd0f7ab0232e107d402d2cc68db45e8a410abef07"
+   }
+  },
+  {
+   "name": "lr-iamhaggler2011-1",
+   "stratum": "L_R",
+   "cluster": "iamhaggler2011",
+   "variant": "1",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/L_R/iamhaggler2011/iamhaggler2011_cross.py",
+    "class": null,
+    "params": {},
+    "source_sha256": "239167774405bf4e77505359b7ddbd9bd9dc4edd921ef1c9188180b8da6030c5"
+   }
+  },
+  {
+   "name": "lr-iamhaggler2011-2",
+   "stratum": "L_R",
+   "cluster": "iamhaggler2011",
+   "variant": "2",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/L_R/iamhaggler2011/iamhaggler2011_gp.py",
+    "class": null,
+    "params": {},
+    "source_sha256": "5e3f3c03204127c237a72c977b392ce1dbe47bdf9c9ab8344efb8ad970f9c173"
+   }
+  },
+  {
+   "name": "lr-agentk-1",
+   "stratum": "L_R",
+   "cluster": "agentk",
+   "variant": "1",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/L_R/agentk/agentk_1.py",
+    "class": null,
+    "params": {},
+    "source_sha256": "6019cfa1627cb9fc56bb20f379e17ff11f1dfc47dd6910f17384e09498319f0b"
+   }
+  },
+  {
+   "name": "lr-agentk-2",
+   "stratum": "L_R",
+   "cluster": "agentk",
+   "variant": "2",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/L_R/agentk/agentk_2.py",
+    "class": null,
+    "params": {},
+    "source_sha256": "2e4faf3c42acc86924e7c68bd41e2fc27faf968d27f8cadb5d1cc3dd58ca0dcf"
+   }
+  },
+  {
+   "name": "lr-caduceus-1",
+   "stratum": "L_R",
+   "cluster": "caduceus",
+   "variant": "1",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/L_R/caduceus/caduceus_1.py",
+    "class": null,
+    "params": {},
+    "source_sha256": "2217e75fb32639fb921a4f409383a8ada332ec76cb23270235ef982235ec6c45"
+   }
+  },
+  {
+   "name": "lr-caduceus-2",
+   "stratum": "L_R",
+   "cluster": "caduceus",
+   "variant": "2",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/L_R/caduceus/caduceus_2.py",
+    "class": null,
+    "params": {},
+    "source_sha256": "779d4f4089826062da0f987003d38b5bdd8414595466d3aef8b7f947e7965576"
+   }
+  },
+  {
+   "name": "lr-zero-intelligence-constrained-trader-1",
+   "stratum": "L_R",
+   "cluster": "zero-intelligence-constrained-trader",
+   "variant": "1",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/L_R/zero-intelligence-constrained-trader/zic_improve.py",
+    "class": null,
+    "params": {},
+    "source_sha256": "3e90e57f5490ba0336848043f81c0461dbf5e7190f5d03774f40734f84dad82b"
+   }
+  },
+  {
+   "name": "lr-zero-intelligence-constrained-trader-2",
+   "stratum": "L_R",
+   "cluster": "zero-intelligence-constrained-trader",
+   "variant": "2",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/L_R/zero-intelligence-constrained-trader/zic_independent.py",
+    "class": null,
+    "params": {},
+    "source_sha256": "8ce2c1e7cd0cb77c921e41d3be0ff27a1ba22d60c713774b4e4dd33c0f25141b"
+   }
+  },
+  {
+   "name": "lr-atlas3-1",
+   "stratum": "L_R",
+   "cluster": "atlas3",
+   "variant": "1",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/L_R/atlas3/atlas3_1.py",
+    "class": null,
+    "params": {},
+    "source_sha256": "9fd66dc05952858a851276403bccfd895f5ba58f82df90e1db91b1eef1171dd9"
+   }
+  },
+  {
+   "name": "lr-atlas3-2",
+   "stratum": "L_R",
+   "cluster": "atlas3",
+   "variant": "2",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/L_R/atlas3/atlas3_2.py",
+    "class": null,
+    "params": {},
+    "source_sha256": "46b3610b5e67fa7fe22246ad70d40c831ed20a7acac58dc0d4b989b007635309"
+   }
+  },
+  {
+   "name": "lr-rubinstein-stahl-spe-offerer-1",
+   "stratum": "L_R",
+   "cluster": "rubinstein-stahl-spe-offerer",
+   "variant": "1",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/L_R/rubinstein-stahl-spe-offerer/rs_spe_rubinstein.py",
+    "class": null,
+    "params": {},
+    "source_sha256": "d5e53969075b8e61a85f9f2ffa193622526797446a8927cee95aa13818dab2da"
+   }
+  },
+  {
+   "name": "lr-rubinstein-stahl-spe-offerer-2",
+   "stratum": "L_R",
+   "cluster": "rubinstein-stahl-spe-offerer",
+   "variant": "2",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/L_R/rubinstein-stahl-spe-offerer/rs_spe_stahl.py",
+    "class": null,
+    "params": {},
+    "source_sha256": "e73c4c76e1a0e374f785ddf3caaa89c23efc9ad2434ff6f97d95c9baaf7f7023"
+   }
+  },
+  {
+   "name": "lr-bayesian-reservation-learner-1",
+   "stratum": "L_R",
+   "cluster": "bayesian-reservation-learner",
+   "variant": "1",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/L_R/bayesian-reservation-learner/bayesian_reservation_learner_1.py",
+    "class": null,
+    "params": {},
+    "source_sha256": "f9bc1866d5c1011d2e2b5a08939c119cff2286b204f825b8cd4c545ad175e488"
+   }
+  },
+  {
+   "name": "lr-bayesian-reservation-learner-2",
+   "stratum": "L_R",
+   "cluster": "bayesian-reservation-learner",
+   "variant": "2",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/L_R/bayesian-reservation-learner/bayesian_reservation_learner_2.py",
+    "class": null,
+    "params": {},
+    "source_sha256": "320ba8f1ce03f3947ffba0aee93315c16e907e1ed1d2da6b3892f0d9f155ebdd"
+   }
+  }
+ ],
+ "dropped": [],
+ "notes": "H_R: 12 clusters, 36 members (minimum 10 clusters); A_R: 10 clusters, 40 members (minimum 8 clusters); L_R: 8 clusters, 16 members (minimum 8 clusters); eligibility: heldout/eligibility.json ({'n': 2000, 'production_sizes': [2000, 10000], 'speed_limit': 0.5, 'speed_n': 10000}); human-calibrated members are synthetic stand-ins"
+}

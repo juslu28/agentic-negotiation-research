@@ -127,7 +127,7 @@ def target_source(member: dict) -> str:
 
 def frozen_spec(member: dict):
     from negotiation.final import build_spec
-    return build_spec(member["name"], member["entry"], member.get("author") or "", ROOT)
+    return build_spec(member["name"], member["entry"], member.get("author") or "ranking-set", ROOT)   # as final.py
 
 
 def check_identical(member: dict, path: Path) -> None:

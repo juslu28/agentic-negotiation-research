@@ -1,0 +1,236 @@
+{
+ "format": "speed-recheck/v1",
+ "limit_s": 0.5,
+ "tolerance": 0.25,
+ "effective_limit_s": 0.625,
+ "loadavg_start": [
+  3.54931640625,
+  4.46728515625,
+  5.28515625
+ ],
+ "loadavg_end": [
+  2.98388671875,
+  4.296875,
+  5.2158203125
+ ],
+ "utc": "2026-12-01T05:03:09Z",
+ "members": [
+  {
+   "name": "w4:w4_probe_e",
+   "passed": true,
+   "details": [
+    "0.231 s process time per pairing (median of 3 runs; seller 0.163 s, buyer 0.231 s; n=10000, E0 vs boulware); limit 0.625 s"
+   ],
+   "wall_s": 1.2
+  },
+  {
+   "name": "w1:w1_stahl_g4",
+   "passed": true,
+   "details": [
+    "0.317 s process time per pairing (median of 3 runs; seller 0.317 s, buyer 0.256 s; n=10000, E0 vs boulware); limit 0.625 s"
+   ],
+   "wall_s": 1.7
+  },
+  {
+   "name": "w2:w2_adaptive_g3",
+   "passed": true,
+   "details": [
+    "0.118 s process time per pairing (median of 3 runs; seller 0.112 s, buyer 0.118 s; n=10000, E0 vs boulware); limit 0.625 s"
+   ],
+   "wall_s": 0.7
+  },
+  {
+   "name": "w3:w3_g4a",
+   "passed": true,
+   "details": [
+    "0.384 s process time per pairing (median of 3 runs; seller 0.264 s, buyer 0.384 s; n=10000, E0 vs boulware); limit 0.625 s"
+   ],
+   "wall_s": 2.0
+  },
+  {
+   "name": "c1_s2_g04_5",
+   "passed": true,
+   "details": [
+    "0.041 s process time per pairing (median of 3 runs; seller 0.041 s, buyer 0.040 s; n=10000, E0 vs boulware); limit 0.625 s"
+   ],
+   "wall_s": 0.3
+  },
+  {
+   "name": "c2_s2_g04_1",
+   "passed": true,
+   "details": [
+    "0.045 s process time per pairing (median of 3 runs; seller 0.044 s, buyer 0.045 s; n=10000, E0 vs boulware); limit 0.625 s"
+   ],
+   "wall_s": 0.3
+  },
+  {
+   "name": "c3_s1_g04_3",
+   "passed": true,
+   "details": [
+    "0.045 s process time per pairing (median of 3 runs; seller 0.044 s, buyer 0.045 s; n=10000, E0 vs boulware); limit 0.625 s"
+   ],
+   "wall_s": 0.3
+  },
+  {
+   "name": "c4_s2_g04_3",
+   "passed": true,
+   "details": [
+    "0.047 s process time per pairing (median of 3 runs; seller 0.042 s, buyer 0.047 s; n=10000, E0 vs boulware); limit 0.625 s"
+   ],
+   "wall_s": 0.3
+  },
+  {
+   "name": "c5_s3_g04_6",
+   "passed": true,
+   "details": [
+    "0.045 s process time per pairing (median of 3 runs; seller 0.045 s, buyer 0.045 s; n=10000, E0 vs boulware); limit 0.625 s"
+   ],
+   "wall_s": 0.3
+  },
+  {
+   "name": "tuned_static",
+   "passed": true,
+   "details": [
+    "0.029 s process time per pairing (median of 3 runs; seller 0.029 s, buyer 0.029 s; n=10000, E0 vs boulware); limit 0.625 s"
+   ],
+   "wall_s": 0.2
+  },
+  {
+   "name": "tuned_adaptive",
+   "passed": true,
+   "details": [
+    "0.034 s process time per pairing (median of 3 runs; seller 0.034 s, buyer 0.033 s; n=10000, E0 vs boulware); limit 0.625 s"
+   ],
+   "wall_s": 0.2
+  },
+  {
+   "name": "theory_D",
+   "passed": true,
+   "details": [
+    "0.029 s process time per pairing (median of 3 runs; seller 0.029 s, buyer 0.029 s; n=10000, E0 vs boulware); limit 0.625 s"
+   ],
+   "wall_s": 0.2
+  },
+  {
+   "name": "theory_PP",
+   "passed": true,
+   "details": [
+    "0.030 s process time per pairing (median of 3 runs; seller 0.030 s, buyer 0.029 s; n=10000, E0 vs boulware); limit 0.625 s"
+   ],
+   "wall_s": 0.2
+  },
+  {
+   "name": "theory_CSB",
+   "passed": true,
+   "details": [
+    "0.031 s process time per pairing (median of 3 runs; seller 0.031 s, buyer 0.030 s; n=10000, E0 vs boulware); limit 0.625 s"
+   ],
+   "wall_s": 0.2
+  },
+  {
+   "name": "theory_AGD",
+   "passed": true,
+   "details": [
+    "0.033 s process time per pairing (median of 3 runs; seller 0.033 s, buyer 0.032 s; n=10000, E0 vs boulware); limit 0.625 s"
+   ],
+   "wall_s": 0.2
+  },
+  {
+   "name": "hardliner",
+   "passed": true,
+   "details": [
+    "0.029 s process time per pairing (median of 3 runs; seller 0.029 s, buyer 0.029 s; n=10000, E0 vs boulware); limit 0.625 s"
+   ],
+   "wall_s": 0.2
+  },
+  {
+   "name": "split_difference",
+   "passed": true,
+   "details": [
+    "0.030 s process time per pairing (median of 3 runs; seller 0.030 s, buyer 0.029 s; n=10000, E0 vs boulware); limit 0.625 s"
+   ],
+   "wall_s": 0.2
+  },
+  {
+   "name": "truthful_boulware",
+   "passed": true,
+   "details": [
+    "0.030 s process time per pairing (median of 3 runs; seller 0.030 s, buyer 0.030 s; n=10000, E0 vs boulware); limit 0.625 s"
+   ],
+   "wall_s": 0.2
+  },
+  {
+   "name": "truthful_linear_tactic",
+   "passed": true,
+   "details": [
+    "0.030 s process time per pairing (median of 3 runs; seller 0.030 s, buyer 0.029 s; n=10000, E0 vs boulware); limit 0.625 s"
+   ],
+   "wall_s": 0.2
+  },
+  {
+   "name": "truthful_conceder",
+   "passed": true,
+   "details": [
+    "0.029 s process time per pairing (median of 3 runs; seller 0.029 s, buyer 0.029 s; n=10000, E0 vs boulware); limit 0.625 s"
+   ],
+   "wall_s": 0.2
+  },
+  {
+   "name": "never_trade",
+   "passed": true,
+   "details": [
+    "0.004 s process time per pairing (median of 3 runs; seller 0.003 s, buyer 0.004 s; n=10000, E0 vs boulware); limit 0.625 s"
+   ],
+   "wall_s": 0.0
+  },
+  {
+   "name": "naive_acceptor",
+   "passed": true,
+   "details": [
+    "0.028 s process time per pairing (median of 3 runs; seller 0.028 s, buyer 0.028 s; n=10000, E0 vs boulware); limit 0.625 s"
+   ],
+   "wall_s": 0.2
+  },
+  {
+   "name": "human-pooled-A",
+   "passed": true,
+   "details": [
+    "0.045 s process time per pairing (median of 3 runs; seller 0.042 s, buyer 0.045 s; n=10000, E0 vs boulware); limit 0.625 s"
+   ],
+   "wall_s": 0.3
+  },
+  {
+   "name": "lit_optimal_stopping",
+   "passed": true,
+   "details": [
+    "0.231 s process time per pairing (median of 3 runs; seller 0.227 s, buyer 0.231 s; n=10000, E0 vs boulware); limit 0.625 s"
+   ],
+   "wall_s": 1.4
+  },
+  {
+   "name": "w4:w4_probe_e_H1",
+   "passed": true,
+   "details": [
+    "0.216 s process time per pairing (median of 3 runs; seller 0.145 s, buyer 0.216 s; n=10000, E0 vs boulware); limit 0.625 s"
+   ],
+   "wall_s": 1.1
+  },
+  {
+   "name": "w4:w4_probe_e_H2",
+   "passed": true,
+   "details": [
+    "0.216 s process time per pairing (median of 3 runs; seller 0.153 s, buyer 0.216 s; n=10000, E0 vs boulware); limit 0.625 s"
+   ],
+   "wall_s": 1.1
+  },
+  {
+   "name": "w4:w4_probe_e_H3",
+   "passed": true,
+   "details": [
+    "0.046 s process time per pairing (median of 3 runs; seller 0.030 s, buyer 0.046 s; n=10000, E0 vs boulware); limit 0.625 s"
+   ],
+   "wall_s": 0.2
+  }
+ ],
+ "all_passed": true
+}
