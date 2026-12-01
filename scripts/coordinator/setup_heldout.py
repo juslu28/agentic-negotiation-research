@@ -85,7 +85,7 @@ How each H_R member becomes a StrategySpec (12 cells x variants A, B, K; cluster
     the cell (the H_F code). K: ``{"kind": "file", "path": "heldout/H_R/human_k_member.py", "class":
     "HumanKMember", "params": {"profile": <K profile>, "profiles": "heldout/H_R/human_k_heldout.json",
     "code": "heldout/sealed/human_k"}}``: the adapter imports the revealed ``human_k.py`` and builds the
-    profile's spec with the K module's ``profile_specs(path)`` loader (``heldout/human_k_member.py``
+    profile's spec with the K module's ``k_profile_specs(path)`` loader (``heldout/human_k_member.py``
     here). Names ``hr-<cell>-<variant>``.
 
 The author kit (``scripts/coordinator/heldout/kit``)

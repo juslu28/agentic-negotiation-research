@@ -29,7 +29,7 @@ from negotiation.core import Strategy, StrategySpec
 
 ROOT = Path(__file__).resolve().parents[2]
 K_MODULE = "human_k.py"
-K_LOADER = "profile_specs"
+K_LOADER = "k_profile_specs"   # the revealed K module's loader name
 
 
 def resolve(path) -> Path:

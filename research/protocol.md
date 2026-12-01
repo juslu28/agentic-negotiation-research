@@ -1230,6 +1230,23 @@ about 2.4% high, and the exact values supersede them.
         Family 1 then has its full set of four classes besides C*'s.
     - Expected effect: none on A* or C*. The ranking set and Family 1 now
       include class (e) as the protocol specifies.
+  - **Deviation 8 (2026-12-01 03:30 UTC, R generation).** Operational
+    changes to how R was generated.
+    - Isolation sentences: the two Deviation-3 sentences are appended to the
+      sealed A_R author and L_R implementer templates. The sealed templates
+      predate Deviation 3 (`setup_heldout.py --append-isolation`).
+    - Prompt delivery: each agent's rendered verbatim prompt is placed in its
+      working directory as `PROMPT.md`, and the agent is told to read and
+      follow it. The rendered prompts and their SHA-256 hashes are logged in
+      `research/heldout_messages.md`.
+    - Model: the 18 R agents (10 authors, 8 implementers) run on Claude Sonnet
+      (D-008).
+    - Variant K: the H_R adapter called the K loader `profile_specs`; the
+      revealed module names it `k_profile_specs`. The adapter was corrected
+      and the deterministic fits re-run. H_R has 36 members (12 cells, each
+      with A, B and K).
+    - Expected effect: A_R may be weaker opponents than same-tier authors
+      would write (D-008). Nothing else changes.
 
 ---
 
