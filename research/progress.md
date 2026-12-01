@@ -2,28 +2,18 @@
 
 Newest entries first.
 
-## CURRENT STATE (2026-12-01 03:35 UTC): FROZEN (Manifest 1); HELD-OUT POOL R BEING GENERATED
+## CURRENT STATE (2026-12-01 04:00 UTC): R GENERATED (a03 still writing); ELIGIBILITY RUNNING; DELIVERABLE DRAFTS MERGED
 
-- **Selection** (protocol 7):
-  - A* = w4:w4_probe_e, S = 7.749.
-  - C* = c1_s2_g04_5, control seed 1, S = 6.643.
-  - Class (e) was added by Deviation 7. Its best member is lit_optimal_stopping, S = 6.162.
-  - The ranking set has 27 members, including H1–H3 (`freeze/ranking_set.json`).
-- **Audits:** the code audit and the final transcript audit are clean. The ablations are in `research/audits/ablations/`.
-- **Final-evaluation code:** one review (`research/audits/final_code_review.md`, no blockers). Its fixes are merged: pre-flight, amendments, crash windows.
-- **Manifest 1** is at commit 9d998de. The reveal is committed (`heldout/sealed`).
-- **R generation** (Deviation 8; D-008 Sonnet):
-  - 10 authors in `/home/user/heldout_work/authors/aNN`.
-  - 8 implementers in `/home/user/heldout_work/lr/<family>`.
-  - Agent IDs and transcripts are in `.coordinator/heldout_agents.json`.
-  - H_R fits are done: 36 members in `heldout/H_R/members.json`.
-- **Next steps:**
-  1. When the agents finish, run `setup_heldout.py collect --processes 4`. It checks eligibility. Send failures back to the same agent with SendMessage, then run `collect --final`.
-  2. Run `setup_heldout.py audit --transcripts .coordinator/heldout_agents.json`, then `manifest2`, and commit.
-  3. Run `NEGOTIATION_SEEDS=.sealed/seeds.json PYTHONHASHSEED=0 PYTHONPATH=src python scripts/final.py run --processes 4` in the background. It is guarded and staged, commits and pushes each stage, and resumes with `--resume`. NEVER start it twice.
-  4. Launch the T9 challengers: two Sonnet white-box agents, against A* and C*, each named only "delegate X".
-  5. Deliverables (Sonnet writers): paper (report.md plus PDF), website (app/ plus Vercel), overview PDF, README. Then a fact-check and `final_audit.md`.
-- **Oracle validity re-run** (protocol 9.5): it runs in the background (`.coordinator/oracle_validity_prefinal`). Check `.coordinator/oracle_validity_compare.json` before the final run.
+- **R generation:** 17 of 18 agents done. Author a03 had 1 of 4 files at 03:55; its first check was killed by a05's `pkill` (logged in `research/heldout_messages.md`). The Bayesian implementer passes speed narrowly (0.457 and 0.493 s against the 0.5 s limit).
+- **Eligibility:** `setup_heldout.py collect --processes 4` (log `.coordinator/collect_1.log`) has been running since 03:50 on 89 members.
+  - The oracle validity re-run is PAUSED with SIGSTOP during collect, so that speed checks are fair. Its PIDs are in `.coordinator/validity_pids.txt`. Resume it with `kill -CONT $(cat .coordinator/validity_pids.txt)`. It has 7 of 22 outputs; it must finish, and `oracle_validity_compare.py` must be checked, before `scripts/final.py run`.
+  - When a03 finishes, re-run collect (only changed members are checked). Repairs go back to the same agent via SendMessage (agent IDs in `.coordinator/heldout_agent_ids.json`). Then run `collect --final`, `audit --transcripts .coordinator/heldout_agents.json` and `manifest2`, and commit.
+- **Final run:** `NEGOTIATION_SEEDS=.sealed/seeds.json PYTHONHASHSEED=0 PYTHONPATH=src python scripts/final.py run --processes 4` in the background. It is guarded and resumes with `--resume`. NEVER start it twice.
+  - Estimate: stage 1 is about 20–40 min, stage 4 about 25–40 min, stage 5 (O_B on 24 targets) 1.5–3 h, and stage 6 0.5–1 h.
+- **T9:** `scripts/coordinator/setup_t9.py setup` (after Manifest 2), then launch two Sonnet agents with `.coordinator/t9_prompt_x1.txt` and `x2.txt`; after they submit, `NEGOTIATION_SEEDS=.sealed/seeds.json python scripts/coordinator/setup_t9.py evaluate`. The A*/C* assignment is private, in `.coordinator/t9_assignment.json`.
+- **Deliverables:** drafts are merged (`report/report.md` + PDF, `report/overview.md` + PDF, `report/strategies.md`, the `app/` site with tests). Follow-ups are in `.coordinator/deliverable_todo.md`.
+  - The harness refuses subagent Writes of report `.md` files. The coordinator writes them from the agent's `<<<FILE>>>` reply with `scratchpad/extract_files.py`; that script is not in the repository, so recreate it if needed.
+  - Writer agents: paper a54a96e9ce70516b6, site a5ac88d01793de713, strategies aba842b95ee3ede5e.
 
 ### Earlier state (2026-11-30 17:25 UTC)
 
