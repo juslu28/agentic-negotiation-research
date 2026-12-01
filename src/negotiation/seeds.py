@@ -12,6 +12,30 @@ The coordinator keeps the file outside git and passes its path with
 * ``control_seeds``: 5 ints, one per control replicate (1..5);
 * ``tuning_b``, ``tuning_c``: the seeds of the static and adaptive tuning runs.
 
+Final-evaluation keys (``FINAL_KEYS``; optional when a file is loaded, so files
+written before they existed still load; an accessor raises ``KeyError`` when its
+key is absent; ``negotiation.final`` requires all of them):
+
+* ``final_E0``, ``final_S1``, ``final_S2``, ``final_S3``: the base seeds of the
+  final evaluation in E0 and the sensitivity environments. Held-out opponent
+  number r (its 0-based index in ``heldout/manifest_r.json``) plays every
+  ranking-set member on ``final_opponent(env, r) = derive(final_<env>, r)``
+  (common random numbers within an opponent, independent simulation error
+  across opponents; protocol 10.1);
+* ``bootstrap``: the cluster bootstrap seed (protocol 10.1). The power projection
+  of protocol 10.2 uses ``power_projection = derive(bootstrap, 1)`` and its skew
+  check ``skew_projection = derive(bootstrap, 2)``;
+* ``dirichlet``: the Dirichlet(1) reweighting seed (protocol 10.3);
+* ``oracle_runs`` (3 ints) and ``oracle_reeval``: the oracle O_B seeds. The fixed
+  oracle code (``oracle.final_oracle``, hashed in protocol 13) derives every O_B
+  seed from ONE integer and a tag (``docs/oracle_spec.md`` section 1: family run
+  r of role i from tag 20 + 10 i + r, selection 4, final re-evaluation 5, white-box
+  7, self-play 8), so ``oracle = oracle_runs[0]`` is that integer for every target;
+  ``oracle_runs[1:]`` and ``oracle_reeval`` have accessors but no O_B role;
+* ``x200``: the X_200 seed (``oracle.x200`` derives tag 6 from it);
+* ``heldout_fit``: the seed of the HELDOUT human-model fits (not used by the
+  final evaluation).
+
 Sub-seeds (lineages, generations, phases) are derived from these with
 ``numpy.random.SeedSequence``, so knowing the code reveals nothing. Results
 files record the seeds they used, written only after the run.
@@ -32,11 +56,15 @@ import numpy as np
 
 from .discovery_config import G_MAX
 
-__all__ = ["ENV_VAR", "KEYS", "Seeds", "load_seeds", "new_seed_file", "derive"]
+__all__ = ["ENV_VAR", "KEYS", "FINAL_KEYS", "FINAL_ENVS", "Seeds", "load_seeds", "new_seed_file", "derive"]
 
 ENV_VAR = "NEGOTIATION_SEEDS"
 KEYS = {"arena_ai": G_MAX, "odev_ai": G_MAX, "stop_rule_rescore": G_MAX, "selection_S": None,
         "tie_break_odev": None, "control_seeds": 5, "tuning_b": None, "tuning_c": None}
+# Final evaluation (optional at load time; required by negotiation.final): key -> list length or None.
+FINAL_KEYS = {"final_E0": None, "final_S1": None, "final_S2": None, "final_S3": None, "bootstrap": None,
+              "oracle_runs": 3, "oracle_reeval": None, "x200": None, "dirichlet": None, "heldout_fit": None}
+FINAL_ENVS = ("E0", "S1", "S2", "S3")
 
 
 def derive(base: int, *keys: int) -> int:
@@ -58,7 +86,7 @@ class Seeds:
         missing = [k for k in KEYS if k not in data]
         if missing:
             raise KeyError(f"seed file {source} lacks {missing}")
-        for k, length in KEYS.items():
+        for k, length in {**KEYS, **{k: v for k, v in FINAL_KEYS.items() if k in data}}.items():
             v = data[k]
             if length is None:
                 _check_int(k, v)
@@ -68,6 +96,7 @@ class Seeds:
                 for x in v:
                     _check_int(k, x)
         self.data = {k: data[k] for k in KEYS}
+        self.data.update({k: data[k] for k in FINAL_KEYS if k in data})   # optional final-evaluation keys
         self.source = source
 
     # -- AI arm ---------------------------------------------------------------
@@ -118,6 +147,68 @@ class Seeds:
 
     def tune_search(self, family: str, stream: int = 0) -> int:
         return derive(self.tuning(family), 2, stream)
+
+    # -- final evaluation (protocol 8 step 8, 9, 10) ------------------------------
+    def _final(self, key: str):
+        if key not in self.data:
+            raise KeyError(f"seed file {self.source} lacks the final-evaluation key {key!r}")
+        return self.data[key]
+
+    def has_final_keys(self) -> bool:
+        return all(k in self.data for k in FINAL_KEYS)
+
+    def final(self, env: str) -> int:
+        """Base seed of the final evaluation in ``env`` (E0, S1, S2 or S3)."""
+        if env not in FINAL_ENVS:
+            raise ValueError(f"unknown final environment {env!r}")
+        return self._final(f"final_{env}")
+
+    def final_opponent(self, env: str, index: int) -> int:
+        """Engine seed of held-out opponent ``index`` (0-based, manifest order) in ``env``; every
+        ranking-set member shares it (protocol 10.1)."""
+        return derive(self.final(env), int(index))
+
+    @property
+    def bootstrap(self) -> int:
+        return self._final("bootstrap")
+
+    @property
+    def power_projection(self) -> int:
+        """Seed of the power projection (protocol 10.2): derive(bootstrap, 1)."""
+        return derive(self.bootstrap, 1)
+
+    @property
+    def skew_projection(self) -> int:
+        """Seed of the skew check of the projection (protocol 10.2): derive(bootstrap, 2)."""
+        return derive(self.bootstrap, 2)
+
+    @property
+    def dirichlet(self) -> int:
+        return self._final("dirichlet")
+
+    def oracle_runs(self, r: int) -> int:
+        return self._final("oracle_runs")[int(r)]
+
+    @property
+    def oracle_reeval(self) -> int:
+        return self._final("oracle_reeval")
+
+    @property
+    def oracle(self) -> int:
+        """The one integer seed passed to ``oracle.final_oracle`` for every target: oracle_runs[0]."""
+        return self.oracle_runs(0)
+
+    @property
+    def x200(self) -> int:
+        return self._final("x200")
+
+    @property
+    def heldout_fit(self) -> int:
+        return self._final("heldout_fit")
+
+    def final_values(self) -> dict:
+        """The final-evaluation keys and values (all required)."""
+        return {k: self._final(k) for k in FINAL_KEYS}
 
 
 def load_seeds(path=None) -> Seeds:

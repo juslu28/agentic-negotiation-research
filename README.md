@@ -33,6 +33,10 @@ python -m negotiation.control --print-schedule --ai-ledger w1=workers/w1/ledger.
 python -m negotiation.control --seed 1 --run-to G --schedule-file control/schedule.json    # control arm
 python -m negotiation.tuning --family static|adaptive           # tuned baselines (classes b, c)
 python -m negotiation.selection --ai-final-gen G-1 --control-final-gen G-1                 # A*, C*, ranking set
+# final evaluation (protocol 8 step 8; formats in docs/final_evaluation.md)
+python scripts/final.py dry-run                  # mock R from F, TEST seeds, small n, tmp/final_dry; never commits
+python scripts/final.py manifest1 | manifest2 | verify    # coordinator: freeze/manifest.json, freeze/manifest2.json
+python scripts/final.py run [--resume --reason TEXT]       # PRODUCTION, runs once (guarded; commits + pushes stages)
 ```
 
 Discovery workers: see `docs/infrastructure.md` (firewall rules, dev harness,
@@ -59,6 +63,7 @@ meta-game tools).
 - `pools.py`: the development pool F with strata and fingerprint, the probe battery and `behavior_hash` (behavioral identity, leave-self-out).
 - `arena.py`: one arena generation (S, A, kin, leader, beaten check on a fresh re-scoring, stopping rule, LOO ranks, meta-game views, traces; refuses to overwrite).
 - `ledgered.py`: `TrustedHarness` (parametric candidates, parallel opponents, entry tags) and `exact_evaluate` (exact evaluations through a ledger, charged as n = 10,000 per opponent per role).
+- `final.py` + `scripts/final.py`: the guarded final evaluation (manifests, started marker, six stages, resume, dry runs); `analysis.py`: the statistics of protocol section 10 (stratified cluster-level t with Satterthwaite df, decision partition, Holm, method level, bootstrap, Dirichlet, Delta_clean, carried-by flags, power and skew projections).
 - `cmaes.py`: numpy CMA-ES with random search; `control.py`: the matched-budget control arm; `tuning.py` + `comparators/relative_tft.py`: tuned baselines; `selection.py`: protocol 7; `oracle_hook.py`: adapter for `negotiation.oracle.dev_challenger`.
 - `data/`: CraigslistBargain download checks, the post-level DEV/HELDOUT split, the text-free loader, and the human-model fits (`fit_human.py`).
 - `opponents/human.py`: `HumanCalibrated`, the human-calibrated opponent model; `profile_specs()`.
