@@ -18,6 +18,9 @@ python scripts/final.py verify                                            # chec
 # PRODUCTION (seeds from $NEGOTIATION_SEEDS or --seeds; PYTHONHASHSEED=0 is enforced)
 python scripts/final.py run --processes 4
 python scripts/final.py run --resume --reason "container reset during stage 5"
+# after a deliberate code fix following the start (section 2, "Amendments")
+python scripts/final.py amend --file src/negotiation/final.py --deviation "Deviation 7: <what and why>"
+python scripts/final.py run --resume --deviation "Deviation 7: <what and why>" --reason "<crash>"
 
 # dry run: mock R built from F, a TEST seed file, small n, tiny oracle budgets; never commits
 python scripts/final.py dry-run                       # tmp/final_dry/, tmp/test_seeds.json (created if missing)
@@ -33,16 +36,32 @@ python scripts/final.py dry-run --scale tiny --n 60 --no-checks --no-whitebox --
    (or under the held-out folder) that is not hashed, a ranking-set or R file
    entry that is not hashed, a protocol commit that differs from the one in
    `research/protocol.md` section 13, a seed digest that differs, or m != 0.5.
-3. **Guard.** Refuses if `final/results.json` exists (the run happened) or if
-   `final/started.json` exists (use `--resume`) or `final/` is not empty. It
+3. **Pre-flight** (new runs only, before anything is written). It builds every
+   ranking-set and R spec; runs `git push --dry-run` and checks that a committer
+   identity and an upstream exist (production only; skipped when the git function
+   is `None`); and runs a throwaway screen of every ranking-set member against
+   every R member, both roles, in E0 and S1-S3, at `preflight_n` = 200 matches per
+   role on a fixed seed (`PREFLIGHT_SEED`) that is not one of the hashed seeds.
+   Any unbuildable entry, rejected push, invalid action or IR violation aborts
+   with no `started.json`: nothing has started. The screen's results are
+   discarded; its counts are recorded in `started.json` under `preflight`. It is
+   a screen, not a proof: a violation that appears only at n = 20,000 still
+   ends stage 1.
+4. **Guard.** Refuses if `final/results.json` and `summary.md` exist (the run
+   happened) or if `final/started.json` exists (use `--resume`) or `final/` is
+   not empty. A production run refuses any budget other than `PRODUCTION`. It
    writes `final/started.json` (the record of section 6), then commits and
    pushes it. Every file is written atomically and never over an existing file
    (`write_new`); the only appended file is `final/crash_log.md`.
-4. Runs the six stages in the fixed order of protocol 8 (section 5). Each stage
+5. Runs the six stages in the fixed order of protocol 8 (section 5). Each stage
    is deterministic, written to its own file and committed and pushed as it
    finishes. Later stages read earlier ones back from disk, so a resumed run
    sees exactly what an uninterrupted one saw.
-5. Writes `final/summary.md` and `final/results.json` and commits and pushes them.
+6. Writes `final/results.json`, then `final/summary.md` (derived from it), and
+   commits and pushes them. If a crash lands between the two, `--resume`
+   rewrites nothing but the missing `summary.md` and commits. If both exist and
+   only the final `git push` failed, `--resume` refuses ("already run"): commit
+   and push `final/` by hand (`git add final && git commit && git push`).
 
 Git goes through an injectable function (`production_git` in production; `None`
 in dry runs and tests). `git push` pushes the current branch to its upstream,
@@ -59,6 +78,19 @@ interrupted write are removed and listed. Resume appends to `crash_log.md` and
 commits it together with `started.json` and the completed stage files (any a
 crash left uncommitted), then pushes.
 
+**Amendments (a code fix after the start).** Manifest 1 is never edited. Fix
+the file, then `scripts/final.py amend --file PATH --deviation LABEL`: it
+appends `{file, old_sha256, new_sha256, deviation, utc}` to
+`final/amendments.json` (append-only; the old hash is Manifest 1's, or the
+previous amendment's new hash; the file must be hashed in Manifest 1; committed
+and pushed). `run --resume --deviation LABEL` then verifies Manifest 1 with the
+amended hashes substituted for exactly the files listed there; every other hash
+must still match. Without `--deviation` the amendments are ignored and the
+mismatch is refused (the message names the command). `crash_log.md` records the
+changed code hashes and the amended files; `--deviation` is needed on every
+later resume too, since `started.json` keeps the original hashes. Completed
+stage files are kept, so a fix changes only the stages not yet run.
+
 **Refusals during play.** A ranking-set member (or candidate) that makes an
 invalid action or an IR violation stops the run (`InvalidPlay`, protocol 3). An
 R member's violations are recorded (`r_member_violations` in each evaluation
@@ -68,11 +100,10 @@ table) and reported, not refused.
 (or one of its per-target checks, or `x200`) raises for a target, the stage
 records the error for that target (`failures`, `errors`) as oracle weakness, with
 no S_adv, and continues; the defect is deterministic, so a resume gives the same
-record. A `MemoryError` still stops the run. Known case: the white-box attacker
-raises `KeyError('comp_kind')` (`oracle.py` line 906, `_path_values`) for the
-never-trade delegate, a protocol 7.3 ranking-set member: no menu path reaches
-the attacker's last offer turn, so the seller-role composite table is never
-built. Patching it is a protocol deviation for the coordinator to decide.
+record. A `MemoryError` still stops the run. The earlier never-trade defect
+(`KeyError('comp_kind')` in the white-box attacker) is fixed by protocol
+Deviation 5 (`oracle.py` changed and re-hashed); the tests still inject such a
+failure to exercise the recording path.
 
 ## 3. Input formats
 
@@ -242,6 +273,7 @@ accessors but no role in `final.py`. Stage files record the seeds they used.
 | 6 | `stage6_x200.json` | X_200 per target, with the label fixed in protocol 13 |
 | | `summary.md`, `results.json` | headline, verdict, Families 1 and 2, S_adv, X_200, stage-file hashes |
 | | `crash_log.md` | one entry per resume |
+| | `amendments.json` | append-only list of amended hashed files (section 2) |
 
 Every stage file has a `meta` field (finish time, elapsed seconds); the oracle
 summaries have `timings`. Everything else is deterministic given the inputs and
@@ -249,7 +281,8 @@ seeds.
 
 ## 6. `final/started.json`
 
-`format`, `mode` (production or dry-run), `started_utc`, the paths and SHA-256
+`format`, `mode` (production or dry-run), `started_utc`, `preflight` (section 2
+step 3), the paths and SHA-256
 of the four inputs, the SHA-256 of `final.py`, `analysis.py`, `oracle.py`,
 `scripts/final.py` and `docs/oracle_spec.md`, the seed digest, the budget, the
 stage list, the Python and numpy versions, and whether PYTHONHASHSEED=0 was
@@ -283,31 +316,32 @@ with 20 evaluations per run at n = 50, selection and final re-evaluation at
 n = 200, a white-box menu of d's clone only, 2,000 bootstrap replicates, 500
 Dirichlet draws and 4,000 projection runs.
 
-## 8. TODO (checkpoint 2026-11-30 07:35 UTC)
+## 8. Status and known limitations
 
-Done: `analysis.py`, `final.py`, `scripts/final.py`, the seed accessors, this
-document, `tests/test_analysis.py` (41 pass) and `tests/test_final.py` (18 pass,
-about 20 s); a tiny dry run (11 s) and a full-scale dry run (mock R of 58 F
-members, 26 mock ranking-set members, n = 200; all six stages in 18 min 42 s on
-one process).
+Tests: `tests/test_analysis.py` (41 pass) and `tests/test_final.py`. A full-scale
+dry run (mock R of 58 F members, 26 mock ranking-set members, n = 200) ran all
+six stages in about 19 minutes on one process.
 
-Unfinished:
-- Run the whole suite `python -m pytest -q -m "not slow"` to completion. It was
-  stopped after 7.6 min at the checkpoint (CPU reserved for the arena close).
-- Final report to the coordinator.
+Not done by `final.py`:
+- The T9 AI challengers (protocol 9.1 iii) and the protocol 9.5 positive controls
+  are run and reported separately; stage 5 has the per-target checks (ceiling,
+  M-S, doubling, T = 4 regret).
+- The O_B seed: `final_oracle` takes one integer; `oracle_runs[0]` is used.
+- Ranking-set and candidate files must live inside the repository (e.g.
+  `freeze/strategies/`; `workspace/` is git-ignored).
 
-For the coordinator to decide or provide:
-- The never-trade defect in the fixed `oracle.py` (section 2, "Oracle
-  defects"): patch it as a deviation before the run, or accept the recorded
-  failure.
-- The O_B seed: `final_oracle` takes one integer; `oracle_runs[0]` is used, and
-  `oracle_runs[1:]` and `oracle_reeval` have no role.
-- The protocol 9.5 positive controls are re-run before the final run outside
-  `final.py`; the per-target checks (ceiling, M-S, doubling, T = 4 regret) are in
-  stage 5.
-- Ranking-set and candidate files must live inside the repository (for example
-  `freeze/strategies/`; `workspace/` is git-ignored). Give S for every ranking-set
-  member and `U_L_F`/`U_H_F` for candidates.
-- The H_R entries (`human_profile_spec` for A/B) and the format of K's entry.
-- Stage 5 (O_B) is the long stage and has no checkpoint inside it: a crash
-  re-runs all of stage 5.
+Known limitations (reviewed, left as they are):
+- No checkpoint inside stages 4 and 5; a crash repeats the stage.
+- A `multiprocessing` worker killed by the OOM killer can hang the pool; kill
+  the run and `--resume`.
+- Stage 4 evaluations of descriptive extras (non-member candidates, S1-S3) are
+  refused on an invalid action like the primary, following protocol 3.
+- Resume does not compare Python or numpy versions or `PYTHONHASHSEED` with
+  `started.json` (they are recorded there); keep the environment.
+- The guard is local: it does not check that `origin` has no earlier `final/`.
+  Run on a dedicated branch nobody else pushes to; a rejected push stops the run.
+- The dry-run seed-file guard refuses only `$NEGOTIATION_SEEDS`; use a file under `tmp/`.
+- The headline omits the "underpowered stratum", "S selects on H_F" and "no K
+  part in Delta_clean" flags; they are in the stage files.
+- Class bookkeeping assumes C* is listed in one comparator class only.
+- `write_new` needs hard-link support on the output file system.

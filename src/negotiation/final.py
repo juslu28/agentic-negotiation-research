@@ -86,6 +86,8 @@ PROD_PATHS = {"manifest1": "freeze/manifest.json", "manifest2": "freeze/manifest
 STAGES = ("primary", "family1", "family2", "sensitivity", "oracle", "x200")
 STAGE_FILES = {s: f"stage{i}_{s}.json" for i, s in enumerate(STAGES, 1)}
 STARTED, RESULTS, SUMMARY, CRASH_LOG = "started.json", "results.json", "summary.md", "crash_log.md"
+AMENDMENTS = "amendments.json"
+PREFLIGHT_SEED = 20_250_117        # fixed, NOT one of the hashed seeds: the pre-flight screen's results are discarded
 PARTIAL_PREFIX = ".partial-"
 
 # Manifest 1 (protocol 8 step 4): every file in these folders, the configs, and the final/analysis/
@@ -119,6 +121,7 @@ class Budget:
 
     n_e0: int = 20_000                 # protocol 10.1
     n_sens: int = 10_000               # S1-S3 (protocol 10.1)
+    preflight_n: int = 200             # throwaway screen per role per pairing before the started marker
     n_f: int = dc.N_SELECT             # A*, C* on F for the power projection (selection seed, n of S)
     f_leave_self_out: bool = True      # F cells behaviorally identical to A* or C* are left out (as in S)
     oracle_n: int = 2_000              # O_B (protocol 9.1-9.2, oracle_spec 5)
@@ -148,7 +151,7 @@ PRODUCTION = Budget()
 def dry_run_budget(n: int = 200, oracle_whitebox: bool = True, checks: bool = True) -> Budget:
     """Small sizes for dry runs (n <= 2,000; tiny oracle budgets)."""
     n = int(n)
-    return Budget(n_e0=n, n_sens=max(20, n // 2), n_f=n, f_leave_self_out=checks, oracle_n=max(20, n // 4),
+    return Budget(preflight_n=max(20, min(200, n)), n_e0=n, n_sens=max(20, n // 2), n_f=n, f_leave_self_out=checks, oracle_n=max(20, n // 4),
                   oracle_evals=20, oracle_runs=3, oracle_n_sel=n, oracle_n_final=n, oracle_whitebox=oracle_whitebox,
                   oracle_roots="clone", ms_n=n, doubling_check=checks, doubling_n=max(20, n // 4), t4_regret=checks,
                   x200_n=max(10, n // 10), x200_K=200 if checks else 20, bootstrap_B=2_000, dirichlet_draws=500,
@@ -229,6 +232,14 @@ def production_git(root):
         if git("status", "--porcelain", "--", *rel).strip():       # nothing new after a crash: just push
             git("commit", "-q", "-m", message, "--", *rel)
         git("push", "-q")
+
+    def preflight() -> dict:
+        """Checks before the started marker: a committer identity, an upstream, and ``git push --dry-run``."""
+        ident = git("var", "GIT_COMMITTER_IDENT").strip()
+        upstream = git("rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}").strip()
+        git("push", "--dry-run")
+        return {"committer": ident, "upstream": upstream, "push_dry_run": "ok"}
+    run.preflight = preflight
     return run
 
 
@@ -485,13 +496,63 @@ def _check_hashes(files: dict, root: Path, label: str) -> None:
             raise ManifestError(f"{label}: {rel} does not match its hash ({got[:12]}... != {h[:12]}...)")
 
 
-def verify_manifest1(m1: dict, inp: Inputs, seeds: Seeds, seed_file=None) -> dict:
-    """Verify Manifest 1 against the files, the ranking set, the protocol commit, the seeds and m."""
+def load_amendments(path, m1: dict) -> dict:
+    """Read ``final/amendments.json`` (an append-only list) and return {file: amended sha256}. Each entry's
+    old hash must be the Manifest 1 hash of the file (first entry) or the previous amendment's new hash."""
+    path = Path(path)
+    if not path.exists():
+        return {}
+    cur = {}
+    files = m1.get("files") or {}
+    for a in json.loads(path.read_text()):
+        f = a["file"]
+        if f not in files:
+            raise ManifestError(f"amendments: {f} is not in Manifest 1")
+        if a["old_sha256"] != cur.get(f, files[f]):
+            raise ManifestError(f"amendments: the old hash of {f} does not continue the chain")
+        cur[f] = a["new_sha256"]
+    return cur
+
+
+def amend_file(root, out_dir, file, deviation: str, *, manifest1=None, git=None) -> dict:
+    """Record an amendment of one hashed file after the run has started (protocol 8: any code fix after the
+    start is a labeled deviation). Appends {file, old hash, new hash, deviation, UTC} to ``amendments.json``
+    in the output folder (existing entries are kept as they are; Manifest 1 is never changed)."""
+    root = Path(root).resolve()
+    out = Path(out_dir)
+    out = out if out.is_absolute() else root / out
+    if not deviation:
+        raise FinalRefused("amend: --deviation LABEL is required")
+    if not (out / STARTED).exists() or (out / RESULTS).exists():
+        raise FinalRefused("amend: only after the run has started and before it has finished")
+    m1 = json.loads(Path(manifest1 if manifest1 is not None else root / PROD_PATHS["manifest1"]).read_text())
+    f = Path(file)
+    rel = _rel(f if f.is_absolute() else root / f, root)
+    if rel not in (m1.get("files") or {}):
+        raise ManifestError(f"amend: {rel} is not hashed in Manifest 1")
+    ap = out / AMENDMENTS
+    entries = json.loads(ap.read_text()) if ap.exists() else []
+    old = load_amendments(ap, m1).get(rel, m1["files"][rel])
+    new = sha256_file(root / rel)
+    if new == old:
+        raise FinalRefused(f"amend: {rel} already has the recorded hash; nothing to amend")
+    entry = {"file": rel, "old_sha256": old, "new_sha256": new, "deviation": deviation, "utc": _utc()}
+    tmp = ap.with_name(ap.name + ".tmp")
+    tmp.write_text(json.dumps(entries + [entry], indent=1))
+    os.replace(tmp, ap)
+    if git:
+        git([ap], f"Final evaluation: amendment of {rel} ({deviation})")
+    return entry
+
+
+def verify_manifest1(m1: dict, inp: Inputs, seeds: Seeds, seed_file=None, amended: dict | None = None) -> dict:
+    """Verify Manifest 1 against the files, the ranking set, the protocol commit, the seeds and m.
+    ``amended`` ({file: new sha256}, from :func:`load_amendments`) replaces the hash of exactly those files."""
     root = inp.root
     if m1.get("format") != FORMAT_MANIFEST1:
         raise ManifestError(f"Manifest 1: format must be {FORMAT_MANIFEST1!r}")
     files = m1.get("files") or {}
-    _check_hashes(files, root, "Manifest 1")
+    _check_hashes({**files, **{f: h for f, h in (amended or {}).items() if f in files}}, root, "Manifest 1")
     need = set(CODE_FILES) | {f for f in CONFIG_FILES if (root / f).exists()}
     need.add(_rel(inp.paths["ranking_set"], root))
     need.update(_entry_files(_all_rs_entries(inp.rs), root))
@@ -505,7 +566,7 @@ def verify_manifest1(m1: dict, inp: Inputs, seeds: Seeds, seed_file=None) -> dic
         raise ManifestError(f"Manifest 1: it names ranking set {m1.get('ranking_set')!r}, not "
                             f"{_rel(inp.paths['ranking_set'], root)}")
     pc = protocol_fixed_commit(root)
-    if m1.get("protocol_fixed_commit") != pc:
+    if pc is None or m1.get("protocol_fixed_commit") != pc:
         raise ManifestError(f"Manifest 1: protocol commit {m1.get('protocol_fixed_commit')!r} differs from "
                             f"{PROTOCOL_FILE} ({pc!r})")
     sd = m1.get("seeds") or {}
@@ -947,8 +1008,12 @@ def stage_sensitivity(run: Run, prev: dict) -> dict:
                                             "(protocol 10.3)"}
     out["bootstrap"] = an.cluster_bootstrap(x, B=b.bootstrap_B, seed=sd.bootstrap)
     prim_ci = p1["primary"]["ci"]
-    out["bootstrap"]["disagrees_with_primary"] = bool((out["bootstrap"]["ci"][0] > 0) != (prim_ci[0] > 0) or
-                                                      (out["bootstrap"]["ci"][1] < an.MARGIN) != (prim_ci[1] < an.MARGIN))
+    bci = out["bootstrap"]["ci"]
+    if any(v is None or v != v for v in (*prim_ci, *bci)):      # a reloaded NaN is null (stratum with < 2 clusters)
+        out["bootstrap"]["disagrees_with_primary"] = None
+    else:
+        out["bootstrap"]["disagrees_with_primary"] = bool((bci[0] > 0) != (prim_ci[0] > 0) or
+                                                          (bci[1] < an.MARGIN) != (prim_ci[1] < an.MARGIN))
     out["dirichlet"] = an.dirichlet_reweighting(x, draws=b.dirichlet_draws, seed=sd.dirichlet)
     kA, kC = _cv(t, A, design, h_variants=("K",)), _cv(t, C, design, h_variants=("K",))
     k_diffs = [kA[an.H_R][c] - kC[an.H_R][c] for c in sorted(kA.get(an.H_R, {}))]
@@ -1363,6 +1428,31 @@ def started_record(inp: Inputs, seeds: Seeds, budget: Budget, mode: str) -> dict
             "numpy": np.__version__, "hashseed_active": runtime.hashseed_active()}
 
 
+def preflight(run: Run, git, log=None) -> dict:
+    """Everything that can fail cheaply, before the started marker exists: the specs are already built (the
+    caller built ``run``); ``git push --dry-run`` (skipped when ``git`` is None); and a throwaway screen of every
+    ranking-set member against every R member in E0 and S1-S3, both roles, at ``budget.preflight_n`` matches on
+    a fixed seed that is not one of the hashed seeds. Any invalid action or IR violation of a member raises
+    InvalidPlay. The screen's results are discarded; only counts are recorded."""
+    log = log or (lambda *a: None)
+    rec = {"specs_built": {"ranking_set": len(run.specs), "R": len(run.r_specs)}}
+    chk = getattr(git, "preflight", None) if git else None
+    rec["git"] = chk() if chk else ("skipped (no git function)" if not git else "skipped (git function has no check)")
+    n = run.budget.preflight_n
+    if n > 0:
+        screen = {}
+        names = list(run.rs.members)
+        for k, (env, cfg) in enumerate(run.configs().items()):
+            log(f"pre-flight screen {env}: {len(names)} members x {len(run.r_specs)} R members, n = {n}")
+            t = evaluate([run.specs[nm] for nm in names], run.r_specs, config=cfg, n=n,
+                         seeds=[derive(PREFLIGHT_SEED + k, r) for r in range(len(run.r_specs))],
+                         processes=run.processes, env=f"preflight {env}")
+            screen[env] = {"members_invalid": 0, "members_ir": 0, "r_member_violations": len(t["r_member_violations"])}
+        rec["screen"] = {"n_per_role": n, "seed": PREFLIGHT_SEED, "environments": screen, "passed": True,
+                         "note": "throwaway: results discarded, seed independent of the hashed seeds"}
+    return rec
+
+
 _COMPARED = ("mode", "inputs", "code", "seeds_digest", "budget", "stages")
 
 
@@ -1388,18 +1478,31 @@ def run_final(paths: dict, *, root, seeds: Seeds, budget: Budget = PRODUCTION, o
     out = out if out.is_absolute() else root / out
     if not seeds.has_final_keys():
         raise FinalRefused(f"seed file {seeds.source} lacks the final-evaluation keys {list(FINAL_KEYS)}")
+    if mode == "production" and budget != PRODUCTION:
+        raise FinalRefused("a production run uses the protocol's budget only")
     inp = load_inputs(root, paths)
-    v1 = verify_manifest1(inp.manifest1, inp, seeds, seed_file)
+    # After a code fix, `--resume --deviation LABEL` verifies Manifest 1 with the amended hashes (amendments.json)
+    amended = load_amendments(out / AMENDMENTS, inp.manifest1) if (resume and deviation) else {}
+    try:
+        v1 = verify_manifest1(inp.manifest1, inp, seeds, seed_file, amended)
+    except ManifestError as e:
+        if resume and not deviation:
+            raise ManifestError(f"{e}. After a deliberate fix: scripts/final.py amend --file F --deviation LABEL, "
+                                "then run --resume --deviation LABEL") from None
+        raise
     v2 = verify_manifest2(inp.manifest2, inp)
-    log(f"manifests verified: Manifest 1 ({v1['files']} files), Manifest 2 ({v2['files']} files)")
-    if (out / RESULTS).exists():
+    log(f"manifests verified: Manifest 1 ({v1['files']} files, {len(amended)} amended), Manifest 2 ({v2['files']} files)")
+    # results.json without summary.md is a crash between the two writes: only a resume may finish it
+    if (out / RESULTS).exists() and ((out / SUMMARY).exists() or not resume):
         raise FinalRefused(f"{out / RESULTS} exists: the final evaluation has already run (it runs once)")
     record = started_record(inp, seeds, budget, mode)
+    run = Run(inp, seeds, budget, processes, log)           # builds every spec: a failure happens before the marker
     if not resume:
         if (out / STARTED).exists():
             raise FinalRefused(f"{out / STARTED} exists: the run has started; after a crash use --resume")
         if out.exists() and any(out.iterdir()):
             raise FinalRefused(f"{out} is not empty: refusing to start")
+        record["preflight"] = preflight(run, git, log)       # raises before anything is written
         write_new(out / STARTED, json.dumps(_clean(record), indent=1, allow_nan=False))
         if git:
             git([out / STARTED], "Final evaluation: started (manifests verified)")
@@ -1431,13 +1534,15 @@ def run_final(paths: dict, *, root, seeds: Seeds, budget: Budget = PRODUCTION, o
             entry.append(f"- Deviation accepted: {deviation}")
             for k in changed:
                 entry.append(f"  - {k}: {_canon(started.get(k))[:300]} -> {_canon(record.get(k))[:300]}")
+            if amended:
+                entry.append(f"  - amendments.json applied to: {', '.join(sorted(amended))}")
         with open(out / CRASH_LOG, "a") as fh:
             fh.write("\n".join(entry) + "\n\n")
         if git:   # also commits completed stage files a crash may have left uncommitted
-            git([out / STARTED] + [out / STAGE_FILES[s] for s in done] + [out / CRASH_LOG],
+            git([out / STARTED] + [out / STAGE_FILES[s] for s in done] + [out / CRASH_LOG] +
+                ([out / AMENDMENTS] if (out / AMENDMENTS).exists() else []),
                 f"Final evaluation: resume at stage {first}")
         log(f"resuming at stage {first}")
-    run = Run(inp, seeds, budget, processes, log)
     stages = {}
     for i, name in enumerate(STAGES, start=1):
         f = out / STAGE_FILES[name]
@@ -1454,9 +1559,12 @@ def run_final(paths: dict, *, root, seeds: Seeds, budget: Budget = PRODUCTION, o
             git([f], f"Final evaluation: stage {i} ({name}) complete")
         stages[name] = json.loads(f.read_text())        # later stages see exactly what a resume would load
         log(f"stage {i} ({name}): done in {time.time() - t0:.1f} s")
-    results = assemble_results(run, stages, started, out)
+    if (out / RESULTS).exists():        # crash after results.json, before summary.md: summary is derived from it
+        results = json.loads((out / RESULTS).read_text())
+    else:
+        results = assemble_results(run, stages, started, out)
+        write_new(out / RESULTS, json.dumps(_clean(results), indent=1, allow_nan=False))
     write_new(out / SUMMARY, summary_md(results))
-    write_new(out / RESULTS, json.dumps(_clean(results), indent=1, allow_nan=False))
     if git:
         git([out / SUMMARY, out / RESULTS], "Final evaluation: results")
     return results
@@ -1684,6 +1792,9 @@ def main(argv=None) -> int:
     m2.add_argument("--heldout", default="heldout")
     m2.add_argument("--manifest-r", default=PROD_PATHS["manifest_r"])
     m2.add_argument("--out", default=PROD_PATHS["manifest2"])
+    am = sub.add_parser("amend", help="after the start: record that a hashed file was changed (a protocol deviation)")
+    am.add_argument("--file", required=True)
+    am.add_argument("--deviation", required=True, help="label of the protocol deviation")
     v = sub.add_parser("verify", help="verify both production manifests without running anything")
     v.add_argument("--seeds", default=None)
     a = ap.parse_args(argv)
@@ -1731,6 +1842,10 @@ def main(argv=None) -> int:
         m = build_manifest2(root, a.heldout, a.manifest_r)
         write_new(root / a.out, json.dumps(m, indent=1))
         print(f"wrote {a.out} ({len(m['files'])} files)")
+        return 0
+    if a.cmd == "amend":
+        e = amend_file(root, root / PROD_PATHS["out"], a.file, a.deviation, git=production_git(root))
+        print(f"amended {e['file']}: {e['old_sha256'][:12]} -> {e['new_sha256'][:12]} ({e['deviation']})")
         return 0
     seeds = load_seeds(a.seeds)
     sf = a.seeds or os.environ.get("NEGOTIATION_SEEDS")

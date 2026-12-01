@@ -515,3 +515,180 @@ def test_dry_run_is_deterministic_across_a_crash_and_resume(tiny_run, monkeypatc
             assert _strip(a) == _strip(b), f
     finally:
         _remove(work)
+
+
+# ---------------------------------------------------------------------------
+# Pre-flight before the started marker (M2), amendments (M1), crash-window fixes (minor findings)
+# ---------------------------------------------------------------------------
+def test_preflight_runs_before_the_marker_and_is_recorded(mock_inputs, monkeypatch):
+    paths, seeds, work = mock_inputs
+    out, order = work / "out", []
+    _fake_stages(monkeypatch, [])
+
+    def git(ps, msg):
+        order.append(("commit", [Path(p).name for p in ps]))
+    git.preflight = lambda: order.append(("push-dry-run",)) or {"push_dry_run": "ok"}
+    F.run_final(paths, root=ROOT, seeds=seeds, budget=TINY, out_dir=out, git=git)
+    assert order[0] == ("push-dry-run",) and order[1] == ("commit", [F.STARTED])
+    pf = json.loads((out / F.STARTED).read_text())["preflight"]
+    assert pf["git"] == {"push_dry_run": "ok"} and pf["screen"]["passed"] is True
+    assert set(pf["screen"]["environments"]) == {"E0", "S1", "S2", "S3"}
+    assert pf["screen"]["seed"] == F.PREFLIGHT_SEED
+    assert F.PREFLIGHT_SEED not in seeds.final_values().values()
+
+
+def test_preflight_failures_leave_no_marker(mock_inputs, monkeypatch):
+    paths, seeds, work = mock_inputs
+    _fake_stages(monkeypatch, [])
+    out = work / "out"
+
+    def git(ps, msg):
+        raise AssertionError("nothing may be committed")
+
+    def bad_push():
+        raise RuntimeError("git push failed: rejected")
+    git.preflight = bad_push
+    with pytest.raises(RuntimeError, match="rejected"):
+        F.run_final(paths, root=ROOT, seeds=seeds, budget=TINY, out_dir=out, git=git)
+    assert not (out / F.STARTED).exists()
+    real = F.evaluate
+
+    def refusing(*a, **kw):
+        raise InvalidPlay("member made invalid actions")
+    monkeypatch.setattr(F, "evaluate", refusing)
+    with pytest.raises(InvalidPlay):
+        F.run_final(paths, root=ROOT, seeds=seeds, budget=TINY, out_dir=out)
+    assert not (out / F.STARTED).exists() and not out.exists()
+    monkeypatch.setattr(F, "evaluate", real)
+    broken = json.loads(Path(paths["manifest_r"]).read_text())
+    assert broken["members"]
+    monkeypatch.setattr(F, "build_spec", lambda *a, **k: (_ for _ in ()).throw(KeyError("unbuildable entry")))
+    with pytest.raises(KeyError, match="unbuildable"):
+        F.run_final(paths, root=ROOT, seeds=seeds, budget=TINY, out_dir=out)
+    assert not out.exists()
+
+
+def test_production_git_preflight(tmp_path):
+    remote, repo = tmp_path / "remote.git", tmp_path / "repo"
+    env = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@example.com", GIT_COMMITTER_NAME="t",
+               GIT_COMMITTER_EMAIL="t@example.com")
+
+    def git(*a):
+        return subprocess.run(["git", *a], cwd=repo, env=env, check=True, capture_output=True, text=True).stdout
+    subprocess.run(["git", "init", "-q", "--bare", str(remote)], check=True)
+    repo.mkdir()
+    git("init", "-q", "-b", "main")
+    git("remote", "add", "origin", str(remote))
+    (repo / "x").write_text("x")
+    git("add", "x")
+    git("commit", "-q", "-m", "i")
+    old = {k: os.environ.get(k) for k in env}
+    os.environ.update(env)
+    try:
+        ops = F.production_git(repo)
+        with pytest.raises(RuntimeError, match="rev-parse"):          # no upstream yet
+            ops.preflight()
+        git("push", "-q", "-u", "origin", "main")
+        assert ops.preflight()["push_dry_run"] == "ok"
+    finally:
+        for k, v in old.items():
+            os.environ.pop(k, None) if v is None else os.environ.__setitem__(k, v)
+
+
+def test_amendment_allows_resume_after_a_code_fix(mock_inputs, monkeypatch):
+    paths, seeds, work = mock_inputs
+    out = work / "out"
+    hashed = work / "hashed_code.txt"
+    hashed.write_text("v1")
+    rel = F._rel(hashed, ROOT)
+    _edit_json(paths["manifest1"], lambda d: d["files"].__setitem__(rel, F.sha256_file(hashed)))
+    calls = []
+    _fake_stages(monkeypatch, calls, fail_at="family1")
+    kw = dict(root=ROOT, seeds=seeds, budget=TINY, out_dir=out)
+    with pytest.raises(RuntimeError, match="simulated"):
+        F.run_final(paths, **kw)
+    hashed.write_text("v2 (the fix)")
+    with pytest.raises(F.ManifestError, match="amend"):                   # without an amendment: refused
+        F.run_final(paths, resume=True, deviation=None, **kw)
+    with pytest.raises(F.ManifestError, match="does not match"):          # amendment not recorded yet
+        F.run_final(paths, resume=True, deviation="Deviation 98", **kw)
+    m1_before = Path(paths["manifest1"]).read_bytes()
+    with pytest.raises(F.FinalRefused, match="deviation"):
+        F.amend_file(ROOT, out, hashed, "")
+    e = F.amend_file(ROOT, out, hashed, "Deviation 98 (fix)", manifest1=paths["manifest1"])
+    assert e["old_sha256"] != e["new_sha256"] == F.sha256_file(hashed)
+    with pytest.raises(F.FinalRefused, match="nothing to amend"):
+        F.amend_file(ROOT, out, hashed, "again", manifest1=paths["manifest1"])
+    with pytest.raises(F.ManifestError, match="not hashed"):
+        F.amend_file(ROOT, out, ROOT / "README.md", "x", manifest1=paths["manifest1"])
+    # amendments cover exactly the listed file: another changed file still fails
+    other = work / "other.txt"
+    other.write_text("a")
+    _edit_json(paths["manifest1"], lambda d: d["files"].__setitem__(F._rel(other, ROOT), F.sha256_file(other)))
+    other.write_text("b")
+    with pytest.raises(F.ManifestError, match="other.txt does not match"):
+        F.run_final(paths, resume=True, deviation="Deviation 98 (fix)", **kw)
+    other.write_text("a")
+    _fake_stages(monkeypatch, calls)
+    F.run_final(paths, resume=True, deviation="Deviation 98 (fix)", reason="bug", **kw)
+    log = (out / F.CRASH_LOG).read_text()
+    assert "Deviation accepted: Deviation 98 (fix)" in log and "amendments.json applied to" in log
+    assert json.loads((out / F.AMENDMENTS).read_text())[0]["deviation"] == "Deviation 98 (fix)"
+    assert Path(paths["manifest1"]).read_bytes() != m1_before          # (only our test edit of `other`)
+    assert (out / F.RESULTS).exists()
+    with pytest.raises(F.FinalRefused, match="only after the run has started"):
+        F.amend_file(ROOT, out, hashed, "late", manifest1=paths["manifest1"])
+
+
+def test_amendment_chain_is_validated(tmp_path):
+    m1 = {"files": {"a.py": "1" * 64}}
+    p = tmp_path / "amendments.json"
+    p.write_text(json.dumps([{"file": "a.py", "old_sha256": "1" * 64, "new_sha256": "2" * 64},
+                             {"file": "a.py", "old_sha256": "2" * 64, "new_sha256": "3" * 64}]))
+    assert F.load_amendments(p, m1) == {"a.py": "3" * 64}
+    p.write_text(json.dumps([{"file": "a.py", "old_sha256": "9" * 64, "new_sha256": "2" * 64}]))
+    with pytest.raises(F.ManifestError, match="chain"):
+        F.load_amendments(p, m1)
+    assert F.load_amendments(tmp_path / "none.json", m1) == {}
+
+
+def test_resume_finishes_a_crash_between_results_and_summary(mock_inputs, monkeypatch):
+    paths, seeds, work = mock_inputs
+    out = work / "out"
+    calls = []
+    _fake_stages(monkeypatch, calls)
+    real_write = F.write_new
+
+    def crashing(path, text):
+        if Path(path).name == F.SUMMARY:
+            raise RuntimeError("simulated crash before summary.md")
+        return real_write(path, text)
+    monkeypatch.setattr(F, "write_new", crashing)
+    kw = dict(root=ROOT, seeds=seeds, budget=TINY, out_dir=out)
+    with pytest.raises(RuntimeError, match="before summary"):
+        F.run_final(paths, **kw)
+    assert (out / F.RESULTS).exists() and not (out / F.SUMMARY).exists()
+    monkeypatch.setattr(F, "write_new", real_write)
+    with pytest.raises(F.FinalRefused, match="already run"):
+        F.run_final(paths, **kw)                                          # a fresh start is still refused
+    kept, n = (out / F.RESULTS).read_bytes(), len(calls)
+    F.run_final(paths, resume=True, **kw)
+    assert (out / F.SUMMARY).exists() and (out / F.RESULTS).read_bytes() == kept and len(calls) == n
+
+
+def test_stage4_tolerates_a_null_confidence_interval(tiny_run, monkeypatch):
+    out, _, seeds, paths = tiny_run
+    inp = F.load_inputs(ROOT, paths)
+    prev = {"primary": json.loads((out / F.STAGE_FILES["primary"]).read_text())}
+    prev["primary"]["primary"]["ci"] = [None, None]
+    run = F.Run(inp, seeds, TINY, 1)
+    # stop after the bootstrap block: the rest of stage 4 is covered by the dry run
+    monkeypatch.setattr(an, "dirichlet_reweighting", lambda *a, **k: (_ for _ in ()).throw(StopIteration("after")))
+    with pytest.raises(StopIteration):
+        F.stage_sensitivity(run, prev)
+
+
+def test_production_refuses_a_non_production_budget(mock_inputs):
+    paths, seeds, work = mock_inputs
+    with pytest.raises(F.FinalRefused, match="budget"):
+        F.run_final(paths, root=ROOT, seeds=seeds, budget=TINY, out_dir=work / "o", mode="production")
