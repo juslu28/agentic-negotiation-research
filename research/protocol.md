@@ -1288,25 +1288,45 @@ about 2.4% high, and the exact values supersede them.
         logged value before writing this change; the change does not alter
         any computation (evidence below), so it cannot depend on that value.
         A* is recomputed on resume, which also checks reproducibility.
-    - Change (`src/negotiation/final.py`): each target's result in stages 5
-      and 6 is appended to a checkpoint in `final/`
-      (`stage5_oracle.targets.jsonl`, `stage6_x200.targets.jsonl`) as soon as
-      it arrives, one fsynced JSON line per target.
-      - A resume serves the stored targets and runs only the rest.
-      - A header pins the stage, the seeds digest, the budget and the target
-        list; a mismatch or a corrupt line refuses, and a line torn by a crash
-        is dropped (that target runs again).
+    - Change (`src/negotiation/final.py`): in stages 5 and 6 every target runs
+      in a fresh process forked from the run, at most `--processes` at a time,
+      and its result is appended to a checkpoint in `final/`
+      (`stage5_oracle.targets.jsonl`, `stage6_x200.targets.jsonl`; gitignored
+      working files) as soon as it finishes: one fsynced JSON line per target,
+      in completion order.
+      - A process that dies without a result (for example OOM-killed) stops
+        the run at once instead of hanging; the other processes are killed.
+      - A resume serves the stored targets and runs only the rest. The
+        crash-log entry of the resume (committed) lists every served target
+        with the sha256 of its line, which is also the exact text of its entry
+        in the stage file's `raw` results.
+      - A header pins the stage, the seeds digest, the budget, a code digest
+        (every Manifest 1 hash with amendments applied, plus the input hashes)
+        and the target list; a mismatch refuses, so a checkpoint is never
+        reused across a code or input change. An unreadable earlier line, a
+        non-target, or a target stored twice with different results refuses;
+        a torn or unreadable last line is dropped (that target runs again).
       - A* and C* run first. This changes only the execution order; results
         stay in target order.
-      - The checkpoint is removed once the stage file exists.
-    - Evidence of no change: two dry runs on the full mock ranking set (24
+      - The checkpoint is removed after the stage file is committed. The
+        production command holds an exclusive lock on `final/`.
+      - The stage file's `meta.elapsed_seconds` covers only the last process.
+    - Evidence of no change: dry runs on the full mock ranking set (24
       targets; white-box attacker, T = 4 regret and particle doubling on;
-      n = 60), one with the committed and one with the amended `final.py`,
-      give identical stage files 1 to 6 apart from `meta` and timings. New
-      tests in `tests/test_final.py` crash a dry run inside stage 5, tear the
-      last checkpoint line, resume, and check that every stage file equals the
-      uninterrupted run's. Two independent reviews checked the change before
-      the resume.
+      n = 60, two processes), with the committed `final.py` and with each
+      version of the amended one, give identical stage files 1 to 6 apart from
+      `meta` and timings. In those dry runs A* and C* are already the first
+      two targets, so the changed order is covered by a test instead: O_B and
+      X_200 results of four delegates are identical in three execution orders
+      with one, two and three processes. Further tests crash a dry run twice
+      inside stage 5, tear the last checkpoint line, resume twice, and check
+      that every stage file equals the uninterrupted run's; others cover a
+      killed child, a failing consumer and the loading rules. Two independent
+      reviews of the first version and one adversarial re-review of the
+      revision checked the change before the resume.
+    - Go/no-go check on resume: A*'s recomputed S_adv must equal the logged
+      3.001; otherwise the run is stopped, because a per-target result would
+      then depend on the session.
     - Recorded with `scripts/final.py amend --file src/negotiation/final.py
       --deviation "Deviation 10"` (`final/amendments.json`); the run resumes
       with `--resume --deviation "Deviation 10"`.

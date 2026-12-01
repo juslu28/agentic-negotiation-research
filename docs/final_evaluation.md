@@ -331,7 +331,17 @@ Not done by `final.py`:
   `freeze/strategies/`; `workspace/` is git-ignored).
 
 Known limitations (reviewed, left as they are):
-- No checkpoint inside stages 4 and 5; a crash repeats the stage.
+- No checkpoint inside stages 1 to 4; a crash repeats the stage. Stages 5 and 6 keep per-target
+  checkpoints (Deviation 10): `final/stage5_oracle.targets.jsonl` and `final/stage6_x200.targets.jsonl`
+  (gitignored working files). Each finished target is appended as one fsynced JSON line in completion
+  order; a header pins the stage, seeds digest, budget, code digest (Manifest 1 hashes with amendments)
+  and target list. A resume serves the stored targets, lists them with the sha256 of each line in
+  `crash_log.md`, and runs only the rest; a torn or unreadable last line is dropped. The checkpoint is
+  removed after the stage file is committed. Each target runs in a fresh forked process; a process
+  that dies without a result (for example OOM-killed) stops the run at once instead of hanging, and
+  the production command holds an exclusive lock on `final/`. The stage file's `meta.elapsed_seconds`
+  covers only the last process. Stop a run by its process group (`kill -- -PGID`; it is started with
+  `setsid`) and check that no `scripts/final.py` process remains before resuming.
 - A `multiprocessing` worker killed by the OOM killer can hang the pool; kill
   the run and `--resume`.
 - Stage 4 evaluations of descriptive extras (non-member candidates, S1-S3) are

@@ -33,3 +33,7 @@ tuning/*/ledger.jsonl.lock
 control/**/ledger.jsonl
 control/**/ledger.jsonl.lock
 control/**/gen_*/s[0-9].json
+
+# Per-target checkpoints of final stages 5 and 6 (Deviation 10): working files, never committed
+final/*.targets.jsonl
+final/*.targets.jsonl.tmp
