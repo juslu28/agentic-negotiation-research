@@ -529,7 +529,7 @@ def test_checkpoint_keeps_finished_targets_across_a_crash_in_stage5(tiny_run, mo
         real_map, ran = F._map_unordered, []
         crash_after = {1: 2, 2: 1}                  # oracle call -> crash after this many fresh targets
 
-        def crashing(fn, tasks, ctx, processes, consume):
+        def crashing(fn, tasks, ctx, processes, consume, before_fork=None):
             tasks = list(tasks)
             if fn is F._oracle_task:
                 ran.append([ctx["targets"][i] for i in tasks])
@@ -540,8 +540,8 @@ def test_checkpoint_keeps_finished_targets_across_a_crash_in_stage5(tiny_run, mo
                     k[0] += 1
                     if limit and k[0] == limit:
                         raise RuntimeError(f"simulated crash in oracle call {len(ran)}")
-                return real_map(fn, tasks, ctx, processes, c)
-            return real_map(fn, tasks, ctx, processes, consume)
+                return real_map(fn, tasks, ctx, processes, c, before_fork=before_fork)
+            return real_map(fn, tasks, ctx, processes, consume, before_fork=before_fork)
         monkeypatch.setattr(F, "_map_unordered", crashing)
         kw = dict(root=ROOT, seeds=seeds, budget=TINY, out_dir=work / "out")
         with pytest.raises(RuntimeError, match="simulated crash in oracle call 1"):
@@ -561,7 +561,7 @@ def test_checkpoint_keeps_finished_targets_across_a_crash_in_stage5(tiny_run, mo
         F.run_final(paths, resume=True, reason="test", **kw)
         assert ran[2] == rest[1:]
         log = (work / "out" / F.CRASH_LOG).read_text()
-        assert log.count("stage5_oracle.targets.jsonl (Deviation 10)") == 2 and "unreadable or torn" in log
+        assert log.count("stage5_oracle.targets.jsonl (Deviation 10)") == 2 and "torn or unreadable" in log
         assert not ck.exists() and not F._checkpoint_path(work / "out", "x200").exists()
         for f in F.STAGE_FILES.values():
             a = json.loads((out0 / f).read_text())
@@ -619,7 +619,8 @@ def test_map_unordered_takes_results_in_completion_order_and_fails_fast():
     t0 = _t.time()
     with pytest.raises(RuntimeError, match="died without a result"):
         F._map_unordered(_slow_task, range(5), {"kill": True}, 2, got.append)
-    assert _t.time() - t0 < 30 and "t1" in [g["name"] for g in got]    # no hang; finished results were kept
+    names = [g["name"] for g in got]
+    assert _t.time() - t0 < 30 and {"t0", "t1"} <= set(names)      # no hang; running tasks drained and kept
     got = []
     with pytest.raises(RuntimeError, match="consumer"):
         def bad(r):
@@ -628,8 +629,26 @@ def test_map_unordered_takes_results_in_completion_order_and_fails_fast():
         F._map_unordered(_slow_task, range(5), {}, 2, bad)
     assert len(got) == 1
     got = []
-    F._map_unordered(_slow_task, [2, 1], {}, 1, got.append)              # in-process: task order
+    F._map_unordered(_slow_task, [2, 1], {}, 1, got.append)              # one process at a time: task order
     assert [g["name"] for g in got] == ["t2", "t1"]
+
+    def changed():
+        raise F.ManifestError("a hashed file changed")
+    got = []
+    with pytest.raises(F.ManifestError):
+        F._map_unordered(_slow_task, range(3), {}, 2, got.append, before_fork=changed)
+    assert got == []
+
+
+def test_lock_output_admits_one_holder(tmp_path):
+    fd = F._lock_output(tmp_path)
+    try:
+        with pytest.raises(F.FinalRefused, match="locked"):
+            F._lock_output(tmp_path)
+    finally:
+        os.close(fd)
+    os.close(F._lock_output(tmp_path))
+    assert F._lock_output(tmp_path / "missing") is None
 
 
 def test_oracle_and_x200_results_do_not_depend_on_order_or_process():
