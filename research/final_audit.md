@@ -22,6 +22,8 @@ numbers. Times are UTC on 2026-12-01 unless stated otherwise.
 | before 12:14; before 14:41 | Incidents 2 and 3: container restarts killed the run (section 2). | |
 | 15:34:55 | Amendment of `src/negotiation/final.py` recorded (Deviation 10). | f710213 |
 | 15:35:04 | Resume 2 at stage 5 with `--deviation "Deviation 10"`, `--processes 3`. | 13a9ba1 |
+| 20:17:50 | Incident 4: the process of one stage 5 target was OOM-killed; the run began to drain (section 2). | |
+| PENDING | The draining run stopped; resume 3 at stage 5 with `--processes 2`. | |
 | PENDING | Stage 5 (oracle) complete. | |
 | PENDING | Stage 6 (X_200) complete; `results.json` and `summary.md` written. | |
 
@@ -52,6 +54,18 @@ their files without recomputing them.
    value. As a pre-specified go/no-go check, the recomputed A* value had to equal 3.001. Outcome: **passed**. The
    recomputation after resume 2 logged S_adv 3.001 (4,763 s), equal to the pre-restart value at the log's
    precision of three decimals.
+4. **Out of memory during resume 2 (20:17:50).**
+   - What happened: three targets were running (w1:w1_stahl_g4, human-pooled-A and lit_optimal_stopping) when
+     the memory cgroup (limit 14.3 GB) OOM-killed the process of human-pooled-A (kernel log: "Memory cgroup out
+     of memory: Killed process 14086 (python3) ... anon-rss:8523284kB"). Its result had not been stored.
+   - Response, as Deviation 10 specifies: no new target started, and the targets still running were allowed to
+     finish and were stored (lit_optimal_stopping at 21:24; w1:w1_stahl_g4 was still running at 22:30, inside its
+     T = 4 regret check). The run then stops with an error. A coordinator script outside the repository
+     (`.coordinator/auto_resume.sh`) waits for that exit and resumes once with `--resume --deviation
+     "Deviation 10" --processes 2`, so that human-pooled-A runs again with more memory. Stored targets are served
+     from the checkpoint and are not recomputed.
+   - Loss: only the compute already spent on human-pooled-A.
+   - PENDING: the time of resume 3 and its crash-log entry.
 
 ## 3. Changes after the start: Deviation 10
 

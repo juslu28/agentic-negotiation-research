@@ -2,11 +2,13 @@
 
 Newest entries first.
 
-## CURRENT STATE (2026-12-01 20:25 UTC): FINAL EVALUATION AT STAGE 5 (21 of 24 targets stored; auto-resume armed)
+## CURRENT STATE (2026-12-01 22:30 UTC): FINAL EVALUATION AT STAGE 5 (22 of 24 targets stored; auto-resume armed)
 
 - **Now:**
-  - Stage 5 has 21 of 24 targets stored in `final/stage5_oracle.targets.jsonl`. A* was resumed at 15:35 and the go/no-go passed: A* recomputed S_adv 3.001.
-  - **Incident 4:** at about 20:17 a target's process (8.5 GB resident) was OOM-killed. As Deviation 10 specifies, the run is draining: w1 (running since 15:35) and one more target finish and are stored, then it exits with an error.
+  - Stage 5 has 22 of 24 targets stored in `final/stage5_oracle.targets.jsonl`. A* was resumed at 15:35 and the go/no-go passed: A* recomputed S_adv 3.001.
+  - **Incident 4:** at 20:17:50 the process of human-pooled-A (8.5 GB resident) was OOM-killed (dmesg). As Deviation 10 specifies, the run is draining. lit_optimal_stopping was stored at 21:24. w1 (running since 15:35) is the last one in flight; after it the run exits with an error. Recorded in `research/final_audit.md`, incident 4.
+  - **w1 ETA, about 02:00 UTC (±1 h).** A non-pausing `py-spy dump --nonblocking --locals` at 22:25 showed w1's main O_B and the q = 0 T = 4 regret oracle done. The q = 0.05 T = 4 regret oracle (the last check) started at 21:28 and was in its selection phase; the q = 0 one took about 4.5 h. Its memory swings between 1.5 and 6.6 GB, so keep other memory use small (same 14.3 GB cgroup).
+  - The results scripts were checked on the dry-run output `tmp/eqf_new3/out`: `report/make_results.py` and `scripts/site/build_data.py` both handle stages 5 and 6.
   - **Auto-resume:** a detached `.coordinator/auto_resume.sh` waits for that exit and then resumes once with `--processes 2`; it writes to `.coordinator/final_run.log`.
   - If it did not run (no new "resuming at stage oracle" line after the exit), resume by hand with the command below and `--processes 2`.
 - **Final run.** Launched at 05:36:50 (`final/started.json`, 08a8367). Stages 1–4 are committed (841c2db, 7be9cb7, e3d3caf, 6651983).
