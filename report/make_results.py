@@ -123,28 +123,23 @@ def fig_frontier(s5, s1, out, mock):
     fp = sorted((pts[n][0], pts[n][1]) for n in front if n in pts)
     if len(fp) > 1:
         ax.plot(*zip(*fp), color=ACC, lw=1.1, alpha=0.7, zorder=2)
-    # direct labels, nudged apart greedily so they do not overlap
-    placed = []
-    for nm, (u, s, _) in sorted(pts.items(), key=lambda kv: (kv[1][1], kv[1][0])):
-        dx, dy = 6, 5
-        for _ in range(12):
-            box = (u + dx * 0.01 * (hi - lo), s + dy * 0.01 * (hi - lo))
-            if all(abs(box[0] - b[0]) > 0.13 * (hi - lo) or abs(box[1] - b[1]) > 0.035 * (hi - lo) for b in placed):
-                break
-            dy += 7
-        placed.append((u + dx * 0.01 * (hi - lo), s + dy * 0.01 * (hi - lo)))
-        tag = "A*" if nm == A else "C*" if nm == C else ""
-        ax.annotate((nm + (f" ({tag})" if tag else "")), (u, s), xytext=(dx, dy), textcoords="offset points",
-                    fontsize=7, color=AI if nm == A else CT if nm == C else "#374151")
+    # labels only for the frontier members and C*, each with its own offset and a short leader line
+    offs = {"w2:w2_adaptive_g3": (26, -20), A: (30, 16), "c2_s2_g04_1": (-78, 16), "theory_PP": (18, -4), C: (-70, -22)}
+    for nm in [n for n in pts if n in front or n in (A, C)]:
+        u, s_, _ = pts[nm]
+        tag = " (A*)" if nm == A else " (C*)" if nm == C else ""
+        col = AI if nm == A else CT if nm == C else "#374151"
+        ax.annotate(nm + tag, (u, s_), xytext=offs.get(nm, (14, 10)), textcoords="offset points", fontsize=7.5, color=col,
+                    arrowprops=dict(arrowstyle="-", color=col, lw=0.6, shrinkA=0, shrinkB=3))
     ax.set_xlim(lo, hi)
     ax.set_ylim(lo, hi)
     ax.set_xlabel("U(d; R): surplus against the held-out pool (price points)")
     ax.set_ylabel("S_adv(d): surplus against the best challenger")
     ax.set_title("Level against exploitability, ranking set", loc="left", weight="bold", fontsize=9.5)
-    fig.text(0.01, 0.005, "Source: final/stage5_oracle.json (per_target.U_R, S_adv, S_adv_se, frontier). "
-             "Violet: reported frontier. Bars: SE of S_adv.", fontsize=6.5, color=GREY)
+    fig.text(0.01, 0.005, "Source: final/stage5_oracle.json (per_target.U_R, S_adv, S_adv_se, frontier).\n"
+             "Violet: reported frontier. Bars: SE of S_adv. Unlabeled grey points: the other delegates (Table C4).", fontsize=6.5, color=GREY)
     stamp(fig, mock)
-    fig.tight_layout(rect=(0, 0.03, 1, 1))
+    fig.tight_layout(rect=(0, 0.06, 1, 1))
     fig.savefig(out, dpi=200)
     plt.close(fig)
     return True
