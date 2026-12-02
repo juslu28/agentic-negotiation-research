@@ -224,7 +224,9 @@ def _trim_stage(key: str, st: dict) -> dict:
     if key == "stage1":                # drop the bulky per-opponent table, covariances and stand-ins
         return _pick(st, ["label", "A_star", "C_star", "C_star_class", "design", "members", "decision",
                           "power_projection", "skew_projection", "skewness_R_cluster_means", "footnote"])
-    if key in ("stage4", "stage5", "stage6"):
+    if key == "stage5":                # keep the per-target summaries; drop the raw oracle dumps
+        return {k: v for k, v in st.items() if k not in ("meta", "raw")}
+    if key in ("stage4", "stage6"):
         return {k: v for k, v in st.items() if k != "meta"}
     return st
 
