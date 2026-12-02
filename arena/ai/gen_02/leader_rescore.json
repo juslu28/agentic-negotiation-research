@@ -1,0 +1,77 @@
+{
+ "generation": 2,
+ "rule": "Protocol 6.5: the leader is rank 1 on S, with S recomputed at n = 20000 for every candidate within 0.5 points of the top arena S (Deviation 4: done by this coordinator step).",
+ "n": 20000,
+ "window": 0.5,
+ "top_arena_S": 7.608064078282827,
+ "rows": [
+  {
+   "name": "w4:w4_probe_c",
+   "author": "w4",
+   "S_arena": 7.608064078282827,
+   "S_rescore": 7.5374653093434345,
+   "S_rescore_se": 0.09039028652950483,
+   "diff_vs_leader": 0.0,
+   "diff_se": 0.0
+  },
+  {
+   "name": "w1:w1_stahl_g2",
+   "author": "w1",
+   "S_arena": 7.57424558080808,
+   "S_rescore": 7.53485872790404,
+   "S_rescore_se": 0.0907629323528577,
+   "diff_vs_leader": -0.0026065814393939355,
+   "diff_se": 0.008950450121879738
+  },
+  {
+   "name": "w2:w2_adaptive_g2",
+   "author": "w2",
+   "S_arena": 7.578316919191918,
+   "S_rescore": 7.524671606691918,
+   "S_rescore_se": 0.09160237480945649,
+   "diff_vs_leader": -0.012793702651515141,
+   "diff_se": 0.0076201507536743695
+  },
+  {
+   "name": "w3:w3_g2a",
+   "author": "w3",
+   "S_arena": 7.598357007575757,
+   "S_rescore": 7.510274195075757,
+   "S_rescore_se": 0.08987795545455915,
+   "diff_vs_leader": -0.027191114267676755,
+   "diff_se": 0.00748519065339522
+  },
+  {
+   "name": "w3:w3_g1a",
+   "author": "w3",
+   "S_arena": 7.422918308080808,
+   "S_rescore": 7.3413002367424225,
+   "S_rescore_se": 0.08756443069672984,
+   "diff_vs_leader": -0.19616507260101007,
+   "diff_se": 0.009239332197941439
+  }
+ ],
+ "leader": {
+  "name": "w4:w4_probe_c",
+  "author": "w4",
+  "S": 7.5374653093434345,
+  "S_se": 0.09039028652950483,
+  "identity": "62bfbd87e643fb8b4eb9a767ef7bf009e9b3f82fb0834e280bc6d43d2b22a7e6",
+  "entry": {
+   "author": "w4",
+   "name": "w4:w4_probe_c",
+   "kind": "file",
+   "candidate": true,
+   "challenger": false,
+   "new": true,
+   "role": "active",
+   "identity": "62bfbd87e643fb8b4eb9a767ef7bf009e9b3f82fb0834e280bc6d43d2b22a7e6",
+   "source_sha256": "130c67d3c8e80881292c816b0a5085617c171a86d06ac23be58d54cd28f8712c"
+  },
+  "S_arena": 7.608064078282827,
+  "basis": "S recomputed at n = 20000 (protocol 6.5)"
+ },
+ "arena_leader": "w4:w4_probe_c",
+ "leader_changed": false,
+ "elapsed_seconds": 81.7
+}

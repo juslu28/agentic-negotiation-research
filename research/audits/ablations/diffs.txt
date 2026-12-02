@@ -1,0 +1,68 @@
+== H1
+15a16,18
+> ABLATION H1: offer-path reservation shading removed (clip_pad 10 -> 0): FAST-mode offers are
+> clipped at the truthful reservation only. The final-response commitment is unchanged.
+> 
+44c47
+<                  nm_min: float = 0.0, fast_min: float = 12.0, clip_pad: float = 10.0,
+---
+>                  nm_min: float = 0.0, fast_min: float = 12.0, clip_pad: float = 0.0,
+== H2
+15a16,20
+> ABLATION H2: in the last 4 turns (t = T-3 .. T-1 plus the final response at T), the baseline end-game replaces
+> ProbeE's: accept iff the standing offer is at least as good as the own would-be counter-offer
+> (AC_next), and the own last offer (the buyer at T-1, the seller at T-2) is made at the reservation
+> price. Everything before T-3 is unchanged; the original logic still runs so its state is identical.
+> 
+25c30
+< from negotiation.strategy_utils import make_actions, offers_by, opponent_role, reservation_price
+---
+> from negotiation.strategy_utils import at_least_as_good, make_actions, offers_by, opponent_role, reservation_price
+348a354,360
+>         offer = self._clip_ir(offer)
+>         if t >= max(self.config.T - 3, 1):
+>             # baseline end-game: AC_next acceptance; the own last offer at the reservation price
+>             acc = at_least_as_good(self.role, b, offer)
+>             last_t = self.config.T - 1 if not self.seller else self.config.T - 2
+>             if t == last_t:
+>                 offer = self.res_c.astype(np.int64)
+352d363
+<         offer = self._clip_ir(offer)
+== H3
+15a16,24
+> ABLATION H3: every opponent-conditioned component is frozen at its average setting over the
+> development pool F (measured with play_matches, E0 config, 300 matches per opponent and role).
+> Averages: the mode (FAST/HOLD/PROBE) ends FAST in 74% (buyer) / 55% (seller) of games, so it is
+> frozen at FAST in both roles; every detector override (non-mover 'stuck' acceptance 0.34-0.46,
+> Faratin planner 0.15-0.17, splitter 0.01, WSLS bait 0.01, retract 0.02, b_clip 0.13, GD/TFT
+> exploits <0.07, lenient probes, final-turn curve inversion and the HOLD/PROBE branches) is active in
+> under half of F-games, so it is frozen OFF. What remains is the FAST schedule (s_acc/s_gap,
+> b_acc/b_gap, fast_min, clip_pad) and the buyer's opening acceptance; the final response is unchanged.
+> 
+45a55,60
+>         # H3: frozen non-adaptive configuration (overrides the arguments)
+>         serious = 0.10
+>         preempt = False; split = False; lin_s_t = 0; lin_b_t = 0; curves = False
+>         planner = False; wsls_bait = False; gd_ask = 0.0; retract = False
+>         b_clip = 0.0; gd_bid = 0.0; tft_bid = 0.0; s_probe = 0.0; b_probe2 = 0.0
+>         stuck_serious2 = False
+370,373c385,386
+<         stuck = self._stuck(opp, m, lambda x: x >= thr, self.stuck_min)
+<         if self.stuck_serious2:
+<             stuck |= self._stuck(opp, m, lambda x: x >= thr, 2) & (opp[:, 0] >= thr)
+<         stuck &= surplus >= self.nm_min * self.unit
+---
+>         self.mode = np.ones(n, np.int64)        # H3: frozen at FAST
+>         stuck = np.zeros(n, bool)               # H3: no opponent-conditioned non-mover acceptance
+513,520c526,527
+<         stuck = self._stuck(opp, m, lambda x: x <= self.lo + self.stuck_b_max * self.width, self.stuck_min_b)
+<         stuck &= ~self._wsls_seller(opp, m)
+<         stuck &= self._surplus(a) >= self.nm_min * self.unit
+<         if self.curves and m >= 3 and stuck.any():
+<             idx = np.flatnonzero(stuck)
+<             sub = opp[idx]
+<             srmax, sfound = self._steps_fit(sub)
+<             stuck[idx] &= ~(sfound & (sub[:, -1] > srmax))
+---
+>         self.mode = np.ones(n, np.int64)        # H3: frozen at FAST
+>         stuck = np.zeros(n, bool)               # H3: no opponent-conditioned non-mover acceptance

@@ -1,0 +1,251 @@
+{
+ "format": "heldout-hr-fit/v1",
+ "created_utc": "2026-12-01T03:21:50+00:00",
+ "seconds": 51.5,
+ "seed_key": "heldout_fit",
+ "seed_passed_to_k_fit": false,
+ "ab": {
+  "file": "heldout/H_R/human_heldout_profiles.json",
+  "sha256": "c9490d50995c3df87126c72a9f43b30967f92e8ed986b2acb3290715310e939c",
+  "fitted_on": "HELDOUT",
+  "cells": [
+   "bike-hi",
+   "bike-lo",
+   "car-hi",
+   "car-lo",
+   "electronics-hi",
+   "electronics-lo",
+   "furniture-hi",
+   "furniture-lo",
+   "housing-hi",
+   "housing-lo",
+   "phone-hi",
+   "phone-lo"
+  ],
+  "n_dialogues": {
+   "bike-hi": 156,
+   "bike-lo": 244,
+   "car-hi": 132,
+   "car-lo": 198,
+   "electronics-hi": 110,
+   "electronics-lo": 142,
+   "furniture-hi": 227,
+   "furniture-lo": 285,
+   "housing-hi": 186,
+   "housing-lo": 257,
+   "phone-hi": 80,
+   "phone-lo": 126
+  },
+  "model_code": "negotiation.opponents.human (the H_F code), fitted by negotiation.data.fit_human"
+ },
+ "k": {
+  "file": "heldout/H_R/human_k_heldout.json",
+  "sha256": "ee36b6c5c7a0b537ea67e0e21ffe640c3df6a4d03a9ce399b3ac4643f79ddee4",
+  "code": "heldout/sealed/human_k",
+  "code_sha256": "0e0ca1fd3d4fa1a08c17c2860a89911157090d2f2b3a62db014ef284d2485fe5",
+  "fit_return": {
+   "seed_passed": false,
+   "return_type": "dict"
+  },
+  "profiles": {
+   "bike-lo": "human-K-bike-lo",
+   "bike-hi": "human-K-bike-hi",
+   "car-lo": "human-K-car-lo",
+   "car-hi": "human-K-car-hi",
+   "electronics-lo": "human-K-electronics-lo",
+   "electronics-hi": "human-K-electronics-hi",
+   "furniture-lo": "human-K-furniture-lo",
+   "furniture-hi": "human-K-furniture-hi",
+   "housing-lo": "human-K-housing-lo",
+   "housing-hi": "human-K-housing-hi",
+   "phone-lo": "human-K-phone-lo",
+   "phone-hi": "human-K-phone-hi"
+  },
+  "missing_cells": [],
+  "adapter": "heldout/H_R/human_k_member.py"
+ },
+ "members": 36,
+ "smoke_play_vs_boulware_n20": {
+  "hr-bike-hi-A": {
+   "invalid": 0,
+   "ir_violations": 0,
+   "deal_rate": 0.0
+  },
+  "hr-bike-hi-B": {
+   "invalid": 0,
+   "ir_violations": 0,
+   "deal_rate": 0.1
+  },
+  "hr-bike-hi-K": {
+   "invalid": 0,
+   "ir_violations": 0,
+   "deal_rate": 0.1
+  },
+  "hr-bike-lo-A": {
+   "invalid": 0,
+   "ir_violations": 0,
+   "deal_rate": 0.025
+  },
+  "hr-bike-lo-B": {
+   "invalid": 0,
+   "ir_violations": 0,
+   "deal_rate": 0.07500000000000001
+  },
+  "hr-bike-lo-K": {
+   "invalid": 0,
+   "ir_violations": 0,
+   "deal_rate": 0.1
+  },
+  "hr-car-hi-A": {
+   "invalid": 0,
+   "ir_violations": 0,
+   "deal_rate": 0.0
+  },
+  "hr-car-hi-B": {
+   "invalid": 0,
+   "ir_violations": 0,
+   "deal_rate": 0.075
+  },
+  "hr-car-hi-K": {
+   "invalid": 0,
+   "ir_violations": 0,
+   "deal_rate": 0.1
+  },
+  "hr-car-lo-A": {
+   "invalid": 0,
+   "ir_violations": 0,
+   "deal_rate": 0.0
+  },
+  "hr-car-lo-B": {
+   "invalid": 0,
+   "ir_violations": 0,
+   "deal_rate": 0.075
+  },
+  "hr-car-lo-K": {
+   "invalid": 0,
+   "ir_violations": 0,
+   "deal_rate": 0.125
+  },
+  "hr-electronics-hi-A": {
+   "invalid": 0,
+   "ir_violations": 0,
+   "deal_rate": 0.0
+  },
+  "hr-electronics-hi-B": {
+   "invalid": 0,
+   "ir_violations": 0,
+   "deal_rate": 0.05
+  },
+  "hr-electronics-hi-K": {
+   "invalid": 0,
+   "ir_violations": 0,
+   "deal_rate": 0.075
+  },
+  "hr-electronics-lo-A": {
+   "invalid": 0,
+   "ir_violations": 0,
+   "deal_rate": 0.025
+  },
+  "hr-electronics-lo-B": {
+   "invalid": 0,
+   "ir_violations": 0,
+   "deal_rate": 0.05
+  },
+  "hr-electronics-lo-K": {
+   "invalid": 0,
+   "ir_violations": 0,
+   "deal_rate": 0.15
+  },
+  "hr-furniture-hi-A": {
+   "invalid": 0,
+   "ir_violations": 0,
+   "deal_rate": 0.025
+  },
+  "hr-furniture-hi-B": {
+   "invalid": 0,
+   "ir_violations": 0,
+   "deal_rate": 0.1
+  },
+  "hr-furniture-hi-K": {
+   "invalid": 0,
+   "ir_violations": 0,
+   "deal_rate": 0.075
+  },
+  "hr-furniture-lo-A": {
+   "invalid": 0,
+   "ir_violations": 0,
+   "deal_rate": 0.0
+  },
+  "hr-furniture-lo-B": {
+   "invalid": 0,
+   "ir_violations": 0,
+   "deal_rate": 0.025
+  },
+  "hr-furniture-lo-K": {
+   "invalid": 0,
+   "ir_violations": 0,
+   "deal_rate": 0.15
+  },
+  "hr-housing-hi-A": {
+   "invalid": 0,
+   "ir_violations": 0,
+   "deal_rate": 0.0
+  },
+  "hr-housing-hi-B": {
+   "invalid": 0,
+   "ir_violations": 0,
+   "deal_rate": 0.05
+  },
+  "hr-housing-hi-K": {
+   "invalid": 0,
+   "ir_violations": 0,
+   "deal_rate": 0.125
+  },
+  "hr-housing-lo-A": {
+   "invalid": 0,
+   "ir_violations": 0,
+   "deal_rate": 0.0
+  },
+  "hr-housing-lo-B": {
+   "invalid": 0,
+   "ir_violations": 0,
+   "deal_rate": 0.025
+  },
+  "hr-housing-lo-K": {
+   "invalid": 0,
+   "ir_violations": 0,
+   "deal_rate": 0.05
+  },
+  "hr-phone-hi-A": {
+   "invalid": 0,
+   "ir_violations": 0,
+   "deal_rate": 0.025
+  },
+  "hr-phone-hi-B": {
+   "invalid": 0,
+   "ir_violations": 0,
+   "deal_rate": 0.1
+  },
+  "hr-phone-hi-K": {
+   "invalid": 0,
+   "ir_violations": 0,
+   "deal_rate": 0.1
+  },
+  "hr-phone-lo-A": {
+   "invalid": 0,
+   "ir_violations": 0,
+   "deal_rate": 0.025
+  },
+  "hr-phone-lo-B": {
+   "invalid": 0,
+   "ir_violations": 0,
+   "deal_rate": 0.05
+  },
+  "hr-phone-lo-K": {
+   "invalid": 0,
+   "ir_violations": 0,
+   "deal_rate": 0.075
+  }
+ },
+ "note": "Human-calibrated members are synthetic stand-ins for humans."
+}

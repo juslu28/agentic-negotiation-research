@@ -215,3 +215,69 @@ These amend D-002 and D-005 where the protocol (v0.4) now differs.
     at every generation close.
 - **The oracle** is fully specified and hashed before discovery results
   exist.
+
+## D-007 — Discovery ran under usage limits and stopped at the deadline (2026-11-30)
+
+- **Stop.** Discovery stopped after generation 4, at the pre-specified
+  deadline of 2026-11-30 16:00 UTC (protocol 6.6).
+  - Generation 5 had opened at 13:50 UTC. A usage-limit pause ran from 13:52
+    to 17:00 UTC, so it never completed, and it does not count.
+  - G = 5 completed generations (0–4). The label is "deadline-stopped
+    (leader unbeaten for 1 generation)", not "truncated".
+  - The final leader was w4:w4_probe_e (S = 7.702 at n = 20,000, rescore
+    seed of generation 4).
+- **Usage limits.** The 5-hour windows lasted 49–107 minutes of agent time
+  with 4–7 agents.
+  - Each pause extended the open generation's clock (protocol 6.2). The
+    pauses are recorded in `research/discovery_messages.md`.
+  - From generation 2 on, only the four workers ran while a generation was
+    open. Challengers and builders ran while generations were closing. See
+    Deviation 6 for the AI challengers that were never completed.
+- **Coordinator defects fixed during discovery**, logged as Deviations 3–5:
+  - shared-scratch isolation;
+  - the protocol-6.5 leader rescore;
+  - O_dev role-split registration;
+  - the never-trade crash in the oracle.
+- **The control arm** runs for the same G = 5 generations. Each generation's
+  budget per lineage is the largest single worker's spend in that generation:
+  42.95M, 13.05M, 25.76M, 15.22M and 6.35M games. The total, 103.3M, exceeds
+  one worker's 100M budget because the maximum is taken per generation. The
+  control code flags this, and the paper reports it.
+
+## D-008 — Compressed schedule after discovery (owner's request, 2026-11-30 22:30 UTC)
+
+The owner asked to finish within about 18 hours, accepting slightly less thoroughness. Changes:
+- **Model tier.** Every remaining agent runs on Claude Sonnet: builders, reviewers, the ablation auditor, the 18 held-out agents (10 A_R authors and 8 L_R implementers), the T9 challengers and the deliverable writers. The discovery workers ran on Claude Opus.
+  - Protocol 4.2 says the A_R authors are "from the same model family as the discovery workers". Sonnet is the same model family at a different tier.
+  - The A_R stratum may therefore be somewhat weaker opponents than same-tier authors would write. This is reported as a limitation.
+- **Reviews.** One independent reviewer for the final-evaluation code, in place of two. It focuses on the statistics and the guard.
+- **T9 AI challengers.** Two white-box agents, one each against A* and C*, in place of four. Protocol 9.1 (iii) calls them an add-on reported separately. A Deviation entry is added when they run.
+- **Monitoring.** The coordinator's hourly self-check now runs every 3 hours. The wake-ups at each usage reset remain.
+- **Unchanged:** the confirmatory analyses (primary, Family 1 and Family 2), the oracle O_B, X_200, the sensitivity analyses and the held-out pool's size and structure.
+
+## D-009: How the paper reads two fixed interpretation rules of the oracle (2026-12-02)
+
+No analysis changed. These are readings of protocol text, recorded so that the paper's wording can be checked
+against them.
+- **Designer attention (protocol 9.5).** The protocol says "A lower S_adv(A*) than S_adv(C*) may reflect
+  designer attention to a metric that S does not score." Only the AI workers were told that exploitability is
+  reported (`research/worker_brief.md`: "How much surplus the winner keeps ... is reported as the key secondary
+  result"). Attention to that metric would raise S_adv(A*), not lower it. The paper therefore applies the
+  caveat to a difference in A*'s favour, which is what was observed (3.001 against 2.743). It quotes the
+  protocol's word "lower" and states this reading.
+- **"Hard to exploit" relative to d's clone (protocol 9.5).** The paper uses `selfplay_per_role`, which
+  `final.stage_oracle` writes as `hard_to_exploit_references.U_d_clone`. That is d's surplus per role against
+  a copy of itself.
+- **Companion metrics (protocol 1 and 9.4).** X is always shown with U(c*; d), self-play surplus and
+  efficiency, and the deal rate on R per role (paper Table C5).
+- **X_200 label against its mechanism.** The label fixed in advance, "payoff against a uniform mix of 5 tactics"
+  (protocol 9.3), does not describe the implemented learner. The learner chooses by Thompson sampling among eight
+  take-it-or-leave-it offers (`docs/oracle_spec.md` §6, delta in {0, 2, 4, 6, 8, 10, 15, 20}). The "5" comes
+  from an earlier five-arm design listed in the protocol's critique table. The deliverables quote the label
+  verbatim as a name and describe the mechanism correctly.
+- **Pairwise level contrasts with the other control winners (exploratory).** The stage files give only point
+  estimates for A* minus each other control winner (`method_level.deltas`). The paper adds 95% intervals,
+  computed with the primary's stratified cluster t method (`analysis.stratified_contrast`, which reproduces the
+  primary interval exactly), and labels them exploratory: A* − c2 0.247 (−0.106 to 0.600), A* − c3 0.282
+  (−0.036 to 0.601), A* − c4 0.265 (−0.043 to 0.572), A* − c5 0.260 (−0.094 to 0.613), and w2 − A* 0.010
+  (−0.248 to 0.269).

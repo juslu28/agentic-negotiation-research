@@ -205,9 +205,10 @@ def test_refit_reproduces_committed_dev_profiles():
     assert json.loads(json.dumps(rec, sort_keys=True)) == committed
 
 
-def test_heldout_fit_is_guarded_before_freeze():
-    from negotiation.data.craigslist import HeldoutAccessError
-    with pytest.raises(HeldoutAccessError):
+def test_heldout_fit_is_guarded_before_freeze(monkeypatch, tmp_path):
+    from negotiation.data import craigslist as cl
+    monkeypatch.setattr(cl, "FREEZE_MANIFEST", tmp_path / "manifest.json")   # simulate "before the freeze"
+    with pytest.raises(cl.HeldoutAccessError):
         fh.fit_heldout_profiles(allow_heldout=True, write=False)
 
 

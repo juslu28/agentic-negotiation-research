@@ -1,0 +1,2469 @@
+{
+ "cells": [
+  {
+   "cell": "bike-lo",
+   "fold": 0,
+   "n_test": 63,
+   "observed": {
+    "buyer_offers_mean": 1.435483870967742,
+    "deal_rate": 0.8870967741935484,
+    "final_position_median": 0.3999999999999999,
+    "final_ratio_median": 0.8333333333333334,
+    "rho1_median": 0.6460720130932898,
+    "seller_counter_median": 0.8529411764705882
+   },
+   "pooled_model": {
+    "buyer_offers_mean": 1.31425,
+    "deal_rate": 0.9205,
+    "final_position_median": 0.27272727272727265,
+    "final_ratio_median": 0.85,
+    "rho1_median": 0.71,
+    "seller_counter_median": 0.9
+   },
+   "profile_model": {
+    "buyer_offers_mean": 1.519,
+    "deal_rate": 0.914,
+    "final_position_median": 0.36,
+    "final_ratio_median": 0.79,
+    "rho1_median": 0.6,
+    "seller_counter_median": 0.84
+   }
+  },
+  {
+   "cell": "bike-hi",
+   "fold": 0,
+   "n_test": 51,
+   "observed": {
+    "buyer_offers_mean": 1.14,
+    "deal_rate": 1.0,
+    "final_position_median": 0.0,
+    "final_ratio_median": 0.8837869822485207,
+    "rho1_median": 0.8333333333333334,
+    "seller_counter_median": 0.9166666666666666
+   },
+   "pooled_model": {
+    "buyer_offers_mean": 1.31425,
+    "deal_rate": 0.9205,
+    "final_position_median": 0.27272727272727265,
+    "final_ratio_median": 0.85,
+    "rho1_median": 0.71,
+    "seller_counter_median": 0.9
+   },
+   "profile_model": {
+    "buyer_offers_mean": 1.202,
+    "deal_rate": 0.968,
+    "final_position_median": 0.20000000000000023,
+    "final_ratio_median": 0.9,
+    "rho1_median": 0.84,
+    "seller_counter_median": 0.93
+   }
+  },
+  {
+   "cell": "car-lo",
+   "fold": 0,
+   "n_test": 25,
+   "observed": {
+    "buyer_offers_mean": 1.24,
+    "deal_rate": 0.76,
+    "final_position_median": 0.26315789473684204,
+    "final_ratio_median": 0.7692307692307693,
+    "rho1_median": 0.6153846153846154,
+    "seller_counter_median": 0.8449519230769231
+   },
+   "pooled_model": {
+    "buyer_offers_mean": 1.31425,
+    "deal_rate": 0.9205,
+    "final_position_median": 0.27272727272727265,
+    "final_ratio_median": 0.85,
+    "rho1_median": 0.71,
+    "seller_counter_median": 0.9
+   },
+   "profile_model": {
+    "buyer_offers_mean": 1.444,
+    "deal_rate": 0.879,
+    "final_position_median": 0.30717948717948707,
+    "final_ratio_median": 0.81,
+    "rho1_median": 0.66,
+    "seller_counter_median": 0.86
+   }
+  },
+  {
+   "cell": "car-hi",
+   "fold": 0,
+   "n_test": 23,
+   "observed": {
+    "buyer_offers_mean": 1.2272727272727273,
+    "deal_rate": 0.9545454545454546,
+    "final_position_median": 0.2222222222222223,
+    "final_ratio_median": 0.9152542372881356,
+    "rho1_median": 0.847457627118644,
+    "seller_counter_median": 0.9045454545454545
+   },
+   "pooled_model": {
+    "buyer_offers_mean": 1.31425,
+    "deal_rate": 0.9205,
+    "final_position_median": 0.27272727272727265,
+    "final_ratio_median": 0.85,
+    "rho1_median": 0.71,
+    "seller_counter_median": 0.9
+   },
+   "profile_model": {
+    "buyer_offers_mean": 1.221,
+    "deal_rate": 0.945,
+    "final_position_median": 0.21428571428571447,
+    "final_ratio_median": 0.92,
+    "rho1_median": 0.89,
+    "seller_counter_median": 0.9387755102040817
+   }
+  },
+  {
+   "cell": "electronics-lo",
+   "fold": 0,
+   "n_test": 30,
+   "observed": {
+    "buyer_offers_mean": 1.4,
+    "deal_rate": 0.8620689655172413,
+    "final_position_median": 0.24999999999999986,
+    "final_ratio_median": 0.75,
+    "rho1_median": 0.6125,
+    "seller_counter_median": 0.8333333333333334
+   },
+   "pooled_model": {
+    "buyer_offers_mean": 1.31425,
+    "deal_rate": 0.9205,
+    "final_position_median": 0.27272727272727265,
+    "final_ratio_median": 0.85,
+    "rho1_median": 0.71,
+    "seller_counter_median": 0.9
+   },
+   "profile_model": {
+    "buyer_offers_mean": 1.488,
+    "deal_rate": 0.896,
+    "final_position_median": 0.30311730926989344,
+    "final_ratio_median": 0.76,
+    "rho1_median": 0.6,
+    "seller_counter_median": 0.86
+   }
+  },
+  {
+   "cell": "electronics-hi",
+   "fold": 0,
+   "n_test": 26,
+   "observed": {
+    "buyer_offers_mean": 1.1538461538461537,
+    "deal_rate": 1.0,
+    "final_position_median": 0.0,
+    "final_ratio_median": 0.8888888888888888,
+    "rho1_median": 0.8333333333333334,
+    "seller_counter_median": 0.9333333333333333
+   },
+   "pooled_model": {
+    "buyer_offers_mean": 1.31425,
+    "deal_rate": 0.9205,
+    "final_position_median": 0.27272727272727265,
+    "final_ratio_median": 0.85,
+    "rho1_median": 0.71,
+    "seller_counter_median": 0.9
+   },
+   "profile_model": {
+    "buyer_offers_mean": 1.19,
+    "deal_rate": 0.929,
+    "final_position_median": 0.24999999999999994,
+    "final_ratio_median": 0.9,
+    "rho1_median": 0.83,
+    "seller_counter_median": 0.9347826086956521
+   }
+  },
+  {
+   "cell": "furniture-lo",
+   "fold": 0,
+   "n_test": 65,
+   "observed": {
+    "buyer_offers_mean": 1.2615384615384615,
+    "deal_rate": 0.921875,
+    "final_position_median": 0.33333333333333326,
+    "final_ratio_median": 0.7916666666666666,
+    "rho1_median": 0.6222222222222222,
+    "seller_counter_median": 0.8333333333333334
+   },
+   "pooled_model": {
+    "buyer_offers_mean": 1.31425,
+    "deal_rate": 0.9205,
+    "final_position_median": 0.27272727272727265,
+    "final_ratio_median": 0.85,
+    "rho1_median": 0.71,
+    "seller_counter_median": 0.9
+   },
+   "profile_model": {
+    "buyer_offers_mean": 1.419,
+    "deal_rate": 0.921,
+    "final_position_median": 0.3799999999999999,
+    "final_ratio_median": 0.79,
+    "rho1_median": 0.6,
+    "seller_counter_median": 0.86
+   }
+  },
+  {
+   "cell": "furniture-hi",
+   "fold": 0,
+   "n_test": 47,
+   "observed": {
+    "buyer_offers_mean": 0.9787234042553191,
+    "deal_rate": 0.9782608695652174,
+    "final_position_median": 0.0,
+    "final_ratio_median": 0.9090909090909091,
+    "rho1_median": 0.8571428571428571,
+    "seller_counter_median": 0.9145454545454546
+   },
+   "pooled_model": {
+    "buyer_offers_mean": 1.31425,
+    "deal_rate": 0.9205,
+    "final_position_median": 0.27272727272727265,
+    "final_ratio_median": 0.85,
+    "rho1_median": 0.71,
+    "seller_counter_median": 0.9
+   },
+   "profile_model": {
+    "buyer_offers_mean": 1.234,
+    "deal_rate": 0.96,
+    "final_position_median": 0.17786561264822126,
+    "final_ratio_median": 0.9,
+    "rho1_median": 0.86,
+    "seller_counter_median": 0.92
+   }
+  },
+  {
+   "cell": "housing-lo",
+   "fold": 0,
+   "n_test": 46,
+   "observed": {
+    "buyer_offers_mean": 1.2608695652173914,
+    "deal_rate": 0.8604651162790697,
+    "final_position_median": 0.33333333333333326,
+    "final_ratio_median": 0.8685446009389671,
+    "rho1_median": 0.687980574666127,
+    "seller_counter_median": 0.877742946708464
+   },
+   "pooled_model": {
+    "buyer_offers_mean": 1.31425,
+    "deal_rate": 0.9205,
+    "final_position_median": 0.27272727272727265,
+    "final_ratio_median": 0.85,
+    "rho1_median": 0.71,
+    "seller_counter_median": 0.9
+   },
+   "profile_model": {
+    "buyer_offers_mean": 1.366,
+    "deal_rate": 0.897,
+    "final_position_median": 0.423076923076923,
+    "final_ratio_median": 0.84,
+    "rho1_median": 0.67,
+    "seller_counter_median": 0.88
+   }
+  },
+  {
+   "cell": "housing-hi",
+   "fold": 0,
+   "n_test": 34,
+   "observed": {
+    "buyer_offers_mean": 1.0303030303030303,
+    "deal_rate": 1.0,
+    "final_position_median": 0.21132804119287724,
+    "final_ratio_median": 0.9498432601880877,
+    "rho1_median": 0.8951089233347298,
+    "seller_counter_median": 0.9617970313857309
+   },
+   "pooled_model": {
+    "buyer_offers_mean": 1.31425,
+    "deal_rate": 0.9205,
+    "final_position_median": 0.27272727272727265,
+    "final_ratio_median": 0.85,
+    "rho1_median": 0.71,
+    "seller_counter_median": 0.9
+   },
+   "profile_model": {
+    "buyer_offers_mean": 1.163,
+    "deal_rate": 0.956,
+    "final_position_median": 0.08333333333333341,
+    "final_ratio_median": 0.91,
+    "rho1_median": 0.88,
+    "seller_counter_median": 0.94
+   }
+  },
+  {
+   "cell": "phone-lo",
+   "fold": 0,
+   "n_test": 32,
+   "observed": {
+    "buyer_offers_mean": 1.125,
+    "deal_rate": 0.9655172413793104,
+    "final_position_median": 0.33333333333333315,
+    "final_ratio_median": 0.8333333333333334,
+    "rho1_median": 0.6923076923076923,
+    "seller_counter_median": 0.8
+   },
+   "pooled_model": {
+    "buyer_offers_mean": 1.31425,
+    "deal_rate": 0.9205,
+    "final_position_median": 0.27272727272727265,
+    "final_ratio_median": 0.85,
+    "rho1_median": 0.71,
+    "seller_counter_median": 0.9
+   },
+   "profile_model": {
+    "buyer_offers_mean": 1.29,
+    "deal_rate": 0.934,
+    "final_position_median": 0.26969696969696977,
+    "final_ratio_median": 0.77,
+    "rho1_median": 0.6,
+    "seller_counter_median": 0.83
+   }
+  },
+  {
+   "cell": "phone-hi",
+   "fold": 0,
+   "n_test": 20,
+   "observed": {
+    "buyer_offers_mean": 0.95,
+    "deal_rate": 1.0,
+    "final_position_median": 0.18333333333333332,
+    "final_ratio_median": 0.88,
+    "rho1_median": 0.8060453400503779,
+    "seller_counter_median": 0.9142857142857143
+   },
+   "pooled_model": {
+    "buyer_offers_mean": 1.31425,
+    "deal_rate": 0.9205,
+    "final_position_median": 0.27272727272727265,
+    "final_ratio_median": 0.85,
+    "rho1_median": 0.71,
+    "seller_counter_median": 0.9
+   },
+   "profile_model": {
+    "buyer_offers_mean": 1.044,
+    "deal_rate": 0.956,
+    "final_position_median": 0.0,
+    "final_ratio_median": 0.9,
+    "rho1_median": 0.86,
+    "seller_counter_median": 0.92
+   }
+  },
+  {
+   "cell": "bike-lo",
+   "fold": 1,
+   "n_test": 36,
+   "observed": {
+    "buyer_offers_mean": 1.3611111111111112,
+    "deal_rate": 0.8571428571428571,
+    "final_position_median": 0.37500000000000006,
+    "final_ratio_median": 0.8,
+    "rho1_median": 0.6076923076923078,
+    "seller_counter_median": 0.875
+   },
+   "pooled_model": {
+    "buyer_offers_mean": 1.319,
+    "deal_rate": 0.9185,
+    "final_position_median": 0.2857142857142846,
+    "final_ratio_median": 0.86,
+    "rho1_median": 0.7222222222222222,
+    "seller_counter_median": 0.9
+   },
+   "profile_model": {
+    "buyer_offers_mean": 1.458,
+    "deal_rate": 0.933,
+    "final_position_median": 0.3829787234042552,
+    "final_ratio_median": 0.8,
+    "rho1_median": 0.62,
+    "seller_counter_median": 0.84
+   }
+  },
+  {
+   "cell": "bike-hi",
+   "fold": 1,
+   "n_test": 31,
+   "observed": {
+    "buyer_offers_mean": 1.2580645161290323,
+    "deal_rate": 1.0,
+    "final_position_median": 0.1666666666666661,
+    "final_ratio_median": 0.9,
+    "rho1_median": 0.88,
+    "seller_counter_median": 0.9166666666666666
+   },
+   "pooled_model": {
+    "buyer_offers_mean": 1.319,
+    "deal_rate": 0.9185,
+    "final_position_median": 0.2857142857142846,
+    "final_ratio_median": 0.86,
+    "rho1_median": 0.7222222222222222,
+    "seller_counter_median": 0.9
+   },
+   "profile_model": {
+    "buyer_offers_mean": 1.172,
+    "deal_rate": 0.979,
+    "final_position_median": 0.19999999999999968,
+    "final_ratio_median": 0.89,
+    "rho1_median": 0.82,
+    "seller_counter_median": 0.92
+   }
+  },
+  {
+   "cell": "car-lo",
+   "fold": 1,
+   "n_test": 24,
+   "observed": {
+    "buyer_offers_mean": 1.4166666666666667,
+    "deal_rate": 0.8,
+    "final_position_median": 0.3846846846846852,
+    "final_ratio_median": 0.8031326781326781,
+    "rho1_median": 0.6760302556077205,
+    "seller_counter_median": 0.8578431372549019
+   },
+   "pooled_model": {
+    "buyer_offers_mean": 1.319,
+    "deal_rate": 0.9185,
+    "final_position_median": 0.2857142857142846,
+    "final_ratio_median": 0.86,
+    "rho1_median": 0.7222222222222222,
+    "seller_counter_median": 0.9
+   },
+   "profile_model": {
+    "buyer_offers_mean": 1.424,
+    "deal_rate": 0.907,
+    "final_position_median": 0.27777777777777773,
+    "final_ratio_median": 0.79,
+    "rho1_median": 0.64,
+    "seller_counter_median": 0.8351648351648352
+   }
+  },
+  {
+   "cell": "car-hi",
+   "fold": 1,
+   "n_test": 20,
+   "observed": {
+    "buyer_offers_mean": 1.35,
+    "deal_rate": 0.8947368421052632,
+    "final_position_median": 0.25000000000000094,
+    "final_ratio_median": 0.9,
+    "rho1_median": 0.8947368421052632,
+    "seller_counter_median": 0.9529411764705882
+   },
+   "pooled_model": {
+    "buyer_offers_mean": 1.319,
+    "deal_rate": 0.9185,
+    "final_position_median": 0.2857142857142846,
+    "final_ratio_median": 0.86,
+    "rho1_median": 0.7222222222222222,
+    "seller_counter_median": 0.9
+   },
+   "profile_model": {
+    "buyer_offers_mean": 1.158,
+    "deal_rate": 0.97,
+    "final_position_median": 0.20000000000000007,
+    "final_ratio_median": 0.92,
+    "rho1_median": 0.88,
+    "seller_counter_median": 0.93
+   }
+  },
+  {
+   "cell": "electronics-lo",
+   "fold": 1,
+   "n_test": 22,
+   "observed": {
+    "buyer_offers_mean": 1.5454545454545454,
+    "deal_rate": 0.75,
+    "final_position_median": 0.22222222222222218,
+    "final_ratio_median": 0.7692307692307693,
+    "rho1_median": 0.6326923076923077,
+    "seller_counter_median": 0.9
+   },
+   "pooled_model": {
+    "buyer_offers_mean": 1.319,
+    "deal_rate": 0.9185,
+    "final_position_median": 0.2857142857142846,
+    "final_ratio_median": 0.86,
+    "rho1_median": 0.7222222222222222,
+    "seller_counter_median": 0.9
+   },
+   "profile_model": {
+    "buyer_offers_mean": 1.437,
+    "deal_rate": 0.895,
+    "final_position_median": 0.30000000000000004,
+    "final_ratio_median": 0.77,
+    "rho1_median": 0.6,
+    "seller_counter_median": 0.85
+   }
+  },
+  {
+   "cell": "electronics-hi",
+   "fold": 1,
+   "n_test": 18,
+   "observed": {
+    "buyer_offers_mean": 1.1666666666666667,
+    "deal_rate": 0.8888888888888888,
+    "final_position_median": 0.28571428571428586,
+    "final_ratio_median": 0.925,
+    "rho1_median": 0.8,
+    "seller_counter_median": 0.9483667017913593
+   },
+   "pooled_model": {
+    "buyer_offers_mean": 1.319,
+    "deal_rate": 0.9185,
+    "final_position_median": 0.2857142857142846,
+    "final_ratio_median": 0.86,
+    "rho1_median": 0.7222222222222222,
+    "seller_counter_median": 0.9
+   },
+   "profile_model": {
+    "buyer_offers_mean": 1.188,
+    "deal_rate": 0.945,
+    "final_position_median": 0.24999999999999895,
+    "final_ratio_median": 0.9,
+    "rho1_median": 0.83,
+    "seller_counter_median": 0.94
+   }
+  },
+  {
+   "cell": "furniture-lo",
+   "fold": 1,
+   "n_test": 71,
+   "observed": {
+    "buyer_offers_mean": 1.380281690140845,
+    "deal_rate": 0.875,
+    "final_position_median": 0.3333333333333341,
+    "final_ratio_median": 0.75,
+    "rho1_median": 0.5866666666666667,
+    "seller_counter_median": 0.85
+   },
+   "pooled_model": {
+    "buyer_offers_mean": 1.319,
+    "deal_rate": 0.9185,
+    "final_position_median": 0.2857142857142846,
+    "final_ratio_median": 0.86,
+    "rho1_median": 0.7222222222222222,
+    "seller_counter_median": 0.9
+   },
+   "profile_model": {
+    "buyer_offers_mean": 1.417,
+    "deal_rate": 0.923,
+    "final_position_median": 0.35000000000000003,
+    "final_ratio_median": 0.78,
+    "rho1_median": 0.6,
+    "seller_counter_median": 0.8510638297872342
+   }
+  },
+  {
+   "cell": "furniture-hi",
+   "fold": 1,
+   "n_test": 35,
+   "observed": {
+    "buyer_offers_mean": 1.3142857142857143,
+    "deal_rate": 0.9714285714285714,
+    "final_position_median": 0.0,
+    "final_ratio_median": 0.9,
+    "rho1_median": 0.8544973544973544,
+    "seller_counter_median": 0.9473684210526315
+   },
+   "pooled_model": {
+    "buyer_offers_mean": 1.319,
+    "deal_rate": 0.9185,
+    "final_position_median": 0.2857142857142846,
+    "final_ratio_median": 0.86,
+    "rho1_median": 0.7222222222222222,
+    "seller_counter_median": 0.9
+   },
+   "profile_model": {
+    "buyer_offers_mean": 1.133,
+    "deal_rate": 0.959,
+    "final_position_median": 0.15000000000000027,
+    "final_ratio_median": 0.9,
+    "rho1_median": 0.88,
+    "seller_counter_median": 0.92
+   }
+  },
+  {
+   "cell": "housing-lo",
+   "fold": 1,
+   "n_test": 49,
+   "observed": {
+    "buyer_offers_mean": 1.2291666666666667,
+    "deal_rate": 0.8695652173913043,
+    "final_position_median": 0.38483656174334147,
+    "final_ratio_median": 0.8230854197349042,
+    "rho1_median": 0.6351446718419196,
+    "seller_counter_median": 0.8571428571428571
+   },
+   "pooled_model": {
+    "buyer_offers_mean": 1.319,
+    "deal_rate": 0.9185,
+    "final_position_median": 0.2857142857142846,
+    "final_ratio_median": 0.86,
+    "rho1_median": 0.7222222222222222,
+    "seller_counter_median": 0.9
+   },
+   "profile_model": {
+    "buyer_offers_mean": 1.318,
+    "deal_rate": 0.913,
+    "final_position_median": 0.4000000000000001,
+    "final_ratio_median": 0.84,
+    "rho1_median": 0.69,
+    "seller_counter_median": 0.87
+   }
+  },
+  {
+   "cell": "housing-hi",
+   "fold": 1,
+   "n_test": 37,
+   "observed": {
+    "buyer_offers_mean": 1.2702702702702702,
+    "deal_rate": 0.8888888888888888,
+    "final_position_median": 0.0,
+    "final_ratio_median": 0.9230769230769231,
+    "rho1_median": 0.8821453775582216,
+    "seller_counter_median": 0.9410116490576261
+   },
+   "pooled_model": {
+    "buyer_offers_mean": 1.319,
+    "deal_rate": 0.9185,
+    "final_position_median": 0.2857142857142846,
+    "final_ratio_median": 0.86,
+    "rho1_median": 0.7222222222222222,
+    "seller_counter_median": 0.9
+   },
+   "profile_model": {
+    "buyer_offers_mean": 1.109,
+    "deal_rate": 0.968,
+    "final_position_median": 0.24999999999999925,
+    "final_ratio_median": 0.93,
+    "rho1_median": 0.89,
+    "seller_counter_median": 0.94
+   }
+  },
+  {
+   "cell": "phone-lo",
+   "fold": 1,
+   "n_test": 42,
+   "observed": {
+    "buyer_offers_mean": 1.1219512195121952,
+    "deal_rate": 1.0,
+    "final_position_median": 0.1666666666666668,
+    "final_ratio_median": 0.75,
+    "rho1_median": 0.6666666666666666,
+    "seller_counter_median": 0.80625
+   },
+   "pooled_model": {
+    "buyer_offers_mean": 1.319,
+    "deal_rate": 0.9185,
+    "final_position_median": 0.2857142857142846,
+    "final_ratio_median": 0.86,
+    "rho1_median": 0.7222222222222222,
+    "seller_counter_median": 0.9
+   },
+   "profile_model": {
+    "buyer_offers_mean": 1.328,
+    "deal_rate": 0.936,
+    "final_position_median": 0.30901856763925717,
+    "final_ratio_median": 0.7901234567901234,
+    "rho1_median": 0.6683333333333334,
+    "seller_counter_median": 0.83
+   }
+  },
+  {
+   "cell": "phone-hi",
+   "fold": 1,
+   "n_test": 22,
+   "observed": {
+    "buyer_offers_mean": 1.0909090909090908,
+    "deal_rate": 0.9090909090909091,
+    "final_position_median": 0.0,
+    "final_ratio_median": 0.9051282051282051,
+    "rho1_median": 0.8974358974358975,
+    "seller_counter_median": 0.92106006885566
+   },
+   "pooled_model": {
+    "buyer_offers_mean": 1.319,
+    "deal_rate": 0.9185,
+    "final_position_median": 0.2857142857142846,
+    "final_ratio_median": 0.86,
+    "rho1_median": 0.7222222222222222,
+    "seller_counter_median": 0.9
+   },
+   "profile_model": {
+    "buyer_offers_mean": 1.046,
+    "deal_rate": 0.967,
+    "final_position_median": 0.2173913043478258,
+    "final_ratio_median": 0.9,
+    "rho1_median": 0.83,
+    "seller_counter_median": 0.92
+   }
+  },
+  {
+   "cell": "bike-lo",
+   "fold": 2,
+   "n_test": 44,
+   "observed": {
+    "buyer_offers_mean": 1.4772727272727273,
+    "deal_rate": 0.8636363636363636,
+    "final_position_median": 0.3333333333333336,
+    "final_ratio_median": 0.7777777777777778,
+    "rho1_median": 0.6,
+    "seller_counter_median": 0.8125
+   },
+   "pooled_model": {
+    "buyer_offers_mean": 1.27,
+    "deal_rate": 0.93025,
+    "final_position_median": 0.24106002554278422,
+    "final_ratio_median": 0.85,
+    "rho1_median": 0.71,
+    "seller_counter_median": 0.88
+   },
+   "profile_model": {
+    "buyer_offers_mean": 1.491,
+    "deal_rate": 0.929,
+    "final_position_median": 0.36,
+    "final_ratio_median": 0.8,
+    "rho1_median": 0.62,
+    "seller_counter_median": 0.85
+   }
+  },
+  {
+   "cell": "bike-hi",
+   "fold": 2,
+   "n_test": 35,
+   "observed": {
+    "buyer_offers_mean": 1.3428571428571427,
+    "deal_rate": 1.0,
+    "final_position_median": 0.25000000000000006,
+    "final_ratio_median": 0.9,
+    "rho1_median": 0.8333333333333334,
+    "seller_counter_median": 0.92
+   },
+   "pooled_model": {
+    "buyer_offers_mean": 1.27,
+    "deal_rate": 0.93025,
+    "final_position_median": 0.24106002554278422,
+    "final_ratio_median": 0.85,
+    "rho1_median": 0.71,
+    "seller_counter_median": 0.88
+   },
+   "profile_model": {
+    "buyer_offers_mean": 1.163,
+    "deal_rate": 0.978,
+    "final_position_median": 0.181818181818182,
+    "final_ratio_median": 0.9,
+    "rho1_median": 0.83,
+    "seller_counter_median": 0.93
+   }
+  },
+  {
+   "cell": "car-lo",
+   "fold": 2,
+   "n_test": 41,
+   "observed": {
+    "buyer_offers_mean": 1.475,
+    "deal_rate": 0.8157894736842105,
+    "final_position_median": 0.2502202521887562,
+    "final_ratio_median": 0.8275862068965517,
+    "rho1_median": 0.6666666666666666,
+    "seller_counter_median": 0.8894230769230769
+   },
+   "pooled_model": {
+    "buyer_offers_mean": 1.27,
+    "deal_rate": 0.93025,
+    "final_position_median": 0.24106002554278422,
+    "final_ratio_median": 0.85,
+    "rho1_median": 0.71,
+    "seller_counter_median": 0.88
+   },
+   "profile_model": {
+    "buyer_offers_mean": 1.43,
+    "deal_rate": 0.878,
+    "final_position_median": 0.3043478260869566,
+    "final_ratio_median": 0.79,
+    "rho1_median": 0.6354166666666666,
+    "seller_counter_median": 0.8527551942186088
+   }
+  },
+  {
+   "cell": "car-hi",
+   "fold": 2,
+   "n_test": 34,
+   "observed": {
+    "buyer_offers_mean": 1.3235294117647058,
+    "deal_rate": 0.84375,
+    "final_position_median": 0.30952380952380915,
+    "final_ratio_median": 0.9268292682926829,
+    "rho1_median": 0.8788145095305918,
+    "seller_counter_median": 0.9411764705882353
+   },
+   "pooled_model": {
+    "buyer_offers_mean": 1.27,
+    "deal_rate": 0.93025,
+    "final_position_median": 0.24106002554278422,
+    "final_ratio_median": 0.85,
+    "rho1_median": 0.71,
+    "seller_counter_median": 0.88
+   },
+   "profile_model": {
+    "buyer_offers_mean": 1.162,
+    "deal_rate": 0.972,
+    "final_position_median": 0.20000000000000018,
+    "final_ratio_median": 0.91,
+    "rho1_median": 0.8876404494382023,
+    "seller_counter_median": 0.92
+   }
+  },
+  {
+   "cell": "electronics-lo",
+   "fold": 2,
+   "n_test": 38,
+   "observed": {
+    "buyer_offers_mean": 1.3157894736842106,
+    "deal_rate": 0.9210526315789473,
+    "final_position_median": 0.3386363636363636,
+    "final_ratio_median": 0.7857142857142857,
+    "rho1_median": 0.6,
+    "seller_counter_median": 0.861904761904762
+   },
+   "pooled_model": {
+    "buyer_offers_mean": 1.27,
+    "deal_rate": 0.93025,
+    "final_position_median": 0.24106002554278422,
+    "final_ratio_median": 0.85,
+    "rho1_median": 0.71,
+    "seller_counter_median": 0.88
+   },
+   "profile_model": {
+    "buyer_offers_mean": 1.471,
+    "deal_rate": 0.903,
+    "final_position_median": 0.26829268292682923,
+    "final_ratio_median": 0.77,
+    "rho1_median": 0.6,
+    "seller_counter_median": 0.86
+   }
+  },
+  {
+   "cell": "electronics-hi",
+   "fold": 2,
+   "n_test": 26,
+   "observed": {
+    "buyer_offers_mean": 1.1923076923076923,
+    "deal_rate": 0.8461538461538461,
+    "final_position_median": 0.19642857142857123,
+    "final_ratio_median": 0.8995652173913042,
+    "rho1_median": 0.8,
+    "seller_counter_median": 0.9333333333333333
+   },
+   "pooled_model": {
+    "buyer_offers_mean": 1.27,
+    "deal_rate": 0.93025,
+    "final_position_median": 0.24106002554278422,
+    "final_ratio_median": 0.85,
+    "rho1_median": 0.71,
+    "seller_counter_median": 0.88
+   },
+   "profile_model": {
+    "buyer_offers_mean": 1.142,
+    "deal_rate": 0.94,
+    "final_position_median": 0.20833333333333354,
+    "final_ratio_median": 0.91,
+    "rho1_median": 0.86,
+    "seller_counter_median": 0.94
+   }
+  },
+  {
+   "cell": "furniture-lo",
+   "fold": 2,
+   "n_test": 61,
+   "observed": {
+    "buyer_offers_mean": 1.2950819672131149,
+    "deal_rate": 0.9152542372881356,
+    "final_position_median": 0.375,
+    "final_ratio_median": 0.7797979797979798,
+    "rho1_median": 0.6,
+    "seller_counter_median": 0.8333333333333333
+   },
+   "pooled_model": {
+    "buyer_offers_mean": 1.27,
+    "deal_rate": 0.93025,
+    "final_position_median": 0.24106002554278422,
+    "final_ratio_median": 0.85,
+    "rho1_median": 0.71,
+    "seller_counter_median": 0.88
+   },
+   "profile_model": {
+    "buyer_offers_mean": 1.399,
+    "deal_rate": 0.928,
+    "final_position_median": 0.3400000000000001,
+    "final_ratio_median": 0.78,
+    "rho1_median": 0.6,
+    "seller_counter_median": 0.84
+   }
+  },
+  {
+   "cell": "furniture-hi",
+   "fold": 2,
+   "n_test": 43,
+   "observed": {
+    "buyer_offers_mean": 1.2790697674418605,
+    "deal_rate": 0.9523809523809523,
+    "final_position_median": 0.2761904761904763,
+    "final_ratio_median": 0.8915032679738563,
+    "rho1_median": 0.85,
+    "seller_counter_median": 0.9104761904761904
+   },
+   "pooled_model": {
+    "buyer_offers_mean": 1.27,
+    "deal_rate": 0.93025,
+    "final_position_median": 0.24106002554278422,
+    "final_ratio_median": 0.85,
+    "rho1_median": 0.71,
+    "seller_counter_median": 0.88
+   },
+   "profile_model": {
+    "buyer_offers_mean": 1.161,
+    "deal_rate": 0.964,
+    "final_position_median": 0.20000000000000015,
+    "final_ratio_median": 0.9,
+    "rho1_median": 0.8500000000000001,
+    "seller_counter_median": 0.92
+   }
+  },
+  {
+   "cell": "housing-lo",
+   "fold": 2,
+   "n_test": 63,
+   "observed": {
+    "buyer_offers_mean": 1.3968253968253967,
+    "deal_rate": 0.8793103448275862,
+    "final_position_median": 0.3943278943278945,
+    "final_ratio_median": 0.8352315869400152,
+    "rho1_median": 0.6892045454545455,
+    "seller_counter_median": 0.8654262224145391
+   },
+   "pooled_model": {
+    "buyer_offers_mean": 1.27,
+    "deal_rate": 0.93025,
+    "final_position_median": 0.24106002554278422,
+    "final_ratio_median": 0.85,
+    "rho1_median": 0.71,
+    "seller_counter_median": 0.88
+   },
+   "profile_model": {
+    "buyer_offers_mean": 1.316,
+    "deal_rate": 0.903,
+    "final_position_median": 0.4054054054054055,
+    "final_ratio_median": 0.83,
+    "rho1_median": 0.6630434782608695,
+    "seller_counter_median": 0.86
+   }
+  },
+  {
+   "cell": "housing-hi",
+   "fold": 2,
+   "n_test": 42,
+   "observed": {
+    "buyer_offers_mean": 1.2380952380952381,
+    "deal_rate": 1.0,
+    "final_position_median": 0.0,
+    "final_ratio_median": 0.907822999873209,
+    "rho1_median": 0.8888888888888888,
+    "seller_counter_median": 0.9298000929800093
+   },
+   "pooled_model": {
+    "buyer_offers_mean": 1.27,
+    "deal_rate": 0.93025,
+    "final_position_median": 0.24106002554278422,
+    "final_ratio_median": 0.85,
+    "rho1_median": 0.71,
+    "seller_counter_median": 0.88
+   },
+   "profile_model": {
+    "buyer_offers_mean": 1.089,
+    "deal_rate": 0.943,
+    "final_position_median": 0.20588235294117635,
+    "final_ratio_median": 0.93,
+    "rho1_median": 0.89,
+    "seller_counter_median": 0.94
+   }
+  },
+  {
+   "cell": "phone-lo",
+   "fold": 2,
+   "n_test": 42,
+   "observed": {
+    "buyer_offers_mean": 1.4523809523809523,
+    "deal_rate": 0.85,
+    "final_position_median": 0.3333333333333334,
+    "final_ratio_median": 0.8,
+    "rho1_median": 0.6,
+    "seller_counter_median": 0.8416666666666667
+   },
+   "pooled_model": {
+    "buyer_offers_mean": 1.27,
+    "deal_rate": 0.93025,
+    "final_position_median": 0.24106002554278422,
+    "final_ratio_median": 0.85,
+    "rho1_median": 0.71,
+    "seller_counter_median": 0.88
+   },
+   "profile_model": {
+    "buyer_offers_mean": 1.257,
+    "deal_rate": 0.943,
+    "final_position_median": 0.2666666666666669,
+    "final_ratio_median": 0.78,
+    "rho1_median": 0.67,
+    "seller_counter_median": 0.83
+   }
+  },
+  {
+   "cell": "phone-hi",
+   "fold": 2,
+   "n_test": 30,
+   "observed": {
+    "buyer_offers_mean": 0.9310344827586207,
+    "deal_rate": 1.0,
+    "final_position_median": 0.22222222222222232,
+    "final_ratio_median": 0.90625,
+    "rho1_median": 0.84375,
+    "seller_counter_median": 0.9090909090909091
+   },
+   "pooled_model": {
+    "buyer_offers_mean": 1.27,
+    "deal_rate": 0.93025,
+    "final_position_median": 0.24106002554278422,
+    "final_ratio_median": 0.85,
+    "rho1_median": 0.71,
+    "seller_counter_median": 0.88
+   },
+   "profile_model": {
+    "buyer_offers_mean": 1.064,
+    "deal_rate": 0.949,
+    "final_position_median": 0.0,
+    "final_ratio_median": 0.9,
+    "rho1_median": 0.87,
+    "seller_counter_median": 0.92
+   }
+  },
+  {
+   "cell": "bike-lo",
+   "fold": 3,
+   "n_test": 40,
+   "observed": {
+    "buyer_offers_mean": 1.425,
+    "deal_rate": 0.868421052631579,
+    "final_position_median": 0.33333333333333326,
+    "final_ratio_median": 0.75,
+    "rho1_median": 0.5797101449275363,
+    "seller_counter_median": 0.8
+   },
+   "pooled_model": {
+    "buyer_offers_mean": 1.30475,
+    "deal_rate": 0.928,
+    "final_position_median": 0.28947368421052627,
+    "final_ratio_median": 0.86,
+    "rho1_median": 0.73,
+    "seller_counter_median": 0.9
+   },
+   "profile_model": {
+    "buyer_offers_mean": 1.498,
+    "deal_rate": 0.889,
+    "final_position_median": 0.3888888888888889,
+    "final_ratio_median": 0.8,
+    "rho1_median": 0.64,
+    "seller_counter_median": 0.87
+   }
+  },
+  {
+   "cell": "bike-hi",
+   "fold": 3,
+   "n_test": 33,
+   "observed": {
+    "buyer_offers_mean": 1.0606060606060606,
+    "deal_rate": 1.0,
+    "final_position_median": 0.0,
+    "final_ratio_median": 0.9,
+    "rho1_median": 0.8235294117647058,
+    "seller_counter_median": 0.9198717948717949
+   },
+   "pooled_model": {
+    "buyer_offers_mean": 1.30475,
+    "deal_rate": 0.928,
+    "final_position_median": 0.28947368421052627,
+    "final_ratio_median": 0.86,
+    "rho1_median": 0.73,
+    "seller_counter_median": 0.9
+   },
+   "profile_model": {
+    "buyer_offers_mean": 1.236,
+    "deal_rate": 0.974,
+    "final_position_median": 0.20000000000000018,
+    "final_ratio_median": 0.9,
+    "rho1_median": 0.8461538461538461,
+    "seller_counter_median": 0.93
+   }
+  },
+  {
+   "cell": "car-lo",
+   "fold": 3,
+   "n_test": 31,
+   "observed": {
+    "buyer_offers_mean": 1.4516129032258065,
+    "deal_rate": 0.9032258064516129,
+    "final_position_median": 0.25,
+    "final_ratio_median": 0.7869780608634112,
+    "rho1_median": 0.6349206349206349,
+    "seller_counter_median": 0.8280254777070064
+   },
+   "pooled_model": {
+    "buyer_offers_mean": 1.30475,
+    "deal_rate": 0.928,
+    "final_position_median": 0.28947368421052627,
+    "final_ratio_median": 0.86,
+    "rho1_median": 0.73,
+    "seller_counter_median": 0.9
+   },
+   "profile_model": {
+    "buyer_offers_mean": 1.452,
+    "deal_rate": 0.892,
+    "final_position_median": 0.3288288288288287,
+    "final_ratio_median": 0.8,
+    "rho1_median": 0.66,
+    "seller_counter_median": 0.8571428571428572
+   }
+  },
+  {
+   "cell": "car-hi",
+   "fold": 3,
+   "n_test": 19,
+   "observed": {
+    "buyer_offers_mean": 0.9444444444444444,
+    "deal_rate": 0.9444444444444444,
+    "final_position_median": 0.0,
+    "final_ratio_median": 0.9003174603174603,
+    "rho1_median": 0.8995251501668191,
+    "seller_counter_median": 0.908673894912427
+   },
+   "pooled_model": {
+    "buyer_offers_mean": 1.30475,
+    "deal_rate": 0.928,
+    "final_position_median": 0.28947368421052627,
+    "final_ratio_median": 0.86,
+    "rho1_median": 0.73,
+    "seller_counter_median": 0.9
+   },
+   "profile_model": {
+    "buyer_offers_mean": 1.281,
+    "deal_rate": 0.933,
+    "final_position_median": 0.24999999999999983,
+    "final_ratio_median": 0.92,
+    "rho1_median": 0.88,
+    "seller_counter_median": 0.94
+   }
+  },
+  {
+   "cell": "electronics-lo",
+   "fold": 3,
+   "n_test": 18,
+   "observed": {
+    "buyer_offers_mean": 1.6111111111111112,
+    "deal_rate": 0.9444444444444444,
+    "final_position_median": 0.24999999999999994,
+    "final_ratio_median": 0.7,
+    "rho1_median": 0.5531645569620254,
+    "seller_counter_median": 0.8
+   },
+   "pooled_model": {
+    "buyer_offers_mean": 1.30475,
+    "deal_rate": 0.928,
+    "final_position_median": 0.28947368421052627,
+    "final_ratio_median": 0.86,
+    "rho1_median": 0.73,
+    "seller_counter_median": 0.9
+   },
+   "profile_model": {
+    "buyer_offers_mean": 1.391,
+    "deal_rate": 0.893,
+    "final_position_median": 0.30000000000000004,
+    "final_ratio_median": 0.78,
+    "rho1_median": 0.6,
+    "seller_counter_median": 0.87
+   }
+  },
+  {
+   "cell": "electronics-hi",
+   "fold": 3,
+   "n_test": 23,
+   "observed": {
+    "buyer_offers_mean": 1.2173913043478262,
+    "deal_rate": 1.0,
+    "final_position_median": 0.2500000000000002,
+    "final_ratio_median": 0.9,
+    "rho1_median": 0.8,
+    "seller_counter_median": 0.9444444444444444
+   },
+   "pooled_model": {
+    "buyer_offers_mean": 1.30475,
+    "deal_rate": 0.928,
+    "final_position_median": 0.28947368421052627,
+    "final_ratio_median": 0.86,
+    "rho1_median": 0.73,
+    "seller_counter_median": 0.9
+   },
+   "profile_model": {
+    "buyer_offers_mean": 1.224,
+    "deal_rate": 0.925,
+    "final_position_median": 0.23076923076923098,
+    "final_ratio_median": 0.9,
+    "rho1_median": 0.83,
+    "seller_counter_median": 0.94
+   }
+  },
+  {
+   "cell": "furniture-lo",
+   "fold": 3,
+   "n_test": 61,
+   "observed": {
+    "buyer_offers_mean": 1.360655737704918,
+    "deal_rate": 0.9310344827586207,
+    "final_position_median": 0.2857142857142855,
+    "final_ratio_median": 0.75,
+    "rho1_median": 0.6,
+    "seller_counter_median": 0.8333333333333334
+   },
+   "pooled_model": {
+    "buyer_offers_mean": 1.30475,
+    "deal_rate": 0.928,
+    "final_position_median": 0.28947368421052627,
+    "final_ratio_median": 0.86,
+    "rho1_median": 0.73,
+    "seller_counter_median": 0.9
+   },
+   "profile_model": {
+    "buyer_offers_mean": 1.407,
+    "deal_rate": 0.902,
+    "final_position_median": 0.34021276595744676,
+    "final_ratio_median": 0.78,
+    "rho1_median": 0.6,
+    "seller_counter_median": 0.82
+   }
+  },
+  {
+   "cell": "furniture-hi",
+   "fold": 3,
+   "n_test": 47,
+   "observed": {
+    "buyer_offers_mean": 1.1702127659574468,
+    "deal_rate": 0.9333333333333333,
+    "final_position_median": 0.18181818181818207,
+    "final_ratio_median": 0.9,
+    "rho1_median": 0.8571428571428571,
+    "seller_counter_median": 0.9333333333333333
+   },
+   "pooled_model": {
+    "buyer_offers_mean": 1.30475,
+    "deal_rate": 0.928,
+    "final_position_median": 0.28947368421052627,
+    "final_ratio_median": 0.86,
+    "rho1_median": 0.73,
+    "seller_counter_median": 0.9
+   },
+   "profile_model": {
+    "buyer_offers_mean": 1.169,
+    "deal_rate": 0.968,
+    "final_position_median": 0.20000000000000018,
+    "final_ratio_median": 0.9,
+    "rho1_median": 0.86,
+    "seller_counter_median": 0.92
+   }
+  },
+  {
+   "cell": "housing-lo",
+   "fold": 3,
+   "n_test": 60,
+   "observed": {
+    "buyer_offers_mean": 1.2881355932203389,
+    "deal_rate": 0.9655172413793104,
+    "final_position_median": 0.492313067784766,
+    "final_ratio_median": 0.8503858758854002,
+    "rho1_median": 0.6907305194805194,
+    "seller_counter_median": 0.8842105263157894
+   },
+   "pooled_model": {
+    "buyer_offers_mean": 1.30475,
+    "deal_rate": 0.928,
+    "final_position_median": 0.28947368421052627,
+    "final_ratio_median": 0.86,
+    "rho1_median": 0.73,
+    "seller_counter_median": 0.9
+   },
+   "profile_model": {
+    "buyer_offers_mean": 1.361,
+    "deal_rate": 0.881,
+    "final_position_median": 0.3478260869565216,
+    "final_ratio_median": 0.8181818181818182,
+    "rho1_median": 0.66,
+    "seller_counter_median": 0.8631578947368421
+   }
+  },
+  {
+   "cell": "housing-hi",
+   "fold": 3,
+   "n_test": 31,
+   "observed": {
+    "buyer_offers_mean": 0.967741935483871,
+    "deal_rate": 0.9333333333333333,
+    "final_position_median": 0.17298937784522,
+    "final_ratio_median": 0.9277938013952975,
+    "rho1_median": 0.8925318761384335,
+    "seller_counter_median": 0.9473684210526315
+   },
+   "pooled_model": {
+    "buyer_offers_mean": 1.30475,
+    "deal_rate": 0.928,
+    "final_position_median": 0.28947368421052627,
+    "final_ratio_median": 0.86,
+    "rho1_median": 0.73,
+    "seller_counter_median": 0.9
+   },
+   "profile_model": {
+    "buyer_offers_mean": 1.191,
+    "deal_rate": 0.962,
+    "final_position_median": 0.14285714285714296,
+    "final_ratio_median": 0.91,
+    "rho1_median": 0.888888888888889,
+    "seller_counter_median": 0.94
+   }
+  },
+  {
+   "cell": "phone-lo",
+   "fold": 3,
+   "n_test": 18,
+   "observed": {
+    "buyer_offers_mean": 1.5,
+    "deal_rate": 0.8888888888888888,
+    "final_position_median": 0.3333333333333336,
+    "final_ratio_median": 0.7613636363636364,
+    "rho1_median": 0.6,
+    "seller_counter_median": 0.875
+   },
+   "pooled_model": {
+    "buyer_offers_mean": 1.30475,
+    "deal_rate": 0.928,
+    "final_position_median": 0.28947368421052627,
+    "final_ratio_median": 0.86,
+    "rho1_median": 0.73,
+    "seller_counter_median": 0.9
+   },
+   "profile_model": {
+    "buyer_offers_mean": 1.249,
+    "deal_rate": 0.952,
+    "final_position_median": 0.24242424242424232,
+    "final_ratio_median": 0.78,
+    "rho1_median": 0.67,
+    "seller_counter_median": 0.8279569892473118
+   }
+  },
+  {
+   "cell": "phone-hi",
+   "fold": 3,
+   "n_test": 13,
+   "observed": {
+    "buyer_offers_mean": 1.2307692307692308,
+    "deal_rate": 1.0,
+    "final_position_median": 0.3333333333333335,
+    "final_ratio_median": 0.9,
+    "rho1_median": 0.8738636363636363,
+    "seller_counter_median": 0.9359625668449199
+   },
+   "pooled_model": {
+    "buyer_offers_mean": 1.30475,
+    "deal_rate": 0.928,
+    "final_position_median": 0.28947368421052627,
+    "final_ratio_median": 0.86,
+    "rho1_median": 0.73,
+    "seller_counter_median": 0.9
+   },
+   "profile_model": {
+    "buyer_offers_mean": 1.015,
+    "deal_rate": 0.961,
+    "final_position_median": 0.0,
+    "final_ratio_median": 0.9,
+    "rho1_median": 0.8375,
+    "seller_counter_median": 0.92
+   }
+  },
+  {
+   "cell": "bike-lo",
+   "fold": 4,
+   "n_test": 22,
+   "observed": {
+    "buyer_offers_mean": 1.2727272727272727,
+    "deal_rate": 0.9090909090909091,
+    "final_position_median": 0.3125,
+    "final_ratio_median": 0.8291666666666666,
+    "rho1_median": 0.6857142857142857,
+    "seller_counter_median": 0.8660714285714286
+   },
+   "pooled_model": {
+    "buyer_offers_mean": 1.324,
+    "deal_rate": 0.9145,
+    "final_position_median": 0.2857142857142859,
+    "final_ratio_median": 0.8579192546583851,
+    "rho1_median": 0.7043135435992579,
+    "seller_counter_median": 0.89
+   },
+   "profile_model": {
+    "buyer_offers_mean": 1.502,
+    "deal_rate": 0.923,
+    "final_position_median": 0.34210526315789475,
+    "final_ratio_median": 0.78,
+    "rho1_median": 0.6,
+    "seller_counter_median": 0.84
+   }
+  },
+  {
+   "cell": "bike-hi",
+   "fold": 4,
+   "n_test": 29,
+   "observed": {
+    "buyer_offers_mean": 1.1379310344827587,
+    "deal_rate": 0.9629629629629629,
+    "final_position_median": 0.02702702702702694,
+    "final_ratio_median": 0.9,
+    "rho1_median": 0.8,
+    "seller_counter_median": 0.9534453781512605
+   },
+   "pooled_model": {
+    "buyer_offers_mean": 1.324,
+    "deal_rate": 0.9145,
+    "final_position_median": 0.2857142857142859,
+    "final_ratio_median": 0.8579192546583851,
+    "rho1_median": 0.7043135435992579,
+    "seller_counter_median": 0.89
+   },
+   "profile_model": {
+    "buyer_offers_mean": 1.154,
+    "deal_rate": 0.974,
+    "final_position_median": 0.1499999999999996,
+    "final_ratio_median": 0.9,
+    "rho1_median": 0.84,
+    "seller_counter_median": 0.93
+   }
+  },
+  {
+   "cell": "car-lo",
+   "fold": 4,
+   "n_test": 21,
+   "observed": {
+    "buyer_offers_mean": 1.2857142857142858,
+    "deal_rate": 0.7619047619047619,
+    "final_position_median": 0.25087543771885945,
+    "final_ratio_median": 0.8125,
+    "rho1_median": 0.6909037536215237,
+    "seller_counter_median": 0.8397435897435898
+   },
+   "pooled_model": {
+    "buyer_offers_mean": 1.324,
+    "deal_rate": 0.9145,
+    "final_position_median": 0.2857142857142859,
+    "final_ratio_median": 0.8579192546583851,
+    "rho1_median": 0.7043135435992579,
+    "seller_counter_median": 0.89
+   },
+   "profile_model": {
+    "buyer_offers_mean": 1.525,
+    "deal_rate": 0.876,
+    "final_position_median": 0.32432432432432434,
+    "final_ratio_median": 0.8,
+    "rho1_median": 0.6379584271150536,
+    "seller_counter_median": 0.86
+   }
+  },
+  {
+   "cell": "car-hi",
+   "fold": 4,
+   "n_test": 13,
+   "observed": {
+    "buyer_offers_mean": 1.0769230769230769,
+    "deal_rate": 1.0,
+    "final_position_median": 0.0,
+    "final_ratio_median": 0.9130434782608695,
+    "rho1_median": 0.8874687304565354,
+    "seller_counter_median": 0.925564891100416
+   },
+   "pooled_model": {
+    "buyer_offers_mean": 1.324,
+    "deal_rate": 0.9145,
+    "final_position_median": 0.2857142857142859,
+    "final_ratio_median": 0.8579192546583851,
+    "rho1_median": 0.7043135435992579,
+    "seller_counter_median": 0.89
+   },
+   "profile_model": {
+    "buyer_offers_mean": 1.209,
+    "deal_rate": 0.942,
+    "final_position_median": 0.22499999999999992,
+    "final_ratio_median": 0.91,
+    "rho1_median": 0.88,
+    "seller_counter_median": 0.93
+   }
+  },
+  {
+   "cell": "electronics-lo",
+   "fold": 4,
+   "n_test": 45,
+   "observed": {
+    "buyer_offers_mean": 1.3333333333333333,
+    "deal_rate": 0.8604651162790697,
+    "final_position_median": 0.3563218390804599,
+    "final_ratio_median": 0.8,
+    "rho1_median": 0.6372052016751157,
+    "seller_counter_median": 0.9142857142857143
+   },
+   "pooled_model": {
+    "buyer_offers_mean": 1.324,
+    "deal_rate": 0.9145,
+    "final_position_median": 0.2857142857142859,
+    "final_ratio_median": 0.8579192546583851,
+    "rho1_median": 0.7043135435992579,
+    "seller_counter_median": 0.89
+   },
+   "profile_model": {
+    "buyer_offers_mean": 1.37,
+    "deal_rate": 0.884,
+    "final_position_median": 0.2666666666666669,
+    "final_ratio_median": 0.77,
+    "rho1_median": 0.6,
+    "seller_counter_median": 0.84
+   }
+  },
+  {
+   "cell": "electronics-hi",
+   "fold": 4,
+   "n_test": 29,
+   "observed": {
+    "buyer_offers_mean": 1.2413793103448276,
+    "deal_rate": 0.896551724137931,
+    "final_position_median": 0.2857142857142859,
+    "final_ratio_median": 0.9154761904761904,
+    "rho1_median": 0.8666666666666667,
+    "seller_counter_median": 0.9333333333333333
+   },
+   "pooled_model": {
+    "buyer_offers_mean": 1.324,
+    "deal_rate": 0.9145,
+    "final_position_median": 0.2857142857142859,
+    "final_ratio_median": 0.8579192546583851,
+    "rho1_median": 0.7043135435992579,
+    "seller_counter_median": 0.89
+   },
+   "profile_model": {
+    "buyer_offers_mean": 1.157,
+    "deal_rate": 0.957,
+    "final_position_median": 0.2366946778711484,
+    "final_ratio_median": 0.9,
+    "rho1_median": 0.8,
+    "seller_counter_median": 0.93
+   }
+  },
+  {
+   "cell": "furniture-lo",
+   "fold": 4,
+   "n_test": 79,
+   "observed": {
+    "buyer_offers_mean": 1.379746835443038,
+    "deal_rate": 0.9090909090909091,
+    "final_position_median": 0.303846153846154,
+    "final_ratio_median": 0.7579545454545453,
+    "rho1_median": 0.6273535597788441,
+    "seller_counter_median": 0.8
+   },
+   "pooled_model": {
+    "buyer_offers_mean": 1.324,
+    "deal_rate": 0.9145,
+    "final_position_median": 0.2857142857142859,
+    "final_ratio_median": 0.8579192546583851,
+    "rho1_median": 0.7043135435992579,
+    "seller_counter_median": 0.89
+   },
+   "profile_model": {
+    "buyer_offers_mean": 1.378,
+    "deal_rate": 0.924,
+    "final_position_median": 0.3666666666666668,
+    "final_ratio_median": 0.7858064516129032,
+    "rho1_median": 0.6,
+    "seller_counter_median": 0.85
+   }
+  },
+  {
+   "cell": "furniture-hi",
+   "fold": 4,
+   "n_test": 62,
+   "observed": {
+    "buyer_offers_mean": 1.1935483870967742,
+    "deal_rate": 0.9836065573770492,
+    "final_position_median": 0.21637426900584805,
+    "final_ratio_median": 0.9,
+    "rho1_median": 0.8626262626262626,
+    "seller_counter_median": 0.9
+   },
+   "pooled_model": {
+    "buyer_offers_mean": 1.324,
+    "deal_rate": 0.9145,
+    "final_position_median": 0.2857142857142859,
+    "final_ratio_median": 0.8579192546583851,
+    "rho1_median": 0.7043135435992579,
+    "seller_counter_median": 0.89
+   },
+   "profile_model": {
+    "buyer_offers_mean": 1.147,
+    "deal_rate": 0.956,
+    "final_position_median": 0.19999999999999968,
+    "final_ratio_median": 0.9,
+    "rho1_median": 0.86,
+    "seller_counter_median": 0.92
+   }
+  },
+  {
+   "cell": "housing-lo",
+   "fold": 4,
+   "n_test": 50,
+   "observed": {
+    "buyer_offers_mean": 1.3061224489795917,
+    "deal_rate": 0.8666666666666667,
+    "final_position_median": 0.45161290322580644,
+    "final_ratio_median": 0.8380952380952381,
+    "rho1_median": 0.6611570247933884,
+    "seller_counter_median": 0.858678955453149
+   },
+   "pooled_model": {
+    "buyer_offers_mean": 1.324,
+    "deal_rate": 0.9145,
+    "final_position_median": 0.2857142857142859,
+    "final_ratio_median": 0.8579192546583851,
+    "rho1_median": 0.7043135435992579,
+    "seller_counter_median": 0.89
+   },
+   "profile_model": {
+    "buyer_offers_mean": 1.36,
+    "deal_rate": 0.922,
+    "final_position_median": 0.3846153846153845,
+    "final_ratio_median": 0.8414634146341463,
+    "rho1_median": 0.69,
+    "seller_counter_median": 0.88
+   }
+  },
+  {
+   "cell": "housing-hi",
+   "fold": 4,
+   "n_test": 29,
+   "observed": {
+    "buyer_offers_mean": 1.0689655172413792,
+    "deal_rate": 0.9310344827586207,
+    "final_position_median": 0.3333333333333337,
+    "final_ratio_median": 0.9266123054114158,
+    "rho1_median": 0.8998236597417668,
+    "seller_counter_median": 0.9381720430107527
+   },
+   "pooled_model": {
+    "buyer_offers_mean": 1.324,
+    "deal_rate": 0.9145,
+    "final_position_median": 0.2857142857142859,
+    "final_ratio_median": 0.8579192546583851,
+    "rho1_median": 0.7043135435992579,
+    "seller_counter_median": 0.89
+   },
+   "profile_model": {
+    "buyer_offers_mean": 1.178,
+    "deal_rate": 0.956,
+    "final_position_median": 0.2,
+    "final_ratio_median": 0.92,
+    "rho1_median": 0.89,
+    "seller_counter_median": 0.94
+   }
+  },
+  {
+   "cell": "phone-lo",
+   "fold": 4,
+   "n_test": 24,
+   "observed": {
+    "buyer_offers_mean": 1.125,
+    "deal_rate": 0.9583333333333334,
+    "final_position_median": 0.05604883462819094,
+    "final_ratio_median": 0.7407407407407407,
+    "rho1_median": 0.7,
+    "seller_counter_median": 0.8
+   },
+   "pooled_model": {
+    "buyer_offers_mean": 1.324,
+    "deal_rate": 0.9145,
+    "final_position_median": 0.2857142857142859,
+    "final_ratio_median": 0.8579192546583851,
+    "rho1_median": 0.7043135435992579,
+    "seller_counter_median": 0.89
+   },
+   "profile_model": {
+    "buyer_offers_mean": 1.293,
+    "deal_rate": 0.962,
+    "final_position_median": 0.27777777777777773,
+    "final_ratio_median": 0.79,
+    "rho1_median": 0.66,
+    "seller_counter_median": 0.83
+   }
+  },
+  {
+   "cell": "phone-hi",
+   "fold": 4,
+   "n_test": 15,
+   "observed": {
+    "buyer_offers_mean": 0.8666666666666667,
+    "deal_rate": 1.0,
+    "final_position_median": 0.2895833333333332,
+    "final_ratio_median": 0.9,
+    "rho1_median": 0.8236434108527132,
+    "seller_counter_median": 0.8749354005167959
+   },
+   "pooled_model": {
+    "buyer_offers_mean": 1.324,
+    "deal_rate": 0.9145,
+    "final_position_median": 0.2857142857142859,
+    "final_ratio_median": 0.8579192546583851,
+    "rho1_median": 0.7043135435992579,
+    "seller_counter_median": 0.89
+   },
+   "profile_model": {
+    "buyer_offers_mean": 1.075,
+    "deal_rate": 0.943,
+    "final_position_median": 0.10000000000000012,
+    "final_ratio_median": 0.9,
+    "rho1_median": 0.86,
+    "seller_counter_median": 0.92
+   }
+  }
+ ],
+ "elapsed_s": 20.1,
+ "folds": [
+  {
+   "decisions": {
+    "buyer": {
+     "late_n": 5,
+     "late_obs_walk": 0.4,
+     "late_pred_walk": 0.2,
+     "logloss_A": 0.720454358151396,
+     "logloss_baseline": 0.8276176212032483,
+     "logloss_k": 0.7414633383825799,
+     "n": 320,
+     "n_A": 320
+    },
+    "seller": {
+     "late_n": 15,
+     "late_obs_walk": 0.3333333333333333,
+     "late_pred_walk": 0.17037037037037037,
+     "logloss_A": 0.633821931885251,
+     "logloss_baseline": 0.7874669244307964,
+     "logloss_k": 0.6770746852669358,
+     "n": 541,
+     "n_A": 541
+    }
+   },
+   "fold": 0,
+   "model": {
+    "buyer_offers_mean": 1.31425,
+    "deal_rate": 0.9205,
+    "final_position_q": [
+     0.0,
+     0.27272727272727265,
+     0.5
+    ],
+    "final_ratio_q": [
+     0.75,
+     0.85,
+     0.9296428571428572
+    ],
+    "insist_share_buyer": 0.09497549019607843,
+    "insist_share_seller": 0.217964824120603,
+    "n": 4000,
+    "opening_accept_rate": 0.0855,
+    "rho1_q": [
+     0.6,
+     0.71,
+     0.8624999999999999
+    ],
+    "seller_counter_q": [
+     0.82,
+     0.9,
+     0.97
+    ],
+    "seller_counters_mean": 0.796,
+    "step_buyer_q": [
+     0.04999999999999993,
+     0.09999999999999998,
+     0.1630434782608695
+    ],
+    "step_seller_q": [
+     0.06999999999999995,
+     0.12,
+     0.18000000000000005
+    ],
+    "walk_rate_buyer": 0.037,
+    "walk_rate_seller": 0.0425
+   },
+   "n_test": 462,
+   "observed": {
+    "buyer_offers_mean": 1.203056768558952,
+    "deal_rate": 0.9304932735426009,
+    "final_position_q": [
+     0.0,
+     0.25000000000000017,
+     0.49999999999999967
+    ],
+    "final_ratio_q": [
+     0.7663120567375887,
+     0.8666666666666667,
+     0.9289915966386555
+    ],
+    "insist_share_buyer": 0.051470588235294115,
+    "insist_share_seller": 0.10869565217391304,
+    "n": 462,
+    "opening_accept_rate": 0.08951965065502183,
+    "rho1_q": [
+     0.6,
+     0.7284500202347228,
+     0.8571428571428571
+    ],
+    "seller_counter_q": [
+     0.8,
+     0.875,
+     0.9333333333333333
+    ],
+    "seller_counters_mean": 0.7030567685589519,
+    "step_buyer_q": [
+     0.045454545454545414,
+     0.09999999999999998,
+     0.14848484848484855
+    ],
+    "step_seller_q": [
+     0.07059800664451826,
+     0.125,
+     0.19999999999999996
+    ],
+    "walk_rate_buyer": 0.02914798206278027,
+    "walk_rate_seller": 0.04035874439461883
+   }
+  },
+  {
+   "decisions": {
+    "buyer": {
+     "late_n": 7,
+     "late_obs_walk": 0.5714285714285714,
+     "late_pred_walk": 0.19274376417233557,
+     "logloss_A": 0.7884430669065888,
+     "logloss_baseline": 0.888112622993269,
+     "logloss_k": 0.7782692659234007,
+     "n": 313,
+     "n_A": 313
+    },
+    "seller": {
+     "late_n": 12,
+     "late_obs_walk": 0.25,
+     "late_pred_walk": 0.15343915343915343,
+     "logloss_A": 0.649368445030293,
+     "logloss_baseline": 0.7681583530979665,
+     "logloss_k": 0.6976401552426359,
+     "n": 510,
+     "n_A": 510
+    }
+   },
+   "fold": 1,
+   "model": {
+    "buyer_offers_mean": 1.319,
+    "deal_rate": 0.9185,
+    "final_position_q": [
+     0.0,
+     0.2857142857142846,
+     0.5
+    ],
+    "final_ratio_q": [
+     0.7555555555555555,
+     0.86,
+     0.9249999999999999
+    ],
+    "insist_share_buyer": 0.11036992116434202,
+    "insist_share_seller": 0.203125,
+    "n": 4000,
+    "opening_accept_rate": 0.086,
+    "rho1_q": [
+     0.6,
+     0.7222222222222222,
+     0.86
+    ],
+    "seller_counter_q": [
+     0.82,
+     0.9,
+     0.96
+    ],
+    "seller_counters_mean": 0.8,
+    "step_buyer_q": [
+     0.050000000000000044,
+     0.09999999999999998,
+     0.16000000000000003
+    ],
+    "step_seller_q": [
+     0.06999999999999995,
+     0.10999999999999999,
+     0.18000000000000005
+    ],
+    "walk_rate_buyer": 0.03425,
+    "walk_rate_seller": 0.04725
+   },
+   "n_test": 407,
+   "observed": {
+    "buyer_offers_mean": 1.2938271604938272,
+    "deal_rate": 0.8984375,
+    "final_position_q": [
+     0.0,
+     0.25000000000000017,
+     0.49999999999999983
+    ],
+    "final_ratio_q": [
+     0.75,
+     0.8571428571428571,
+     0.9230769230769231
+    ],
+    "insist_share_buyer": 0.12080536912751678,
+    "insist_share_seller": 0.146875,
+    "n": 407,
+    "opening_accept_rate": 0.06419753086419754,
+    "rho1_q": [
+     0.585,
+     0.7,
+     0.8651515151515152
+    ],
+    "seller_counter_q": [
+     0.8125,
+     0.9,
+     0.9527170077628794
+    ],
+    "seller_counters_mean": 0.7901234567901234,
+    "step_buyer_q": [
+     0.050000000000000044,
+     0.09266123054114161,
+     0.1708333333333334
+    ],
+    "step_seller_q": [
+     0.05813953488372092,
+     0.11111111111111116,
+     0.18918918918918914
+    ],
+    "walk_rate_buyer": 0.057291666666666664,
+    "walk_rate_seller": 0.044270833333333336
+   }
+  },
+  {
+   "decisions": {
+    "buyer": {
+     "late_n": 11,
+     "late_obs_walk": 0.09090909090909091,
+     "late_pred_walk": 0.1717171717171717,
+     "logloss_A": 0.7199641622741046,
+     "logloss_baseline": 0.8243937092474997,
+     "logloss_k": 0.7121480099875988,
+     "n": 408,
+     "n_A": 408
+    },
+    "seller": {
+     "late_n": 37,
+     "late_obs_walk": 0.2702702702702703,
+     "late_pred_walk": 0.154011154011154,
+     "logloss_A": 0.6835158145219425,
+     "logloss_baseline": 0.7850232740437214,
+     "logloss_k": 0.7003657766297421,
+     "n": 639,
+     "n_A": 639
+    }
+   },
+   "fold": 2,
+   "model": {
+    "buyer_offers_mean": 1.27,
+    "deal_rate": 0.93025,
+    "final_position_q": [
+     0.0,
+     0.24106002554278422,
+     0.49999999999999956
+    ],
+    "final_ratio_q": [
+     0.74,
+     0.85,
+     0.92
+    ],
+    "insist_share_buyer": 0.10508002783576896,
+    "insist_share_seller": 0.18079841636423621,
+    "n": 4000,
+    "opening_accept_rate": 0.08475,
+    "rho1_q": [
+     0.6,
+     0.71,
+     0.8563492063492063
+    ],
+    "seller_counter_q": [
+     0.81,
+     0.88,
+     0.96
+    ],
+    "seller_counters_mean": 0.75775,
+    "step_buyer_q": [
+     0.050000000000000044,
+     0.09999999999999998,
+     0.17000000000000004
+    ],
+    "step_seller_q": [
+     0.06999999999999995,
+     0.12698412698412687,
+     0.19999999999999996
+    ],
+    "walk_rate_buyer": 0.03625,
+    "walk_rate_seller": 0.0335
+   },
+   "n_test": 499,
+   "observed": {
+    "buyer_offers_mean": 1.3259557344064385,
+    "deal_rate": 0.9064449064449065,
+    "final_position_q": [
+     0.0,
+     0.2857142857142859,
+     0.5
+    ],
+    "final_ratio_q": [
+     0.7614285714285713,
+     0.8578643578643579,
+     0.9209449404761905
+    ],
+    "insist_share_buyer": 0.12322274881516587,
+    "insist_share_seller": 0.16584158415841585,
+    "n": 499,
+    "opening_accept_rate": 0.08651911468812877,
+    "rho1_q": [
+     0.6,
+     0.720576923076923,
+     0.8571428571428571
+    ],
+    "seller_counter_q": [
+     0.8125,
+     0.8894230769230769,
+     0.9461558715113217
+    ],
+    "seller_counters_mean": 0.8128772635814889,
+    "step_buyer_q": [
+     0.050000000000000044,
+     0.09091184581350953,
+     0.15000000000000002
+    ],
+    "step_seller_q": [
+     0.06666666666666665,
+     0.11111111111111116,
+     0.1875
+    ],
+    "walk_rate_buyer": 0.0395010395010395,
+    "walk_rate_seller": 0.05405405405405406
+   }
+  },
+  {
+   "decisions": {
+    "buyer": {
+     "late_n": 7,
+     "late_obs_walk": 0.2857142857142857,
+     "late_pred_walk": 0.2108843537414966,
+     "logloss_A": 0.6712688261430375,
+     "logloss_baseline": 0.8250986024953992,
+     "logloss_k": 0.6368395424725569,
+     "n": 303,
+     "n_A": 303
+    },
+    "seller": {
+     "late_n": 13,
+     "late_obs_walk": 0.07692307692307693,
+     "late_pred_walk": 0.2087912087912088,
+     "logloss_A": 0.597308574312667,
+     "logloss_baseline": 0.7403314678048862,
+     "logloss_k": 0.6028992030263457,
+     "n": 494,
+     "n_A": 494
+    }
+   },
+   "fold": 3,
+   "model": {
+    "buyer_offers_mean": 1.30475,
+    "deal_rate": 0.928,
+    "final_position_q": [
+     0.0,
+     0.28947368421052627,
+     0.5000000000000008
+    ],
+    "final_ratio_q": [
+     0.76,
+     0.86,
+     0.93
+    ],
+    "insist_share_buyer": 0.12103929024081116,
+    "insist_share_seller": 0.21642969984202212,
+    "n": 4000,
+    "opening_accept_rate": 0.08275,
+    "rho1_q": [
+     0.6,
+     0.73,
+     0.86
+    ],
+    "seller_counter_q": [
+     0.84,
+     0.9,
+     0.96
+    ],
+    "seller_counters_mean": 0.79125,
+    "step_buyer_q": [
+     0.050000000000000044,
+     0.09000000000000008,
+     0.15999999999999995
+    ],
+    "step_seller_q": [
+     0.06999999999999995,
+     0.12,
+     0.17000000000000004
+    ],
+    "walk_rate_buyer": 0.0315,
+    "walk_rate_seller": 0.0405
+   },
+   "n_test": 394,
+   "observed": {
+    "buyer_offers_mean": 1.2704081632653061,
+    "deal_rate": 0.9399477806788512,
+    "final_position_q": [
+     0.0,
+     0.2857142857142858,
+     0.5
+    ],
+    "final_ratio_q": [
+     0.75,
+     0.8540895795891039,
+     0.92
+    ],
+    "insist_share_buyer": 0.06756756756756757,
+    "insist_share_seller": 0.12987012987012986,
+    "n": 394,
+    "opening_accept_rate": 0.09948979591836735,
+    "rho1_q": [
+     0.5566666666666666,
+     0.7,
+     0.8518518518518519
+    ],
+    "seller_counter_q": [
+     0.8,
+     0.875,
+     0.9463065349406327
+    ],
+    "seller_counters_mean": 0.7857142857142857,
+    "step_buyer_q": [
+     0.06269778481012658,
+     0.10000000000000006,
+     0.1643062854428313
+    ],
+    "step_seller_q": [
+     0.06666666666666665,
+     0.125,
+     0.19999999999999996
+    ],
+    "walk_rate_buyer": 0.033942558746736295,
+    "walk_rate_seller": 0.02610966057441253
+   }
+  },
+  {
+   "decisions": {
+    "buyer": {
+     "late_n": 8,
+     "late_obs_walk": 0.125,
+     "late_pred_walk": 0.24206349206349204,
+     "logloss_A": 0.7163118058038513,
+     "logloss_baseline": 0.8232176008063021,
+     "logloss_k": 0.727077821020411,
+     "n": 307,
+     "n_A": 307
+    },
+    "seller": {
+     "late_n": 22,
+     "late_obs_walk": 0.2727272727272727,
+     "late_pred_walk": 0.20202020202020202,
+     "logloss_A": 0.6617586468675943,
+     "logloss_baseline": 0.7877532291661287,
+     "logloss_k": 0.677510320377404,
+     "n": 516,
+     "n_A": 516
+    }
+   },
+   "fold": 4,
+   "model": {
+    "buyer_offers_mean": 1.324,
+    "deal_rate": 0.9145,
+    "final_position_q": [
+     0.0,
+     0.2857142857142859,
+     0.5
+    ],
+    "final_ratio_q": [
+     0.75,
+     0.8579192546583851,
+     0.93
+    ],
+    "insist_share_buyer": 0.12349397590361445,
+    "insist_share_seller": 0.15587104406980185,
+    "n": 4000,
+    "opening_accept_rate": 0.0855,
+    "rho1_q": [
+     0.58,
+     0.7043135435992579,
+     0.86
+    ],
+    "seller_counter_q": [
+     0.8,
+     0.89,
+     0.95
+    ],
+    "seller_counters_mean": 0.84525,
+    "step_buyer_q": [
+     0.050000000000000044,
+     0.09999999999999998,
+     0.15000000000000002
+    ],
+    "step_seller_q": [
+     0.06000000000000005,
+     0.10999999999999999,
+     0.19999999999999996
+    ],
+    "walk_rate_buyer": 0.036,
+    "walk_rate_seller": 0.0495
+   },
+   "n_test": 418,
+   "observed": {
+    "buyer_offers_mean": 1.2374100719424461,
+    "deal_rate": 0.916256157635468,
+    "final_position_q": [
+     0.0,
+     0.28000000000000014,
+     0.5
+    ],
+    "final_ratio_q": [
+     0.7504690431519699,
+     0.8571428571428571,
+     0.918918918918919
+    ],
+    "insist_share_buyer": 0.06818181818181818,
+    "insist_share_seller": 0.1540880503144654,
+    "n": 418,
+    "opening_accept_rate": 0.06954436450839328,
+    "rho1_q": [
+     0.6,
+     0.7247474747474747,
+     0.8571428571428571
+    ],
+    "seller_counter_q": [
+     0.8,
+     0.873546511627907,
+     0.9333333333333333
+    ],
+    "seller_counters_mean": 0.762589928057554,
+    "step_buyer_q": [
+     0.041666666666666685,
+     0.09404388714733536,
+     0.15504807692307693
+    ],
+    "step_seller_q": [
+     0.07777777777777772,
+     0.12790697674418605,
+     0.19999999999999996
+    ],
+    "walk_rate_buyer": 0.03201970443349754,
+    "walk_rate_seller": 0.05172413793103448
+   }
+  }
+ ],
+ "k": 5,
+ "n_sim": 4000,
+ "summary": {
+  "cells": {
+   "buyer_offers_mean": {
+    "corr_profile_vs_observed": 0.61,
+    "mae_pooled": 0.1394,
+    "mae_profile": 0.1139,
+    "n": 58
+   },
+   "deal_rate": {
+    "corr_profile_vs_observed": 0.565,
+    "mae_pooled": 0.0544,
+    "mae_profile": 0.0471,
+    "n": 58
+   },
+   "final_position_median": {
+    "corr_profile_vs_observed": 0.507,
+    "mae_pooled": 0.1039,
+    "mae_profile": 0.093,
+    "n": 58
+   },
+   "final_ratio_median": {
+    "corr_profile_vs_observed": 0.92,
+    "mae_pooled": 0.0588,
+    "mae_profile": 0.0186,
+    "n": 58
+   },
+   "rho1_median": {
+    "corr_profile_vs_observed": 0.947,
+    "mae_pooled": 0.1075,
+    "mae_profile": 0.0294,
+    "n": 58
+   },
+   "seller_counter_median": {
+    "corr_profile_vs_observed": 0.829,
+    "mae_pooled": 0.0425,
+    "mae_profile": 0.0208,
+    "n": 58
+   }
+  },
+  "decisions": {
+   "buyer": {
+    "late_obs_walk": 0.2632,
+    "late_pred_walk": 0.2013,
+    "logloss_A": 0.7234,
+    "logloss_baseline": 0.837,
+    "logloss_k": 0.7193,
+    "n": 1651
+   },
+   "seller": {
+    "late_obs_walk": 0.2525,
+    "late_pred_walk": 0.1743,
+    "logloss_A": 0.6472,
+    "logloss_baseline": 0.7747,
+    "logloss_k": 0.673,
+    "n": 2700
+   }
+  },
+  "pooled": {
+   "buyer_offers_mean": {
+    "mae": 0.0627,
+    "model": 1.3064,
+    "observed": 1.2661,
+    "observed_fold_sd": 0.0479
+   },
+   "deal_rate": {
+    "mae": 0.0135,
+    "model": 0.9224,
+    "observed": 0.9183,
+    "observed_fold_sd": 0.017
+   },
+   "final_position_q": {
+    "model": [
+     0.0,
+     0.2749,
+     0.5
+    ],
+    "observed": [
+     0.0,
+     0.2703,
+     0.5
+    ]
+   },
+   "final_ratio_q": {
+    "model": [
+     0.7511,
+     0.8556,
+     0.9269
+    ],
+    "observed": [
+     0.7556,
+     0.8586,
+     0.9224
+    ]
+   },
+   "insist_share_buyer": {
+    "mae": 0.0362,
+    "model": 0.111,
+    "observed": 0.0862,
+    "observed_fold_sd": 0.0333
+   },
+   "insist_share_seller": {
+    "mae": 0.0538,
+    "model": 0.1948,
+    "observed": 0.1411,
+    "observed_fold_sd": 0.0223
+   },
+   "opening_accept_rate": {
+    "mae": 0.0121,
+    "model": 0.0849,
+    "observed": 0.0819,
+    "observed_fold_sd": 0.0146
+   },
+   "rho1_q": {
+    "model": [
+     0.596,
+     0.7153,
+     0.8598
+    ],
+    "observed": [
+     0.5883,
+     0.7148,
+     0.8577
+    ]
+   },
+   "seller_counter_q": {
+    "model": [
+     0.818,
+     0.894,
+     0.96
+    ],
+    "observed": [
+     0.805,
+     0.8826,
+     0.9424
+    ]
+   },
+   "seller_counters_mean": {
+    "mae": 0.0492,
+    "model": 0.7981,
+    "observed": 0.7709,
+    "observed_fold_sd": 0.0419
+   },
+   "step_buyer_q": {
+    "model": [
+     0.05,
+     0.098,
+     0.1606
+    ],
+    "observed": [
+     0.05,
+     0.0955,
+     0.1577
+    ]
+   },
+   "step_seller_q": {
+    "model": [
+     0.068,
+     0.1174,
+     0.186
+    ],
+    "observed": [
+     0.068,
+     0.12,
+     0.1953
+    ]
+   },
+   "walk_rate_buyer": {
+    "mae": 0.0081,
+    "model": 0.035,
+    "observed": 0.0384,
+    "observed_fold_sd": 0.0112
+   },
+   "walk_rate_seller": {
+    "mae": 0.0085,
+    "model": 0.0427,
+    "observed": 0.0433,
+    "observed_fold_sd": 0.0111
+   }
+  }
+ }
+}

@@ -5,22 +5,34 @@ that negotiates a price on a person's behalf) through agent-vs-agent
 co-evolution tournaments. Strategies are code; their moves are rendered as
 natural-language haggling for the demo.
 
-**Status:** under construction. See `research/progress.md` (CURRENT STATE) for
-where the project stands, `research/plan.md` for the plan, and
-`research/decisions.md` for the decisions.
+**Status:** the one-time final evaluation is complete. All six stages, `final/results.json` and
+`final/summary.md` were committed on 2026-12-02 at 15:48 UTC, and `python scripts/verify_final.py --seeds
+PATH` checks them. Headline: Δ = 0.647 price points (95% CI 0.192 to 1.101), "Superior"; Δ_clean 0.715
+(0.065 to 1.364); exploitability and X_200 are descriptive (paper section 7.5). See
+`research/progress.md` (CURRENT STATE) for where the project stands, `research/protocol.md` for the
+pre-specified protocol and its deviations (section 13), `research/decisions.md` for the decisions and
+`research/final_audit.md` for the audit of the final evaluation. The paper is `report/report.pdf`, the
+plain-language overview `report/overview.pdf`.
 
 ## Setup
 
+Python 3.11 or later (the results were produced with Python 3.13.18 and numpy 2.5.3).
+
 ```bash
-pip install -r requirements.txt && pip install -e .
-python -m pytest -q
+python3.13 -m venv .venv && . .venv/bin/activate
+pip install -r requirements-lock.txt && pip install -e .   # exact versions of the final evaluation
 ```
+
+`requirements-lock.txt` is hashed in Manifest 1 and is kept as frozen. One pin there,
+`pillow==13.0.0.post1`, is no longer on the package index. If pip cannot find it, install the lock with
+that line changed to `pillow==13.0.0`; pillow is used only for figures. `pip install -r requirements.txt`
+also works but installs newer versions (for example numpy 2.5.5).
 
 ## Commands
 
 ```bash
-python -m pytest -q                      # all tests, incl. the N=20,000 regression tests (~20 s)
-python -m pytest -q -m "not slow"        # skip the long Monte Carlo regression tests
+python -m pytest -q -m "not slow"        # about 700 tests; slow: well over 20 min on one core
+python -m pytest -q                      # also the 13 slow Monte Carlo regression tests (4 processes)
 python -m negotiation.tournament --demo  # baseline meta-game on E0 (q=0.05); --help for options
 python scripts/bench_engine.py           # engine speed (seconds per pairing)
 python -m negotiation.firewall my_strategy.py [--class Name]   # eligibility checks (firewall)
@@ -33,10 +45,40 @@ python -m negotiation.control --print-schedule --ai-ledger w1=workers/w1/ledger.
 python -m negotiation.control --seed 1 --run-to G --schedule-file control/schedule.json    # control arm
 python -m negotiation.tuning --family static|adaptive           # tuned baselines (classes b, c)
 python -m negotiation.selection --ai-final-gen G-1 --control-final-gen G-1                 # A*, C*, ranking set
+# final evaluation (protocol 8 step 8; formats in docs/final_evaluation.md)
+python scripts/final.py dry-run                  # mock R from F, TEST seeds, small n, tmp/final_dry; never commits
+python scripts/final.py manifest1 | manifest2 | verify    # coordinator: freeze/manifest.json, freeze/manifest2.json
+                                                 # verify needs the sealed seed file (--seeds PATH or $NEGOTIATION_SEEDS),
+                                                 # which is not in the repository; see the note below on amendments
+python scripts/final.py run [--resume --deviation LABEL --reason TEXT]   # PRODUCTION, runs once (guarded)
+python scripts/verify_final.py [--seeds PATH]    # both manifests with final/amendments.json applied, and the
+                                                 # stage files against final/results.json; without the sealed
+                                                 # seed file, everything but the seed digest is checked
 ```
 
 Discovery workers: see `docs/infrastructure.md` (firewall rules, dev harness,
 meta-game tools).
+
+**Manifests after Deviation 10.** `src/negotiation/final.py` was amended during the final evaluation
+(protocol section 13, Deviation 10). Its new hash is recorded in `final/amendments.json`, so check
+Manifest 1 with that amendment applied: every other Manifest 1 hash and all 77 Manifest 2 hashes match the
+committed files as they stand. `scripts/final.py verify` predates the amendment record and reports the
+amended file as a mismatch; the hashed `final.py` cannot change after the run, so use
+`python scripts/verify_final.py`, which applies the amendment chain (`run --resume --deviation LABEL` applies
+it too).
+
+## Regenerate the published outputs (committed files only)
+
+```bash
+python report/make_results.py final            # report/results_tables.md and report/figures/fig_strata.png
+python report/make_figures.py                  # report/figures/fig_arena_s.png and .svg (the SVG embeds a date)
+python report/build_strategy_descriptions.py   # report/strategy_descriptions.json from report/strategies.md
+python scripts/site/build_data.py --out DIR    # compare DIR with app/data/ (without --out it overwrites app/data)
+bash report/build.sh                           # the PDFs; needs pandoc, Node, Playwright and Chromium
+```
+
+An independent fresh-clone check regenerated `report/results_tables.md`, both result figures, the strategy
+notes and every `app/data/*.json` byte for byte from the committed files (`research/final_audit.md`).
 
 ## Package (`src/negotiation/`)
 
@@ -59,6 +101,7 @@ meta-game tools).
 - `pools.py`: the development pool F with strata and fingerprint, the probe battery and `behavior_hash` (behavioral identity, leave-self-out).
 - `arena.py`: one arena generation (S, A, kin, leader, beaten check on a fresh re-scoring, stopping rule, LOO ranks, meta-game views, traces; refuses to overwrite).
 - `ledgered.py`: `TrustedHarness` (parametric candidates, parallel opponents, entry tags) and `exact_evaluate` (exact evaluations through a ledger, charged as n = 10,000 per opponent per role).
+- `final.py` + `scripts/final.py`: the guarded final evaluation (manifests, started marker, six stages, resume, dry runs); `analysis.py`: the statistics of protocol section 10 (stratified cluster-level t with Satterthwaite df, decision partition, Holm, method level, bootstrap, Dirichlet, Delta_clean, carried-by flags, power and skew projections).
 - `cmaes.py`: numpy CMA-ES with random search; `control.py`: the matched-budget control arm; `tuning.py` + `comparators/relative_tft.py`: tuned baselines; `selection.py`: protocol 7; `oracle_hook.py`: adapter for `negotiation.oracle.dev_challenger`.
 - `data/`: CraigslistBargain download checks, the post-level DEV/HELDOUT split, the text-free loader, and the human-model fits (`fit_human.py`).
 - `opponents/human.py`: `HumanCalibrated`, the human-calibrated opponent model; `profile_specs()`.
@@ -80,3 +123,33 @@ human-calibrated profiles as `StrategySpec`s. `variant="B"` gives the same 12
 under the alternative value mapping (cost-anchored seller opening, capped late
 walking). HELDOUT data and profiles stay locked until
 `freeze/manifest.json` exists.
+
+## Held-out pool R (coordinator, after Manifest 1; protocol 4.2 and 8 steps 6-7)
+
+```bash
+python scripts/coordinator/setup_heldout.py reveal          # verify sealed files (protocol 13), copy to heldout/sealed/
+python scripts/coordinator/setup_heldout.py authors         # 10 isolated author kits + verbatim prompts
+python scripts/coordinator/setup_heldout.py implementers    # 8 held-out literature implementer kits + prompts
+python scripts/coordinator/setup_heldout.py hr_fit --seeds PATH   # HELDOUT fits of H_R (A, B, K)
+python scripts/coordinator/setup_heldout.py collect [--final]     # eligibility, heldout/manifest_r.json
+python scripts/coordinator/setup_heldout.py audit --transcripts agents.json   # post-freeze transcript audit
+python scripts/coordinator/setup_heldout.py manifest2       # freeze/manifest2.json
+```
+
+Formats, the author kit and how each H_R member becomes a `StrategySpec` are
+documented in the script's docstring. Tests use fake sealed inputs
+(`tests/fixtures/heldout_fake/`).
+
+## Demo site
+
+Static site in `app/` (vanilla JS, same-origin only; Vercel serves it via `vercel.json`).
+
+```bash
+PYTHONPATH=src python scripts/site/build_data.py        # rebuild app/data/*.json from committed files
+python -m http.server -d app 8000                       # view it
+node scripts/site/smoke_test.mjs --shot /tmp/site.png   # Playwright smoke test (console must be clean)
+python -m pytest -q tests/test_site_data.py tests/test_vercel_config.py
+```
+
+The final-results panel shows all six stages, rebuilt from the committed `final/` (before
+`final/results.json` existed it showed stages 1–4 as interim results).

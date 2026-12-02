@@ -9,19 +9,36 @@ from negotiation.data import raw
 needs_raw = pytest.mark.skipif(not raw.raw_available(), reason="raw CraigslistBargain data absent")
 
 
-# --- HELDOUT guard: must fail today (no freeze manifest yet) ------------------
-def test_no_freeze_manifest_yet():
-    assert not cl.FREEZE_MANIFEST.exists()
+# --- HELDOUT guard ---------------------------------------------------------------
+# The freeze manifest is committed now (the freeze happened), so the guard is tested against a
+# temporary manifest path: absent (before the freeze) or present (after it).
+@pytest.fixture
+def before_freeze(monkeypatch, tmp_path):
+    monkeypatch.setattr(cl, "FREEZE_MANIFEST", tmp_path / "manifest.json")
+
+
+def test_guard_opens_only_with_a_valid_freeze_manifest(monkeypatch, tmp_path):
+    m = tmp_path / "manifest.json"
+    monkeypatch.setattr(cl, "FREEZE_MANIFEST", m)
+    with pytest.raises(cl.HeldoutAccessError):
+        cl._check_heldout_access(True)                     # no manifest: closed
+    with pytest.raises(cl.HeldoutAccessError):
+        cl._check_heldout_access(False)                    # never without allow_heldout
+    m.write_text("{}")
+    cl._check_heldout_access(True)                         # manifest present: open
+    m.write_text("not json")
+    with pytest.raises(ValueError):
+        cl._check_heldout_access(True)
 
 
 @pytest.mark.parametrize("part", ["heldout", "HELDOUT", "all"])
 @pytest.mark.parametrize("allow", [False, True])
-def test_heldout_load_fails_before_freeze(part, allow):
+def test_heldout_load_fails_before_freeze(before_freeze, part, allow):
     with pytest.raises(cl.HeldoutAccessError):
         cl.load_dialogues(part, allow_heldout=allow)
 
 
-def test_heldout_processed_read_fails_before_freeze():
+def test_heldout_processed_read_fails_before_freeze(before_freeze):
     with pytest.raises(cl.HeldoutAccessError):
         cl.read_processed("heldout", allow_heldout=True)
 

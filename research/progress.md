@@ -2,24 +2,206 @@
 
 Newest entries first.
 
-## CURRENT STATE (2026-11-30 07:05 UTC): DISCOVERY GENERATION 2 OPEN (closes by 09:59 UTC; discovery deadline 16:00 UTC)
+## CURRENT STATE (2026-12-02 17:00 UTC): PROJECT COMPLETE (merge to main in progress)
 
-- **Generation 1 closed at 02:47 UTC** (all four workers submitted; 5 strategies, all eligible, plus odev_g00).
-  - Arena S: w2_adaptive_g1 7.519, w1_stahl_g1 7.470, w4_probe_b 7.412, w3_g1a 7.354, w3_g0b 7.227.
-  - **Leader** (protocol-6.5 rescore at n = 20,000): **w2:w2_adaptive_g1**, S = 7.325.
-  - **Beaten: yes.** It is +0.102 over the previous leader Stahl's 7.223, and delta_beat is 0.100.
-  - O_dev on the leader: U(leader; c*) = 3.22, U(c*; leader) = 9.11, X_dev = 4.11. `odev_g01` is registered for generation 2.
-  - Audit: `research/audits/transcript_audit_gen_01.md`. No H/P/U hits.
-- **Generation 2 opened at 02:48 UTC.**
-  - A usage-limit pause ran from 02:52 to 07:03 UTC. The container restarted during it; local state, `.sealed/` and the clones were intact.
-  - T4 went to w1–w4 at 07:03. The close is at 09:59 UTC, after the clock extension.
-  - Wake-ups: T3 at 09:29, deadline check at 10:00, usage reset at 12:02, plus the hourly check at :14.
-- **Quota plan.** Windows last only 49–70 minutes with 6–7 agents. Until 16:00 only the four workers run while a generation is open. These agents are PAUSED on purpose, and are resumed with SendMessage during a generation close or after discovery stops:
-  - **c00**, the generation-0 white-box challenger. It has `workspace/challengers/gen_00/submit/c00_hydra.py` but no report yet.
-  - **c01**, the generation-1 black-box challenger. It has just started; its agent ID is in `.coordinator/agents.json`.
-  - **The final-evaluation builder.** Its worktree is `build/final`, and its brief is `.coordinator/briefs/final_builder.md`.
-- **Tests.** The fast suite passed: 570 passed, 2 skipped, after 1h10m under load (`.coordinator/pytest_fast.log`). The milestone PR to `main` may now be made.
-- **Discovery deadline: 2026-11-30 16:00 UTC** (protocol 6.6). The last completed generation counts. With G < 5 the label is "truncated".
+- **Done:**
+  - Final evaluation (results 477f777) and `verify_final.py` passed.
+  - Paper and overview final and fact-checked (claude/paper 61beb8d).
+  - Website rebuilt and fact-checked (claude/site a69a714).
+  - `research/final_audit.md` complete; README updated; D-009 records the readings of the protocol.
+- **Remaining:**
+  - merge to main through a PR;
+  - the final report to the owner (a Vercel import of the repository is needed to publish the site);
+  - delete the scheduled task trig_012odnDhaMzPDCerRHMPjaDa (it needs an approval, so it is left to the owner or done last).
+- **The scheduled check, if it fires:** the project is complete. Do not restart anything.
+
+### Earlier state (2026-12-02 16:00 UTC): final evaluation complete; deliverables being finalized
+
+- **Final evaluation complete.**
+  - Stage 5 finished at 15:46:02 (d972fdf), stage 6 at 15:48:40 (6db2311), and `results.json` and `summary.md` at 15:48:43 (477f777); the run exited with status 0.
+  - `scripts/verify_final.py --seeds .sealed/seeds.json` passes: Manifest 1 65/65 (with the amendment), Manifest 2 77/77, 6/6 stage files.
+  - The 23 stage 5 targets drafted from the checkpoint equal the final file field by field.
+- **Key results.**
+  - S_adv: A\* 3.001, C\* 2.743, the other control winners 4.711 to 4.945, w1 1.959, w2 1.344, w3 1.316, human-pooled-A 2.613 (oracle unconverged).
+  - Frontier: w2, A\*, c2_s2_g04_1, theory_PP.
+  - X_200 ("payoff against a uniform mix of 5 tactics"): A\* 4.971, C\* 0.175.
+- **In progress** (plan in the scratchpad `final_phase_plan.md`):
+  - the paper agent (a54a96e9ce70516b6) fills the last pending slots;
+  - the site agent (a5ac88d01793de713) rebuilds `app/data` and runs the site tests and smoke test.
+- **Then:** fact-check with three background agents, finish the audit, README, a PR to main (gh api), merge, the final report, and delete the scheduled task (that needs an approval, so do it last).
+
+### Earlier state (2026-12-02 09:20 UTC): final evaluation at stage 5 (22 of 24 targets stored; resume 5 running, --processes 1)
+
+- **Resume 5** started at 09:15:18 (deb49fe) after **incident 7**: the container was reclaimed while the session was blocked on a pending tool approval (a Workflow call), and w1 was lost at about 4.7 h. Expected now: w1 at about 18:45 UTC, then human-pooled-A, stage 6 and results.json at about 20:00.
+- **NEVER call a tool that needs an approval while the run works** (Workflow, delete_trigger, AskUserQuestion): the turn blocks, the keep-alive cannot be re-armed and the container is reclaimed. Use background Agent calls for reviews instead.
+
+- **Now:**
+  - Stage 5 has 22 of 24 targets stored in `final/stage5_oracle.targets.jsonl`. The A* go/no-go passed (recomputed S_adv 3.001). Left: w1:w1_stahl_g4 (about 9.5 h alone: main O_B about 1.3 h, then two T = 4 regret oracles of about 4.5 h each), then human-pooled-A (OOM-killed in incident 4; 8.5 GB, so it must run alone), then stage 6 with one process.
+  - **Resume 4** started at 02:22:51 on Dec 2 (d62a4fd) with `--processes 1`. Expected: w1 at about 12:00 UTC, results.json in the afternoon.
+  - **Incidents 5 and 6** (`research/final_audit.md`): the container was reclaimed during idle periods (between 22:31 and 00:14, and at about 01:45), killing the run with w1 in flight twice.
+  - **KEEP THE SESSION ACTIVE:** the container is reclaimed after roughly 75–90 min without session activity, even with a background task running. Keep `scratchpad/keepalive.sh 2400` armed in the background (`run_in_background`, timeout 3000000). It exits every 40 min, or on a stored target, a run exit, the stage 5 file or an OOM, so re-arm it at once each time, and after any worker restart. Never leave a tool approval pending while the run works.
+  - The results scripts were checked on the dry-run output `tmp/eqf_new3/out`: `report/make_results.py` and `scripts/site/build_data.py` both handle stages 5 and 6.
+  - If the run dies: `swapon /var/swapfile_oracle`, then resume by hand with the command below and `--processes 1`.
+- **Final run.** Launched at 05:36:50 (`final/started.json`, 08a8367). Stages 1–4 are committed (841c2db, 7be9cb7, e3d3caf, 6651983).
+  - Primary: Delta = 0.647 (95% CI 0.19 to 1.10), "Superior". Delta_clean = 0.715 (0.07 to 1.36). Families 1 and 2: every Holm contrast rejected.
+  - **Incident 1.** At about 07:37 the memory cgroup (limit 14.3 GB) OOM-killed one of four stage 5 pool workers. `multiprocessing.Pool` never reschedules a lost task, so the run was stopped at 07:43 and resumed with `--processes 3` (b24e6f2). The crash log's "07:5x" is a typo for 07:43. Do not edit `final/`; note it in `research/final_audit.md`.
+  - **Incidents 2 and 3.** The container restarted (before 12:14 and again before 14:41), killing the run. Only A* had finished (log at 09:32: S_adv 3.001, 6,543 s), and it was not stored.
+  - **Deviation 10** (protocol section 13), in `src/negotiation/final.py`:
+    - Each stage 5 and 6 target runs in a fresh forked process. Its result is appended to `final/stage5_oracle.targets.jsonl` (or `stage6_...`) as it finishes, and a resume serves the stored targets.
+    - A dead child stops the run at once instead of hanging. A* and C* run first.
+    - It is recorded with `scripts/final.py amend` (`final/amendments.json`).
+    - **Go/no-go:** A*'s recomputed S_adv must be 3.001.
+  - **After any container restart:** run `swapon /var/swapfile_oracle`. The file persists; if it is missing, recreate it with `fallocate -l 12G`, `chmod 600`, `mkswap`, `swapon`.
+  - **Resume command** (NEVER start a fresh run). First stop any old run by its process group (`kill -- -PGID`; check that `pgrep -f "scripts/final.py run"` is empty). Then, detached:
+    ```
+    nohup setsid bash -c 'cd /home/user/agentic-negotiation-research && NEGOTIATION_SEEDS=.sealed/seeds.json PYTHONHASHSEED=0 PYTHONPATH=src python3 scripts/final.py run --resume --deviation "Deviation 10" --reason "..." --processes 3 >> .coordinator/final_run.log 2>&1; echo "exit $?" >> .coordinator/final_run.log' > /dev/null 2>&1 < /dev/null &
+    ```
+    Use `--processes 2` after another OOM.
+  - Log: `.coordinator/final_run.log` ("O_B k/24" lines).
+  - Do NOT run git commands in the main checkout while it runs, except right after a stage commit. Edit deliverables in their worktrees (`build/paper`, `build/site`).
+  - Durations: stage 1 took 12 min and stage 4 49 min; one heavy O_B target takes about 1.8 h. Stage 5 needs many hours; stage 6 about 0.5–1 h.
+  - The paper and site already carry stages 1–4, with stages 5 and 6 marked "pending" (`claude/paper` cc8fb7c, `claude/site` 1dabb72).
+- **Done before the run:**
+  - R has 92 members, all eligible (`heldout/manifest_r.json`). Manifest 2 is at 48c7f1d.
+  - The isolation audit of the 18 R agents is clean (`research/audits/transcript_audit_heldout.md`). The a10 class-U event is reported there.
+  - The speed recheck passes for all 27 members (`research/audits/speed_recheck.md`).
+  - The oracle validity re-run passes every criterion (`research/audits/oracle_validity_prefinal.md`).
+  - T9 is evaluated (`t9/results.json`; Deviation 9; audit in `research/audits/transcript_audit_t9.md`). The best white-box challenger leaves A* 1.33 and C* 3.23 points per game.
+- **Next steps:**
+  1. When `final/results.json` exists, resume the paper agent (a54a96e9ce70516b6). It runs `report/make_results.py final`, fills section 7 and the overview, and the coordinator writes the `.md` files from the agent's `<<<FILE>>>` reply with `scripts/coordinator/extract_agent_files.py`.
+  2. Resume the site agent (a5ac88d01793de713) to rebuild `app/data` with the real `final/`.
+  3. Fact-check: an independent agent checks the paper against `final/`.
+  4. A fresh-clone reproduction by an independent agent.
+  5. `research/final_audit.md`, then README. Run `python scripts/verify_final.py --seeds .sealed/seeds.json` once `results.json` exists: it checks the stage files against it. This post-run verifier, which is not hashed and applies `final/amendments.json`, was added on Dec 2 with `tests/test_verify_final.py`.
+  6. Open a PR to main, merge it, delete the scheduled tasks, and send the final report.
+
+### Earlier state (2026-11-30 17:25 UTC)
+
+- **Discovery stopped after generation 4** at the 16:00 UTC deadline. Label: "deadline-stopped (leader unbeaten for 1 generation)". See D-007.
+  - Final leader: w4:w4_probe_e (S = 7.702, generation-4 rescore).
+  - The final generation's candidates are:
+    - w1:w1_stahl_g4 (rescore 7.570);
+    - w2:w2_adaptive_g3 (7.494);
+    - w3:w3_g4a (7.566) and w3:w3_g3a (7.551);
+    - w4:w4_probe_e.
+  - The workers sent their final summaries after T5. Their branches `claude/discovery-w1..w4` are fetched and pushed.
+  - Deviations 5 (the oracle never-trade fix) and 6 (AI challengers of generations 1–4 not completed) are in protocol section 13.
+- **Update at 22:15 UTC:**
+  - Control replicates 1, 2, 3 and 5 are complete (committed in 88b489a).
+  - Replicate 4 double-charged generation 1 after the fingerprint change and hit BudgetExceeded.
+    - Its directory is archived to `.coordinator/control_seed4_archive_20261130`, with ledger hashes in `LEDGER_SHA256`.
+    - It is re-running from scratch under the current code (log `.coordinator/control_rep4_clean.log`).
+    - Generation 0 must equal the archived generation 0; verify this when it finishes.
+  - The code audit is done (`research/audits/code_audit.md`):
+    - no firewall breach in any candidate;
+    - heavy, permitted fingerprinting of F;
+    - no handshakes or copied code;
+    - H1 applies only to ProbeE;
+    - Stahl takes 0.5–0.9 s per pairing against some opponents, which the official speed check (against boulware) does not test.
+  - Oracle tests after Deviation 5: 16 passed (`.coordinator/pytest_oracle_dev5.log`).
+  - Oracle validity re-run tooling is committed: `scripts/coordinator/oracle_validity.py OUTDIR`, then `oracle_validity_compare.py research/audits/oracle_validity_prediscovery OUTDIR`. Run it on a free CPU after the control and selection, about 45 minutes with 4 processes.
+  - The builders and the code auditor were resumed at 22:03. The builders are still running.
+- **Running now:**
+  0. **RULE:** change NO file under `src/negotiation/` or `data/models/` while a control process runs. The harness fingerprints the whole package and raises `EngineChanged`. That includes merging `claude/final` or `claude/heldout`.
+     - Incident: at 17:06–17:07 the Deviation-5 edit of `oracle.py` crashed replicates 1 and 2 in the middle of generation 3.
+     - Replicate 1's partial generation-3 entries carry the old fingerprint (c43a8846).
+     - `.coordinator/finish_control.sh` (log `.coordinator/finish_control.log`) waits for the runner, then re-runs replicate 1 with the original `oracle.py` (39cc382, hash 1544aaf4…), so those entries are served and not double-charged. It then restores the fixed oracle and finishes replicate 2.
+     - CHECK afterwards that `git diff src/negotiation/oracle.py` is empty.
+  1. **Control arm.** `.coordinator/run_control_all.sh` runs in the background, logging to `.coordinator/control_all.log`.
+     - Replicates 1–5, G = 5, schedule in `control/schedule.json`. Started at 17:04 UTC.
+     - If killed, re-run the same script; completed generations are skipped.
+     - Commit `control/seed-k/gen_XX/summary.json` and the state files when done.
+  2. **Final-evaluation builder.** Resumed at 17:04 to finish the full suite run and its final report.
+  3. **Held-out pool builder.** Started 17:06. Its brief is `.coordinator/briefs/heldout_builder.md`; its worktree is `build/heldout`, branch `claude/heldout`. It builds `scripts/coordinator/setup_heldout.py` (reveal, authors, implementers, hr_fit, collect, audit, manifest2) and the A_R author kit.
+  4. **The oracle test file**, re-run after Deviation 5.
+- **Next steps, in protocol 8 order:**
+  1. When the control finishes, run selection (`negotiation.selection.run_selection`, protocol 7): A*, C*, the ranking set, and the tie rule (O_dev at `tie_break_odev`). Re-run eligibility.
+  2. Audits:
+     - an independent **code audit** of the final candidates and each worker's best, against the Appendix B checklist;
+     - a final **transcript audit** over the whole transcripts.
+  3. Two independent **reviews of `claude/final`** (statistics; guard and code). Then merge `claude/final` and `claude/heldout` into the integration branch.
+  4. Re-run the **oracle validity checks** (9.5) against `docs/oracle_spec.md` section 9.1. This needs a small script. Also the speed recheck on an unloaded machine (25% tolerance) and the power projection.
+  5. **Manifest 1** (`freeze/manifest.json`): ranking-set files copied to `freeze/strategies/`, everything else per protocol 8 step 4.
+  6. **Ablation auditor** (T8): implements H1–H3 for A*. Add its files to Manifest 1.
+  7. **Reveal and generate R** with `setup_heldout.py`: 10 A_R authors and 8 L_R implementers as fresh isolated agents, plus the H_R fits. Then eligibility and repair, the isolation audit, and **Manifest 2**.
+  8. **Final evaluation**, once: `scripts/final.py` (guarded, staged, committed and pushed per stage). Then the T9 AI challengers against A* and C*.
+  9. **Deliverables:** website, paper and PDF, overview PDF, README, fact-check, final audit.
+- **Wake-ups:** 22:02 UTC reset, then every 5 hours; the hourly check runs at :14.
+
+### Earlier state (2026-11-30 13:52 UTC): generation 5 open
+
+- **Generation 4 closed at 13:49 UTC** (all four workers submitted by 13:16; 5 strategies, all eligible). **Five generations (0–4) are now complete, so the run is not "truncated".**
+  - Arena S: w4_probe_e 7.348, w1_stahl_g4 7.205, w3_g4a 7.193, w3_g3a 7.177, w2_adaptive_g3 7.135. w2 resubmitted unchanged.
+  - **Leader** (rescore at n = 20,000): **w4:w4_probe_e**, S = 7.702. w1 is −0.132, w3_g4a −0.136, w2 −0.208.
+  - **Beaten: no** (+0.095 against delta 0.100). The unbeaten count is 1.
+  - O_dev: U(leader; c*) = 2.92, U(c*; leader) = 9.75, X_dev = 4.78. `odev_g04` is registered for generation 5.
+  - Audit: `research/audits/transcript_audit_gen_04.md`, clean.
+- **Generation 5 opened at 13:50 UTC** and closes at 16:00 UTC.
+  - It counts only if all four workers submit before 16:00. Then close it, and G = 6.
+  - The 16:01 wake-up sends T5. Label: "deadline-stopped (leader unbeaten for k generations)".
+  - c04 (T7 white-box against ProbeE) is prepared; its launch is deferred.
+
+- **Generation 3 closed at 13:03 UTC** (all four workers submitted; 5 strategies, all eligible).
+  - **Leader** (rescore at n = 20,000): **w4:w4_probe_d**, S = 7.458. w1 is −0.056, w3_g3a −0.070, w2 −0.104.
+  - **Beaten: yes.** It is +0.121 over ProbeC, so the unbeaten count stays 0. Generation 3 is the first counted generation.
+  - The challenger `ai_c00:c00_hydra` exceeds the leader by 0.235 on the rescore. This is reported; it never resets the count.
+  - O_dev: U(leader; c*) = 2.98, U(c*; leader) = 9.91, X_dev = 4.48.
+  - Audit: `research/audits/transcript_audit_gen_03.md`, clean.
+- **Generation 4 opened at 13:04 UTC.** Its close is 16:00 UTC, the discovery deadline.
+  - If all four workers submit before 16:00, close it with `run_generation.py --gen 4`. Then G = 5 (generations 0–4), and the label is not "truncated".
+  - Otherwise discovery stops after generation 3 (G = 4, "truncated").
+  - The 16:01 wake-up handles both cases and sends T5.
+  - Registered challenger: `odev_g03`.
+  - c03 (T6 black-box against ProbeD) is prepared in `workspace/challengers/gen_03`; its launch is deferred.
+- **AI challengers to launch or resume after discovery** (for the record; their results are descriptive):
+  - c01: paused mid-work;
+  - c02: T7 against ProbeC, prepared;
+  - c03: T6 against ProbeD, prepared.
+
+### Earlier state (2026-11-30 12:05 UTC): generation 3 open
+
+- **Generation 2 closed at 07:53 UTC** (all four workers submitted; 5 strategies, all eligible, plus odev_g01).
+  - Arena S: w4_probe_c 7.608, w3_g2a 7.598, w2_adaptive_g2 7.578, w1_stahl_g2 7.574, w3_g1a 7.423.
+  - **Leader** (rescore at n = 20,000): **w4:w4_probe_c**, S = 7.537. w1 is −0.003, w2 −0.013, w3 −0.027.
+  - **Beaten: no.** The best new margin over the previous leader is 0.030, against delta_beat 0.100. Generation 2 does not count toward the stopping rule, which counts from generation 3.
+  - O_dev on ProbeC: U(leader; c*) = 2.03, U(c*; leader) = 11.46, X_dev = 5.51.
+  - Audit: `research/audits/transcript_audit_gen_02.md`, clean.
+- **Generation 3 opened at 07:53 UTC.**
+  - The usage limit hit at 07:54. T4 went out at 12:02, and the close is at 15:01 UTC.
+  - Registered challengers for its arena:
+    - `odev_g02`;
+    - `ai_c00:c00_breaker` (c00's exploiter of Stahl; 8.72 per role against it);
+    - `ai_c00:c00_hydra` (white-box: Stahl's planner plus exact copies of eight F agents' rules; c00 reports S = 8.18 on seed 2026).
+    - All passed production eligibility.
+  - Wake-ups: T3 at 14:31, deadline close at 15:02, discovery deadline at 16:01, usage reset at 17:02, plus hourly checks at :14.
+  - **If the usage limit stops the workers before they submit, generation 3 cannot complete before 16:00.** Discovery then stops after generation 2: G = 3, labelled "truncated".
+- **AI challengers:**
+  - c00 is done (report in the discovery log).
+  - c01 (generation 1, black-box, against w2_adaptive_g1) was cut by the limit at 07:56. It is paused.
+  - c02 (generation 2, T7 white-box, against w4_probe_c) is set up in `workspace/challengers/gen_02` with harness id c02. Its prompt is in `.coordinator/challenger_prompt_gen_02.txt`. It has NOT been launched; launch it when the workers are idle.
+- **Control arm, generations 0–2:**
+  - Running since 12:03 UTC, in the background at nice 19, with 4 lineages per replicate, replicates 1 to 5 in sequence. Log: `.coordinator/control_g0-2.log`.
+  - Schedule: `control/schedule_g0-2.json`, per lineage 42.95M, 13.05M and 25.76M games. These are final and computed by `control.ai_budget_schedule`.
+  - Running these generations during discovery changes nothing: their schedules are final, and the runs are deterministic given the seeds.
+  - If generation 3 completes, run each replicate's generation 3 afterwards with the 4-entry schedule (`--run-to 4`).
+- **The final-evaluation builder** is paused at its checkpoint (07:33 UTC; worktree `build/final`, branch `claude/final` at 8033c28, not merged). Resume it after discovery with SendMessage.
+  - Done:
+    - `src/negotiation/analysis.py` (section 10);
+    - `src/negotiation/final.py` and `scripts/final.py` (manifests, started guard, six stages, `--resume`, dry run);
+    - seed accessors;
+    - `docs/final_evaluation.md`;
+    - tests (`test_analysis` 41/41, `test_final` 18/18);
+    - the power projection reproduces the section 12 table;
+    - a full-scale mock-R dry run completed all six stages in 18 min 42 s.
+  - Remaining: the full `not slow` suite run, then two independent reviews (statistics; guard and code), then merge before Manifest 1.
+  - Coordinator decisions:
+    1. The FIXED oracle crashes on the never-trade delegate, which is in the ranking set: `KeyError('comp_kind')` at `oracle.py:906`. Patch it as a labelled deviation before Manifest 1, then re-run the section 9.5 checks. `final.py` already records a failing target as oracle weakness.
+    2. `final_oracle` takes one seed, and `oracle_runs[0]` is used. `oracle_runs[1:]` and `oracle_reeval` are unused; document this.
+    3. Re-run the section 9.5 positive controls before the final run.
+    4. Copy the ranking-set files into `freeze/strategies/`.
+    5. Every ranking-set member needs an S value from selection.
+- **Quota plan:** while a generation is open, only the four workers run. Windows last 49–70 minutes.
+- **Discovery deadline: 2026-11-30 16:00 UTC** (protocol 6.6). The last completed generation counts.
 
 ### Generation 1 details (state at 22:10 UTC, still valid)
 

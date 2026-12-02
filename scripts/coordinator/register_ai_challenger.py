@@ -36,25 +36,44 @@ MAX_FILES = 3
 
 
 def strategy_classes(path: Path) -> list:
-    """Names of top-level classes that subclass (anything named) Strategy."""
+    """The most-derived top-level Strategy subclasses of a file.
+
+    A class counts if it derives from Strategy directly or through other classes of the same
+    file; classes that another class of the file derives from (private bases such as a
+    copied planner) are dropped, so a file with a base class and one concrete strategy
+    yields exactly that strategy."""
     tree = ast.parse(path.read_text())
-    out = []
+    bases = {}
     for node in tree.body:
         if isinstance(node, ast.ClassDef):
-            bases = [b.id if isinstance(b, ast.Name) else b.attr if isinstance(b, ast.Attribute) else "" for b in node.bases]
-            if any(b == "Strategy" for b in bases):
-                out.append(node.name)
-    return out
+            bases[node.name] = [b.id if isinstance(b, ast.Name) else b.attr if isinstance(b, ast.Attribute) else ""
+                                for b in node.bases]
+
+    def is_strategy(name, seen=()):
+        if name in seen:
+            return False
+        return any(b == "Strategy" or (b in bases and is_strategy(b, seen + (name,))) for b in bases.get(name, []))
+
+    strat = [n for n in bases if is_strategy(n)]
+    used_as_base = {b for n in strat for b in bases[n]}
+    out = [n for n in strat if n not in used_as_base]
+    public = [n for n in out if not n.startswith("_")]   # private helper classes (e.g. a copied planner)
+    return public if len(public) == 1 else out
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--gen", type=int, required=True, help="the challenger's generation (its directory gen_GG)")
     ap.add_argument("--into", type=int, required=True, help="the arena generation it joins")
+    ap.add_argument("--files", nargs="*", help="only these file names from submit/ (re-checks)")
+    ap.add_argument("--class", dest="classes", nargs="*", default=[],
+                    help="explicit FILE=CLASS pairs (from the challenger's report) when detection is ambiguous")
     a = ap.parse_args()
     gg, hh = f"{a.gen:02d}", f"{a.into:02d}"
     sub = ROOT / "workspace" / "challengers" / f"gen_{gg}" / "submit"
     files = sorted(p for p in sub.glob("*.py"))
+    if a.files:
+        files = [p for p in files if p.name in set(a.files)]
     report = {"challenger": f"c{gg}", "into_generation": a.into, "files": []}
     if len(files) > MAX_FILES:
         report["note"] = f"{len(files)} files submitted; only the first {MAX_FILES} by name are considered"
@@ -67,7 +86,8 @@ def main():
         if dst.exists() and dst.read_bytes() != f.read_bytes():
             raise SystemExit(f"{dst} exists with different content")
         shutil.copy2(f, dst)
-        classes = strategy_classes(dst)
+        explicit = dict(x.split("=", 1) for x in a.classes)
+        classes = [explicit[f.name]] if f.name in explicit else strategy_classes(dst)
         rec = {"file": f.name, "copy": str(dst), "sha256": hashlib.sha256(dst.read_bytes()).hexdigest(),
                "classes": classes}
         if len(classes) != 1:

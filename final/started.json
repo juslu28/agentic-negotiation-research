@@ -1,0 +1,112 @@
+{
+ "format": "final-started/v1",
+ "mode": "production",
+ "started_utc": "2026-12-01T05:36:50+00:00",
+ "inputs": {
+  "manifest1": {
+   "path": "freeze/manifest.json",
+   "sha256": "eefa439df2938815f9e5bbfbcf0d1bcaa61397c776ea902049cbb1dfe872d241"
+  },
+  "manifest2": {
+   "path": "freeze/manifest2.json",
+   "sha256": "cdb0288677caabf1a0c91a26a68d5e792ea0bd2aad7dc9883c5a557d5ac14c18"
+  },
+  "ranking_set": {
+   "path": "freeze/ranking_set.json",
+   "sha256": "3666fa940d4c566f4b96e54a017c5220f798786e64fd587272396b709523722c"
+  },
+  "manifest_r": {
+   "path": "heldout/manifest_r.json",
+   "sha256": "758a7c40d967b03dfbd1d9164fadb7b2b1cd597ba4f6c71a94e264cc5acf9ab9"
+  }
+ },
+ "code": {
+  "src/negotiation/final.py": "b41a85ae356df3441924fbed8f9e227aa3aadc56d3f3d40d240b188a3988b2a3",
+  "src/negotiation/analysis.py": "80f03e282004862f5a1384bb5b7eb3ed14c591ce1a6a74bb2ffd9c6d20adfe75",
+  "src/negotiation/oracle.py": "af33d73bd89d2c3399171010aecd8abe335d5916b5c72e41adc17a23815b77e1",
+  "scripts/final.py": "9eb1281790a84051350958d9bf5fd620cfbd65963cc61b89220adb0f70ade442",
+  "docs/oracle_spec.md": "a42281eb5b99a2757faac3846ed0550ce87a4835611271159b2e8c85b53056a3"
+ },
+ "seeds_digest": "a01cef0ee3634f76ae4c6ec47f3e1eaf41556cfe74512b8016c26db28831901c",
+ "budget": {
+  "n_e0": 20000,
+  "n_sens": 10000,
+  "preflight_n": 200,
+  "n_f": 20000,
+  "f_leave_self_out": true,
+  "oracle_n": 2000,
+  "oracle_evals": 2000,
+  "oracle_runs": 3,
+  "oracle_n_sel": 20000,
+  "oracle_n_final": 50000,
+  "oracle_whitebox": true,
+  "oracle_roots": "F",
+  "ms_n": 50000,
+  "doubling_check": true,
+  "doubling_n": 2000,
+  "t4_regret": true,
+  "x200_n": 2000,
+  "x200_K": 200,
+  "bootstrap_B": 10000,
+  "dirichlet_draws": 1000,
+  "power_runs": 20000
+ },
+ "stages": [
+  "primary",
+  "family1",
+  "family2",
+  "sensitivity",
+  "oracle",
+  "x200"
+ ],
+ "stage_files": {
+  "primary": "stage1_primary.json",
+  "family1": "stage2_family1.json",
+  "family2": "stage3_family2.json",
+  "sensitivity": "stage4_sensitivity.json",
+  "oracle": "stage5_oracle.json",
+  "x200": "stage6_x200.json"
+ },
+ "python": "3.13.18",
+ "numpy": "2.5.3",
+ "hashseed_active": true,
+ "preflight": {
+  "specs_built": {
+   "ranking_set": 27,
+   "R": 92
+  },
+  "git": {
+   "committer": "Claude <noreply@anthropic.com> 1796103410 +0000",
+   "upstream": "origin/claude/magical-galileo-ju4w8p",
+   "push_dry_run": "ok"
+  },
+  "screen": {
+   "n_per_role": 200,
+   "seed": 20250117,
+   "environments": {
+    "E0": {
+     "members_invalid": 0,
+     "members_ir": 0,
+     "r_member_violations": 0
+    },
+    "S1": {
+     "members_invalid": 0,
+     "members_ir": 0,
+     "r_member_violations": 0
+    },
+    "S2": {
+     "members_invalid": 0,
+     "members_ir": 0,
+     "r_member_violations": 0
+    },
+    "S3": {
+     "members_invalid": 0,
+     "members_ir": 0,
+     "r_member_violations": 0
+    }
+   },
+   "passed": true,
+   "note": "throwaway: results discarded, seed independent of the hashed seeds"
+  }
+ }
+}

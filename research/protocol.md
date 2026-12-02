@@ -1174,6 +1174,172 @@ about 2.4% high, and the exact values supersede them.
       - It also publishes X_dev (`challenger_round.json`).
     - Expected effect: none on selection, which uses its own n and seed
       (section 7). These steps implement sections 6.5 and 6.6 as fixed.
+  - **Deviation 5 (2026-11-30 17:20 UTC, after discovery, before
+    Manifest 1).** A crash in the fixed oracle code.
+    - What happened: the final-evaluation builder found that
+      `oracle.final_oracle` raises `KeyError('comp_kind')` on the never-trade
+      delegate. That delegate is in the ranking set (section 7.3).
+    - Cause: in the seller-role white-box attacker, the root-policy arrays
+      `comp_kind` and `comp_price` were created only when at least one
+      simulated path was alive at the attacker's last offer turn. Against a
+      target that never trades, none is.
+    - Change: both arrays are now created for every seller attacker, with the
+      same default values as before (INVALID, NO_PRICE). This is a five-line
+      change in `src/negotiation/oracle.py`. Results for every target where
+      at least one path was alive are unchanged.
+    - Tests: a regression test (`tests/test_oracle.py::test_whitebox_seller_attacker_against_never_trade_does_not_crash`)
+      fails on the old code and passes on the new.
+    - The oracle's SHA-256 changes. The new hash goes into Manifest 1, and the
+      section 9.5 validity checks are re-run before the final run, as the
+      protocol already requires.
+    - Expected effect: never-trade receives an S_adv instead of an "oracle
+      weakness" record. Nothing else changes.
+  - **Deviation 6 (2026-11-30, discovery).** The AI challengers of
+    generations 1–4 were not completed.
+    - Usage-limit windows lasted 49–107 minutes per 5 hours. From generation 2
+      on, the coordinator reserved them for the four workers while a
+      generation was open, and ran challengers only while a generation was
+      closing.
+    - c00 (generation 0, white-box) finished. Its two strategies passed
+      eligibility and played in the generation-3 arena.
+    - c01 (generation 1, black-box) ran in part and submitted nothing.
+    - c02–c04 (generations 2–4) were prepared, with their verbatim prompts
+      logged, but never launched.
+    - Discovery has ended, so their strategies can no longer serve as arena
+      opponents, which is the purpose section 6.5 gives them. They are not
+      run.
+    - Still reported: O_dev and X_dev ran at every generation (section 6.5,
+      part 1). A*'s exploitability is measured after the freeze by O_B and the
+      two T9 AI challengers (section 9).
+    - Expected effect: a thinner descriptive record of AI-challenger results
+      across generations. No effect on selection or on the primary and
+      secondary analyses.
+  - **Deviation 7 (2026-12-01 03:10 UTC, selection).** Class (e) was missing
+    from the selection code.
+    - What happened: `negotiation.selection` scored classes (a)–(d) but
+      omitted class (e), the 9 development literature agents (sections 5.3,
+      7.2 and 7.3).
+    - Change: `scripts/coordinator/selection_class_e.py` scores them exactly
+      as selection scored every other candidate: `score_against_pool` at the
+      selection's n = 20,000 and seed, leave-self-out, all of F. It writes
+      `selection/class_e.json` and `selection/ranking_set_final.json`.
+    - Result:
+      - The best class-(e) member is lit_optimal_stopping, S = 6.162.
+      - That is 0.481 below C* = c1_s2_g04_5 (S = 6.643), so C* is unchanged.
+      - lit_optimal_stopping joins the ranking set as the best of class (e).
+        Family 1 then has its full set of four classes besides C*'s.
+    - Expected effect: none on A* or C*. The ranking set and Family 1 now
+      include class (e) as the protocol specifies.
+  - **Deviation 8 (2026-12-01 03:30 UTC, R generation).** Operational
+    changes to how R was generated.
+    - Isolation sentences: the two Deviation-3 sentences are appended to the
+      sealed A_R author and L_R implementer templates. The sealed templates
+      predate Deviation 3 (`setup_heldout.py --append-isolation`).
+    - Prompt delivery: each agent's rendered verbatim prompt is placed in its
+      working directory as `PROMPT.md`, and the agent is told to read and
+      follow it. The rendered prompts and their SHA-256 hashes are logged in
+      `research/heldout_messages.md`.
+    - Model: the 18 R agents (10 authors, 8 implementers) run on Claude Sonnet
+      (D-008).
+    - Variant K: the H_R adapter called the K loader `profile_specs`; the
+      revealed module names it `k_profile_specs`. The adapter was corrected
+      and the deterministic fits re-run. H_R has 36 members (12 cells, each
+      with A, B and K).
+    - Expected effect: A_R may be weaker opponents than same-tier authors
+      would write (D-008). Nothing else changes.
+  - **Deviation 9 (2026-12-01 05:04 UTC, T9 AI challengers).** Protocol 9.1
+    (iii) planned one black-box and one white-box agent per target, four in
+    all. Under D-008, two white-box agents ran, one per target, on Claude
+    Sonnet.
+    - Target copy: the target is given as `target/delegate_x.py`, class
+      `DelegateX`.
+      - A* (a file): docstrings and comments are stripped, and the class and
+        its `name` attribute are renamed, so that its origin (worker and
+        generation) is not named.
+      - C* (parametric): a wrapper of `ParametricDelegate` with the decoded
+        parameters.
+      - Both copies play exactly like the frozen members: payoffs and action
+        logs match in both roles against 8 F members at n = 300
+        (`scripts/coordinator/setup_t9.py`).
+    - Assignment: A* and C* go to x1 and x2 by a coin flip (`secrets`). The
+      assignment stays private until evaluation.
+    - Access: source and harness only (T7's (a) and (c)). No traces are given,
+      because no arena traces exist for C*.
+    - As in T9: Goal 2 only, a harness of 30,000,000 games, pool F.
+    - Evaluation: `setup_t9.py evaluate`. It applies production eligibility,
+      then plays each submission in E0 at n = 50,000 per role against the
+      frozen target, with seed key `oracle_reeval`.
+    - Reporting: the results are reported separately and never pooled into
+      S_adv.
+    - Expected effect: fewer and weaker AI challengers than planned. T9 has no
+      uncertainty estimate.
+  - **Deviation 10 (2026-12-01 14:55 UTC, final evaluation: per-target
+    checkpoints in stages 5 and 6).** Execution robustness only. No
+    computation, seed, budget, target or output format changes.
+    - Why: stage 5 (O_B on 24 targets; one heavy target takes about 1.8 h)
+      lost all its progress twice.
+      - At about 07:37 UTC the memory cgroup (14.3 GB) OOM-killed one of four
+        pool workers. `multiprocessing.Pool` never reschedules a lost task, so
+        the stage would have hung. The run was stopped at 07:43 and resumed
+        with `--processes 3` and a 12 GB swap file (`final/crash_log.md`).
+      - Later the container restarted and killed the run. Only one target
+        had finished (logged at 09:32 UTC: A*, S_adv 3.001, 6,543 s). Its
+        result was not stored anywhere but the log. The coordinator read that
+        logged value before writing this change; the change does not alter
+        any computation (evidence below), so it cannot depend on that value.
+        A* is recomputed on resume, which also checks reproducibility.
+    - Change (`src/negotiation/final.py`): in stages 5 and 6 every target runs
+      in a fresh process forked from the run, at most `--processes` at a time,
+      and its result is appended to a checkpoint in `final/`
+      (`stage5_oracle.targets.jsonl`, `stage6_x200.targets.jsonl`; gitignored
+      working files) as soon as it finishes: one fsynced JSON line per target,
+      in completion order.
+      - When a process dies without a result (for example OOM-killed), no new
+        target starts, the running targets finish and are stored, and the run
+        then stops with an error instead of hanging. Every target runs in its
+        own process, also with `--processes 1`.
+      - Before every fork the hashed code on disk is re-checked against
+        Manifest 1 (amendments applied), because a child may import a module
+        from disk.
+      - A resume serves the stored targets and runs only the rest. The
+        crash-log entry of the resume (committed) lists every served target
+        with the sha256 of its line, which is also the exact text of its entry
+        in the stage file's `raw` results.
+      - A header pins the stage, the seeds digest, the budget, a code digest
+        (every Manifest 1 hash with amendments applied, plus the input hashes),
+        the Python, numpy and scipy versions and the target list; a mismatch
+        refuses, so a checkpoint is never reused across a code, input or
+        environment change. An unreadable earlier line, a
+        non-target, or a target stored twice with different results refuses;
+        a torn or unreadable last line is dropped (that target runs again).
+      - A* and C* run first. This changes only the execution order; results
+        stay in target order.
+      - The checkpoint is removed after the stage file is committed. The
+        production `run` and `amend` commands hold an exclusive lock on
+        `final/`.
+      - The stage file's `meta.elapsed_seconds` covers only the last process.
+    - Evidence of no change: dry runs on the full mock ranking set (24
+      targets; white-box attacker, T = 4 regret and particle doubling on;
+      n = 60, two processes), with the committed `final.py` and with each
+      version of the amended one, give identical stage files 1 to 6 apart from
+      `meta` and timings. In those dry runs A* and C* are already the first
+      two targets, so the changed order is covered by a test instead: O_B and
+      X_200 results of four delegates are identical in three execution orders
+      with one, two and three processes. Further tests crash a dry run twice
+      inside stage 5, tear the last checkpoint line, resume twice, and check
+      that every stage file equals the uninterrupted run's; others cover a
+      killed child, a failing consumer, a code change before a fork, the lock
+      and the loading rules. Two independent reviews of the first version and
+      one adversarial re-review of the revision ("ok to resume"; its minor
+      findings were then addressed) checked the change before the resume.
+    - Go/no-go check on resume: A*'s recomputed S_adv must equal the logged
+      3.001; otherwise the run is stopped, because a per-target result would
+      then depend on the session.
+    - Recorded with `scripts/final.py amend --file src/negotiation/final.py
+      --deviation "Deviation 10"` (`final/amendments.json`); the run resumes
+      with `--resume --deviation "Deviation 10"`.
+    - Expected effect: none on any number. Stages 5 and 6 survive crashes and
+      restarts, losing at most the targets in flight.
 
 ---
 

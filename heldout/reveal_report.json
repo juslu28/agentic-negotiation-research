@@ -1,0 +1,103 @@
+{
+ "format": "heldout-reveal/v1",
+ "created_utc": "2026-12-01T03:19:28+00:00",
+ "protocol": "/home/user/agentic-negotiation-research/research/protocol.md",
+ "expected_sha256": {
+  "literature_library_full.md": "611a2f00561ea68716d108a0a11afe0f99e9893472774a9bdc52ddc34c83cb5a",
+  "salt": "334b636af86f078630899bdea7ae177c7d79a084f59f5f9237fa6b3321ac69ed",
+  "heldout_authors.md": "9edc25090685c2c55e2bde3506aa085b48d2a3ff295a0955494385577301af25",
+  "human_k": "0e0ca1fd3d4fa1a08c17c2860a89911157090d2f2b3a62db014ef284d2485fe5"
+ },
+ "files": {
+  "heldout_authors.md": {
+   "source": "/home/user/agentic-negotiation-research/.sealed/heldout_authors.md",
+   "sha256": "9edc25090685c2c55e2bde3506aa085b48d2a3ff295a0955494385577301af25",
+   "ok": true
+  },
+  "literature_library_full.md": {
+   "source": "/home/user/agentic-negotiation-research/.sealed/literature_library_full.md",
+   "sha256": "611a2f00561ea68716d108a0a11afe0f99e9893472774a9bdc52ddc34c83cb5a",
+   "ok": true
+  }
+ },
+ "salt": {
+  "sha256": "334b636af86f078630899bdea7ae177c7d79a084f59f5f9237fa6b3321ac69ed",
+  "ok": true,
+  "convention": "utf-8 string"
+ },
+ "split": {
+  "ok": true,
+  "problems": [],
+  "families": 17,
+  "development": [
+   "Win-stay lose-shift",
+   "Gjerstad-Dickhaut belief trader",
+   "Gahboninho",
+   "Optimal-stopping acceptor",
+   "Schelling focal point",
+   "Aspiration adaptation",
+   "Zeuthen risk strategy",
+   "Nash bargaining seeker",
+   "PonPokoAgent"
+  ],
+  "held_out": [
+   "CUHKAgent",
+   "IAMhaggler2011",
+   "AgentK",
+   "Caduceus",
+   "Zero-intelligence constrained trader",
+   "Atlas3",
+   "Rubinstein-Stahl SPE offerer",
+   "Bayesian reservation learner"
+  ],
+  "salt_sha256_convention": "utf-8 string"
+ },
+ "authors_file": {
+  "philosophies": 10,
+  "author_template": "plain",
+  "implementer_template": "plain"
+ },
+ "committed_development_half": {
+  "sections_checked": 9,
+  "table_rows_checked": 9,
+  "problems": [],
+  "ok": true
+ },
+ "human_k": {
+  "expected": "0e0ca1fd3d4fa1a08c17c2860a89911157090d2f2b3a62db014ef284d2485fe5",
+  "source": "primary",
+  "primary": {
+   "path": "/home/user/sealed/human_k",
+   "sha256": "0e0ca1fd3d4fa1a08c17c2860a89911157090d2f2b3a62db014ef284d2485fe5",
+   "ok": true,
+   "output": "0e0ca1fd3d4fa1a08c17c2860a89911157090d2f2b3a62db014ef284d2485fe5\n"
+  },
+  "backup": {
+   "path": "/home/user/agentic-negotiation-research/.sealed/backup/human_k",
+   "sha256": "0e0ca1fd3d4fa1a08c17c2860a89911157090d2f2b3a62db014ef284d2485fe5",
+   "ok": true,
+   "output": "0e0ca1fd3d4fa1a08c17c2860a89911157090d2f2b3a62db014ef284d2485fe5\n"
+  },
+  "manifest_sha256": {
+   "present": true,
+   "entries": 10,
+   "mismatches": []
+  }
+ },
+ "copied_to": "heldout/sealed",
+ "copied_files": {
+  "heldout/sealed/heldout_authors.md": "9edc25090685c2c55e2bde3506aa085b48d2a3ff295a0955494385577301af25",
+  "heldout/sealed/human_k/MANIFEST.sha256": "defaf770f0b9243abaa225525c2c2cbe9f607ce0422cc06a9cbdff1025ec7ad1",
+  "heldout/sealed/human_k/SPEC.md": "ce8f9ad771a38a7343ee5e94054995726e0d8ec2cf02967ce741d2a0445e71c5",
+  "heldout/sealed/human_k/fit_k.py": "45b8e14065e24e24249c77fe1129c7731faf66b7ddbfd259350af3e4f2697d9d",
+  "heldout/sealed/human_k/hash_folder.py": "5d88b05a8a11a2619f8b2ac1c300970f375586f8e5c44d00845fa09437f6a289",
+  "heldout/sealed/human_k/human_k.py": "0c22caafa6c05d0b854871a798380ce72491a2af5964f32321628cd65702f162",
+  "heldout/sealed/human_k/kdata.py": "8267dae3f237627682aa5af223a879db0dce2232bf9bdae1b20e6a3bae789b7f",
+  "heldout/sealed/human_k/profiles/human_k_dev.json": "940341f67c3dd0f229deb47fd0ef83f4df7d8a5870d8d25015028972d396b493",
+  "heldout/sealed/human_k/results/compare_k.json": "a7500d55f374776fcf798dbf8fe18784706d2d4d9c55b5a72edac7a067da7641",
+  "heldout/sealed/human_k/results/cv_k.json": "f1616d9f309ae54cee2ad63689cc4cdc136dc3020454b24b7e7af598e1aae0a6",
+  "heldout/sealed/human_k/test_k.py": "b3164d9d3769aa44cb999eebfa05cf81a6ead7df33951f6feea17d2cba8e27b2",
+  "heldout/sealed/human_k/validate_k.py": "e802048204dd147144e688323b5f92bb2c5bcbf9c907685b0c03f72dc1198d11",
+  "heldout/sealed/literature_library_full.md": "611a2f00561ea68716d108a0a11afe0f99e9893472774a9bdc52ddc34c83cb5a"
+ }
+}

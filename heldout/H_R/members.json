@@ -1,0 +1,595 @@
+{
+ "format": "heldout-hr-members/v1",
+ "created_utc": "2026-12-01T03:21:50+00:00",
+ "members": [
+  {
+   "name": "hr-bike-hi-A",
+   "stratum": "H_R",
+   "cluster": "bike-hi",
+   "variant": "A",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.final",
+    "qualname": "human_profile_spec",
+    "kwargs": {
+     "path": "heldout/H_R/human_heldout_profiles.json",
+     "profile": "heldout-bike-hi",
+     "variant": "A"
+    }
+   }
+  },
+  {
+   "name": "hr-bike-hi-B",
+   "stratum": "H_R",
+   "cluster": "bike-hi",
+   "variant": "B",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.final",
+    "qualname": "human_profile_spec",
+    "kwargs": {
+     "path": "heldout/H_R/human_heldout_profiles.json",
+     "profile": "heldout-bike-hi",
+     "variant": "B"
+    }
+   }
+  },
+  {
+   "name": "hr-bike-hi-K",
+   "stratum": "H_R",
+   "cluster": "bike-hi",
+   "variant": "K",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/H_R/human_k_member.py",
+    "class": "HumanKMember",
+    "params": {
+     "profile": "human-K-bike-hi",
+     "profiles": "heldout/H_R/human_k_heldout.json",
+     "code": "heldout/sealed/human_k"
+    },
+    "source_sha256": "395c628b4214df34f4f6b6e8bc75b4e1e336371bb43e1cce494a583c61cf9100"
+   }
+  },
+  {
+   "name": "hr-bike-lo-A",
+   "stratum": "H_R",
+   "cluster": "bike-lo",
+   "variant": "A",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.final",
+    "qualname": "human_profile_spec",
+    "kwargs": {
+     "path": "heldout/H_R/human_heldout_profiles.json",
+     "profile": "heldout-bike-lo",
+     "variant": "A"
+    }
+   }
+  },
+  {
+   "name": "hr-bike-lo-B",
+   "stratum": "H_R",
+   "cluster": "bike-lo",
+   "variant": "B",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.final",
+    "qualname": "human_profile_spec",
+    "kwargs": {
+     "path": "heldout/H_R/human_heldout_profiles.json",
+     "profile": "heldout-bike-lo",
+     "variant": "B"
+    }
+   }
+  },
+  {
+   "name": "hr-bike-lo-K",
+   "stratum": "H_R",
+   "cluster": "bike-lo",
+   "variant": "K",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/H_R/human_k_member.py",
+    "class": "HumanKMember",
+    "params": {
+     "profile": "human-K-bike-lo",
+     "profiles": "heldout/H_R/human_k_heldout.json",
+     "code": "heldout/sealed/human_k"
+    },
+    "source_sha256": "395c628b4214df34f4f6b6e8bc75b4e1e336371bb43e1cce494a583c61cf9100"
+   }
+  },
+  {
+   "name": "hr-car-hi-A",
+   "stratum": "H_R",
+   "cluster": "car-hi",
+   "variant": "A",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.final",
+    "qualname": "human_profile_spec",
+    "kwargs": {
+     "path": "heldout/H_R/human_heldout_profiles.json",
+     "profile": "heldout-car-hi",
+     "variant": "A"
+    }
+   }
+  },
+  {
+   "name": "hr-car-hi-B",
+   "stratum": "H_R",
+   "cluster": "car-hi",
+   "variant": "B",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.final",
+    "qualname": "human_profile_spec",
+    "kwargs": {
+     "path": "heldout/H_R/human_heldout_profiles.json",
+     "profile": "heldout-car-hi",
+     "variant": "B"
+    }
+   }
+  },
+  {
+   "name": "hr-car-hi-K",
+   "stratum": "H_R",
+   "cluster": "car-hi",
+   "variant": "K",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/H_R/human_k_member.py",
+    "class": "HumanKMember",
+    "params": {
+     "profile": "human-K-car-hi",
+     "profiles": "heldout/H_R/human_k_heldout.json",
+     "code": "heldout/sealed/human_k"
+    },
+    "source_sha256": "395c628b4214df34f4f6b6e8bc75b4e1e336371bb43e1cce494a583c61cf9100"
+   }
+  },
+  {
+   "name": "hr-car-lo-A",
+   "stratum": "H_R",
+   "cluster": "car-lo",
+   "variant": "A",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.final",
+    "qualname": "human_profile_spec",
+    "kwargs": {
+     "path": "heldout/H_R/human_heldout_profiles.json",
+     "profile": "heldout-car-lo",
+     "variant": "A"
+    }
+   }
+  },
+  {
+   "name": "hr-car-lo-B",
+   "stratum": "H_R",
+   "cluster": "car-lo",
+   "variant": "B",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.final",
+    "qualname": "human_profile_spec",
+    "kwargs": {
+     "path": "heldout/H_R/human_heldout_profiles.json",
+     "profile": "heldout-car-lo",
+     "variant": "B"
+    }
+   }
+  },
+  {
+   "name": "hr-car-lo-K",
+   "stratum": "H_R",
+   "cluster": "car-lo",
+   "variant": "K",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/H_R/human_k_member.py",
+    "class": "HumanKMember",
+    "params": {
+     "profile": "human-K-car-lo",
+     "profiles": "heldout/H_R/human_k_heldout.json",
+     "code": "heldout/sealed/human_k"
+    },
+    "source_sha256": "395c628b4214df34f4f6b6e8bc75b4e1e336371bb43e1cce494a583c61cf9100"
+   }
+  },
+  {
+   "name": "hr-electronics-hi-A",
+   "stratum": "H_R",
+   "cluster": "electronics-hi",
+   "variant": "A",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.final",
+    "qualname": "human_profile_spec",
+    "kwargs": {
+     "path": "heldout/H_R/human_heldout_profiles.json",
+     "profile": "heldout-electronics-hi",
+     "variant": "A"
+    }
+   }
+  },
+  {
+   "name": "hr-electronics-hi-B",
+   "stratum": "H_R",
+   "cluster": "electronics-hi",
+   "variant": "B",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.final",
+    "qualname": "human_profile_spec",
+    "kwargs": {
+     "path": "heldout/H_R/human_heldout_profiles.json",
+     "profile": "heldout-electronics-hi",
+     "variant": "B"
+    }
+   }
+  },
+  {
+   "name": "hr-electronics-hi-K",
+   "stratum": "H_R",
+   "cluster": "electronics-hi",
+   "variant": "K",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/H_R/human_k_member.py",
+    "class": "HumanKMember",
+    "params": {
+     "profile": "human-K-electronics-hi",
+     "profiles": "heldout/H_R/human_k_heldout.json",
+     "code": "heldout/sealed/human_k"
+    },
+    "source_sha256": "395c628b4214df34f4f6b6e8bc75b4e1e336371bb43e1cce494a583c61cf9100"
+   }
+  },
+  {
+   "name": "hr-electronics-lo-A",
+   "stratum": "H_R",
+   "cluster": "electronics-lo",
+   "variant": "A",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.final",
+    "qualname": "human_profile_spec",
+    "kwargs": {
+     "path": "heldout/H_R/human_heldout_profiles.json",
+     "profile": "heldout-electronics-lo",
+     "variant": "A"
+    }
+   }
+  },
+  {
+   "name": "hr-electronics-lo-B",
+   "stratum": "H_R",
+   "cluster": "electronics-lo",
+   "variant": "B",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.final",
+    "qualname": "human_profile_spec",
+    "kwargs": {
+     "path": "heldout/H_R/human_heldout_profiles.json",
+     "profile": "heldout-electronics-lo",
+     "variant": "B"
+    }
+   }
+  },
+  {
+   "name": "hr-electronics-lo-K",
+   "stratum": "H_R",
+   "cluster": "electronics-lo",
+   "variant": "K",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/H_R/human_k_member.py",
+    "class": "HumanKMember",
+    "params": {
+     "profile": "human-K-electronics-lo",
+     "profiles": "heldout/H_R/human_k_heldout.json",
+     "code": "heldout/sealed/human_k"
+    },
+    "source_sha256": "395c628b4214df34f4f6b6e8bc75b4e1e336371bb43e1cce494a583c61cf9100"
+   }
+  },
+  {
+   "name": "hr-furniture-hi-A",
+   "stratum": "H_R",
+   "cluster": "furniture-hi",
+   "variant": "A",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.final",
+    "qualname": "human_profile_spec",
+    "kwargs": {
+     "path": "heldout/H_R/human_heldout_profiles.json",
+     "profile": "heldout-furniture-hi",
+     "variant": "A"
+    }
+   }
+  },
+  {
+   "name": "hr-furniture-hi-B",
+   "stratum": "H_R",
+   "cluster": "furniture-hi",
+   "variant": "B",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.final",
+    "qualname": "human_profile_spec",
+    "kwargs": {
+     "path": "heldout/H_R/human_heldout_profiles.json",
+     "profile": "heldout-furniture-hi",
+     "variant": "B"
+    }
+   }
+  },
+  {
+   "name": "hr-furniture-hi-K",
+   "stratum": "H_R",
+   "cluster": "furniture-hi",
+   "variant": "K",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/H_R/human_k_member.py",
+    "class": "HumanKMember",
+    "params": {
+     "profile": "human-K-furniture-hi",
+     "profiles": "heldout/H_R/human_k_heldout.json",
+     "code": "heldout/sealed/human_k"
+    },
+    "source_sha256": "395c628b4214df34f4f6b6e8bc75b4e1e336371bb43e1cce494a583c61cf9100"
+   }
+  },
+  {
+   "name": "hr-furniture-lo-A",
+   "stratum": "H_R",
+   "cluster": "furniture-lo",
+   "variant": "A",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.final",
+    "qualname": "human_profile_spec",
+    "kwargs": {
+     "path": "heldout/H_R/human_heldout_profiles.json",
+     "profile": "heldout-furniture-lo",
+     "variant": "A"
+    }
+   }
+  },
+  {
+   "name": "hr-furniture-lo-B",
+   "stratum": "H_R",
+   "cluster": "furniture-lo",
+   "variant": "B",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.final",
+    "qualname": "human_profile_spec",
+    "kwargs": {
+     "path": "heldout/H_R/human_heldout_profiles.json",
+     "profile": "heldout-furniture-lo",
+     "variant": "B"
+    }
+   }
+  },
+  {
+   "name": "hr-furniture-lo-K",
+   "stratum": "H_R",
+   "cluster": "furniture-lo",
+   "variant": "K",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/H_R/human_k_member.py",
+    "class": "HumanKMember",
+    "params": {
+     "profile": "human-K-furniture-lo",
+     "profiles": "heldout/H_R/human_k_heldout.json",
+     "code": "heldout/sealed/human_k"
+    },
+    "source_sha256": "395c628b4214df34f4f6b6e8bc75b4e1e336371bb43e1cce494a583c61cf9100"
+   }
+  },
+  {
+   "name": "hr-housing-hi-A",
+   "stratum": "H_R",
+   "cluster": "housing-hi",
+   "variant": "A",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.final",
+    "qualname": "human_profile_spec",
+    "kwargs": {
+     "path": "heldout/H_R/human_heldout_profiles.json",
+     "profile": "heldout-housing-hi",
+     "variant": "A"
+    }
+   }
+  },
+  {
+   "name": "hr-housing-hi-B",
+   "stratum": "H_R",
+   "cluster": "housing-hi",
+   "variant": "B",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.final",
+    "qualname": "human_profile_spec",
+    "kwargs": {
+     "path": "heldout/H_R/human_heldout_profiles.json",
+     "profile": "heldout-housing-hi",
+     "variant": "B"
+    }
+   }
+  },
+  {
+   "name": "hr-housing-hi-K",
+   "stratum": "H_R",
+   "cluster": "housing-hi",
+   "variant": "K",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/H_R/human_k_member.py",
+    "class": "HumanKMember",
+    "params": {
+     "profile": "human-K-housing-hi",
+     "profiles": "heldout/H_R/human_k_heldout.json",
+     "code": "heldout/sealed/human_k"
+    },
+    "source_sha256": "395c628b4214df34f4f6b6e8bc75b4e1e336371bb43e1cce494a583c61cf9100"
+   }
+  },
+  {
+   "name": "hr-housing-lo-A",
+   "stratum": "H_R",
+   "cluster": "housing-lo",
+   "variant": "A",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.final",
+    "qualname": "human_profile_spec",
+    "kwargs": {
+     "path": "heldout/H_R/human_heldout_profiles.json",
+     "profile": "heldout-housing-lo",
+     "variant": "A"
+    }
+   }
+  },
+  {
+   "name": "hr-housing-lo-B",
+   "stratum": "H_R",
+   "cluster": "housing-lo",
+   "variant": "B",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.final",
+    "qualname": "human_profile_spec",
+    "kwargs": {
+     "path": "heldout/H_R/human_heldout_profiles.json",
+     "profile": "heldout-housing-lo",
+     "variant": "B"
+    }
+   }
+  },
+  {
+   "name": "hr-housing-lo-K",
+   "stratum": "H_R",
+   "cluster": "housing-lo",
+   "variant": "K",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/H_R/human_k_member.py",
+    "class": "HumanKMember",
+    "params": {
+     "profile": "human-K-housing-lo",
+     "profiles": "heldout/H_R/human_k_heldout.json",
+     "code": "heldout/sealed/human_k"
+    },
+    "source_sha256": "395c628b4214df34f4f6b6e8bc75b4e1e336371bb43e1cce494a583c61cf9100"
+   }
+  },
+  {
+   "name": "hr-phone-hi-A",
+   "stratum": "H_R",
+   "cluster": "phone-hi",
+   "variant": "A",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.final",
+    "qualname": "human_profile_spec",
+    "kwargs": {
+     "path": "heldout/H_R/human_heldout_profiles.json",
+     "profile": "heldout-phone-hi",
+     "variant": "A"
+    }
+   }
+  },
+  {
+   "name": "hr-phone-hi-B",
+   "stratum": "H_R",
+   "cluster": "phone-hi",
+   "variant": "B",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.final",
+    "qualname": "human_profile_spec",
+    "kwargs": {
+     "path": "heldout/H_R/human_heldout_profiles.json",
+     "profile": "heldout-phone-hi",
+     "variant": "B"
+    }
+   }
+  },
+  {
+   "name": "hr-phone-hi-K",
+   "stratum": "H_R",
+   "cluster": "phone-hi",
+   "variant": "K",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/H_R/human_k_member.py",
+    "class": "HumanKMember",
+    "params": {
+     "profile": "human-K-phone-hi",
+     "profiles": "heldout/H_R/human_k_heldout.json",
+     "code": "heldout/sealed/human_k"
+    },
+    "source_sha256": "395c628b4214df34f4f6b6e8bc75b4e1e336371bb43e1cce494a583c61cf9100"
+   }
+  },
+  {
+   "name": "hr-phone-lo-A",
+   "stratum": "H_R",
+   "cluster": "phone-lo",
+   "variant": "A",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.final",
+    "qualname": "human_profile_spec",
+    "kwargs": {
+     "path": "heldout/H_R/human_heldout_profiles.json",
+     "profile": "heldout-phone-lo",
+     "variant": "A"
+    }
+   }
+  },
+  {
+   "name": "hr-phone-lo-B",
+   "stratum": "H_R",
+   "cluster": "phone-lo",
+   "variant": "B",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.final",
+    "qualname": "human_profile_spec",
+    "kwargs": {
+     "path": "heldout/H_R/human_heldout_profiles.json",
+     "profile": "heldout-phone-lo",
+     "variant": "B"
+    }
+   }
+  },
+  {
+   "name": "hr-phone-lo-K",
+   "stratum": "H_R",
+   "cluster": "phone-lo",
+   "variant": "K",
+   "entry": {
+    "kind": "file",
+    "path": "heldout/H_R/human_k_member.py",
+    "class": "HumanKMember",
+    "params": {
+     "profile": "human-K-phone-lo",
+     "profiles": "heldout/H_R/human_k_heldout.json",
+     "code": "heldout/sealed/human_k"
+    },
+    "source_sha256": "395c628b4214df34f4f6b6e8bc75b4e1e336371bb43e1cce494a583c61cf9100"
+   }
+  }
+ ],
+ "missing_k": []
+}

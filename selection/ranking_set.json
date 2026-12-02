@@ -1,0 +1,515 @@
+{
+ "members": [
+  {
+   "role": "A*",
+   "behavior_hash": "a7a0a1051815df58f6b3fa8d8b4b346a041f1e41c9ee9d749bde819a0bbd0271",
+   "recipe": {
+    "author": "w4",
+    "name": "w4:w4_probe_e",
+    "kind": "file",
+    "path": "/home/user/agentic-negotiation-research/.coordinator/arena_cache/gen_04/w4/probe_e.py",
+    "archived_path": "/home/user/agentic-negotiation-research/.coordinator/arena_private/ai/gen_04/w4_w4_probe_e.py",
+    "class": "ProbeE",
+    "params": {},
+    "source_sha256": "8ef61878d2357c08a9d6097a467b19ae477838ec601ae1b5dbed0de84dd6388f"
+   }
+  },
+  {
+   "role": "best of w1",
+   "behavior_hash": "db421ac4ffe3c1d4ed20d7c428374d48761dcccbee21688c9f19db7590210f8d",
+   "recipe": {
+    "author": "w1",
+    "name": "w1:w1_stahl_g4",
+    "kind": "file",
+    "path": "/home/user/agentic-negotiation-research/.coordinator/arena_cache/gen_04/w1/stahl.py",
+    "archived_path": "/home/user/agentic-negotiation-research/.coordinator/arena_private/ai/gen_04/w1_w1_stahl_g4.py",
+    "class": "Stahl",
+    "params": {},
+    "source_sha256": "60f0eb152e9b4f19c4dbad35ffabed686bc1ad912e520ee975ede665f8a14426"
+   }
+  },
+  {
+   "role": "best of w2",
+   "behavior_hash": "3cc76ae9707cdc417d65e31b0dcd8f733eb7229f107f4b3323fac7d8d8ce518c",
+   "recipe": {
+    "author": "w2",
+    "name": "w2:w2_adaptive_g3",
+    "kind": "file",
+    "path": "/home/user/agentic-negotiation-research/.coordinator/arena_cache/gen_04/w2/w2_adaptive_g3.py",
+    "archived_path": "/home/user/agentic-negotiation-research/.coordinator/arena_private/ai/gen_04/w2_w2_adaptive_g3.py",
+    "class": "W2Adaptive",
+    "params": {},
+    "source_sha256": "75e5b2c63757914ab1ee4940abe6fddef2773ae4239b12e48dc2948b348bc8b0"
+   }
+  },
+  {
+   "role": "best of w3",
+   "behavior_hash": "b63d3ef00f33d03d2a2b10aa822595f6b31fbf27ee82c06c36435f76d2be5456",
+   "recipe": {
+    "author": "w3",
+    "name": "w3:w3_g4a",
+    "kind": "file",
+    "path": "/home/user/agentic-negotiation-research/.coordinator/arena_cache/gen_04/w3/w3_g4a.py",
+    "archived_path": "/home/user/agentic-negotiation-research/.coordinator/arena_private/ai/gen_04/w3_w3_g4a.py",
+    "class": "W3G4A",
+    "params": {},
+    "source_sha256": "93bbf1552cc2d5c5627050a55288370fc05f276cf1e8e2b6f2c3b52f1db0150a"
+   }
+  },
+  {
+   "role": "control winner seed 1",
+   "behavior_hash": "f2b11f222a0469e9999767d48833f9716b31a4863df687771cf5908a84519e44",
+   "recipe": {
+    "author": "control1-s2",
+    "name": "c1_s2_g04_5",
+    "kind": "parametric",
+    "params": null,
+    "theta": [
+     0.014022372460364835,
+     0.6206959697400688,
+     0.12886850794353294,
+     0.014264029486243623,
+     0.0024094704284144137,
+     0.1601245678677094,
+     0.19154227723389106,
+     0.05357432001319189,
+     0.551625524513302,
+     0.795334424941606,
+     0.24638637214129075,
+     0.5264187850951232,
+     0.9097172697647787,
+     0.6869361730777962,
+     0.28753418642417583,
+     0.8688317671611737,
+     0.6691097576070651,
+     0.21978303789257495,
+     0.8942386748824431,
+     0.0075643389963979905,
+     0.13390146424302482,
+     0.8251726770774099,
+     0.5829291999237224,
+     0.016270010314317733,
+     0.07596502426846431,
+     0.9138314837896688
+    ]
+   }
+  },
+  {
+   "role": "control winner seed 2",
+   "behavior_hash": "79948d2da95e2bd61dbca8662e23a36d98d9334de337afe24977908cb1a64134",
+   "recipe": {
+    "author": "control2-s2",
+    "name": "c2_s2_g04_1",
+    "kind": "parametric",
+    "params": null,
+    "theta": [
+     0.005776409689742213,
+     0.14948477134887528,
+     0.3171762328194705,
+     0.9053198749976734,
+     0.07541603343596576,
+     0.4351566580406585,
+     0.8193890108715507,
+     0.058299475007965965,
+     0.12483245451172571,
+     0.9140837750076579,
+     0.7308627223367189,
+     0.34789610072568816,
+     0.5560834330704846,
+     0.36799047207014435,
+     0.620562275317769,
+     0.9041418009885254,
+     0.08047062182938843,
+     0.3241696024343431,
+     0.05752592461992638,
+     0.005957526350101706,
+     0.19581755974623005,
+     0.10145885985002198,
+     0.25315264140000066,
+     0.2990489129714226,
+     0.2563486494641623,
+     0.8074582861063772
+    ]
+   }
+  },
+  {
+   "role": "control winner seed 3",
+   "behavior_hash": "8457493fcde165fd85d363d5740ff9d44abb5079527aa5e5b890dfcc6696d3a3",
+   "recipe": {
+    "author": "control3-s1",
+    "name": "c3_s1_g04_3",
+    "kind": "parametric",
+    "params": null,
+    "theta": [
+     0.026057052968049936,
+     0.062143383450112034,
+     0.31536697114359485,
+     0.919605417596068,
+     0.08549089018637601,
+     0.3163241763936619,
+     0.8406026174133107,
+     0.03889632871875858,
+     0.16918143925350726,
+     0.9140795120235635,
+     0.9555747895883325,
+     0.32692901266687696,
+     0.32630008108513686,
+     0.8117987811135103,
+     0.6850326488052859,
+     0.24064439960688772,
+     0.4531100206925194,
+     0.39232262897799847,
+     0.07317346860287656,
+     0.007685047700871125,
+     0.10272913140955847,
+     0.27068704231028773,
+     0.6217132472434703,
+     0.7317488880783048,
+     0.7901557653686041,
+     0.800892700005267
+    ]
+   }
+  },
+  {
+   "role": "control winner seed 4",
+   "behavior_hash": "1bd3e507f904f2495b0cf3a801387f34948b0a8e24dab1474f65fccbacc0613c",
+   "recipe": {
+    "author": "control4-s2",
+    "name": "c4_s2_g04_3",
+    "kind": "parametric",
+    "params": null,
+    "theta": [
+     0.02211582006958366,
+     0.059376463514561814,
+     0.34282278049007997,
+     0.9094908336604953,
+     0.09625985665277295,
+     0.4807472431158484,
+     0.8492572200799432,
+     0.013155082789888396,
+     0.655425539272069,
+     0.8819710264575096,
+     0.0993981967168316,
+     0.11882427964551971,
+     0.7479738742439958,
+     0.5302781982889467,
+     0.8641964821266935,
+     0.4677077671054017,
+     0.04836240799402649,
+     0.16900916081286507,
+     0.0892859909097811,
+     0.003237231839921414,
+     0.20049593239978766,
+     0.448647208918487,
+     0.2184857034014978,
+     0.3523919293988958,
+     0.035552511535632436,
+     0.23853545376170873
+    ]
+   }
+  },
+  {
+   "role": "control winner seed 5",
+   "behavior_hash": "e325bb7a96c2e75db012fdbb756b22f3e45030ed89263a3a07fa47f2a995aec0",
+   "recipe": {
+    "author": "control5-s3",
+    "name": "c5_s3_g04_6",
+    "kind": "parametric",
+    "params": null,
+    "theta": [
+     0.007736549276811121,
+     0.09551800044526225,
+     0.2641336182030571,
+     0.9030970708891825,
+     0.0743744682498352,
+     0.3891510425331647,
+     0.8304362181379707,
+     0.05275075023671684,
+     0.9668580489748237,
+     0.8415146072995896,
+     0.8637530402792591,
+     0.6785950792458392,
+     0.3957299472742634,
+     0.9632908075485442,
+     0.4533635617100837,
+     0.9058142397128273,
+     0.46695850768402564,
+     0.491135228420435,
+     0.03582909761432186,
+     0.00024025320906150352,
+     0.1470598852290511,
+     0.828463095162279,
+     0.5703260409645463,
+     0.804957278667828,
+     0.7502672734041737,
+     0.6671522865679798
+    ]
+   }
+  },
+  {
+   "role": "comparator class (b)",
+   "behavior_hash": "6d66886f1aff0a95c8600127d95946a7b6050c78e5fc6eaa681f5b0154627414",
+   "recipe": {
+    "name": "tuned_static",
+    "family": "tuned",
+    "meta": {
+     "params": {
+      "opening": 9.080205139497428e-05,
+      "psi": 3.2641881026183936,
+      "shade": 7.576821655335937,
+      "reciprocity": 0.0,
+      "split_pull": 0.0,
+      "accept_tol": 0.0,
+      "accept_lookahead": 0.0,
+      "final_margin": 1.605774093445456,
+      "walk_time": 1.0,
+      "walk_gap": 100.0,
+      "claim_kind": 0,
+      "claim_time": 1.0,
+      "claim_shade": 0.0,
+      "claim_credence": 0.0,
+      "adapt_up": 0.0,
+      "adapt_down": 0.0,
+      "shade_slope": 0.0,
+      "shade_offset": 0.0,
+      "final_commit": 0.0,
+      "open_pp": 0.0,
+      "end_mode": 0,
+      "tioli_time": 1.0,
+      "tioli_price": 1.0,
+      "obst_window": 3,
+      "obst_threshold": 1.0,
+      "obst_hazard": 0.0
+     },
+     "vector": [
+      9.080205139497428e-05,
+      0.6974493974918116,
+      0.15153643310671874,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.03211548186890912,
+      1.0,
+      1.0,
+      0.125,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.6666666666666666,
+      0.0,
+      0.0,
+      0.16666666666666666,
+      1.0,
+      1.0,
+      0.3,
+      0.1,
+      0.0
+     ]
+    }
+   }
+  },
+  {
+   "role": "comparator class (c)",
+   "behavior_hash": "8d2fe21be4e12f0d9992fd3cbde55320292f9126a7ece55db917cfcf09f60fb6",
+   "recipe": {
+    "name": "tuned_adaptive",
+    "family": "candidate",
+    "meta": {
+     "source": "/home/user/agentic-negotiation-research/src/negotiation/comparators/relative_tft.py",
+     "class": "RelativeTFT",
+     "params": {
+      "initial": 0.12737935835825043,
+      "reciprocity": 0.04069920894347641,
+      "shading": 5.6925341470575415,
+      "floor": 0.4733962842398497
+     },
+     "source_sha256": "ec052fb3a8391d0aacd67e2e31a31366c570e71c5d1eacfbd5c1e299caf5f0f5"
+    }
+   }
+  },
+  {
+   "role": "comparator class (d)",
+   "behavior_hash": "da3d1a2bba704edb7f9fc405782e4fa76d0351b2e443f636c413801f3f5dba18",
+   "recipe": {
+    "name": "theory_D",
+    "family": "theory",
+    "meta": {
+     "class": "LastOfferTIOLI",
+     "params": {}
+    }
+   }
+  },
+  {
+   "role": "comparator class (d)",
+   "behavior_hash": "1c5647f0ff387d9406dca6e2a2e960358fb787651f0ec5bc47f78bd8557b1331",
+   "recipe": {
+    "name": "theory_PP",
+    "family": "theory",
+    "meta": {
+     "class": "PostedPrice",
+     "params": {}
+    }
+   }
+  },
+  {
+   "role": "comparator class (d)",
+   "behavior_hash": "f9d8b27bf52ecb3db8abf023093fd0492e8460285ef8dca0c270cac673d8c163",
+   "recipe": {
+    "name": "theory_CSB",
+    "family": "theory",
+    "meta": {
+     "class": "CSShadedBoulware",
+     "params": {
+      "psi": 0.2
+     }
+    }
+   }
+  },
+  {
+   "role": "comparator class (d)",
+   "behavior_hash": "4c74e500b07fb4e62423084330f40697a9870a88055daa9d511e6c9a6fb1a28e",
+   "recipe": {
+    "name": "theory_AGD",
+    "family": "theory",
+    "meta": {
+     "class": "AbreuGulDetector",
+     "params": {
+      "psi": 0.2,
+      "window": 3,
+      "threshold": 1.0,
+      "scale": 1.0
+     }
+    }
+   }
+  },
+  {
+   "role": "trivial baseline",
+   "behavior_hash": "db4490a7f17efcbd7f2b327de358a8764468895cdc2e2e8a076faea4c21674fa",
+   "recipe": {
+    "name": "hardliner",
+    "family": "baseline",
+    "meta": {
+     "class": "Hardliner",
+     "params": {
+      "margin": 25,
+      "demand": null
+     }
+    }
+   }
+  },
+  {
+   "role": "trivial baseline",
+   "behavior_hash": "f948b510cde0878b310fa8d9477c3a5ddd7e87f3c3da78e9607a78e4a50fb47d",
+   "recipe": {
+    "name": "split_difference",
+    "family": "baseline",
+    "meta": {
+     "class": "SplitTheDifference",
+     "params": {
+      "margin": 0,
+      "accept_tol": 1
+     }
+    }
+   }
+  },
+  {
+   "role": "trivial baseline",
+   "behavior_hash": "875e5d1d982995e73119351a9635766def00ad3c6deba671a59ff65662cf94c8",
+   "recipe": {
+    "name": "truthful_boulware",
+    "family": "baseline",
+    "meta": {
+     "class": "TimeDependent",
+     "params": {
+      "psi": 0.2,
+      "shading": 0,
+      "opening": null
+     }
+    }
+   }
+  },
+  {
+   "role": "trivial baseline",
+   "behavior_hash": "5b04056b281c90f5af31e978ecee207ffbef4d9b96a7bb640b5e49dc9b0c4fbe",
+   "recipe": {
+    "name": "truthful_linear_tactic",
+    "family": "baseline",
+    "meta": {
+     "class": "TimeDependent",
+     "params": {
+      "psi": 1.0,
+      "shading": 0,
+      "opening": null
+     }
+    }
+   }
+  },
+  {
+   "role": "trivial baseline",
+   "behavior_hash": "c039cc1304476c52308873e49bc2b6fd78fe8f760ea74d2de7ede26698a2a16e",
+   "recipe": {
+    "name": "truthful_conceder",
+    "family": "baseline",
+    "meta": {
+     "class": "TimeDependent",
+     "params": {
+      "psi": 5.0,
+      "shading": 0,
+      "opening": null
+     }
+    }
+   }
+  },
+  {
+   "role": "trivial baseline",
+   "behavior_hash": "e856d35ea8911d3efb9c35356483d842e49f1baea81db5945eea7b78c1d0f987",
+   "recipe": {
+    "name": "never_trade",
+    "family": "theory",
+    "meta": {
+     "class": "NeverTrade",
+     "params": {}
+    }
+   }
+  },
+  {
+   "role": "trivial baseline",
+   "behavior_hash": "45f169ec4a6fb643450bef1603bd2a8b8c9bd980df89066d0d584bb808dc0c20",
+   "recipe": {
+    "name": "naive_acceptor",
+    "family": "baseline",
+    "meta": {
+     "class": "NaiveAcceptor",
+     "params": {
+      "psi": 1.0
+     }
+    }
+   }
+  },
+  {
+   "role": "human-like policy (pooled DEV model, variant A; synthetic)",
+   "behavior_hash": "44782ef3f9aa5b635207dda3842ed2a7ba3dbd965956b2d85c123d2432c677bf",
+   "recipe": {
+    "name": "human-pooled-A",
+    "family": "human-calibrated",
+    "meta": {
+     "description": "all DEV haggling dialogues pooled",
+     "variant": "A",
+     "source": "/home/user/agentic-negotiation-research/data/models/human_dev_profiles.json",
+     "source_name": "human_dev_profiles.json",
+     "class": "HumanCalibrated",
+     "params": {
+      "profile": "human-pooled-A",
+      "variant": "A",
+      "code_sha256": "c9a82009f5f9909a353c154c2cbcdf4a5373927985bbd467f1d318c31cbfdbb8"
+     }
+    }
+   }
+  }
+ ],
+ "aliases": {}
+}

@@ -1,0 +1,1 @@
+MOCK fixture derived from a tiny dry run of scripts/final.py (made-up numbers). Used only to test the site's reader of final/. Never quote any number from here. stage1 is trimmed (table_E0, F_standins, clusters removed).

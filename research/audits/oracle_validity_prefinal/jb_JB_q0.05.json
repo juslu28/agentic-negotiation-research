@@ -1,0 +1,35 @@
+{
+ "whitebox": {
+  "role": "buyer",
+  "u_c": 5.9476,
+  "u_d": 0.5048,
+  "se_c": 0.22620504988376935,
+  "se_d": 0.019957831921604163,
+  "deal_rate": 0.176,
+  "efficiency": 0.3823961691636639,
+  "invalid_c": 0,
+  "ir_violations_c": 0,
+  "n": 5000,
+  "seed": 1945632803
+ },
+ "family": {
+  "role": "buyer",
+  "u_c": 3.855,
+  "u_d": 1.8208,
+  "se_c": 0.1628011543053938,
+  "se_d": 0.08626114808611016,
+  "deal_rate": 0.112,
+  "efficiency": 0.3363716100891333,
+  "invalid_c": 0,
+  "ir_violations_c": 0,
+  "n": 5000,
+  "seed": 1945632803
+ },
+ "stats": {
+  "updates": 32758,
+  "offmodel": 0,
+  "soft": 0,
+  "hard": 0
+ },
+ "elapsed": 289.75138884700027
+}
