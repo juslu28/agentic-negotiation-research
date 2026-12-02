@@ -486,7 +486,7 @@
         h("td", { text: g.beaten == null ? "-" : g.beaten ? "yes" : "no" }), h("td", { text: g.stopping && g.stopping.unbeaten != null ? String(g.stopping.unbeaten) : "-" })]));
     });
     $("ch-table").appendChild(tb);
-    $("ch-table").appendChild(h("p", { class: "muted small", text: "X_dev = S(leader) minus what the leader earns against the best exploiter found (O_dev: CMA-ES plus random search over a 26-parameter family, one search per role, re-evaluated on a fresh seed). It is an estimate from one fixed-budget search on the development side; a stronger exploiter could take more. The formal exploitability analysis (O_B, X_200) of the frozen delegates is in the final-results panel (e) when the evaluation is published." }));
+    $("ch-table").appendChild(h("p", { class: "muted small", text: "X_dev = S(leader) minus what the leader earns against the best exploiter found (O_dev: CMA-ES plus random search over a 26-parameter family, one search per role, re-evaluated on a fresh seed). It is an estimate from one fixed-budget search on the development side; a stronger exploiter could take more. The formal exploitability analysis (O_B, X_200) of the frozen delegates is in the final-results panel (e)." }));
   }
 
   // ======================================================================
@@ -535,11 +535,11 @@
     if (!R.S_adv) {
       box.appendChild(h("p", { class: "small muted", text: "Exploitability results (oracle O_B, stage 5) are pending." }));
     } else {
-      box.appendChild(h("p", { class: "small", text: "S_adv(d) is what delegate d earns per game (price points) against the attacker that earned the most for itself among those the fixed-budget oracle O_B built against it; higher means harder to exploit. It depends on the oracle: in this general-sum game a stronger attacker could move it either way (the attacker that earns most need not hurt d most), so read it as \"against this oracle\", not as a worst case. Robustness is shown only as the pair (level U(d; R), S_adv), never as one number. The attackers saw the delegate's code at design time. Human-calibrated opponents in R are models fitted to CraigslistBargain data, not people." }));
+      box.appendChild(h("p", { class: "small", text: "S_adv(d) is what delegate d earns per game (price points) against the attacker that earned the most for itself among those the fixed-budget oracle O_B built against it; higher means harder to exploit. It depends on the oracle: in this general-sum game a stronger attacker could move it either way (the attacker that earns most need not hurt d most), so read it as \"against this oracle\", not as a worst case. Robustness is shown only as the pair (level U(d; R), S_adv), never as one number. One attacker (the white-box menu attacker) read the delegate's code at design time but saw only the moves at run time; the others come from three fixed-budget searches that only played against it. Human-calibrated opponents in R are models fitted to CraigslistBargain data, not people." }));
       var cards = h("div", { class: "cards" });
       var sa = S5 && S5.A_star_vs_C_star;
-      cards.appendChild(h("div", { class: "card" }, [h("h4", { text: "A*: U(A*; R), S_adv" }), h("p", { text: f(valNum(R.U_A_star_R), 2) + " and " + f(R.S_adv[A], 2) + (sa ? " (SE " + f(sa.A_star.S_adv_se, 3) + ")" : "") })]));
-      cards.appendChild(h("div", { class: "card" }, [h("h4", { text: "C*: U(C*; R), S_adv" }), h("p", { text: f(valNum(R.U_C_star_R), 2) + " and " + f(R.S_adv[C], 2) + (sa ? " (SE " + f(sa.C_star.S_adv_se, 3) + ")" : "") })]));
+      cards.appendChild(h("div", { class: "card" }, [h("h4", { text: "A*: U(A*; R), S_adv" }), h("p", { text: f(valNum(R.U_A_star_R), 2) + " and " + f(R.S_adv[A], 2) + (sa ? " (simulation SE " + f(sa.A_star.S_adv_se, 3) + "; spread over 3 search runs " + f(sa.A_star.S_adv_family_run_spread, 2) + ")" : "") })]));
+      cards.appendChild(h("div", { class: "card" }, [h("h4", { text: "C*: U(C*; R), S_adv" }), h("p", { text: f(valNum(R.U_C_star_R), 2) + " and " + f(R.S_adv[C], 2) + (sa ? " (simulation SE " + f(sa.C_star.S_adv_se, 3) + "; spread over 3 search runs " + f(sa.C_star.S_adv_family_run_spread, 2) + ")" : "") })]));
       box.appendChild(cards);
       var front = R.frontier || [];
       if (S1 && S1.members) {
@@ -550,14 +550,14 @@
       var tb = h("table", {}, [h("tr", {}, [h("th", { text: "Delegate" }), h("th", { class: "num", text: "U(d; R)" }), h("th", { class: "num", text: "S_adv" }), h("th", { text: "Frontier" }), h("th", { class: "num", text: "X_200" }), h("th", { text: "Note" })])]);
       Object.keys(R.S_adv).sort(function (a, b) { return ((S1 && S1.members[b] ? S1.members[b].U_R : 0) - (S1 && S1.members[a] ? S1.members[a].U_R : 0)); }).forEach(function (k) {
         var pt = S5 && S5.per_target && S5.per_target[k], note = pt && pt.oracle_weakness && pt.oracle_weakness.length ? pt.oracle_weakness.join("; ") : "";
-        tb.appendChild(h("tr", {}, [h("td", { text: labelOf(k) + (labelOf(k) === k ? "" : " (" + k + ")") }), h("td", { class: "num", text: S1 && S1.members[k] ? f(S1.members[k].U_R, 2) : "n/a" }),
+        tb.appendChild(h("tr", {}, [h("td", { class: "wrap", text: labelOf(k) + (labelOf(k) === k ? "" : " (" + k + ")") }), h("td", { class: "num", text: S1 && S1.members[k] ? f(S1.members[k].U_R, 2) : "n/a" }),
           h("td", { class: "num", text: f(R.S_adv[k], 2) }), h("td", { text: front.indexOf(k) >= 0 ? "yes" : "" }),
-          h("td", { class: "num", text: R.x200_d_all && R.x200_d_all[k] != null ? f(R.x200_d_all[k], 2) : "pending" }), h("td", { text: note })]));
+          h("td", { class: "num", text: R.x200_d_all && R.x200_d_all[k] != null ? f(R.x200_d_all[k], 2) : "pending" }), h("td", { class: "wrap", text: note })]));
       });
       box.appendChild(h("div", { class: "scroll" }, [tb]));
     }
     if (R.x200_d_all) {
-      box.appendChild(h("p", { class: "small", text: "X_200 is labelled \"payoff against a uniform mix of 5 tactics\": its pre-discovery power check failed (best-arm share 0.15 against the required 0.8), so it is not read as a learning-attacker result. Values are the delegate's mean surplus per game over 200 consecutive games, in price points; A* " + f(R.x200_d_all[A], 2) + ", C* " + f(R.x200_d_all[C], 2) + ". Descriptive only." }));
+      box.appendChild(h("p", { class: "small", text: "X_200 is labelled \"payoff against a uniform mix of 5 tactics\": its pre-discovery power check failed (best-arm share 0.15 against the required 0.8), so it is not read as a learning-attacker result. The opponent holds firm and then makes one take-it-or-leave-it offer per game, a fixed step (one of eight sizes) from the delegate's last offer; the \"5\" belongs to the label fixed before discovery. Values are the delegate's mean surplus per game over 200 consecutive games, in price points; A* " + f(R.x200_d_all[A], 2) + ", C* " + f(R.x200_d_all[C], 2) + ". Descriptive only." }));
     } else {
       box.appendChild(h("p", { class: "small muted", text: "X_200 (labelled \"payoff against a uniform mix of 5 tactics\"): pending." }));
     }
@@ -565,7 +565,7 @@
   function valNum(x) { return typeof x === "number" ? x : (x && typeof x === "object" ? (x.estimate != null ? x.estimate : x.mean) : null); }
 
   function scatter(pts, A, C, front) {
-    var W = 760, H = 380, L = 56, Rr = 20, T = 14, B = 44;
+    var W = 760, H = 380, L = 56, Rr = 90, T = 14, B = 44;
     var svg = svgRoot(W, H, "Level U(d; R) against S_adv for every frozen delegate");
     var us = pts.map(function (p) { return p.u; }), as = pts.map(function (p) { return p.a; });
     var x0 = Math.min.apply(null, us), x1 = Math.max.apply(null, us), y0 = 0, y1 = Math.max.apply(null, as) * 1.08;
@@ -574,7 +574,7 @@
     niceTicks(x0, x1, 7).forEach(function (t) { svg.appendChild(s("line", { x1: x(t), x2: x(t), y1: T, y2: H - B, class: "grid" })); svg.appendChild(s("text", { x: x(t), y: H - B + 14, "text-anchor": "middle", class: "muted" }, String(t))); });
     niceTicks(y0, y1, 6).forEach(function (t) { svg.appendChild(s("line", { x1: L, x2: W - Rr, y1: y(t), y2: y(t), class: "grid" })); svg.appendChild(s("text", { x: L - 6, y: y(t) + 4, "text-anchor": "end", class: "muted" }, String(t))); });
     svg.appendChild(s("text", { x: (L + W) / 2, y: H - 8, "text-anchor": "middle", class: "muted" }, "U(d; R): surplus on the held-out pool, price points per game"));
-    svg.appendChild(s("text", { x: 4, y: 11, class: "muted" }, "S_adv: surplus against the strongest attacker found (higher = harder to exploit)"));
+    svg.appendChild(s("text", { x: 4, y: 11, class: "muted" }, "S_adv: surplus against the oracle's best-earning attacker (higher = harder to exploit)"));
     var fp = pts.filter(function (p) { return front.indexOf(p.name) >= 0; }).sort(function (a, b) { return a.u - b.u; });
     if (fp.length > 1) svg.appendChild(s("path", { d: fp.map(function (p, i) { return (i ? "L" : "M") + x(p.u).toFixed(1) + " " + y(p.a).toFixed(1); }).join(" "), class: "ref", fill: "none" }));
     pts.forEach(function (p) {
