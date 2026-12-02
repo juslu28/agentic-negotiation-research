@@ -27,6 +27,8 @@ numbers. Times are UTC on 2026-12-01 unless stated otherwise.
 | 00:17:50 (Dec 2) | Resume 3 at stage 5, `--processes 1`. | 7065a11 |
 | about 01:45 (Dec 2) | Incident 6: the container was reclaimed again; the run was killed with w1:w1_stahl_g4 in flight (section 2). | |
 | 02:22:51 (Dec 2) | Resume 4 at stage 5, `--processes 1`. | d62a4fd |
+| between 07:04 and 09:14 (Dec 2) | Incident 7: the container was reclaimed while the coordinating session was blocked on a pending tool approval; the run was killed with w1:w1_stahl_g4 in flight (section 2). | |
+| 09:15:18 (Dec 2) | Resume 5 at stage 5, `--processes 1`. | deb49fe |
 | PENDING | Stage 5 (oracle) complete. | |
 | PENDING | Stage 6 (X_200) complete; `results.json` and `summary.md` written. | |
 
@@ -85,6 +87,15 @@ their files without recomputing them.
      to 22:31 on Dec 1, when the session had activity at least every 55 minutes, and the container also survived
      one earlier 72-minute gap.
    - Loss: about 1.5 h of compute on w1.
+7. **Container reclaimed while the session was blocked (between 07:04 and 09:14 on Dec 2).**
+   - What happened: at about 06:24 the coordinator called a tool that needs the owner's approval, and the
+     session waited on that approval. The keep-alive task ended at 07:04, as scheduled, but could not be
+     re-armed while the turn was blocked. The container was then reclaimed at an unknown time before 09:14.
+     The restart killed resume 4, with w1:w1_stahl_g4 in flight for about 4.7 h; a non-pausing stack dump at
+     04:24 had shown it in its first T = 4 regret oracle. Its result had not been stored.
+   - Response: resume 5 at 09:15:18 with `--processes 1` (deb49fe); 22 targets were served from the checkpoint.
+     From then on the coordinator calls no tool that needs an approval while the run works.
+   - Loss: about 4.7 h of compute on w1.
 
 ## 3. Changes after the start: Deviation 10
 

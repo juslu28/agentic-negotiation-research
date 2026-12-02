@@ -2,7 +2,10 @@
 
 Newest entries first.
 
-## CURRENT STATE (2026-12-02 02:30 UTC): FINAL EVALUATION AT STAGE 5 (22 of 24 targets stored; resume 4 running, --processes 1)
+## CURRENT STATE (2026-12-02 09:20 UTC): FINAL EVALUATION AT STAGE 5 (22 of 24 targets stored; resume 5 running, --processes 1)
+
+- **Resume 5** started at 09:15:18 (deb49fe) after **incident 7**: the container was reclaimed while the session was blocked on a pending tool approval (a Workflow call), and w1 was lost at about 4.7 h. Expected now: w1 at about 18:45 UTC, then human-pooled-A, stage 6 and results.json at about 20:00.
+- **NEVER call a tool that needs an approval while the run works** (Workflow, delete_trigger, AskUserQuestion): the turn blocks, the keep-alive cannot be re-armed and the container is reclaimed. Use background Agent calls for reviews instead.
 
 - **Now:**
   - Stage 5 has 22 of 24 targets stored in `final/stage5_oracle.targets.jsonl`. The A* go/no-go passed (recomputed S_adv 3.001). Left: w1:w1_stahl_g4 (about 9.5 h alone: main O_B about 1.3 h, then two T = 4 regret oracles of about 4.5 h each), then human-pooled-A (OOM-killed in incident 4; 8.5 GB, so it must run alone), then stage 6 with one process.
