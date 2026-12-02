@@ -254,3 +254,19 @@ The owner asked to finish within about 18 hours, accepting slightly less thoroug
 - **T9 AI challengers.** Two white-box agents, one each against A* and C*, in place of four. Protocol 9.1 (iii) calls them an add-on reported separately. A Deviation entry is added when they run.
 - **Monitoring.** The coordinator's hourly self-check now runs every 3 hours. The wake-ups at each usage reset remain.
 - **Unchanged:** the confirmatory analyses (primary, Family 1 and Family 2), the oracle O_B, X_200, the sensitivity analyses and the held-out pool's size and structure.
+
+## D-009: How the paper reads two fixed interpretation rules of the oracle (2026-12-02)
+
+No analysis changed. These are readings of protocol text, recorded so that the paper's wording can be checked
+against them.
+- **Designer attention (protocol 9.5).** The protocol says "A lower S_adv(A*) than S_adv(C*) may reflect
+  designer attention to a metric that S does not score." Only the AI workers were told that exploitability is
+  reported (`research/worker_brief.md`: "How much surplus the winner keeps ... is reported as the key secondary
+  result"). Attention to that metric would raise S_adv(A*), not lower it. The paper therefore applies the
+  caveat to a difference in A*'s favour, which is what was observed (3.001 against 2.743). It quotes the
+  protocol's word "lower" and states this reading.
+- **"Hard to exploit" relative to d's clone (protocol 9.5).** The paper uses `selfplay_per_role`, which
+  `final.stage_oracle` writes as `hard_to_exploit_references.U_d_clone`. That is d's surplus per role against
+  a copy of itself.
+- **Companion metrics (protocol 1 and 9.4).** X is always shown with U(c*; d), self-play surplus and
+  efficiency, and the deal rate on R per role (paper Table C5).
