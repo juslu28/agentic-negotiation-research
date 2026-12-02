@@ -2,15 +2,15 @@
 
 Newest entries first.
 
-## CURRENT STATE (2026-12-01 22:30 UTC): FINAL EVALUATION AT STAGE 5 (22 of 24 targets stored; auto-resume armed)
+## CURRENT STATE (2026-12-02 02:30 UTC): FINAL EVALUATION AT STAGE 5 (22 of 24 targets stored; resume 4 running, --processes 1)
 
 - **Now:**
-  - Stage 5 has 22 of 24 targets stored in `final/stage5_oracle.targets.jsonl`. A* was resumed at 15:35 and the go/no-go passed: A* recomputed S_adv 3.001.
-  - **Incident 4:** at 20:17:50 the process of human-pooled-A (8.5 GB resident) was OOM-killed (dmesg). As Deviation 10 specifies, the run is draining. lit_optimal_stopping was stored at 21:24. w1 (running since 15:35) is the last one in flight; after it the run exits with an error. Recorded in `research/final_audit.md`, incident 4.
-  - **w1 ETA, about 02:00 UTC (±1 h).** A non-pausing `py-spy dump --nonblocking --locals` at 22:25 showed w1's main O_B and the q = 0 T = 4 regret oracle done. The q = 0.05 T = 4 regret oracle (the last check) started at 21:28 and was in its selection phase; the q = 0 one took about 4.5 h. Its memory swings between 1.5 and 6.6 GB, so keep other memory use small (same 14.3 GB cgroup).
+  - Stage 5 has 22 of 24 targets stored in `final/stage5_oracle.targets.jsonl`. The A* go/no-go passed (recomputed S_adv 3.001). Left: w1:w1_stahl_g4 (about 9.5 h alone: main O_B about 1.3 h, then two T = 4 regret oracles of about 4.5 h each), then human-pooled-A (OOM-killed in incident 4; 8.5 GB, so it must run alone), then stage 6 with one process.
+  - **Resume 4** started at 02:22:51 on Dec 2 (d62a4fd) with `--processes 1`. Expected: w1 at about 12:00 UTC, results.json in the afternoon.
+  - **Incidents 5 and 6** (`research/final_audit.md`): the container was reclaimed during idle periods (between 22:31 and 00:14, and at about 01:45), killing the run with w1 in flight twice.
+  - **KEEP THE SESSION ACTIVE:** the container is reclaimed after roughly 75–90 min without session activity, even with a background task running. Keep `scratchpad/keepalive.sh 2400` armed in the background (`run_in_background`, timeout 3000000). It exits every 40 min, or on a stored target, a run exit, the stage 5 file or an OOM, so re-arm it at once each time, and after any worker restart. Never leave a tool approval pending while the run works.
   - The results scripts were checked on the dry-run output `tmp/eqf_new3/out`: `report/make_results.py` and `scripts/site/build_data.py` both handle stages 5 and 6.
-  - **Auto-resume:** a detached `.coordinator/auto_resume.sh` waits for that exit and then resumes once with `--processes 2`; it writes to `.coordinator/final_run.log`.
-  - If it did not run (no new "resuming at stage oracle" line after the exit), resume by hand with the command below and `--processes 2`.
+  - If the run dies: `swapon /var/swapfile_oracle`, then resume by hand with the command below and `--processes 1`.
 - **Final run.** Launched at 05:36:50 (`final/started.json`, 08a8367). Stages 1–4 are committed (841c2db, 7be9cb7, e3d3caf, 6651983).
   - Primary: Delta = 0.647 (95% CI 0.19 to 1.10), "Superior". Delta_clean = 0.715 (0.07 to 1.36). Families 1 and 2: every Holm contrast rejected.
   - **Incident 1.** At about 07:37 the memory cgroup (limit 14.3 GB) OOM-killed one of four stage 5 pool workers. `multiprocessing.Pool` never reschedules a lost task, so the run was stopped at 07:43 and resumed with `--processes 3` (b24e6f2). The crash log's "07:5x" is a typo for 07:43. Do not edit `final/`; note it in `research/final_audit.md`.

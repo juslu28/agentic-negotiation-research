@@ -23,7 +23,10 @@ numbers. Times are UTC on 2026-12-01 unless stated otherwise.
 | 15:34:55 | Amendment of `src/negotiation/final.py` recorded (Deviation 10). | f710213 |
 | 15:35:04 | Resume 2 at stage 5 with `--deviation "Deviation 10"`, `--processes 3`. | 13a9ba1 |
 | 20:17:50 | Incident 4: the process of one stage 5 target was OOM-killed; the run began to drain (section 2). | |
-| PENDING | The draining run stopped; resume 3 at stage 5 with `--processes 2`. | |
+| between 22:31 and 00:14 (Dec 2) | Incident 5: the container was reclaimed while the coordinating session was idle; the run was killed with w1:w1_stahl_g4 in flight (section 2). | |
+| 00:17:50 (Dec 2) | Resume 3 at stage 5, `--processes 1`. | 7065a11 |
+| about 01:45 (Dec 2) | Incident 6: the container was reclaimed again; the run was killed with w1:w1_stahl_g4 in flight (section 2). | |
+| 02:22:51 (Dec 2) | Resume 4 at stage 5, `--processes 1`. | d62a4fd |
 | PENDING | Stage 5 (oracle) complete. | |
 | PENDING | Stage 6 (X_200) complete; `results.json` and `summary.md` written. | |
 
@@ -60,12 +63,28 @@ their files without recomputing them.
      of memory: Killed process 14086 (python3) ... anon-rss:8523284kB"). Its result had not been stored.
    - Response, as Deviation 10 specifies: no new target started, and the targets still running were allowed to
      finish and were stored (lit_optimal_stopping at 21:24; w1:w1_stahl_g4 was still running at 22:30, inside its
-     T = 4 regret check). The run then stops with an error. A coordinator script outside the repository
-     (`.coordinator/auto_resume.sh`) waits for that exit and resumes once with `--resume --deviation
-     "Deviation 10" --processes 2`, so that human-pooled-A runs again with more memory. Stored targets are served
-     from the checkpoint and are not recomputed.
+     T = 4 regret check). The run would then have stopped with an error, and a coordinator script outside the
+     repository (`.coordinator/auto_resume.sh`) was set to resume it once with `--processes 2`. Incident 5
+     killed both before that happened.
    - Loss: only the compute already spent on human-pooled-A.
-   - PENDING: the time of resume 3 and its crash-log entry.
+5. **Container reclaimed while the session was idle (between 22:31 on Dec 1 and 00:14 on Dec 2).**
+   - What happened: the cloud container was reclaimed at an unknown time in this window, while the
+     coordinating session had no turn and no background task running. The restart killed every process: the
+     draining run, with w1:w1_stahl_g4 in flight, and the auto-resume script. w1 had run for about 7 h and
+     was in its last T = 4 regret check (a non-pausing `py-spy dump` at 22:25). Its result had not been stored.
+   - Response: resume 3 at 00:17:50 on Dec 2 with `--processes 1`, so that the two remaining targets run one at
+     a time. 22 targets were served from the checkpoint.
+   - Loss: about 7 h of compute on w1.
+6. **Container reclaimed again (about 01:45 on Dec 2).**
+   - What happened: the coordinating session's worker process restarted at about 00:18, and the session then
+     had no activity. Its background task was killed at 01:45:07, the probable time of the reclaim, and the run
+     resumed at 00:17 was killed with w1 in flight.
+   - Response: resume 4 at 02:22:51 with `--processes 1`. From then on the coordinator keeps a background task
+     that wakes the session at least every 40 minutes. The evidence: each of the four restarts (incidents 2, 3,
+     5 and 6) fell inside a period of 87 minutes or more without session activity. The run survived from 15:35
+     to 22:31 on Dec 1, when the session had activity at least every 55 minutes, and the container also survived
+     one earlier 72-minute gap.
+   - Loss: about 1.5 h of compute on w1.
 
 ## 3. Changes after the start: Deviation 10
 
