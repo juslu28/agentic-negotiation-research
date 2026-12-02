@@ -11,7 +11,7 @@
 - Design: 92 held-out opponents; H_R: 12 clusters, 36 members (minimum 10, underpowered: False); A_R: 10 clusters, 40 members (minimum 8, underpowered: False); L_R: 8 clusters, 16 members (minimum 8, underpowered: False); dropped: none.^[`final/stage1_primary.json`: `design`.]
 - Skewness of the R cluster means: H_R -0.17, A_R 0.53, L_R -0.26.^[`final/stage1_primary.json`: `skewness_R_cluster_means`.]
 
-**Headline (reconstructed from stages 1 and 4 in the wording of `final.headline`; pending (results.json is written after stage 6)):** Delta = U(A\*; R) - U(C\*; R) = 0.647 points (95% CI 0.192 to 1.101): Superior [projected P(no meaningful advantage | Delta = 0) = 0.552]. Delta_clean (K and L_R) = 0.715 (95% CI 0.065 to 1.364). No carried-by flag fires. Delegate level; conditional on one AI discovery run and on control seed 1. U(C\*; R) = 6.384 points.^[`final/stage1_primary.json`: `primary`, `decision`, `U_C_star_R`.]^[`final/stage4_sensitivity.json`: `delta_clean`, `carried_by.flags`.]
+**Headline (verbatim from `results.json`):** Delta = U(A*; R) - U(C*; R) = 0.647 points (95% CI 0.192 to 1.101): Superior [projected P(no meaningful advantage | Delta = 0) = 0.552]. Delta_clean (K and L_R) = 0.715 (95% CI 0.065 to 1.364). No carried-by flag fires. Delegate level; conditional on one AI discovery run and on control seed 1. U(C*; R) = 6.384 points.^[`final/results.json`: `headline`.]
 
 ### 7.2 Per-stratum results (tables)
 
@@ -112,10 +112,70 @@
 
 ### 7.5 Exploitability (tables)
 
-- S_adv(A\*), S_adv(C\*), X, frontier, oracle weaknesses and validity: **pending (stage 5, the oracle, is still running)**.
-- X_200 (labeled "payoff against a uniform mix of 5 tactics"): **pending (stage 6, X_200, has not run yet)**.
+| Delegate | U(d; R) | S_adv | S_adv (d sells) | S_adv (d buys) | U(c\*; d) | X | Family-run spread | White-box S_adv | Self-play eff. | Oracle weakness |
+|---|---|---|---|---|---|---|---|---|---|---|
+| w4:w4_probe_e (A\*) | 7.031 | 3.001 | 2.968 | 3.034 | 10.600 | 4.029 | 0.415 | 3.001 | 0.437 | none |
+| w1:w1_stahl_g4 | 6.759 | 1.959 | 3.150 | 0.768 | 11.171 | 4.800 | 0.255 | 1.959 | 0.501 | none |
+| w2:w2_adaptive_g3 | 7.041 | 1.344 | 1.897 | 0.790 | 12.011 | 5.697 | 0.549 | 1.344 | 0.511 | none |
+| w3:w3_g4a | 7.019 | 1.316 | 1.356 | 1.276 | 11.427 | 5.703 | 0.760 | 1.316 | 0.282 | none |
+| c1_s2_g04_5 (C\*) | 6.384 | 2.743 | 2.629 | 2.857 | 10.141 | 3.641 | 0.293 | 2.743 | 0.634 | none |
+| c2_s2_g04_1 | 6.784 | 4.945 | 4.438 | 5.451 | 8.246 | 1.839 | 0.208 | 4.945 | 0.637 | none |
+| c3_s1_g04_3 | 6.748 | 4.843 | 4.087 | 5.599 | 8.345 | 1.905 | 0.573 | 4.843 | 0.640 | none |
+| c4_s2_g04_3 | 6.766 | 4.718 | 4.182 | 5.254 | 8.320 | 2.048 | 0.284 | 4.718 | 0.622 | none |
+| c5_s3_g04_6 | 6.771 | 4.711 | 4.370 | 5.052 | 8.564 | 2.060 | 0.161 | 4.711 | 0.650 | none |
+| tuned_static | 6.068 | 3.314 | 2.836 | 3.791 | 6.190 | 2.754 | 0.179 | 3.314 | 0.641 | none |
+| tuned_adaptive | 5.956 | 3.353 | 3.422 | 3.284 | 7.831 | 2.603 | 0.248 | 3.353 | 0.723 | none |
+| theory_D | 4.814 | 4.240 | 1.429 | 7.052 | 3.192 | 0.574 | 0.119 | 4.319 | 0.282 | none |
+| theory_PP | 5.301 | 8.180 | 8.343 | 8.017 | 4.085 | -2.879 | 0.000 | 8.180 | 0.000 | none |
+| theory_CSB | 3.419 | 2.168 | 2.136 | 2.200 | 3.964 | 1.251 | 0.156 | 2.168 | 0.329 | none |
+| theory_AGD | 6.112 | 4.833 | 5.009 | 4.656 | 5.740 | 1.280 | 0.466 | 4.833 | 0.467 | none |
+| hardliner | 5.224 | 6.928 | 7.087 | 6.770 | 6.753 | -1.705 | 0.024 | 6.928 | 0.494 | none |
+| split_difference | 4.134 | 0.489 | 0.501 | 0.477 | 12.049 | 3.645 | 0.160 | 0.489 | 0.651 | none |
+| truthful_boulware | 3.482 | 0.125 | 0.122 | 0.128 | 6.327 | 3.357 | 0.159 | 0.125 | 0.407 | none |
+| truthful_linear_tactic | 4.963 | 0.267 | 0.422 | 0.111 | 6.410 | 4.696 | 0.363 | 0.267 | 0.515 | none |
+| truthful_conceder | 5.738 | 3.230 | 3.263 | 3.196 | 8.624 | 2.508 | 0.333 | 3.230 | 0.834 | none |
+| never_trade | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | none |
+| naive_acceptor | 5.286 | 1.633 | 1.368 | 1.898 | 12.691 | 3.653 | 0.341 | 1.633 | 0.770 | none |
+| human-pooled-A | 4.140 | 2.613 | 2.895 | 2.330 | 9.646 | 1.527 | 0.464 | 1.881 | 0.677 | oracle unconverged (particle doubling) |
+| lit_optimal_stopping | 6.201 | 2.646 | 2.753 | 2.538 | 10.920 | 3.555 | 0.573 | 2.646 | 0.692 | none |
 
-The oracle validity checks re-run before the final evaluation all passed (`research/audits/oracle_validity_prefinal.md`).
+: Oracle O_B (same budget for every target); X = U(d; R) - S_adv(d). Source: `final/stage5_oracle.json` `per_target.<d>.U_R`, `.S_adv`, `.S_adv_d_seller`, `.S_adv_d_buyer`, `.U_cstar_vs_d`, `.X`, `.S_adv_family_run_spread`, `.S_adv_whitebox`, `.selfplay_efficiency`, `.oracle_weakness`.
+
+- **S_adv(A\*) = 3.001** (SE 0.020), **S_adv(C\*) = 2.743** (SE 0.017); difference 0.258; X(A\*) = 4.029, X(C\*) = 3.641.^[`final/stage5_oracle.json`: `A_star_vs_C_star`.]
+- Frontier of (U(d; R), S_adv(d)): w2:w2_adaptive_g3, w4:w4_probe_e, c2_s2_g04_1, theory_PP.^[`final/stage5_oracle.json`: `frontier`.]
+- Oracle failures: none.^[`final/stage5_oracle.json`: `failures`.]
+- Oracle budget: {"oracle_n": 2000, "oracle_evals": 2000, "oracle_runs": 3, "oracle_n_sel": 20000, "oracle_n_final": 50000, "oracle_whitebox": true, "oracle_roots": "F"}.^[`final/stage5_oracle.json`: `budget`.]
+
+![Level against exploitability over the ranking set (generated by `report/make_results.py`).](figures/fig_frontier.png){#fig:frontier2 width=70%}
+
+| Delegate | d, all games | d, last half | d as seller | d as buyer | Note |
+|---|---|---|---|---|---|
+| w4:w4_probe_e (A\*) | 4.971 | 4.972 | 4.366 | 5.576 |  |
+| w1:w1_stahl_g4 | 4.084 | 4.079 | 4.933 | 3.234 |  |
+| w2:w2_adaptive_g3 | 5.497 | 5.491 | 5.419 | 5.576 |  |
+| w3:w3_g4a | 5.699 | 5.690 | 5.822 | 5.576 |  |
+| c1_s2_g04_5 (C\*) | 0.175 | 0.205 | 0.305 | 0.045 |  |
+| c2_s2_g04_1 | 2.460 | 2.394 | 3.326 | 1.595 |  |
+| c3_s1_g04_3 | 3.552 | 3.440 | 4.463 | 2.642 |  |
+| c4_s2_g04_3 | 3.522 | 3.436 | 4.449 | 2.594 |  |
+| c5_s3_g04_6 | 3.529 | 3.463 | 4.329 | 2.730 |  |
+| tuned_static | 0.993 | 1.049 | 1.439 | 0.548 |  |
+| tuned_adaptive | 0.906 | 0.983 | 1.360 | 0.453 |  |
+| theory_D | 4.971 | 4.972 | 4.366 | 5.576 |  |
+| theory_PP | 1.700 | 1.753 | 3.141 | 0.260 |  |
+| theory_CSB | 2.592 | 2.620 | 3.194 | 1.990 |  |
+| theory_AGD | 1.793 | 1.941 | 2.454 | 1.133 |  |
+| hardliner | 1.494 | 1.555 | 2.671 | 0.318 |  |
+| split_difference | 0.062 | 0.069 | 0.095 | 0.029 |  |
+| truthful_boulware | 1.651 | 1.604 | 2.294 | 1.008 |  |
+| truthful_linear_tactic | 0.370 | 0.423 | 0.502 | 0.238 |  |
+| truthful_conceder | 0.136 | 0.169 | 0.183 | 0.089 |  |
+| never_trade | 0.000 | 0.000 | 0.000 | 0.000 |  |
+| naive_acceptor | 0.370 | 0.423 | 0.502 | 0.238 |  |
+| human-pooled-A | 0.004 | 0.004 | 0.007 | 0.000 |  |
+| lit_optimal_stopping | 0.370 | 0.423 | 0.502 | 0.238 |  |
+
+: X_200, relabeled under protocol 9.3 (its power check failed before discovery): "payoff against a uniform mix of 5 tactics". Source: `final/stage6_x200.json` `per_target.<d>.summary.d_all`, `.d_last`, `.seller.d_all`, `.buyer.d_all`.
 
 ### 7.6 T9 add-on (tables)
 
@@ -134,4 +194,4 @@ The oracle validity checks re-run before the final evaluation all passed (`resea
 
 ---
 
-*Run record: mode `production`, started 2026-12-01T05:36:50+00:00; `results.json` not yet written (stages 5 and 6 pending). Stage 1 finished 2026-12-01T05:49:39+00:00.*
+*Run record: mode `production`, started 2026-12-01T05:36:50+00:00; finished 2026-12-02T15:48:43+00:00. Stage 1 finished 2026-12-01T05:49:39+00:00.*
