@@ -150,8 +150,12 @@ Evidence that no number changed:
     hashes and the stage file hashes recorded in `app/data/final.json` match. The seed digest needs the
     sealed seed file, which is deliberately not in the repository.
   - Defects found:
-    - `scripts/final.py verify` does not apply `final/amendments.json`. A fix would amend a hashed file
-      during the run, so it is deferred until stages 5 and 6 are committed; the README documents it.
+    - `scripts/final.py verify` does not apply `final/amendments.json`. The hashed `final.py` cannot be
+      amended after the run (`amend` refuses once `results.json` exists). A separate script that is not hashed,
+      `scripts/verify_final.py`, applies the amendment chain through the frozen verification functions. It
+      checks the stage files against `results.json` and reports when the seed digest is not checked. It has
+      tests in `tests/test_verify_final.py`. On 2026-12-02 it verified 65 of 65 Manifest 1 files (with the
+      amendment) and 77 of 77 Manifest 2 files.
     - Six tests still assumed that the freeze had not happened. They now test the held-out guard against a
       temporary manifest path, so they pass whatever the freeze state.
     - The README's setup instructions and test-time claim were out of date and have been corrected.

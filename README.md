@@ -49,6 +49,9 @@ python scripts/final.py manifest1 | manifest2 | verify    # coordinator: freeze/
                                                  # verify needs the sealed seed file (--seeds PATH or $NEGOTIATION_SEEDS),
                                                  # which is not in the repository; see the note below on amendments
 python scripts/final.py run [--resume --deviation LABEL --reason TEXT]   # PRODUCTION, runs once (guarded)
+python scripts/verify_final.py [--seeds PATH]    # both manifests with final/amendments.json applied, and the
+                                                 # stage files against final/results.json; without the sealed
+                                                 # seed file, everything but the seed digest is checked
 ```
 
 Discovery workers: see `docs/infrastructure.md` (firewall rules, dev harness,
@@ -57,8 +60,10 @@ meta-game tools).
 **Manifests after Deviation 10.** `src/negotiation/final.py` was amended during the final evaluation
 (protocol section 13, Deviation 10). Its new hash is recorded in `final/amendments.json`, so check
 Manifest 1 with that amendment applied: every other Manifest 1 hash and all 77 Manifest 2 hashes match the
-committed files as they stand. `scripts/final.py verify` does not yet apply amendments; `run --resume
---deviation LABEL` does.
+committed files as they stand. `scripts/final.py verify` predates the amendment record and reports the
+amended file as a mismatch; the hashed `final.py` cannot change after the run, so use
+`python scripts/verify_final.py`, which applies the amendment chain (`run --resume --deviation LABEL` applies
+it too).
 
 ## Regenerate the published outputs (committed files only)
 

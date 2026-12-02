@@ -41,7 +41,7 @@ Newest entries first.
   2. Resume the site agent (a5ac88d01793de713) to rebuild `app/data` with the real `final/`.
   3. Fact-check: an independent agent checks the paper against `final/`.
   4. A fresh-clone reproduction by an independent agent.
-  5. `research/final_audit.md`, then README.
+  5. `research/final_audit.md`, then README. Run `python scripts/verify_final.py --seeds .sealed/seeds.json` once `results.json` exists: it checks the stage files against it. This post-run verifier, which is not hashed and applies `final/amendments.json`, was added on Dec 2 with `tests/test_verify_final.py`.
   6. Open a PR to main, merge it, delete the scheduled tasks, and send the final report.
 
 ### Earlier state (2026-11-30 17:25 UTC)
