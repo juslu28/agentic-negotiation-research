@@ -2,7 +2,22 @@
 
 Newest entries first.
 
-## CURRENT STATE (2026-12-02 09:20 UTC): FINAL EVALUATION AT STAGE 5 (22 of 24 targets stored; resume 5 running, --processes 1)
+## CURRENT STATE (2026-12-02 16:00 UTC): FINAL EVALUATION COMPLETE; deliverables being finalized
+
+- **Final evaluation complete.**
+  - Stage 5 finished at 15:46:02 (d972fdf), stage 6 at 15:48:40 (6db2311), and `results.json` and `summary.md` at 15:48:43 (477f777); the run exited with status 0.
+  - `scripts/verify_final.py --seeds .sealed/seeds.json` passes: Manifest 1 65/65 (with the amendment), Manifest 2 77/77, 6/6 stage files.
+  - The 23 stage 5 targets drafted from the checkpoint equal the final file field by field.
+- **Key results.**
+  - S_adv: A\* 3.001, C\* 2.743, the other control winners 4.711 to 4.945, w1 1.959, w2 1.344, w3 1.316, human-pooled-A 2.613 (oracle unconverged).
+  - Frontier: w2, A\*, c2_s2_g04_1, theory_PP.
+  - X_200 ("payoff against a uniform mix of 5 tactics"): A\* 4.971, C\* 0.175.
+- **In progress** (plan in the scratchpad `final_phase_plan.md`):
+  - the paper agent (a54a96e9ce70516b6) fills the last pending slots;
+  - the site agent (a5ac88d01793de713) rebuilds `app/data` and runs the site tests and smoke test.
+- **Then:** fact-check with three background agents, finish the audit, README, a PR to main (gh api), merge, the final report, and delete the scheduled task (that needs an approval, so do it last).
+
+### Earlier state (2026-12-02 09:20 UTC): final evaluation at stage 5 (22 of 24 targets stored; resume 5 running, --processes 1)
 
 - **Resume 5** started at 09:15:18 (deb49fe) after **incident 7**: the container was reclaimed while the session was blocked on a pending tool approval (a Workflow call), and w1 was lost at about 4.7 h. Expected now: w1 at about 18:45 UTC, then human-pooled-A, stage 6 and results.json at about 20:00.
 - **NEVER call a tool that needs an approval while the run works** (Workflow, delete_trigger, AskUserQuestion): the turn blocks, the keep-alive cannot be re-armed and the container is reclaimed. Use background Agent calls for reviews instead.

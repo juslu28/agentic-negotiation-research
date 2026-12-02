@@ -4,8 +4,8 @@ Coordinator's record of how the guarded final evaluation (`scripts/final.py run`
 was run. It lists every incident, every change made after the start, and every check behind the published
 numbers. Times are UTC on 2026-12-01 unless stated otherwise.
 
-**Status: DRAFT.** Stages 5 and 6 are still running. Sections marked PENDING will be completed when
-`final/results.json` exists.
+**Status:** the run is complete (`final/results.json`, 15:48:43 UTC on 2026-12-02). The fact-check of the stage 5 and
+6 numbers in the deliverables is marked PENDING until it is done.
 
 ## 1. Timeline of the guarded run
 
@@ -29,8 +29,9 @@ numbers. Times are UTC on 2026-12-01 unless stated otherwise.
 | 02:22:51 (Dec 2) | Resume 4 at stage 5, `--processes 1`. | d62a4fd |
 | between 07:04 and 09:14 (Dec 2) | Incident 7: the container was reclaimed while the coordinating session was blocked on a pending tool approval; the run was killed with w1:w1_stahl_g4 in flight (section 2). | |
 | 09:15:18 (Dec 2) | Resume 5 at stage 5, `--processes 1`. | deb49fe |
-| PENDING | Stage 5 (oracle) complete. | |
-| PENDING | Stage 6 (X_200) complete; `results.json` and `summary.md` written. | |
+| 15:46:02 (Dec 2) | Stage 5 (oracle) complete: 23,442.8 s in resume 5 (w1:w1_stahl_g4 21,881 s, human-pooled-A 1,560 s). | d972fdf |
+| 15:48:40 (Dec 2) | Stage 6 (X_200) complete (158.5 s). | 6db2311 |
+| 15:48:43 (Dec 2) | `results.json` and `summary.md` written; the run exited with status 0. | 477f777 |
 
 The resume records are in `final/crash_log.md`, and the amendment chain is in `final/amendments.json`. At
 each start and resume the program verified Manifest 1 (65 files; at resume 2 with the one amended hash) and
@@ -179,4 +180,12 @@ Evidence that no number changed:
 
 The primary verdict and every confirmatory result come from stages 1–3, which were completed before any
 incident and never recomputed. `report/results_tables.md` lists every published number with its source field.
-Stage 5 and 6 results: PENDING.
+Stage 5 (`final/stage5_oracle.json`) has all 24 targets and no failure. The ceiling check passes for all of
+them, and the Myerson-Satterthwaite check applies to none. One target carries an oracle-weakness flag:
+human-pooled-A, which is stochastic, is "oracle unconverged (particle doubling)" (S_adv 2.029 against 2.174
+with doubled particles, difference 0.145, SE 0.059). Stage 6 (`final/stage6_x200.json`) carries the label
+fixed before discovery, "payoff against a uniform mix of 5 tactics". Before the paper was filled in, the
+coordinator compared the 23 stage 5 targets drafted from the checkpoint with the final file field by field
+and found 0 differences. After the run, `python scripts/verify_final.py --seeds .sealed/seeds.json` verified
+Manifest 1 (65 of 65, with the amendment), Manifest 2 (77 of 77) and all 6 stage files against the hashes in
+`results.json`.
