@@ -26,3 +26,14 @@
   - code: {"docs/oracle_spec.md":"a42281eb5b99a2757faac3846ed0550ce87a4835611271159b2e8c85b53056a3","scripts/final.py":"9eb1281790a84051350958d9bf5fd620cfbd65963cc61b89220adb0f70ade442","src/negotiation/analysis.py":"80f03e282004862f5a1384bb5b7eb3ed14c591ce1a6a74bb2ffd9c6d20adfe75","src/negotiation/final.py": -> {"docs/oracle_spec.md":"a42281eb5b99a2757faac3846ed0550ce87a4835611271159b2e8c85b53056a3","scripts/final.py":"9eb1281790a84051350958d9bf5fd620cfbd65963cc61b89220adb0f70ade442","src/negotiation/analysis.py":"80f03e282004862f5a1384bb5b7eb3ed14c591ce1a6a74bb2ffd9c6d20adfe75","src/negotiation/final.py":
   - amendments.json applied to: src/negotiation/final.py
 
+## Resume 2026-12-02T02:22:50+00:00
+
+- First incomplete stage: oracle
+- Completed stages kept, never recomputed: primary, family1, family2, sensitivity
+- Reason: Stage 5 (oracle): the cloud container was reclaimed again, at about 01:45 UTC on 2026-12-02 (when the session background task was killed; the coordinating session had had no activity since 00:18), which killed the run resumed at 00:17. w1:w1_stahl_g4 was in flight and is lost. 22 of 24 targets are stored in the checkpoint and are served from it. Resumed with --processes 1 so that the two remaining targets run one at a time. Same seeds and budget.
+- Same seeds (digest a01cef0ee3634f76...) and budget
+- Checkpoint stage5_oracle.targets.jsonl (Deviation 10): 22 stored targets served on resume: c1_s2_g04_5 (abe2b2df348e805b), w2:w2_adaptive_g3 (ec88bccab5c34b9d), w4:w4_probe_e (366b05dde55cd2bf), c2_s2_g04_1 (67b5a5fbdba98a1d), c3_s1_g04_3 (1946ec1374c5882c), c4_s2_g04_3 (8500c6e6e4f0b6e7), c5_s3_g04_6 (daa45a76ff651118), tuned_static (c24928de52f4ba4a), tuned_adaptive (46680300af1bdcfb), theory_D (c3711fa98ddcbd07), theory_PP (a1a4455ac39c1288), theory_CSB (75354304720d6077), theory_AGD (260d4cf8c4e55d50), hardliner (5a1cbff6c0a611d8), split_difference (6a11b6afd70fbf8f), truthful_boulware (5713adc3f45557fa), truthful_linear_tactic (605729111f8c8f78), truthful_conceder (873ce039d769dd03), never_trade (5719ef0f1e9e9bc8), naive_acceptor (ec2b991429fd831b), w3:w3_g4a (354875b5243f0d5a), lit_optimal_stopping (6957944fdae4a4d6)
+- Deviation accepted: Deviation 10
+  - code: {"docs/oracle_spec.md":"a42281eb5b99a2757faac3846ed0550ce87a4835611271159b2e8c85b53056a3","scripts/final.py":"9eb1281790a84051350958d9bf5fd620cfbd65963cc61b89220adb0f70ade442","src/negotiation/analysis.py":"80f03e282004862f5a1384bb5b7eb3ed14c591ce1a6a74bb2ffd9c6d20adfe75","src/negotiation/final.py": -> {"docs/oracle_spec.md":"a42281eb5b99a2757faac3846ed0550ce87a4835611271159b2e8c85b53056a3","scripts/final.py":"9eb1281790a84051350958d9bf5fd620cfbd65963cc61b89220adb0f70ade442","src/negotiation/analysis.py":"80f03e282004862f5a1384bb5b7eb3ed14c591ce1a6a74bb2ffd9c6d20adfe75","src/negotiation/final.py":
+  - amendments.json applied to: src/negotiation/final.py
+
