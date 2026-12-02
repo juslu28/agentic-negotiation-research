@@ -5,8 +5,10 @@ that negotiates a price on a person's behalf) through agent-vs-agent
 co-evolution tournaments. Strategies are code; their moves are rendered as
 natural-language haggling for the demo.
 
-**Status:** the one-time final evaluation is running. Stages 1–4 (primary result, both confirmatory
-families, sensitivity) are committed in `final/`; stages 5–6 (exploitability) are pending. See
+**Status:** the one-time final evaluation is complete. All six stages, `final/results.json` and
+`final/summary.md` were committed on 2026-12-02 at 15:48 UTC, and `python scripts/verify_final.py --seeds
+PATH` checks them. Headline: Δ = 0.647 price points (95% CI 0.192 to 1.101), "Superior"; Δ_clean 0.715
+(0.065 to 1.364); exploitability and X_200 are descriptive (paper section 7.5). See
 `research/progress.md` (CURRENT STATE) for where the project stands, `research/protocol.md` for the
 pre-specified protocol and its deviations (section 13), `research/decisions.md` for the decisions and
 `research/final_audit.md` for the audit of the final evaluation. The paper is `report/report.pdf`, the
@@ -149,5 +151,5 @@ node scripts/site/smoke_test.mjs --shot /tmp/site.png   # Playwright smoke test 
 python -m pytest -q tests/test_site_data.py tests/test_vercel_config.py
 ```
 
-The final-results panel shows stages 1–4 as interim results, with exploitability "pending", until
-`final/results.json` is committed; then rebuild the data.
+The final-results panel shows all six stages, rebuilt from the committed `final/` (before
+`final/results.json` existed it showed stages 1–4 as interim results).
