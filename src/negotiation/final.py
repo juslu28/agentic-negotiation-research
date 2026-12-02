@@ -11,7 +11,10 @@ One guarded process, run once (``scripts/final.py run``):
    and names the file (:class:`ManifestError`).
 3. **Guard.** A ``started.json`` marker is written and (in production) committed and pushed before any
    game is played. The run refuses to start if ``results.json`` or ``started.json`` exists, and it
-   never overwrites a file in the output folder (:func:`write_new`). Git operations go through an
+   never overwrites ``started.json``, a stage file, ``results.json`` or ``summary.md``
+   (:func:`write_new`), and ``crash_log.md`` is append-only. The per-target checkpoints of stages 5
+   and 6 (Deviation 10) are rewritten or removed only as :func:`_load_checkpoint` and
+   :func:`_drop_checkpoint` describe. Git operations go through an
    injectable function (``git``), so tests and dry runs never commit or push.
 4. **Stages**, in the fixed order of protocol 8, each deterministic, written to its own file and
    committed + pushed as it finishes: (1) primary, (2) Family 1, (3) Family 2, (4) sensitivity,
@@ -865,6 +868,15 @@ class Run:
                       for nm, m in inp.rs.members.items()}
         self.r_specs = [build_spec(m["name"], m["entry"], f"heldout-{m['stratum']}", inp.root) for m in inp.r_members]
         self._cand_specs = {}
+        self.out = None      # the output folder, set by run_final: per-target checkpoints of stages 5 and 6
+        self.code_digest = None   # set by run_final; pinned in those checkpoints' headers
+        self.expected_hashes = {}  # set by run_final: Manifest 1 hashes with amendments applied
+
+    def verify_code(self) -> None:
+        """Before each fork in stages 5 and 6 (Deviation 10): the hashed files on disk are still the ones
+        verified at the start of this process, since a forked child may import a module from disk."""
+        if self.expected_hashes:
+            _check_hashes(self.expected_hashes, self.inp.root, "Manifest 1 (re-checked before a fork)")
 
     def configs(self) -> dict:
         return {"E0": dc.e0_config(), **dc.sensitivity_configs()}
@@ -1166,6 +1178,264 @@ def _guarded(out: dict, key: str, fn) -> None:
         out["errors"][key] = _error(e)
 
 
+CHECKPOINT_FORMAT = "final-target-checkpoint/v2"
+CHECKPOINT_SUFFIX = ".targets.jsonl"
+CHECKPOINTED = ("oracle", "x200")
+
+
+def _checkpoint_path(out, stage: str) -> Path:
+    """``stage5_oracle.targets.jsonl`` etc. in the output folder (never a PARTIAL_PREFIX name)."""
+    return Path(out) / (Path(STAGE_FILES[stage]).stem + CHECKPOINT_SUFFIX)
+
+
+def _replace_text(path: Path, text: str) -> None:
+    tmp = path.with_name(path.name + ".tmp")
+    with open(tmp, "w") as fh:
+        fh.write(text)
+        fh.flush()
+        os.fsync(fh.fileno())
+    os.replace(tmp, path)
+
+
+def _strip_timings(x):
+    if isinstance(x, dict):
+        return {k: _strip_timings(v) for k, v in x.items() if k != "timings"}
+    if isinstance(x, list):
+        return [_strip_timings(v) for v in x]
+    return x
+
+
+def _load_checkpoint(path: Path, head: dict, dropped: list | None = None) -> dict:
+    """{target: stored result} from the checkpoint at ``path``; an absent or empty file gets the header.
+
+    The first line is the header and must equal ``head`` (stage, seeds digest, budget, code digest, targets),
+    or the stage refuses: the checkpoint belongs to another run or to other code. Every complete line ends
+    with a newline and earlier lines were fsynced before a later one was written, so only the last line can
+    be damaged by a crash: a last line that is torn (no newline) or unreadable is dropped (that target runs
+    again) and the file is rewritten without it before anything is appended. An unreadable earlier line, a
+    line naming a non-target, or a target stored twice with different results refuses. A dropped line is
+    reported in ``dropped`` (a list), if given."""
+    head_line = json.dumps(head, separators=(",", ":"), sort_keys=True, allow_nan=False)
+    text = path.read_text() if path.exists() else ""
+    if "\n" not in text:
+        if not head_line.startswith(text):
+            raise FinalRefused(f"{path.name}: its header does not match this run")
+        _replace_text(path, head_line + "\n")              # absent, empty, or a header torn mid-write
+        return {}
+    lines = text.split("\n")
+    if lines[0] != head_line:
+        raise FinalRefused(f"{path.name}: its header does not match this run (stage, seeds, budget, code, "
+                           "environment or targets); a checkpoint is never reused across such a change. To run "
+                           "this stage's targets afresh, move the file aside (keep it), resume, and record the "
+                           "reason in crash_log.md")
+    complete, torn = lines[1:-1], lines[-1]
+    parsed = []
+    for k, ln in enumerate(complete):
+        try:
+            r = json.loads(ln)
+        except json.JSONDecodeError:
+            r = None
+        if not isinstance(r, dict) or not isinstance(r.get("name"), str):
+            if k == len(complete) - 1 and not torn:          # only the last line can be crash-damaged
+                torn, complete = ln, complete[:-1]
+                break
+            raise FinalRefused(f"{path.name}: line {k + 2} is corrupt")
+        parsed.append(r)
+    done = {}
+    for k, r in enumerate(parsed):
+        nm = r["name"]
+        if nm not in head["targets"]:
+            raise FinalRefused(f"{path.name}: line {k + 2} names {nm!r}, which is not a target")
+        if nm in done:
+            if _strip_timings(done[nm]) != _strip_timings(r):
+                raise FinalRefused(f"{path.name}: {nm!r} is stored twice with different results")
+            continue
+        done[nm] = r
+    if torn:
+        _replace_text(path, "\n".join([lines[0]] + complete) + "\n")
+        if dropped is not None:
+            dropped.append(torn)
+    return done
+
+
+def _checkpoint_head(run: "Run", stage: str, targets) -> dict:
+    """The checkpoint header of a stage: what a stored per-target result may depend on (Deviation 10)."""
+    from importlib.metadata import PackageNotFoundError, version
+    try:
+        scipy_version = version("scipy")
+    except PackageNotFoundError:
+        scipy_version = None
+    return {"format": CHECKPOINT_FORMAT, "stage": stage, "seeds_digest": seeds_digest(run.seeds),
+            "budget": run.budget.as_dict(), "code_digest": run.code_digest, "targets": list(targets),
+            "python": platform.python_version(), "numpy": np.__version__, "scipy": scipy_version}
+
+
+def _checkpoint_note(name: str, served: dict, dropped: list) -> str:
+    """The crash-log line of a resume, written after the checkpoint is validated: every served target with
+    the sha256 (first 16 hex) of its JSON line, which is also the exact text of its entry in the stage
+    file's ``raw`` results, and any dropped torn or unreadable last line."""
+    rows = [f"{nm} ({hashlib.sha256(json.dumps(r, separators=(',', ':'), allow_nan=False).encode()).hexdigest()[:16]})"
+            for nm, r in served.items()]
+    note = (f"- Checkpoint {name} (Deviation 10): {len(rows)} stored targets served on resume: "
+            f"{', '.join(rows) or 'none'}")
+    if dropped:
+        note += f"; dropped: {len(dropped)} torn or unreadable last line (that target runs again)"
+    return note
+
+
+def _drop_checkpoint(out, stage: str) -> None:
+    """Remove a stage's checkpoint once its stage file exists and is committed (it supersedes the file)."""
+    p = _checkpoint_path(out, stage)
+    if p.exists():
+        p.unlink()
+
+
+def _lock_output(out) -> int | None:
+    """Hold an exclusive lock on the existing output folder for the life of this process, or refuse if
+    another process holds it (Deviation 10: one final-evaluation process at a time). Returns the descriptor,
+    which the caller keeps open; None if the folder does not exist yet (a first start)."""
+    import fcntl
+    out = Path(out)
+    if not out.is_dir():
+        return None
+    fd = os.open(out, os.O_RDONLY)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        os.close(fd)
+        raise FinalRefused(f"{out} is locked by another final-evaluation process; stop it (its whole process "
+                           "group) first") from None
+    return fd
+
+
+def _child_call(fn, task, conn) -> None:
+    """Run ``fn(task)`` in a forked child and send (ok, result or error text) to the parent."""
+    try:
+        msg = (True, fn(task))
+    except BaseException as e:  # noqa: BLE001 - reported to the parent, which stops the stage
+        msg = (False, f"task {task!r} failed: {e!r}\n{traceback.format_exc()}")
+    try:
+        conn.send(msg)
+    finally:
+        conn.close()
+
+
+def _map_unordered(fn, tasks, ctx: dict, processes: int, consume, before_fork=None) -> None:
+    """``consume(fn(t))`` for every task, in completion order (Deviation 10).
+
+    Every task runs in a fresh process forked from this one, at most ``max(1, processes)`` at a time, so each
+    target's memory is returned when it ends and no state carries from one target to the next. A result is
+    consumed as soon as it is received, before its process is joined. When a task fails or its process dies
+    without a result (for example killed by the OOM killer), no new task starts, the tasks still running are
+    waited for and their results consumed, and then RuntimeError names the failures; ``multiprocessing.Pool``
+    would instead wait forever for a lost task. An exception from ``consume`` or ``before_fork`` (or an
+    interrupt) kills the running processes at once. ``before_fork()``, if given, runs before every fork.
+    ``context()`` is ``ctx`` inside the tasks, as in ``fork_map``. Without the fork start method the tasks
+    run in this process, in task order."""
+    import multiprocessing as mp
+    from multiprocessing.connection import wait
+    from . import parallel
+    tasks = list(tasks)
+    saved = dict(parallel._CONTEXT)
+    parallel._CONTEXT.clear()
+    parallel._CONTEXT.update(ctx)
+    try:
+        if "fork" not in mp.get_all_start_methods():
+            for t in tasks:
+                consume(parallel._call((fn, t)))
+            return
+        fctx = mp.get_context("fork")
+        limit = max(1, int(processes or 1))
+        pending, running, failures = list(tasks), {}, []
+        try:
+            while running or (pending and not failures):
+                while pending and not failures and len(running) < limit:
+                    if before_fork is not None:
+                        before_fork()
+                    t = pending.pop(0)
+                    rd, wr = fctx.Pipe(duplex=False)
+                    p = fctx.Process(target=_child_call, args=(fn, t, wr), daemon=True)
+                    with warnings.catch_warnings():   # as fork_map: idle BLAS threads; the children do no BLAS
+                        warnings.filterwarnings("ignore", message=r".*use of fork\(\) may lead to deadlocks.*",
+                                                category=DeprecationWarning)
+                        p.start()
+                    wr.close()
+                    running[rd] = (p, t)
+                for rd in wait(list(running)):
+                    p, t = running.pop(rd)
+                    try:
+                        msg = rd.recv()
+                    except (EOFError, OSError):              # died before or while sending its result
+                        msg = None
+                    finally:
+                        rd.close()
+                    try:
+                        if msg is not None and msg[0]:
+                            consume(msg[1])                  # stored before the process is joined
+                    finally:
+                        p.join(timeout=60)
+                        if p.is_alive():
+                            p.kill()
+                            p.join()
+                    if msg is None:
+                        failures.append(f"task {t!r}: its process died without a result (exit code {p.exitcode}; "
+                                        "-9 is SIGKILL, for example the OOM killer)")
+                    elif not msg[0]:
+                        failures.append(msg[1])
+        except BaseException:
+            for rd, (p, _t) in running.items():
+                p.kill()
+                p.join()
+                rd.close()
+            raise
+        if failures:
+            raise RuntimeError("; ".join(failures) + (f" ({len(pending)} tasks not started)" if pending else ""))
+    finally:
+        parallel._CONTEXT.clear()
+        parallel._CONTEXT.update(saved)
+
+
+def _checkpointed_targets(run: "Run", stage: str, task, targets: list, ctx: dict, note) -> list:
+    """``task(i)`` for every target of stage 5 (``oracle``) or 6 (``x200``); the results in target order.
+
+    Deviation 10 (execution robustness; no computation changes). Results are taken in completion order
+    (:func:`_map_unordered`) and each is appended to the stage's checkpoint in the output folder as soon as
+    its process returns it (one fsynced line), so a crash or restart loses only the targets still running,
+    and a resume serves the stored targets and runs only the rest. Each target's result depends only on the
+    target, the code, the budget and the stage's seed, not on order or process; every result, fresh or
+    stored, passes through the same JSON round trip. The header pins the stage, the seeds digest, the
+    budget, the code digest, the interpreter and library versions and the target list. Before every fork the
+    hashed code on disk is re-checked (``run.verify_code``), because a child may import a module from disk.
+    A* and C* run first: execution order only. ``note(result, k)`` logs the k-th stored result. Without an
+    output folder (``run.out`` None) nothing is stored."""
+    targets = list(targets)
+    path = None if run.out is None else _checkpoint_path(run.out, stage)
+    done = {}
+    if path is not None:
+        done = _load_checkpoint(path, _checkpoint_head(run, stage, targets))
+        if done:
+            run.log(f"checkpoint: {len(done)} of {len(targets)} targets served from {path.name}")
+    first = [nm for nm in dict.fromkeys((run.rs.A_star, run.rs.C_star)) if nm in targets]
+    order = [targets.index(nm) for nm in first] + [i for i, nm in enumerate(targets) if nm not in first]
+    todo = [i for i in order if targets[i] not in done]
+
+    def take(r):
+        line = json.dumps(_clean(r), separators=(",", ":"), allow_nan=False)
+        if path is not None:
+            with open(path, "a") as fh:
+                fh.write(line + "\n")
+                fh.flush()
+                os.fsync(fh.fileno())
+        done[r["name"]] = json.loads(line)
+        note(done[r["name"]], len(done))
+    if todo:
+        _map_unordered(task, todo, ctx, run.processes, take, before_fork=run.verify_code)
+    missing = [nm for nm in targets if nm not in done]
+    if missing:
+        raise RuntimeError(f"stage {stage}: no result for {missing}")
+    return [done[nm] for nm in targets]
+
+
 def _oracle_task(i: int) -> dict:
     c = context()
     name, b, seed = c["targets"][i], c["budget"], c["seed"]
@@ -1228,14 +1498,12 @@ def stage_oracle(run: Run, prev: dict) -> dict:
     rs, b = run.rs, run.budget
     targets = rs.oracle_targets()
     run.log(f"oracle O_B on {len(targets)} targets (seed key oracle_runs[0])")
-    res = []
 
-    def take(r):
-        res.append(r)
+    def note(r, k):
         what = (f"FAILED: {r['error']}" if r["failed"] else f"S_adv {r['summary']['attackers']['best']['S_adv']:.3f}")
-        run.log(f"  O_B {len(res)}/{len(targets)}: {r['name']} {what} ({r['timings']['task_total']:.0f} s)")
-    fork_map(_oracle_task, range(len(targets)), dict(targets=targets, specs=run.specs, budget=b, seed=run.seeds.oracle),
-             run.processes, consume=take)
+        run.log(f"  O_B {k}/{len(targets)}: {r['name']} {what} ({r['timings']['task_total']:.0f} s)")
+    res = _checkpointed_targets(run, "oracle", _oracle_task, targets,
+                                dict(targets=targets, specs=run.specs, budget=b, seed=run.seeds.oracle), note)
     per, failures = {}, {}
     for r in res:
         nm = r["name"]
@@ -1320,13 +1588,11 @@ def stage_x200(run: Run, prev: dict) -> dict:
     """Protocol 9.3: the contextual Thompson learner against every oracle target for K = 200 games over
     2,000 matches per role; d's mean surplus over all 200 games and over games 101-200."""
     targets = run.rs.oracle_targets()
-    res = []
 
-    def take(r):
-        res.append(r)
-        run.log(f"  X_200 {len(res)}/{len(targets)}: {r['name']}" + (f" FAILED: {r['error']}" if r["failed"] else ""))
-    fork_map(_x200_task, range(len(targets)), dict(targets=targets, specs=run.specs, budget=run.budget,
-                                                   seed=run.seeds.x200), run.processes, consume=take)
+    def note(r, k):
+        run.log(f"  X_200 {k}/{len(targets)}: {r['name']}" + (f" FAILED: {r['error']}" if r["failed"] else ""))
+    res = _checkpointed_targets(run, "x200", _x200_task, targets,
+                                dict(targets=targets, specs=run.specs, budget=run.budget, seed=run.seeds.x200), note)
     return {"stage": "x200", "label": X200_LABEL, "seed_key": "x200", "per_target": {r["name"]: r for r in res}}
 
 
@@ -1497,6 +1763,11 @@ def run_final(paths: dict, *, root, seeds: Seeds, budget: Budget = PRODUCTION, o
         raise FinalRefused(f"{out / RESULTS} exists: the final evaluation has already run (it runs once)")
     record = started_record(inp, seeds, budget, mode)
     run = Run(inp, seeds, budget, processes, log)           # builds every spec: a failure happens before the marker
+    run.out = out
+    # what determines a per-target result: every Manifest 1 hash (amendments applied) and the input hashes
+    run.expected_hashes = {**(inp.manifest1.get("files") or {}), **amended}
+    run.code_digest = hashlib.sha256(_canon({"files": run.expected_hashes,
+                                             "inputs": record["inputs"]}).encode()).hexdigest()
     if not resume:
         if (out / STARTED).exists():
             raise FinalRefused(f"{out / STARTED} exists: the run has started; after a crash use --resume")
@@ -1525,11 +1796,17 @@ def run_final(paths: dict, *, root, seeds: Seeds, budget: Budget = PRODUCTION, o
         stale = _stale_partials(out)
         for nm in stale:
             (out / nm).unlink()
+        ck = _checkpoint_path(out, first) if first in CHECKPOINTED else None
+        served, dropped = None, []
+        if ck is not None and ck.exists():      # validated (or refused) before anything is logged or committed
+            served = _load_checkpoint(ck, _checkpoint_head(run, first, run.rs.oracle_targets()), dropped)
         entry = [f"## Resume {_utc()}", "", f"- First incomplete stage: {first}",
                  f"- Completed stages kept, never recomputed: {', '.join(done) or 'none'}",
                  f"- Reason: {reason or 'not given'}", f"- Same seeds (digest {record['seeds_digest'][:16]}...) and budget"]
         if stale:
             entry.append(f"- Removed partial files of the interrupted write: {', '.join(stale)}")
+        if served is not None:
+            entry.append(_checkpoint_note(ck.name, served, dropped))
         if changed:
             entry.append(f"- Deviation accepted: {deviation}")
             for k in changed:
@@ -1548,6 +1825,7 @@ def run_final(paths: dict, *, root, seeds: Seeds, budget: Budget = PRODUCTION, o
         f = out / STAGE_FILES[name]
         if f.exists():
             stages[name] = json.loads(f.read_text())
+            _drop_checkpoint(out, name)                       # left by a crash between the two steps below
             log(f"stage {i} ({name}): complete, loaded")
             continue
         t0 = time.time()
@@ -1557,6 +1835,7 @@ def run_final(paths: dict, *, root, seeds: Seeds, budget: Budget = PRODUCTION, o
         write_new(f, _dumps(res))
         if git:
             git([f], f"Final evaluation: stage {i} ({name}) complete")
+        _drop_checkpoint(out, name)                           # only after the stage file is committed
         stages[name] = json.loads(f.read_text())        # later stages see exactly what a resume would load
         log(f"stage {i} ({name}): done in {time.time() - t0:.1f} s")
     if (out / RESULTS).exists():        # crash after results.json, before summary.md: summary is derived from it
@@ -1844,6 +2123,7 @@ def main(argv=None) -> int:
         print(f"wrote {a.out} ({len(m['files'])} files)")
         return 0
     if a.cmd == "amend":
+        _lock = _lock_output(root / PROD_PATHS["out"])     # never beside a running final evaluation
         e = amend_file(root, root / PROD_PATHS["out"], a.file, a.deviation, git=production_git(root))
         print(f"amended {e['file']}: {e['old_sha256'][:12]} -> {e['new_sha256'][:12]} ({e['deviation']})")
         return 0
@@ -1857,6 +2137,7 @@ def main(argv=None) -> int:
         return 0
     if not runtime.hashseed_active():
         raise SystemExit("production run refused: PYTHONHASHSEED=0 is not active")
+    _lock = _lock_output(root / PROD_PATHS["out"])         # held until this process exits (Deviation 10)
     res = run_final(PROD_PATHS, root=root, seeds=seeds, budget=PRODUCTION, out_dir=root / PROD_PATHS["out"],
                     mode="production", processes=a.processes, git=production_git(root), resume=a.resume,
                     reason=a.reason, deviation=a.deviation, seed_file=sf, log=say)

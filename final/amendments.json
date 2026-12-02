@@ -1,0 +1,9 @@
+[
+ {
+  "file": "src/negotiation/final.py",
+  "old_sha256": "b41a85ae356df3441924fbed8f9e227aa3aadc56d3f3d40d240b188a3988b2a3",
+  "new_sha256": "9ec08725186d6d09c777af500e6331025b78e9ac0d9d6678f7e8c745a7909305",
+  "deviation": "Deviation 10",
+  "utc": "2026-12-01T15:34:55+00:00"
+ }
+]

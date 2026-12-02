@@ -52,7 +52,8 @@ python scripts/final.py dry-run --scale tiny --n 60 --no-checks --no-whitebox --
    not empty. A production run refuses any budget other than `PRODUCTION`. It
    writes `final/started.json` (the record of section 6), then commits and
    pushes it. Every file is written atomically and never over an existing file
-   (`write_new`); the only appended file is `final/crash_log.md`.
+   (`write_new`); the only appended files are `final/crash_log.md` and the per-target
+   checkpoints of stages 5 and 6 (Deviation 10, section 9).
 5. Runs the six stages in the fixed order of protocol 8 (section 5). Each stage
    is deterministic, written to its own file and committed and pushed as it
    finishes. Later stages read earlier ones back from disk, so a resumed run
@@ -331,9 +332,23 @@ Not done by `final.py`:
   `freeze/strategies/`; `workspace/` is git-ignored).
 
 Known limitations (reviewed, left as they are):
-- No checkpoint inside stages 4 and 5; a crash repeats the stage.
-- A `multiprocessing` worker killed by the OOM killer can hang the pool; kill
-  the run and `--resume`.
+- No checkpoint inside stages 1 to 4; a crash repeats the stage. Stages 5 and 6 keep per-target
+  checkpoints (Deviation 10): `final/stage5_oracle.targets.jsonl` and `final/stage6_x200.targets.jsonl`
+  (gitignored working files). Each finished target is appended as one fsynced JSON line in completion
+  order; a header pins the stage, seeds digest, budget, code digest (Manifest 1 hashes with amendments)
+  and target list. A resume serves the stored targets, lists them with the sha256 of each line in
+  `crash_log.md`, and runs only the rest; a torn or unreadable last line is dropped. The checkpoint is
+  removed after the stage file is committed. Each target runs in a fresh forked process (also with
+  `--processes 1`), and the hashed code on disk is re-checked before every fork. When a process dies
+  without a result (for example OOM-killed), no new target starts, the running ones finish and are
+  stored, and the run then stops with an error instead of hanging. The header also pins the Python,
+  numpy and scipy versions. The production `run` and `amend` commands hold an exclusive lock on
+  `final/`. The stage file's `meta.elapsed_seconds`
+  covers only the last process. Stop a run by its process group (`kill -- -PGID`; it is started with
+  `setsid`) and check that no `scripts/final.py` process remains before resuming.
+- In stages 1 to 4 a `multiprocessing` worker killed by the OOM killer can
+  hang the pool; kill the run by its process group and `--resume`. Stages 5
+  and 6 stop with an error instead (Deviation 10).
 - Stage 4 evaluations of descriptive extras (non-member candidates, S1-S3) are
   refused on an invalid action like the primary, following protocol 3.
 - Resume does not compare Python or numpy versions or `PYTHONHASHSEED` with

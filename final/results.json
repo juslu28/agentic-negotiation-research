@@ -1,0 +1,358 @@
+{
+ "format": "final-results/v1",
+ "mode": "production",
+ "started_utc": "2026-12-01T05:36:50+00:00",
+ "finished_utc": "2026-12-02T15:48:43+00:00",
+ "headline": "Delta = U(A*; R) - U(C*; R) = 0.647 points (95% CI 0.192 to 1.101): Superior [projected P(no meaningful advantage | Delta = 0) = 0.552]. Delta_clean (K and L_R) = 0.715 (95% CI 0.065 to 1.364). No carried-by flag fires. Delegate level; conditional on one AI discovery run and on control seed 1. U(C*; R) = 6.384 points.",
+ "verdict": {
+  "verdict": "Superior",
+  "sublabels": [],
+  "label": "Superior",
+  "label_with_power": "Superior [projected P(no meaningful advantage | Delta = 0) = 0.552]",
+  "margin": 0.5,
+  "ci": [
+   0.19247940663476654,
+   1.101086148920789
+  ],
+  "p_no_meaningful_advantage_at_0": 0.5521,
+  "false_superior_rate": 0.013
+ },
+ "primary": {
+  "estimate": 0.6467827777777778,
+  "se": 0.20528779415742207,
+  "df": 10.530867473802404,
+  "ci": [
+   0.19247940663476654,
+   1.101086148920789
+  ],
+  "p_two_sided": 0.009711040172453734,
+  "p_one_sided": {
+   "superior": 0.004855520086226867,
+   "beyond_margin": 0.24507540716080053,
+   "below_margin": 0.7549245928391994,
+   "above_minus_margin": 9.603163871278953e-05,
+   "worse": 0.9951444799137731
+  },
+  "weights": {
+   "H_R": 0.3333333333333333,
+   "A_R": 0.3333333333333333,
+   "L_R": 0.3333333333333333
+  },
+  "note": null,
+  "simulation_se": 0.005305191312077146
+ },
+ "A_star": "w4:w4_probe_e",
+ "C_star": "c1_s2_g04_5",
+ "U_A_star_R": 7.030549826388889,
+ "U_C_star_R": 6.38376704861111,
+ "power_projection": {
+  "p_no_meaningful_advantage_at_0": 0.5521,
+  "p_superior_at_m": 0.54815,
+  "runs": 20000
+ },
+ "false_superior_rate": 0.013,
+ "family1": [
+  {
+   "name": "tuned_static",
+   "class": "b",
+   "estimate": 0.9624527951388887,
+   "ci": [
+    0.4600007671743963,
+    1.4649048231033812
+   ],
+   "p": 0.001937914944376248,
+   "p_adjusted": 0.005813744833128744,
+   "rejected": true,
+   "conclusion": "A* higher than tuned_static"
+  },
+  {
+   "name": "tuned_adaptive",
+   "class": "c",
+   "estimate": 1.0748681249999998,
+   "ci": [
+    0.5501050464589464,
+    1.5996312035410534
+   ],
+   "p": 0.0012900918542686106,
+   "p_adjusted": 0.005160367417074443,
+   "rejected": true,
+   "conclusion": "A* higher than tuned_adaptive"
+  },
+  {
+   "name": "theory_AGD",
+   "class": "d",
+   "estimate": 0.9181048611111109,
+   "ci": [
+    0.3222287151654878,
+    1.513981007056734
+   ],
+   "p": 0.005145958476785008,
+   "p_adjusted": 0.006240360355897744,
+   "rejected": true,
+   "conclusion": "A* higher than theory_AGD"
+  },
+  {
+   "name": "lit_optimal_stopping",
+   "class": "e",
+   "estimate": 0.82984328125,
+   "ci": [
+    0.3580058899245223,
+    1.3016806725754777
+   ],
+   "p": 0.003120180177948872,
+   "p_adjusted": 0.006240360355897744,
+   "rejected": true,
+   "conclusion": "A* higher than lit_optimal_stopping"
+  }
+ ],
+ "family2": [
+  {
+   "name": "w4:w4_probe_e_H1",
+   "ablation": "H1",
+   "estimate": 0.18042381944444427,
+   "ci": [
+    0.10883026619155146,
+    0.2520173726973371
+   ],
+   "p": 9.648406847204945e-05,
+   "p_adjusted": 0.00025715759791800595,
+   "rejected": true,
+   "conclusion": "A* higher than w4:w4_probe_e_H1"
+  },
+  {
+   "name": "w4:w4_probe_e_H2",
+   "ablation": "H2",
+   "estimate": 0.9066282812499997,
+   "ci": [
+    0.5611026041822373,
+    1.252153958317762
+   ],
+   "p": 8.571919930600198e-05,
+   "p_adjusted": 0.00025715759791800595,
+   "rejected": true,
+   "conclusion": "A* higher than w4:w4_probe_e_H2"
+  },
+  {
+   "name": "w4:w4_probe_e_H3",
+   "ablation": "H3",
+   "estimate": 0.7258370486111109,
+   "ci": [
+    0.17919474217919318,
+    1.2724793550430284
+   ],
+   "p": 0.01552809980854739,
+   "p_adjusted": 0.01552809980854739,
+   "rejected": true,
+   "conclusion": "A* higher than w4:w4_probe_e_H3"
+  }
+ ],
+ "family2_not_applicable": {},
+ "stage_files": {
+  "primary": {
+   "file": "stage1_primary.json",
+   "sha256": "fd4860670ff8fedb8656f178be82b03904dd211cb31da794e4b60af9a95d751c"
+  },
+  "family1": {
+   "file": "stage2_family1.json",
+   "sha256": "455150f52a6ff4f01b6773b293557b377db158c95955222a9d6bdbf5e935fc62"
+  },
+  "family2": {
+   "file": "stage3_family2.json",
+   "sha256": "b3b6c90b207ed2d3c7c9717a49cd32a9956f5d39acac6b95913a22a6279eeb1c"
+  },
+  "sensitivity": {
+   "file": "stage4_sensitivity.json",
+   "sha256": "4ac431be3cfa313b297175f0d42be3529a2c8596f0b54b351de562615caa7d5b"
+  },
+  "oracle": {
+   "file": "stage5_oracle.json",
+   "sha256": "dc0c0fd6535639a9770c967ed023eabdbea122832add9d86f2437532a1109bdc"
+  },
+  "x200": {
+   "file": "stage6_x200.json",
+   "sha256": "480aa9011c1e89f496ac5817e15d515eb46f0a10ba355c4ec5e476228d29e693"
+  }
+ },
+ "started": {
+  "format": "final-started/v1",
+  "mode": "production",
+  "started_utc": "2026-12-01T05:36:50+00:00",
+  "inputs": {
+   "manifest1": {
+    "path": "freeze/manifest.json",
+    "sha256": "eefa439df2938815f9e5bbfbcf0d1bcaa61397c776ea902049cbb1dfe872d241"
+   },
+   "manifest2": {
+    "path": "freeze/manifest2.json",
+    "sha256": "cdb0288677caabf1a0c91a26a68d5e792ea0bd2aad7dc9883c5a557d5ac14c18"
+   },
+   "ranking_set": {
+    "path": "freeze/ranking_set.json",
+    "sha256": "3666fa940d4c566f4b96e54a017c5220f798786e64fd587272396b709523722c"
+   },
+   "manifest_r": {
+    "path": "heldout/manifest_r.json",
+    "sha256": "758a7c40d967b03dfbd1d9164fadb7b2b1cd597ba4f6c71a94e264cc5acf9ab9"
+   }
+  },
+  "code": {
+   "src/negotiation/final.py": "b41a85ae356df3441924fbed8f9e227aa3aadc56d3f3d40d240b188a3988b2a3",
+   "src/negotiation/analysis.py": "80f03e282004862f5a1384bb5b7eb3ed14c591ce1a6a74bb2ffd9c6d20adfe75",
+   "src/negotiation/oracle.py": "af33d73bd89d2c3399171010aecd8abe335d5916b5c72e41adc17a23815b77e1",
+   "scripts/final.py": "9eb1281790a84051350958d9bf5fd620cfbd65963cc61b89220adb0f70ade442",
+   "docs/oracle_spec.md": "a42281eb5b99a2757faac3846ed0550ce87a4835611271159b2e8c85b53056a3"
+  },
+  "seeds_digest": "a01cef0ee3634f76ae4c6ec47f3e1eaf41556cfe74512b8016c26db28831901c",
+  "budget": {
+   "n_e0": 20000,
+   "n_sens": 10000,
+   "preflight_n": 200,
+   "n_f": 20000,
+   "f_leave_self_out": true,
+   "oracle_n": 2000,
+   "oracle_evals": 2000,
+   "oracle_runs": 3,
+   "oracle_n_sel": 20000,
+   "oracle_n_final": 50000,
+   "oracle_whitebox": true,
+   "oracle_roots": "F",
+   "ms_n": 50000,
+   "doubling_check": true,
+   "doubling_n": 2000,
+   "t4_regret": true,
+   "x200_n": 2000,
+   "x200_K": 200,
+   "bootstrap_B": 10000,
+   "dirichlet_draws": 1000,
+   "power_runs": 20000
+  },
+  "stages": [
+   "primary",
+   "family1",
+   "family2",
+   "sensitivity",
+   "oracle",
+   "x200"
+  ],
+  "stage_files": {
+   "primary": "stage1_primary.json",
+   "family1": "stage2_family1.json",
+   "family2": "stage3_family2.json",
+   "sensitivity": "stage4_sensitivity.json",
+   "oracle": "stage5_oracle.json",
+   "x200": "stage6_x200.json"
+  },
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "hashseed_active": true,
+  "preflight": {
+   "specs_built": {
+    "ranking_set": 27,
+    "R": 92
+   },
+   "git": {
+    "committer": "Claude <noreply@anthropic.com> 1796103410 +0000",
+    "upstream": "origin/claude/magical-galileo-ju4w8p",
+    "push_dry_run": "ok"
+   },
+   "screen": {
+    "n_per_role": 200,
+    "seed": 20250117,
+    "environments": {
+     "E0": {
+      "members_invalid": 0,
+      "members_ir": 0,
+      "r_member_violations": 0
+     },
+     "S1": {
+      "members_invalid": 0,
+      "members_ir": 0,
+      "r_member_violations": 0
+     },
+     "S2": {
+      "members_invalid": 0,
+      "members_ir": 0,
+      "r_member_violations": 0
+     },
+     "S3": {
+      "members_invalid": 0,
+      "members_ir": 0,
+      "r_member_violations": 0
+     }
+    },
+    "passed": true,
+    "note": "throwaway: results discarded, seed independent of the hashed seeds"
+   }
+  }
+ },
+ "delta_clean": {
+  "estimate": 0.7146252604166667,
+  "ci": [
+   0.06519547410747828,
+   1.3640550467258552
+  ],
+  "df": 7.028222964731101
+ },
+ "flags": [],
+ "robust_positive": true,
+ "S_adv": {
+  "w4:w4_probe_e": 3.001145,
+  "w1:w1_stahl_g4": 1.95879,
+  "w2:w2_adaptive_g3": 1.343935,
+  "w3:w3_g4a": 1.3159299999999998,
+  "c1_s2_g04_5": 2.7431349999999997,
+  "c2_s2_g04_1": 4.94454,
+  "c3_s1_g04_3": 4.84269,
+  "c4_s2_g04_3": 4.71791,
+  "c5_s3_g04_6": 4.7108799999999995,
+  "tuned_static": 3.313655,
+  "tuned_adaptive": 3.352735,
+  "theory_D": 4.24027,
+  "theory_PP": 8.18,
+  "theory_CSB": 2.16818,
+  "theory_AGD": 4.832535,
+  "hardliner": 6.92827,
+  "split_difference": 0.488985,
+  "truthful_boulware": 0.125355,
+  "truthful_linear_tactic": 0.26665,
+  "truthful_conceder": 3.22954,
+  "never_trade": 0.0,
+  "naive_acceptor": 1.63263,
+  "human-pooled-A": 2.6129,
+  "lit_optimal_stopping": 2.6456150000000003
+ },
+ "frontier": [
+  "w2:w2_adaptive_g3",
+  "w4:w4_probe_e",
+  "c2_s2_g04_1",
+  "theory_PP"
+ ],
+ "oracle_failures": {},
+ "x200_label": "X_200, relabeled under protocol 9.3 (its power check failed before discovery): \"payoff against a uniform mix of 5 tactics\"",
+ "x200_d_all": {
+  "w4:w4_probe_e": 4.97112375,
+  "w1:w1_stahl_g4": 4.08354,
+  "w2:w2_adaptive_g3": 5.497317499999999,
+  "w3:w3_g4a": 5.6988843750000004,
+  "c1_s2_g04_5": 0.17535687500000002,
+  "c2_s2_g04_1": 2.4604625,
+  "c3_s1_g04_3": 3.5523643750000002,
+  "c4_s2_g04_3": 3.521688125,
+  "c5_s3_g04_6": 3.5294693749999997,
+  "tuned_static": 0.9931875,
+  "tuned_adaptive": 0.90648375,
+  "theory_D": 4.97112375,
+  "theory_PP": 1.7004275,
+  "theory_CSB": 2.5920825,
+  "theory_AGD": 1.7933775,
+  "hardliner": 1.494268125,
+  "split_difference": 0.062209375,
+  "truthful_boulware": 1.6510112499999998,
+  "truthful_linear_tactic": 0.3704,
+  "truthful_conceder": 0.13602187500000001,
+  "never_trade": 0.0,
+  "naive_acceptor": 0.3704,
+  "human-pooled-A": 0.003503125,
+  "lit_optimal_stopping": 0.3704
+ }
+}

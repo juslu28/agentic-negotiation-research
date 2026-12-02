@@ -517,6 +517,155 @@ def test_dry_run_is_deterministic_across_a_crash_and_resume(tiny_run, monkeypatc
         _remove(work)
 
 
+def test_checkpoint_keeps_finished_targets_across_a_crash_in_stage5(tiny_run, monkeypatch):
+    """Deviation 10: a crash inside stage 5 keeps the finished targets (A* and C* run first); a torn last line
+    is dropped; a second crash after one more target keeps it too; each resume runs only the missing targets
+    and logs the served ones; every stage file equals the uninterrupted run's."""
+    out0, _, seeds, _ = tiny_run
+    work = _scratch()
+    try:
+        paths = F.write_mock_inputs(ROOT, work / "inputs", seeds, "tiny")
+        _oracle_defect(monkeypatch)
+        real_map, ran = F._map_unordered, []
+        crash_after = {1: 2, 2: 1}                  # oracle call -> crash after this many fresh targets
+
+        def crashing(fn, tasks, ctx, processes, consume, before_fork=None):
+            tasks = list(tasks)
+            if fn is F._oracle_task:
+                ran.append([ctx["targets"][i] for i in tasks])
+                k, limit = [0], crash_after.get(len(ran))
+
+                def c(r):
+                    consume(r)
+                    k[0] += 1
+                    if limit and k[0] == limit:
+                        raise RuntimeError(f"simulated crash in oracle call {len(ran)}")
+                return real_map(fn, tasks, ctx, processes, c, before_fork=before_fork)
+            return real_map(fn, tasks, ctx, processes, consume, before_fork=before_fork)
+        monkeypatch.setattr(F, "_map_unordered", crashing)
+        kw = dict(root=ROOT, seeds=seeds, budget=TINY, out_dir=work / "out")
+        with pytest.raises(RuntimeError, match="simulated crash in oracle call 1"):
+            F.run_final(paths, **kw)
+        ck = F._checkpoint_path(work / "out", "oracle")
+        lines = ck.read_text().splitlines()
+        rs = F.parse_ranking_set(F.mock_ranking_set("tiny"))
+        assert [json.loads(x)["name"] for x in lines[1:]] == [rs.A_star, rs.C_star]
+        with open(ck, "a") as fh:
+            fh.write(lines[1][: len(lines[1]) // 2])                  # a torn last line (crash mid-write)
+        with pytest.raises(RuntimeError, match="simulated crash in oracle call 2"):
+            F.run_final(paths, resume=True, reason="test", **kw)
+        rest = [nm for nm in rs.oracle_targets() if nm not in (rs.A_star, rs.C_star)]
+        assert ran[1] == rest
+        stored = [json.loads(x)["name"] for x in ck.read_text().splitlines()[1:]]
+        assert stored == [rs.A_star, rs.C_star, rest[0]]
+        F.run_final(paths, resume=True, reason="test", **kw)
+        assert ran[2] == rest[1:]
+        log = (work / "out" / F.CRASH_LOG).read_text()
+        assert log.count("stage5_oracle.targets.jsonl (Deviation 10)") == 2 and "torn or unreadable" in log
+        assert not ck.exists() and not F._checkpoint_path(work / "out", "x200").exists()
+        for f in F.STAGE_FILES.values():
+            a = json.loads((out0 / f).read_text())
+            b = json.loads((work / "out" / f).read_text())
+            assert _strip(a) == _strip(b), f
+        raw = json.loads((work / "out" / F.STAGE_FILES["oracle"]).read_text())["raw"]
+        h = __import__("hashlib").sha256(json.dumps(raw[rs.A_star], separators=(",", ":")).encode()).hexdigest()
+        assert f"{rs.A_star} ({h[:16]})" in log                     # the crash log pins the served lines
+    finally:
+        _remove(work)
+
+
+def test_checkpoint_loading_rules(tmp_path):
+    p = tmp_path / "stage5_oracle.targets.jsonl"
+    head = {"format": F.CHECKPOINT_FORMAT, "stage": "oracle", "seeds_digest": "d", "budget": {"n": 1},
+            "code_digest": "c", "targets": ["a", "b", "c"]}
+    hl = json.dumps(head, separators=(",", ":"), sort_keys=True)
+    p.write_text("")                                                   # empty: treated as absent
+    assert F._load_checkpoint(p, head) == {} and p.read_text() == hl + "\n"
+    a, b = json.dumps({"name": "a", "v": 1}), json.dumps({"name": "b", "v": 2})
+    p.write_text(hl + "\n" + a + "\n" + b[:7])                         # torn tail: dropped, file rewritten
+    assert F._load_checkpoint(p, head) == {"a": {"name": "a", "v": 1}}
+    assert p.read_text() == hl + "\n" + a + "\n"
+    with open(p, "a") as fh:
+        fh.write(b + "\n")
+    assert set(F._load_checkpoint(p, head)) == {"a", "b"}
+    p.write_text(hl + "\n" + a + "\n" + "{corrupt" + "\n")             # unreadable LAST line: dropped
+    assert F._load_checkpoint(p, head) == {"a": {"name": "a", "v": 1}} and p.read_text() == hl + "\n" + a + "\n"
+    for bad, msg in (("{corrupt", "corrupt"), ("123", "corrupt"), (json.dumps({"name": "zz"}), "not a target"),
+                     (json.dumps({"name": "a", "v": 9}), "stored twice")):
+        p.write_text(hl + "\n" + a + "\n" + bad + "\n" + b + "\n")
+        with pytest.raises(F.FinalRefused, match=msg):
+            F._load_checkpoint(p, head)
+    p.write_text(hl + "\n" + a + "\n" + json.dumps({"name": "a", "v": 1, "timings": {"t": 5}}) + "\n")
+    assert F._load_checkpoint(p, head) == {"a": {"name": "a", "v": 1}}  # a duplicate equal apart from timings
+    for k in ("code_digest", "seeds_digest", "targets"):
+        with pytest.raises(F.FinalRefused, match="header"):
+            F._load_checkpoint(p, {**head, k: "other"})
+
+
+def _slow_task(t):
+    import time as _t
+    _t.sleep({0: 1.5}.get(t, 0.05))
+    if t == 3 and F.context().get("kill"):
+        os.kill(os.getpid(), 9)                                        # a worker killed mid-task (OOM)
+    return {"name": f"t{t}", "ctx": F.context().get("tag")}
+
+
+def test_map_unordered_takes_results_in_completion_order_and_fails_fast():
+    import time as _t
+    got = []
+    F._map_unordered(_slow_task, range(5), {"tag": "x"}, 2, got.append)
+    assert [g["name"] for g in got][-1] == "t0" and {g["ctx"] for g in got} == {"x"}   # the slow one last
+    got = []
+    t0 = _t.time()
+    with pytest.raises(RuntimeError, match="died without a result"):
+        F._map_unordered(_slow_task, range(5), {"kill": True}, 2, got.append)
+    names = [g["name"] for g in got]
+    assert _t.time() - t0 < 30 and {"t0", "t1"} <= set(names)      # no hang; running tasks drained and kept
+    got = []
+    with pytest.raises(RuntimeError, match="consumer"):
+        def bad(r):
+            got.append(r)
+            raise RuntimeError("consumer failed")
+        F._map_unordered(_slow_task, range(5), {}, 2, bad)
+    assert len(got) == 1
+    got = []
+    F._map_unordered(_slow_task, [2, 1], {}, 1, got.append)              # one process at a time: task order
+    assert [g["name"] for g in got] == ["t2", "t1"]
+
+    def changed():
+        raise F.ManifestError("a hashed file changed")
+    got = []
+    with pytest.raises(F.ManifestError):
+        F._map_unordered(_slow_task, range(3), {}, 2, got.append, before_fork=changed)
+    assert got == []
+
+
+def test_lock_output_admits_one_holder(tmp_path):
+    fd = F._lock_output(tmp_path)
+    try:
+        with pytest.raises(F.FinalRefused, match="locked"):
+            F._lock_output(tmp_path)
+    finally:
+        os.close(fd)
+    os.close(F._lock_output(tmp_path))
+    assert F._lock_output(tmp_path / "missing") is None
+
+
+def test_oracle_and_x200_results_do_not_depend_on_order_or_process():
+    """Deviation 10 runs A* and C* first, in fresh processes: a target's result must not depend on either."""
+    from negotiation.baselines import boulware_spec, conceder_spec, hardliner_spec, linear_spec
+    specs = {s.name: s for s in (hardliner_spec(), linear_spec(), boulware_spec(), conceder_spec())}
+    names = list(specs)
+    for task, seed in ((F._oracle_task, 5), (F._x200_task, 6)):
+        runs = []
+        for order, procs in ((range(4), 1), ([3, 1, 0, 2], 2), ([2, 0, 3, 1], 3)):
+            got = {}
+            F._map_unordered(task, order, dict(targets=names, specs=specs, budget=TINY, seed=seed), procs,
+                             lambda r: got.__setitem__(r["name"], json.loads(json.dumps(F._clean(r)))))
+            runs.append({k: _strip(v) for k, v in got.items()})
+        assert runs[0] == runs[1] == runs[2], task.__name__
+
+
 # ---------------------------------------------------------------------------
 # Pre-flight before the started marker (M2), amendments (M1), crash-window fixes (minor findings)
 # ---------------------------------------------------------------------------

@@ -1273,6 +1273,73 @@ about 2.4% high, and the exact values supersede them.
       S_adv.
     - Expected effect: fewer and weaker AI challengers than planned. T9 has no
       uncertainty estimate.
+  - **Deviation 10 (2026-12-01 14:55 UTC, final evaluation: per-target
+    checkpoints in stages 5 and 6).** Execution robustness only. No
+    computation, seed, budget, target or output format changes.
+    - Why: stage 5 (O_B on 24 targets; one heavy target takes about 1.8 h)
+      lost all its progress twice.
+      - At about 07:37 UTC the memory cgroup (14.3 GB) OOM-killed one of four
+        pool workers. `multiprocessing.Pool` never reschedules a lost task, so
+        the stage would have hung. The run was stopped at 07:43 and resumed
+        with `--processes 3` and a 12 GB swap file (`final/crash_log.md`).
+      - Later the container restarted and killed the run. Only one target
+        had finished (logged at 09:32 UTC: A*, S_adv 3.001, 6,543 s). Its
+        result was not stored anywhere but the log. The coordinator read that
+        logged value before writing this change; the change does not alter
+        any computation (evidence below), so it cannot depend on that value.
+        A* is recomputed on resume, which also checks reproducibility.
+    - Change (`src/negotiation/final.py`): in stages 5 and 6 every target runs
+      in a fresh process forked from the run, at most `--processes` at a time,
+      and its result is appended to a checkpoint in `final/`
+      (`stage5_oracle.targets.jsonl`, `stage6_x200.targets.jsonl`; gitignored
+      working files) as soon as it finishes: one fsynced JSON line per target,
+      in completion order.
+      - When a process dies without a result (for example OOM-killed), no new
+        target starts, the running targets finish and are stored, and the run
+        then stops with an error instead of hanging. Every target runs in its
+        own process, also with `--processes 1`.
+      - Before every fork the hashed code on disk is re-checked against
+        Manifest 1 (amendments applied), because a child may import a module
+        from disk.
+      - A resume serves the stored targets and runs only the rest. The
+        crash-log entry of the resume (committed) lists every served target
+        with the sha256 of its line, which is also the exact text of its entry
+        in the stage file's `raw` results.
+      - A header pins the stage, the seeds digest, the budget, a code digest
+        (every Manifest 1 hash with amendments applied, plus the input hashes),
+        the Python, numpy and scipy versions and the target list; a mismatch
+        refuses, so a checkpoint is never reused across a code, input or
+        environment change. An unreadable earlier line, a
+        non-target, or a target stored twice with different results refuses;
+        a torn or unreadable last line is dropped (that target runs again).
+      - A* and C* run first. This changes only the execution order; results
+        stay in target order.
+      - The checkpoint is removed after the stage file is committed. The
+        production `run` and `amend` commands hold an exclusive lock on
+        `final/`.
+      - The stage file's `meta.elapsed_seconds` covers only the last process.
+    - Evidence of no change: dry runs on the full mock ranking set (24
+      targets; white-box attacker, T = 4 regret and particle doubling on;
+      n = 60, two processes), with the committed `final.py` and with each
+      version of the amended one, give identical stage files 1 to 6 apart from
+      `meta` and timings. In those dry runs A* and C* are already the first
+      two targets, so the changed order is covered by a test instead: O_B and
+      X_200 results of four delegates are identical in three execution orders
+      with one, two and three processes. Further tests crash a dry run twice
+      inside stage 5, tear the last checkpoint line, resume twice, and check
+      that every stage file equals the uninterrupted run's; others cover a
+      killed child, a failing consumer, a code change before a fork, the lock
+      and the loading rules. Two independent reviews of the first version and
+      one adversarial re-review of the revision ("ok to resume"; its minor
+      findings were then addressed) checked the change before the resume.
+    - Go/no-go check on resume: A*'s recomputed S_adv must equal the logged
+      3.001; otherwise the run is stopped, because a per-target result would
+      then depend on the session.
+    - Recorded with `scripts/final.py amend --file src/negotiation/final.py
+      --deviation "Deviation 10"` (`final/amendments.json`); the run resumes
+      with `--resume --deviation "Deviation 10"`.
+    - Expected effect: none on any number. Stages 5 and 6 survive crashes and
+      restarts, losing at most the targets in flight.
 
 ---
 
