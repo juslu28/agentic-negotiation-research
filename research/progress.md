@@ -2,7 +2,20 @@
 
 Newest entries first.
 
-## CURRENT STATE (2026-12-02 16:00 UTC): FINAL EVALUATION COMPLETE; deliverables being finalized
+## CURRENT STATE (2026-12-02 17:00 UTC): PROJECT COMPLETE (merge to main in progress)
+
+- **Done:**
+  - Final evaluation (results 477f777) and `verify_final.py` passed.
+  - Paper and overview final and fact-checked (claude/paper 61beb8d).
+  - Website rebuilt and fact-checked (claude/site a69a714).
+  - `research/final_audit.md` complete; README updated; D-009 records the readings of the protocol.
+- **Remaining:**
+  - merge to main through a PR;
+  - the final report to the owner (a Vercel import of the repository is needed to publish the site);
+  - delete the scheduled task trig_012odnDhaMzPDCerRHMPjaDa (it needs an approval, so it is left to the owner or done last).
+- **The scheduled check, if it fires:** the project is complete. Do not restart anything.
+
+### Earlier state (2026-12-02 16:00 UTC): final evaluation complete; deliverables being finalized
 
 - **Final evaluation complete.**
   - Stage 5 finished at 15:46:02 (d972fdf), stage 6 at 15:48:40 (6db2311), and `results.json` and `summary.md` at 15:48:43 (477f777); the run exited with status 0.

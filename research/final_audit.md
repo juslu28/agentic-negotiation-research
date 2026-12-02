@@ -4,8 +4,8 @@ Coordinator's record of how the guarded final evaluation (`scripts/final.py run`
 was run. It lists every incident, every change made after the start, and every check behind the published
 numbers. Times are UTC on 2026-12-01 unless stated otherwise.
 
-**Status:** the run is complete (`final/results.json`, 15:48:43 UTC on 2026-12-02). The fact-check of the stage 5 and
-6 numbers in the deliverables is marked PENDING until it is done.
+**Status: complete.** The run finished at 15:48:43 UTC on 2026-12-02, with `final/results.json` written, and
+the deliverables were fact-checked against the committed `final/` (section 5).
 
 ## 1. Timeline of the guarded run
 
@@ -174,7 +174,24 @@ Evidence that no number changed:
   - Tests: 614 of 697 collected passed in the clone, 6 failed (the stale guard tests), 11 were skipped by
     design (raw data absent) and 36 deselected (slow or multi-process). Another 30 were not reached within
     the checker's 10-minute per-file limit.
-- **Fact-check of the stage 5 and 6 numbers:** PENDING.
+- **Fact-check of the stage 5 and 6 numbers (2026-12-02, after the run).** Three independent checkers worked
+  read-only, each checking the deliverables against the committed `final/`.
+  - The first fact-checked the paper's numbers. It made 774 scripted comparisons, covering every cell of the
+    stage 5 and 6 tables and 140 prose values, and found 9 defects.
+  - The second checked fidelity to the protocol and found 9 defects.
+  - The third checked the overview and the website and found 10 defects.
+  - The coordinator verified every finding against the code and data before applying it, and all were applied.
+    - The most important finding: the X_200 opponent has eight arms. It is a Thompson learner over
+      take-it-or-leave-it offers (`docs/oracle_spec.md` §6). The deliverables had described it as five tactics,
+      following the pre-specified label "payoff against a uniform mix of 5 tactics". That label is now quoted
+      only as a name (D-009).
+    - Other corrections: frontier membership rests on point estimates, with exploratory intervals for the
+      pairwise level contrasts (D-009); "4.71 to 4.94", where double rounding had given 4.95; the full T = 4
+      regret list; the human-pooled-A attacker details; and the Figure C2 labels.
+  - An earlier round of three reviewers, on the draft from the checkpoint, had found 24 defects. All were
+    verified and applied.
+  - Before any number was filled in, the 23 stage 5 targets drafted from the checkpoint were compared with the
+    final file field by field: there were 0 differences.
 
 ## 6. Results (pointer)
 
