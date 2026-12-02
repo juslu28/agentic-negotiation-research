@@ -270,3 +270,14 @@ against them.
   a copy of itself.
 - **Companion metrics (protocol 1 and 9.4).** X is always shown with U(c*; d), self-play surplus and
   efficiency, and the deal rate on R per role (paper Table C5).
+- **X_200 label against its mechanism.** The label fixed in advance, "payoff against a uniform mix of 5 tactics"
+  (protocol 9.3), does not describe the implemented learner. The learner chooses by Thompson sampling among eight
+  take-it-or-leave-it offers (`docs/oracle_spec.md` §6, delta in {0, 2, 4, 6, 8, 10, 15, 20}). The "5" comes
+  from an earlier five-arm design listed in the protocol's critique table. The deliverables quote the label
+  verbatim as a name and describe the mechanism correctly.
+- **Pairwise level contrasts with the other control winners (exploratory).** The stage files give only point
+  estimates for A* minus each other control winner (`method_level.deltas`). The paper adds 95% intervals,
+  computed with the primary's stratified cluster t method (`analysis.stratified_contrast`, which reproduces the
+  primary interval exactly), and labels them exploratory: A* − c2 0.247 (−0.106 to 0.600), A* − c3 0.282
+  (−0.036 to 0.601), A* − c4 0.265 (−0.043 to 0.572), A* − c5 0.260 (−0.094 to 0.613), and w2 − A* 0.010
+  (−0.248 to 0.269).
