@@ -208,3 +208,16 @@ def test_final_dir_option_never_writes_into_final(tmp_path):
     assert json.loads((tmp_path / "final.json").read_text())["status"] == "complete"
     after = sorted(p.name for p in (ROOT / "final").glob("*")) if (ROOT / "final").exists() else None
     assert before == after
+
+
+@pytest.mark.skipif(not (ROOT / "final" / "results.json").exists(), reason="final evaluation not committed")
+def test_complete_build_from_real_final():
+    out = bd.build_final(ROOT)
+    r = out["results"]
+    assert out["status"] == "complete" and r["mode"] == "production"
+    assert set(r["S_adv"]) == set(r["x200_d_all"]) and r["frontier"]
+    assert "uniform mix of 5 tactics" in r["x200_label"]
+    assert "raw" not in out["stages"]["stage5"]
+    assert set(out["stages"]) == {"stage1", "stage2", "stage3", "stage4", "stage5", "stage6"}
+    committed = json.loads((ROOT / "app" / "data" / "final.json").read_text())
+    assert committed["results"]["S_adv"] == r["S_adv"]            # app/data was rebuilt from the real files

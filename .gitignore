@@ -37,3 +37,5 @@ control/**/gen_*/s[0-9].json
 # Per-target checkpoints of final stages 5 and 6 (Deviation 10): working files, never committed
 final/*.targets.jsonl
 final/*.targets.jsonl.tmp
+# smoke-test screenshot (scripts/site/smoke_test.mjs)
+site_smoke.png
