@@ -2,17 +2,19 @@
 
 Newest entries first.
 
-## CURRENT STATE (2026-12-02 17:00 UTC): PROJECT COMPLETE (merge to main in progress)
+## CURRENT STATE (2026-12-02 17:15 UTC): PROJECT COMPLETE (merged to main: PR #2, 2c8d2b0)
 
 - **Done:**
   - Final evaluation (results 477f777) and `verify_final.py` passed.
   - Paper and overview final and fact-checked (claude/paper 61beb8d).
   - Website rebuilt and fact-checked (claude/site a69a714).
   - `research/final_audit.md` complete; README updated; D-009 records the readings of the protocol.
-- **Remaining:**
-  - merge to main through a PR;
-  - the final report to the owner (a Vercel import of the repository is needed to publish the site);
-  - delete the scheduled task trig_012odnDhaMzPDCerRHMPjaDa (it needs an approval, so it is left to the owner or done last).
+- **Merged:** PR #2 merged into main at 2c8d2b0. The fast test suite gave 686 passed and 3 skipped (by design).
+  The repository has no CI or Vercel status checks yet.
+- **Owner actions:**
+  - import the repository in Vercel to publish `app/`;
+  - delete the scheduled task "Hourly resume check: negotiation research" (trig_012odnDhaMzPDCerRHMPjaDa) if
+    the coordinator's deletion request was not approved.
 - **The scheduled check, if it fires:** the project is complete. Do not restart anything.
 
 ### Earlier state (2026-12-02 16:00 UTC): final evaluation complete; deliverables being finalized
