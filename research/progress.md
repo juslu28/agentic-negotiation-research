@@ -2,37 +2,31 @@
 
 Newest entries first.
 
-## CURRENT STATE (2026-12-15 20:30 UTC): ITERATION 2, setting up (deadline 2026-12-18 18:15 UTC; owner moved it from 14:00 for the pause)
+## CURRENT STATE (2026-12-15 23:20 UTC): ITERATION 2, DISCOVERY RUNNING (generation 0; deadline 2026-12-18 18:15 UTC)
 
-- **Owner's brief:** `research/brief_iteration2.md`. **Design (the builders' contract):**
-  `research/iteration2_design.md`. **Decisions:** D-010 to D-015.
-- **Game E2:**
-  - ordered values (a deal is always possible);
-  - 5 rounds (T = 10) and no breakdown;
-  - scores as share of the pie (`src/negotiation/e2.py`).
-  - Iteration 1 is unchanged and reproducible at `bdb3f24`.
-- **Sealed:**
-  - the split salt (`.sealed/iter2/split_salt.txt`; the L split's public part is in
-    `iter2/pools/L_split_public.json`);
-  - the seeds (public hash in `iter2/seeds_public.json`);
-  - the held-out author personas and prompts (public hash in `iter2/heldout_public.json`).
-- **Running:** nine builder agents in worktrees:
-  - theory_e2;
-  - tactics and the pocket family;
-  - the L dev half;
-  - the league engine;
-  - the F2 pool and the agents' clones;
-  - score2, attackers and oracle_lite;
-  - control2 and the pocket search;
-  - HaggleLab;
-  - the protocol v2 draft.
-- **Next:**
-  1. Merge the builders, then test and validate (oracle_lite positive controls).
-  2. Two review rounds of protocol v2, then fix it at a commit.
-  3. Compute the held-out C draws with the salt (sealed).
-  4. Launch the league: 2 islands × 3 agents; discovery ends 2026-12-17 09:15 UTC.
-  5. Run the held-out authors and implementers during discovery (sealed).
-  6. Build final2 during discovery.
+- **Read first:** `research/brief_iteration2.md`, `research/iteration2_design.md` (section 11 is binding), and
+  `research/protocol_v2.md`, FIXED at 59bcfc2 after two review rounds. Decisions D-010 to D-017. Usage is
+  limited: be token-efficient.
+- **League generation 0** was launched at 23:20 UTC. Agents submit by 01:30 UTC.
+  - Clones: `workspace2/a1..a6` (island I = a1, a2, a3; island II = a4, a5, a6).
+  - Agent ids: a1 ae2356689ea142732, a2 a148bb45396ab785f, a3 a970e64c51afc0adf, a4 a4a1c130ee0c153be,
+    a5 a7bf24731ab5c96d7, a6 a0497f2595828fab7.
+  - **Close of generation G**, when all six have replied or the time is up:
+    ```
+    PYTHONPATH=src python -m negotiation.league --root iter2/league check --gen G --processes 2
+    PYTHONPATH=src python -m negotiation.league --root iter2/league close --gen G --seeds-file .sealed/iter2/seeds.json --processes 2
+    for a in a1 a2 a3 a4 a5 a6; do PYTHONPATH=src python scripts/coordinator/iter2_make_clone.py sync $a G; done
+    ```
+    Then commit `iter2/league`, and resume each agent with SendMessage: "Generation G is closed; results are
+    in league/gen_<GG>/ of your clone; generation G+1 is open; submit by HH:MM UTC" (about 2 h 15 min later).
+  - **Stop:** after 8 completed generations (0 to 7), or at 2026-12-17 09:15 UTC.
+- **Control** (after each league close G): run
+  `PYTHONPATH=src python -m negotiation.control2 run --seeds .sealed/iter2/seeds.json --seed-key control_seed_K --gen G`
+  for K = 1..5, on 2 background processes, from the frozen checkout (do not edit `src/negotiation` during
+  discovery). It reads `iter2/league/schedule.json` and the attackers as of close G−1. The pocket search runs
+  after discovery.
+- **Held-out side:** the authors and the implementer were launched at about 23:05 (see below). The assemble
+  command is below. The R2 implementer is done; authors q01, q02, q03, q05 and q08 are done.
 - **Status at 2026-12-15 22:00 UTC** (resumed 21:20 on Claude Fable 5.2; usage is limited, be token-efficient):
   - **Merged into the integration branch:** tactics and pocket, control2 with the parametric E2 path, the
     league engine with a TEMPORARY score2, and protocol v2 v1.0.
