@@ -140,9 +140,10 @@ classic baselines. Iteration 1's discovery strategies (A\* included) are **exclu
 rules for iteration-1 published agents, some of which are now in R2. R2: 10 new authors, one sealed persona
 each (author = persona = cluster), on the league agents' model, Claude Fable 5.2 (A4). Each works in a fresh
 directory outside the repository with a verbatim, pre-hashed prompt (sealed file SHA-256
-`dff87b28d468ea1857fd4c7b2f5202e2bc1c5236188fecb013a1558c2dc8fcb9`). It sees only `core.py`,
-`strategy_utils.py`, the E2 rules and the F2 common-tactic code, with a harness against those tactics only
-(2 M games). Outputs are sealed until the reveal. A failing strategy is repaired by its own author before any
+`b707f61818089e6bf5b...`, full value in `iter2/heldout_public.json`; re-sealed before the protocol was fixed,
+so that the prompt states that walking away is legal). It sees only `core.py`, `strategy_utils.py`, the E2
+rules and the classic baselines (`baselines.py`), with a harness against those baselines only (5 M games).
+It sees no F2 code and no league material. Outputs are sealed until the reveal. A failing strategy is repaired by its own author before any
 evaluation of the ranking set. Same-model authors may share blind spots with the league: a positive result
 carried by A alone is flagged "home advantage" (§6.6).
 

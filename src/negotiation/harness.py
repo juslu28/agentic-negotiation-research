@@ -85,12 +85,16 @@ def exact_cost(n_opponents: int) -> int:
     return EXACT_CHARGE_N * int(n_opponents) * 2
 
 
-POOL_IDS = ("F", "L_F", "H_F")
+POOL_IDS = ("F", "L_F", "H_F", "F2", "F2_C", "F2_L", "F2_A", "F2_H")
 
 
 def resolve_pool(pool_id: str) -> list:
     """Opponent pool by id: ``F`` (the development pool, ``firewall.dev_pool_specs()``), ``L_F``
-    (its classic stratum) or ``H_F`` (its human-calibrated stratum)."""
+    (its classic stratum) or ``H_F`` (its human-calibrated stratum); iteration 2: ``F2`` or one of its
+    groups ``F2_C``, ``F2_L``, ``F2_A``, ``F2_H`` (:mod:`negotiation.pools2`)."""
+    if pool_id.startswith("F2"):
+        from negotiation import pools2
+        return pools2.pool_specs(pool_id)
     specs = firewall.dev_pool_specs()
     if pool_id == "F":
         return specs
@@ -102,7 +106,10 @@ def resolve_pool(pool_id: str) -> list:
 
 
 def named_config(name: str) -> EnvConfig:
-    """A production config by name ('E0', 'S1_q0', ...; 'S1'/'S2'/'S3' also work)."""
+    """A production config by name ('E0', 'S1_q0', ...; 'S1'/'S2'/'S3' also work; 'E2' for iteration 2)."""
+    if name == "E2":
+        from negotiation.e2 import E2
+        return E2
     for c in firewall.production_configs():
         if c.name == name or c.name.split("_")[0] == name:
             return c

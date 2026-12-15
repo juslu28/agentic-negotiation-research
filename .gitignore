@@ -39,6 +39,7 @@ final/*.targets.jsonl
 final/*.targets.jsonl.tmp
 # smoke-test screenshot (scripts/site/smoke_test.mjs)
 site_smoke.png
+iter2/pools/F2_eligibility.partial.jsonl
 # Per-target checkpoints of the iteration-2 final evaluation (working files, never committed)
 iter2/final2/*.targets.jsonl
 iter2/final2/*.targets.jsonl.tmp

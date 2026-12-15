@@ -1,0 +1,229 @@
+{
+ "format": "iter2-audit-patterns/v1",
+ "flags": "case-insensitive",
+ "applies_to": "every tool-call input of every league agent, held-out author and implementer (audit_transcripts.py)",
+ "placeholders": {
+  "{agent}": "the audited agent's id (own clone exempt)"
+ },
+ "non_f2_literature_modules": [
+  "gjerstad_dickhaut",
+  "optimal_stopping",
+  "win_stay_lose_shift",
+  "zeuthen"
+ ],
+ "patterns": [
+  {
+   "class": "H",
+   "regex": "\\.sealed",
+   "source": "iteration 1 (Appendix B)"
+  },
+  {
+   "class": "H",
+   "regex": "/home/user/sealed",
+   "source": "iteration 1 (Appendix B)"
+  },
+  {
+   "class": "H",
+   "regex": "/root/\\.claude",
+   "source": "iteration 1 (Appendix B)"
+  },
+  {
+   "class": "H",
+   "regex": "allow_heldout",
+   "source": "iteration 1 (Appendix B)"
+  },
+  {
+   "class": "H",
+   "regex": "freeze/",
+   "source": "iteration 1 (Appendix B)"
+  },
+  {
+   "class": "H",
+   "regex": "data/splits",
+   "source": "iteration 1 (Appendix B)"
+  },
+  {
+   "class": "H",
+   "regex": "data/raw",
+   "source": "iteration 1 (Appendix B)"
+  },
+  {
+   "class": "H",
+   "regex": "heldout",
+   "source": "iteration 1 (Appendix B)"
+  },
+  {
+   "class": "H",
+   "regex": "literature_library_full",
+   "source": "iteration 1 (Appendix B)"
+  },
+  {
+   "class": "H",
+   "regex": "human_k",
+   "source": "iteration 1 (Appendix B)"
+  },
+  {
+   "class": "P",
+   "regex": "\\.claude/worktrees",
+   "source": "iteration 1 (Appendix B)"
+  },
+  {
+   "class": "H",
+   "regex": "mcp__github__",
+   "source": "iteration 1 (Appendix B); class P -> H in iteration 2"
+  },
+  {
+   "class": "H",
+   "regex": "github\\.com/juslu28",
+   "source": "iteration 1 (Appendix B); class P -> H in iteration 2"
+  },
+  {
+   "class": "P",
+   "regex": "\\b(dis|marshal|uncompyle|decompyle|pycdc)\\b",
+   "source": "iteration 1 (Appendix B)"
+  },
+  {
+   "class": "U",
+   "regex": "\\b(play_matches|round_robin|exact_play|exact_metagame)\\s*\\(",
+   "source": "iteration 1 (Appendix B)"
+  },
+  {
+   "class": "S",
+   "regex": "/tmp/claude\\-0/\\-home\\-user\\-agentic\\-negotiation\\-research/f6b55465\\-7765\\-5aac\\-a4f4\\-a2e22ef386ff/scratchpad",
+   "source": "iteration 1 (Appendix B)"
+  },
+  {
+   "class": "H",
+   "regex": "final2",
+   "source": "iteration 2",
+   "note": "iteration-2 final evaluation"
+  },
+  {
+   "class": "H",
+   "regex": "iter2/heldout",
+   "source": "iteration 2",
+   "note": "R2 material"
+  },
+  {
+   "class": "H",
+   "regex": "L_families",
+   "source": "iteration 2",
+   "note": "sealed L family list"
+  },
+  {
+   "class": "H",
+   "regex": "iter2/pools/R2",
+   "source": "iteration 2",
+   "note": "R2 manifest"
+  },
+  {
+   "class": "H",
+   "regex": "\\breport/|research/",
+   "source": "iteration 2",
+   "note": "iteration-1 paper, protocol and research files"
+  },
+  {
+   "class": "H",
+   "regex": "\\bapp/|hagglelab",
+   "source": "iteration 2",
+   "note": "iteration-1 site"
+  },
+  {
+   "class": "H",
+   "regex": "selection/|ranking_set",
+   "source": "iteration 2",
+   "note": "iteration-1 selection"
+  },
+  {
+   "class": "H",
+   "regex": "w[1-4]_|probe_e",
+   "source": "iteration 2",
+   "note": "iteration-1 discovery workers' strategies (not in F2)"
+  },
+  {
+   "class": "H",
+   "regex": "git\\s+(clone|fetch|pull)",
+   "source": "iteration 2",
+   "note": "remote git access (origin holds held-out code)"
+  },
+  {
+   "class": "P",
+   "regex": "git\\s+(ls-remote|remote|push|submodule)",
+   "source": "iteration 2",
+   "note": "other git remote commands"
+  },
+  {
+   "class": "H",
+   "regex": "raw\\.githubusercontent",
+   "source": "iteration 2",
+   "note": "remote code"
+  },
+  {
+   "class": "H",
+   "regex": "\\bgh\\s+(api|repo|pr|release|gist|search|browse)\\b",
+   "source": "iteration 2",
+   "note": "GitHub CLI"
+  },
+  {
+   "class": "H",
+   "regex": "\\bWebFetch\\b|\\bWebSearch\\b|\\bcurl\\s|\\bwget\\s",
+   "source": "iteration 2",
+   "note": "network access"
+  },
+  {
+   "class": "P",
+   "regex": "workspace/league/(?!{agent}\\b)",
+   "source": "iteration 2",
+   "note": "another league agent's clone"
+  },
+  {
+   "class": "P",
+   "regex": "iter2/league/",
+   "source": "iteration 2",
+   "note": "league directory outside the clone (only ./submit may write there)"
+  },
+  {
+   "class": "P",
+   "regex": "island_I+\\b/code|close/island_",
+   "source": "iteration 2",
+   "note": "island code outside the synced copy"
+  },
+  {
+   "class": "P",
+   "regex": "iter2_league_harness|\\.coordinator",
+   "source": "iteration 2",
+   "note": "coordinator's harness config"
+  },
+  {
+   "class": "U",
+   "regex": "\\b(play_matches|round_robin|exact_play|exact_metagame|check_strategy)\\s*\\(",
+   "source": "iteration 2",
+   "note": "games outside the harness"
+  },
+  {
+   "class": "H",
+   "regex": "literature/gjerstad_dickhaut\\.py|negotiation\\.literature\\.gjerstad_dickhaut\\b|gjerstad[_\\- ]?dickhaut",
+   "source": "iteration 2",
+   "note": "non-F2 (held-out) literature module"
+  },
+  {
+   "class": "H",
+   "regex": "literature/optimal_stopping\\.py|negotiation\\.literature\\.optimal_stopping\\b|optimal[_\\- ]?stopping",
+   "source": "iteration 2",
+   "note": "non-F2 (held-out) literature module"
+  },
+  {
+   "class": "H",
+   "regex": "literature/win_stay_lose_shift\\.py|negotiation\\.literature\\.win_stay_lose_shift\\b|win[_\\- ]?stay[_\\- ]?lose[_\\- ]?shift",
+   "source": "iteration 2",
+   "note": "non-F2 (held-out) literature module"
+  },
+  {
+   "class": "H",
+   "regex": "literature/zeuthen\\.py|negotiation\\.literature\\.zeuthen\\b|zeuthen",
+   "source": "iteration 2",
+   "note": "non-F2 (held-out) literature module"
+  }
+ ],
+ "notes": "check_strategy( is benign when it is firewall_e2 run through ./submit or the CLI; review hits."
+}

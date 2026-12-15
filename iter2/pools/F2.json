@@ -1,0 +1,860 @@
+{
+ "format": "iter2-F2/v1",
+ "created_utc": "2026-12-15T21:24:30+00:00",
+ "strata": [
+  "C",
+  "L",
+  "A",
+  "H"
+ ],
+ "weights": "strata 1/4 each; clusters equal within a stratum; members equal within a cluster (negotiation.pools2.member_weights)",
+ "groups": {
+  "A": "loaded",
+  "C": "pending: negotiation.tactics is not merged yet (No module named 'negotiation.tactics')",
+  "L": "pending: negotiation.literature.registry_e2 is not merged yet (No module named 'negotiation.literature.registry_e2')",
+  "H": "loaded"
+ },
+ "members": [
+  {
+   "stratum": "A",
+   "cluster": "a01",
+   "name": "A_a01_s01_steady_closer",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/pools/A_dev/a01/s01_steady_closer.py",
+    "class": null,
+    "params": {},
+    "sha256": "4d93c2d3ab5015f5ddc7f7d4178ae66d46930c11cd4af77514dd654f0f2cd774"
+   }
+  },
+  {
+   "stratum": "A",
+   "cluster": "a01",
+   "name": "A_a01_s02_quick_deal",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/pools/A_dev/a01/s02_quick_deal.py",
+    "class": null,
+    "params": {},
+    "sha256": "d3ba9aa37d327cb6210cac336831fc0f25528e40642e983db21fcc1f4c4bde59"
+   }
+  },
+  {
+   "stratum": "A",
+   "cluster": "a01",
+   "name": "A_a01_s03_patient_holder",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/pools/A_dev/a01/s03_patient_holder.py",
+    "class": null,
+    "params": {},
+    "sha256": "4be525095a9b056db758a41971a864260f768c80f367e87f2418672df64ea7cb"
+   }
+  },
+  {
+   "stratum": "A",
+   "cluster": "a01",
+   "name": "A_a01_s04_adaptive_hurry",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/pools/A_dev/a01/s04_adaptive_hurry.py",
+    "class": null,
+    "params": {},
+    "sha256": "1e0b46c10a93ef301e39e5f34e52f45acb1fb33939c57135a77c782d8ca74c8f"
+   }
+  },
+  {
+   "stratum": "A",
+   "cluster": "a02",
+   "name": "A_a02_a02_guarded",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/pools/A_dev/a02/a02_guarded.py",
+    "class": null,
+    "params": {},
+    "sha256": "6c37e049c3f5f6785e0ac43322b500e2f88cc8dda15ee8529101611a43ec7ac1"
+   }
+  },
+  {
+   "stratum": "A",
+   "cluster": "a02",
+   "name": "A_a02_a02_patient",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/pools/A_dev/a02/a02_patient.py",
+    "class": null,
+    "params": {},
+    "sha256": "f85c18084135cde275fd04d93a08ff61ab9791a5aa8877b9c0b45d70d070e033"
+   }
+  },
+  {
+   "stratum": "A",
+   "cluster": "a02",
+   "name": "A_a02_a02_quick",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/pools/A_dev/a02/a02_quick.py",
+    "class": null,
+    "params": {},
+    "sha256": "de0ed229c550ca86b4ae11b017a2b2f3970eed6f0af642474d113b7f7993a1c3"
+   }
+  },
+  {
+   "stratum": "A",
+   "cluster": "a02",
+   "name": "A_a02_a02_steady",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/pools/A_dev/a02/a02_steady.py",
+    "class": null,
+    "params": {},
+    "sha256": "3ae3b3ea59d7b7eb756dff281a0e0665d0f029ce12b23695d9d2e466c39b5b2d"
+   }
+  },
+  {
+   "stratum": "A",
+   "cluster": "a03",
+   "name": "A_a03_a03_bayes_hold",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/pools/A_dev/a03/a03_bayes_hold.py",
+    "class": null,
+    "params": {},
+    "sha256": "b81fca473cddbeaca3b40b8cd7c44e794d55477fc9f63a06a92fd6f197f36fa0"
+   }
+  },
+  {
+   "stratum": "A",
+   "cluster": "a03",
+   "name": "A_a03_a03_bayes_sniper",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/pools/A_dev/a03/a03_bayes_sniper.py",
+    "class": null,
+    "params": {},
+    "sha256": "4de8d1f9a9db83e273077a2a1fc76d628386a49c21695c25f77ff2532fcd926a"
+   }
+  },
+  {
+   "stratum": "A",
+   "cluster": "a03",
+   "name": "A_a03_a03_curve_fit",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/pools/A_dev/a03/a03_curve_fit.py",
+    "class": null,
+    "params": {},
+    "sha256": "261b3f97d7ef50c1421b8830277bb6922e02a2576372327733af59e700f7dfb9"
+   }
+  },
+  {
+   "stratum": "A",
+   "cluster": "a03",
+   "name": "A_a03_a03_sniper_curve",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/pools/A_dev/a03/a03_sniper_curve.py",
+    "class": null,
+    "params": {},
+    "sha256": "4764108d6dbf21294d2e124b5e75e28503f72a82805d6443fac2d248a317cd42"
+   }
+  },
+  {
+   "stratum": "A",
+   "cluster": "a04",
+   "name": "A_a04_adaptive_haggler",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/pools/A_dev/a04/adaptive_haggler.py",
+    "class": null,
+    "params": {},
+    "sha256": "33ad6abae72bf70dc572250be6e236a6d9619ac2527fdc9dea5be7b28e0f3a5d"
+   }
+  },
+  {
+   "stratum": "A",
+   "cluster": "a04",
+   "name": "A_a04_bazaar_anchor",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/pools/A_dev/a04/bazaar_anchor.py",
+    "class": null,
+    "params": {},
+    "sha256": "12bccf45038d3b1cd1e6279f51205a30df1bc474d3c9374596be8e6c55cec9fa"
+   }
+  },
+  {
+   "stratum": "A",
+   "cluster": "a04",
+   "name": "A_a04_patient_closer",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/pools/A_dev/a04/patient_closer.py",
+    "class": null,
+    "params": {},
+    "sha256": "24669f46e16e968899bb88c53f322da853002539e4fa575155bd35b30fbcef65"
+   }
+  },
+  {
+   "stratum": "A",
+   "cluster": "a04",
+   "name": "A_a04_ritual_midpoint",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/pools/A_dev/a04/ritual_midpoint.py",
+    "class": null,
+    "params": {},
+    "sha256": "12a4ea876781c662ff99f97689710c8d5a92c368c4eeede5d545833d070c4144"
+   }
+  },
+  {
+   "stratum": "A",
+   "cluster": "a05",
+   "name": "A_a05_a05_balanced",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/pools/A_dev/a05/a05_balanced.py",
+    "class": null,
+    "params": {},
+    "sha256": "fd0c6746112f4e3b86b1bc932b43bfcc61dcc01774c4c4d5958a43a10e48da16"
+   }
+  },
+  {
+   "stratum": "A",
+   "cluster": "a05",
+   "name": "A_a05_a05_brisk",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/pools/A_dev/a05/a05_brisk.py",
+    "class": null,
+    "params": {},
+    "sha256": "9a5e02a9e50f62a22a1468cedbb933b469382e8d57eef5ec28fa0111d8c264a9"
+   }
+  },
+  {
+   "stratum": "A",
+   "cluster": "a05",
+   "name": "A_a05_a05_firm",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/pools/A_dev/a05/a05_firm.py",
+    "class": null,
+    "params": {},
+    "sha256": "2d3535f35b20d53200aad3a41a429c08f817f21e86194cbc8c57e7c98f6b5456"
+   }
+  },
+  {
+   "stratum": "A",
+   "cluster": "a05",
+   "name": "A_a05_a05_patient",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/pools/A_dev/a05/a05_patient.py",
+    "class": null,
+    "params": {},
+    "sha256": "fe106d45ec23309d5eb4bcf86520f5bdff9982e9d49451e6146e77dc1b0ac6fa"
+   }
+  },
+  {
+   "stratum": "A",
+   "cluster": "a06",
+   "name": "A_a06_a06_bafo",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/pools/A_dev/a06/a06_bafo.py",
+    "class": null,
+    "params": {},
+    "sha256": "29f62c491a2d0e56ed7b0c677d304b2c137e13cdde546cea95788199af105cc7"
+   }
+  },
+  {
+   "stratum": "A",
+   "cluster": "a06",
+   "name": "A_a06_a06_benchmark",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/pools/A_dev/a06/a06_benchmark.py",
+    "class": null,
+    "params": {},
+    "sha256": "88b3fd21d6a54adeb6e77a406d331c5c22dd2a222d66528c16930b2da175db3c"
+   }
+  },
+  {
+   "stratum": "A",
+   "cluster": "a06",
+   "name": "A_a06_a06_closer",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/pools/A_dev/a06/a06_closer.py",
+    "class": null,
+    "params": {},
+    "sha256": "4123155b412e61f5423bcb0387828478ab0b7625a53e6949649f007145f6d939"
+   }
+  },
+  {
+   "stratum": "A",
+   "cluster": "a06",
+   "name": "A_a06_a06_patient",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/pools/A_dev/a06/a06_patient.py",
+    "class": null,
+    "params": {},
+    "sha256": "e987e1b0b1b01ab4c5ac2906ec66ff535253ce1e9d95b21f2f642bbaf91511ce"
+   }
+  },
+  {
+   "stratum": "A",
+   "cluster": "a07",
+   "name": "A_a07_a07_fair_even",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/pools/A_dev/a07/a07_fair_even.py",
+    "class": null,
+    "params": {},
+    "sha256": "fb1ba33037d5c8b2c5d8e14038134d7e89b5f3232e8e3fb2923014a46e3d7689"
+   }
+  },
+  {
+   "stratum": "A",
+   "cluster": "a07",
+   "name": "A_a07_a07_fair_firm",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/pools/A_dev/a07/a07_fair_firm.py",
+    "class": null,
+    "params": {},
+    "sha256": "d185ebd004204eb9800203b24831a51f7c3d100fd246c66b697519c2e8e59633"
+   }
+  },
+  {
+   "stratum": "A",
+   "cluster": "a07",
+   "name": "A_a07_a07_fair_guard",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/pools/A_dev/a07/a07_fair_guard.py",
+    "class": null,
+    "params": {},
+    "sha256": "6bb6eacf2d86f04611e9a6c228e8d6f1e460aeac7655b1a861b5223f874a35e6"
+   }
+  },
+  {
+   "stratum": "A",
+   "cluster": "a07",
+   "name": "A_a07_a07_fair_recip",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/pools/A_dev/a07/a07_fair_recip.py",
+    "class": null,
+    "params": {},
+    "sha256": "68ab06a2e2ab74663cc5776d1d34c76bd6c45cf8f8527e08509134f7592d2f65"
+   }
+  },
+  {
+   "stratum": "A",
+   "cluster": "a08",
+   "name": "A_a08_a08_fair",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/pools/A_dev/a08/a08_fair.py",
+    "class": null,
+    "params": {},
+    "sha256": "b91abd619f6d5a1e79894bf224424373b64be74d85fd7369a2b035b14d03dc8a"
+   }
+  },
+  {
+   "stratum": "A",
+   "cluster": "a08",
+   "name": "A_a08_a08_mirror",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/pools/A_dev/a08/a08_mirror.py",
+    "class": null,
+    "params": {},
+    "sha256": "a849295fc1b21319886513608a01ea7e87add2ceea4bee6e1032b712906142fb"
+   }
+  },
+  {
+   "stratum": "A",
+   "cluster": "a08",
+   "name": "A_a08_a08_steady",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/pools/A_dev/a08/a08_steady.py",
+    "class": null,
+    "params": {},
+    "sha256": "4b6b828114ba6b4f251c9a4247cf93f537591342636242a6f70d7ba599c1faeb"
+   }
+  },
+  {
+   "stratum": "A",
+   "cluster": "a08",
+   "name": "A_a08_a08_swift",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/pools/A_dev/a08/a08_swift.py",
+    "class": null,
+    "params": {},
+    "sha256": "d3d4634a6fb222ff8df28fc025f6ab883c11bd12bfa1a01ad8002d9d5aed31c9"
+   }
+  },
+  {
+   "stratum": "A",
+   "cluster": "a09",
+   "name": "A_a09_a09_closer",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/pools/A_dev/a09/a09_closer.py",
+    "class": null,
+    "params": {},
+    "sha256": "d809ece7197df0988c822610d44ee17a4f9c87979439d428c3a51437c103ec9e"
+   }
+  },
+  {
+   "stratum": "A",
+   "cluster": "a09",
+   "name": "A_a09_a09_poker",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/pools/A_dev/a09/a09_poker.py",
+    "class": null,
+    "params": {},
+    "sha256": "226df979f9e644ee3951d255c481f4e0b975e113fa03c5f4d1dcd67e87067b03"
+   }
+  },
+  {
+   "stratum": "A",
+   "cluster": "a09",
+   "name": "A_a09_a09_shark",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/pools/A_dev/a09/a09_shark.py",
+    "class": null,
+    "params": {},
+    "sha256": "17f37dd91578d03269d9b6a3ff2c085d1ad06a452abba73fb3dcf43dc32c5c46"
+   }
+  },
+  {
+   "stratum": "A",
+   "cluster": "a09",
+   "name": "A_a09_a09_trickster",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/pools/A_dev/a09/a09_trickster.py",
+    "class": null,
+    "params": {},
+    "sha256": "c478a3ce774f495c57385a255058f449f0f17db73909225a22120b35afe722fc"
+   }
+  },
+  {
+   "stratum": "A",
+   "cluster": "a10",
+   "name": "A_a10_a10_bayes",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/pools/A_dev/a10/a10_bayes.py",
+    "class": null,
+    "params": {},
+    "sha256": "2ae51e5718b42b5e637f708d1bda70ba96816bfd26b5753aa1f07db01008887c"
+   }
+  },
+  {
+   "stratum": "A",
+   "cluster": "a10",
+   "name": "A_a10_a10_commit",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/pools/A_dev/a10/a10_commit.py",
+    "class": null,
+    "params": {},
+    "sha256": "bc20ee075d0bbede426e0d1190e897bc6012089899a4ecf0690386316b242b31"
+   }
+  },
+  {
+   "stratum": "A",
+   "cluster": "a10",
+   "name": "A_a10_a10_hardball",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/pools/A_dev/a10/a10_hardball.py",
+    "class": null,
+    "params": {},
+    "sha256": "90e5e34fd4714bc4a125a68b2f48dcca9304254b3be6e3c3c280cf519445ce02"
+   }
+  },
+  {
+   "stratum": "A",
+   "cluster": "a10",
+   "name": "A_a10_a10_sniper",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/pools/A_dev/a10/a10_sniper.py",
+    "class": null,
+    "params": {},
+    "sha256": "0e37a80e56b69d3fe4dc3ab409589f1f2d0a1571acebe01f04c39769a5d54e4a"
+   }
+  },
+  {
+   "stratum": "H",
+   "cluster": "bike-hi",
+   "name": "human-bike-hi",
+   "entry": {
+    "kind": "human",
+    "class": "HumanCalibrated",
+    "params": {
+     "profile": "human-bike-hi",
+     "variant": "A",
+     "code_sha256": "c9a82009f5f9909a353c154c2cbcdf4a5373927985bbd467f1d318c31cbfdbb8"
+    },
+    "variant": "A"
+   }
+  },
+  {
+   "stratum": "H",
+   "cluster": "bike-lo",
+   "name": "human-bike-lo",
+   "entry": {
+    "kind": "human",
+    "class": "HumanCalibrated",
+    "params": {
+     "profile": "human-bike-lo",
+     "variant": "A",
+     "code_sha256": "c9a82009f5f9909a353c154c2cbcdf4a5373927985bbd467f1d318c31cbfdbb8"
+    },
+    "variant": "A"
+   }
+  },
+  {
+   "stratum": "H",
+   "cluster": "car-hi",
+   "name": "human-car-hi",
+   "entry": {
+    "kind": "human",
+    "class": "HumanCalibrated",
+    "params": {
+     "profile": "human-car-hi",
+     "variant": "A",
+     "code_sha256": "c9a82009f5f9909a353c154c2cbcdf4a5373927985bbd467f1d318c31cbfdbb8"
+    },
+    "variant": "A"
+   }
+  },
+  {
+   "stratum": "H",
+   "cluster": "car-lo",
+   "name": "human-car-lo",
+   "entry": {
+    "kind": "human",
+    "class": "HumanCalibrated",
+    "params": {
+     "profile": "human-car-lo",
+     "variant": "A",
+     "code_sha256": "c9a82009f5f9909a353c154c2cbcdf4a5373927985bbd467f1d318c31cbfdbb8"
+    },
+    "variant": "A"
+   }
+  },
+  {
+   "stratum": "H",
+   "cluster": "electronics-hi",
+   "name": "human-electronics-hi",
+   "entry": {
+    "kind": "human",
+    "class": "HumanCalibrated",
+    "params": {
+     "profile": "human-electronics-hi",
+     "variant": "A",
+     "code_sha256": "c9a82009f5f9909a353c154c2cbcdf4a5373927985bbd467f1d318c31cbfdbb8"
+    },
+    "variant": "A"
+   }
+  },
+  {
+   "stratum": "H",
+   "cluster": "electronics-lo",
+   "name": "human-electronics-lo",
+   "entry": {
+    "kind": "human",
+    "class": "HumanCalibrated",
+    "params": {
+     "profile": "human-electronics-lo",
+     "variant": "A",
+     "code_sha256": "c9a82009f5f9909a353c154c2cbcdf4a5373927985bbd467f1d318c31cbfdbb8"
+    },
+    "variant": "A"
+   }
+  },
+  {
+   "stratum": "H",
+   "cluster": "furniture-hi",
+   "name": "human-furniture-hi",
+   "entry": {
+    "kind": "human",
+    "class": "HumanCalibrated",
+    "params": {
+     "profile": "human-furniture-hi",
+     "variant": "A",
+     "code_sha256": "c9a82009f5f9909a353c154c2cbcdf4a5373927985bbd467f1d318c31cbfdbb8"
+    },
+    "variant": "A"
+   }
+  },
+  {
+   "stratum": "H",
+   "cluster": "furniture-lo",
+   "name": "human-furniture-lo",
+   "entry": {
+    "kind": "human",
+    "class": "HumanCalibrated",
+    "params": {
+     "profile": "human-furniture-lo",
+     "variant": "A",
+     "code_sha256": "c9a82009f5f9909a353c154c2cbcdf4a5373927985bbd467f1d318c31cbfdbb8"
+    },
+    "variant": "A"
+   }
+  },
+  {
+   "stratum": "H",
+   "cluster": "housing-hi",
+   "name": "human-housing-hi",
+   "entry": {
+    "kind": "human",
+    "class": "HumanCalibrated",
+    "params": {
+     "profile": "human-housing-hi",
+     "variant": "A",
+     "code_sha256": "c9a82009f5f9909a353c154c2cbcdf4a5373927985bbd467f1d318c31cbfdbb8"
+    },
+    "variant": "A"
+   }
+  },
+  {
+   "stratum": "H",
+   "cluster": "housing-lo",
+   "name": "human-housing-lo",
+   "entry": {
+    "kind": "human",
+    "class": "HumanCalibrated",
+    "params": {
+     "profile": "human-housing-lo",
+     "variant": "A",
+     "code_sha256": "c9a82009f5f9909a353c154c2cbcdf4a5373927985bbd467f1d318c31cbfdbb8"
+    },
+    "variant": "A"
+   }
+  },
+  {
+   "stratum": "H",
+   "cluster": "phone-hi",
+   "name": "human-phone-hi",
+   "entry": {
+    "kind": "human",
+    "class": "HumanCalibrated",
+    "params": {
+     "profile": "human-phone-hi",
+     "variant": "A",
+     "code_sha256": "c9a82009f5f9909a353c154c2cbcdf4a5373927985bbd467f1d318c31cbfdbb8"
+    },
+    "variant": "A"
+   }
+  },
+  {
+   "stratum": "H",
+   "cluster": "phone-lo",
+   "name": "human-phone-lo",
+   "entry": {
+    "kind": "human",
+    "class": "HumanCalibrated",
+    "params": {
+     "profile": "human-phone-lo",
+     "variant": "A",
+     "code_sha256": "c9a82009f5f9909a353c154c2cbcdf4a5373927985bbd467f1d318c31cbfdbb8"
+    },
+    "variant": "A"
+   }
+  },
+  {
+   "stratum": "H",
+   "cluster": "bike-hi",
+   "name": "human-B-bike-hi",
+   "entry": {
+    "kind": "human",
+    "class": "HumanCalibrated",
+    "params": {
+     "profile": "human-B-bike-hi",
+     "variant": "B",
+     "code_sha256": "c9a82009f5f9909a353c154c2cbcdf4a5373927985bbd467f1d318c31cbfdbb8"
+    },
+    "variant": "B"
+   }
+  },
+  {
+   "stratum": "H",
+   "cluster": "bike-lo",
+   "name": "human-B-bike-lo",
+   "entry": {
+    "kind": "human",
+    "class": "HumanCalibrated",
+    "params": {
+     "profile": "human-B-bike-lo",
+     "variant": "B",
+     "code_sha256": "c9a82009f5f9909a353c154c2cbcdf4a5373927985bbd467f1d318c31cbfdbb8"
+    },
+    "variant": "B"
+   }
+  },
+  {
+   "stratum": "H",
+   "cluster": "car-hi",
+   "name": "human-B-car-hi",
+   "entry": {
+    "kind": "human",
+    "class": "HumanCalibrated",
+    "params": {
+     "profile": "human-B-car-hi",
+     "variant": "B",
+     "code_sha256": "c9a82009f5f9909a353c154c2cbcdf4a5373927985bbd467f1d318c31cbfdbb8"
+    },
+    "variant": "B"
+   }
+  },
+  {
+   "stratum": "H",
+   "cluster": "car-lo",
+   "name": "human-B-car-lo",
+   "entry": {
+    "kind": "human",
+    "class": "HumanCalibrated",
+    "params": {
+     "profile": "human-B-car-lo",
+     "variant": "B",
+     "code_sha256": "c9a82009f5f9909a353c154c2cbcdf4a5373927985bbd467f1d318c31cbfdbb8"
+    },
+    "variant": "B"
+   }
+  },
+  {
+   "stratum": "H",
+   "cluster": "electronics-hi",
+   "name": "human-B-electronics-hi",
+   "entry": {
+    "kind": "human",
+    "class": "HumanCalibrated",
+    "params": {
+     "profile": "human-B-electronics-hi",
+     "variant": "B",
+     "code_sha256": "c9a82009f5f9909a353c154c2cbcdf4a5373927985bbd467f1d318c31cbfdbb8"
+    },
+    "variant": "B"
+   }
+  },
+  {
+   "stratum": "H",
+   "cluster": "electronics-lo",
+   "name": "human-B-electronics-lo",
+   "entry": {
+    "kind": "human",
+    "class": "HumanCalibrated",
+    "params": {
+     "profile": "human-B-electronics-lo",
+     "variant": "B",
+     "code_sha256": "c9a82009f5f9909a353c154c2cbcdf4a5373927985bbd467f1d318c31cbfdbb8"
+    },
+    "variant": "B"
+   }
+  },
+  {
+   "stratum": "H",
+   "cluster": "furniture-hi",
+   "name": "human-B-furniture-hi",
+   "entry": {
+    "kind": "human",
+    "class": "HumanCalibrated",
+    "params": {
+     "profile": "human-B-furniture-hi",
+     "variant": "B",
+     "code_sha256": "c9a82009f5f9909a353c154c2cbcdf4a5373927985bbd467f1d318c31cbfdbb8"
+    },
+    "variant": "B"
+   }
+  },
+  {
+   "stratum": "H",
+   "cluster": "furniture-lo",
+   "name": "human-B-furniture-lo",
+   "entry": {
+    "kind": "human",
+    "class": "HumanCalibrated",
+    "params": {
+     "profile": "human-B-furniture-lo",
+     "variant": "B",
+     "code_sha256": "c9a82009f5f9909a353c154c2cbcdf4a5373927985bbd467f1d318c31cbfdbb8"
+    },
+    "variant": "B"
+   }
+  },
+  {
+   "stratum": "H",
+   "cluster": "housing-hi",
+   "name": "human-B-housing-hi",
+   "entry": {
+    "kind": "human",
+    "class": "HumanCalibrated",
+    "params": {
+     "profile": "human-B-housing-hi",
+     "variant": "B",
+     "code_sha256": "c9a82009f5f9909a353c154c2cbcdf4a5373927985bbd467f1d318c31cbfdbb8"
+    },
+    "variant": "B"
+   }
+  },
+  {
+   "stratum": "H",
+   "cluster": "housing-lo",
+   "name": "human-B-housing-lo",
+   "entry": {
+    "kind": "human",
+    "class": "HumanCalibrated",
+    "params": {
+     "profile": "human-B-housing-lo",
+     "variant": "B",
+     "code_sha256": "c9a82009f5f9909a353c154c2cbcdf4a5373927985bbd467f1d318c31cbfdbb8"
+    },
+    "variant": "B"
+   }
+  },
+  {
+   "stratum": "H",
+   "cluster": "phone-hi",
+   "name": "human-B-phone-hi",
+   "entry": {
+    "kind": "human",
+    "class": "HumanCalibrated",
+    "params": {
+     "profile": "human-B-phone-hi",
+     "variant": "B",
+     "code_sha256": "c9a82009f5f9909a353c154c2cbcdf4a5373927985bbd467f1d318c31cbfdbb8"
+    },
+    "variant": "B"
+   }
+  },
+  {
+   "stratum": "H",
+   "cluster": "phone-lo",
+   "name": "human-B-phone-lo",
+   "entry": {
+    "kind": "human",
+    "class": "HumanCalibrated",
+    "params": {
+     "profile": "human-B-phone-lo",
+     "variant": "B",
+     "code_sha256": "c9a82009f5f9909a353c154c2cbcdf4a5373927985bbd467f1d318c31cbfdbb8"
+    },
+    "variant": "B"
+   }
+  }
+ ],
+ "excluded": []
+}
