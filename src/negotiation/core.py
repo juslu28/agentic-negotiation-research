@@ -119,6 +119,10 @@ class EnvConfig:
     seller_cost_grid: tuple = tuple(default_value_grid().tolist())
     buyer_value_grid: tuple = tuple(default_value_grid().tolist())
     name: str = "E0"
+    # "independent" (iteration 1, E0): cost and value drawn iid from their grids, so no deal is possible
+    # when value <= cost. "ordered" (iteration 2, E2): two distinct points of the common grid are drawn
+    # uniformly at random and the buyer gets the higher one, so a deal is always possible.
+    value_mode: str = "independent"
 
     def __post_init__(self):
         if self.T < 2 or self.T % 2:
@@ -129,6 +133,10 @@ class EnvConfig:
             raise ValueError("K must be >= 1")
         if self.price_min >= self.price_max:
             raise ValueError("price_min must be < price_max")
+        if self.value_mode not in ("independent", "ordered"):
+            raise ValueError('value_mode must be "independent" or "ordered"')
+        if self.value_mode == "ordered" and tuple(self.seller_cost_grid) != tuple(self.buyer_value_grid):
+            raise ValueError("value_mode 'ordered' needs one common value grid for both roles")
 
     @property
     def cost_grid(self) -> np.ndarray:

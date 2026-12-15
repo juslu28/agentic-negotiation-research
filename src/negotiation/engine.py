@@ -156,9 +156,22 @@ def draw_match_randomness(config: EnvConfig, n: int, seed: int):
     costs = np.empty((n, K))
     values = np.empty((n, K))
     uniforms = np.empty((n, K, T))
+    ordered = getattr(config, "value_mode", "independent") == "ordered"
+    if ordered and cg.size < 2:
+        raise ValueError("value_mode 'ordered' needs at least two grid points")
     for k in range(K):
-        costs[:, k] = cg[rc.integers(0, cg.size, size=n)]
-        values[:, k] = vg[rv.integers(0, vg.size, size=n)]
+        if ordered:
+            # Two DISTINCT grid points, uniform over unordered pairs: i uniform, j uniform over the
+            # other size-1 points (shifted past i). The buyer gets the higher point. Fixed stream use.
+            i = rc.integers(0, cg.size, size=n)
+            j = rv.integers(0, cg.size - 1, size=n)
+            j = j + (j >= i)
+            lo, hi = np.minimum(i, j), np.maximum(i, j)
+            costs[:, k] = cg[lo]
+            values[:, k] = cg[hi]
+        else:
+            costs[:, k] = cg[rc.integers(0, cg.size, size=n)]
+            values[:, k] = vg[rv.integers(0, vg.size, size=n)]
         uniforms[:, k, :] = rb.random((n, T))
     return costs, values, uniforms
 
