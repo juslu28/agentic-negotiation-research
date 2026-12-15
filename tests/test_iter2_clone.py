@@ -92,47 +92,72 @@ def test_f2_members_load_and_play_inside_the_clone(built):
         "a = [m for m in pool if m[0] == 'A'][0][3]; h = [m for m in pool if m[0] == 'H'][0][3]\n"
         "r = play_matches(a.build(), h.build(), E2, 200, 1)\n"
         "w = pools2.member_weights(pool)\n"
-        "print(json.dumps({'pkg': negotiation.__file__, 'n': {k: sum(m[0] == k for m in pool) for k in by},\n"
+        "from negotiation import league_client\n"
+        "n_att = len(league_client.attackers())\n"
+        "print(json.dumps({'n_att': n_att, 'pkg': negotiation.__file__, 'n': {k: sum(m[0] == k for m in pool) for k in by},\n"
         "  'clusters': {k: len(v) for k, v in by.items()}, 'deal': float(r.deal.mean()), 'wsum': sum(w.values()),\n"
         "  'h_pool': len(harness.resolve_pool('F2_H')), 'e2': harness.named_config('E2').name}))\n")
     env = {k: v for k, v in os.environ.items() if not k.startswith("PYTHON")}
     env.update(PYTHONPATH=str(clone / "src"), PYTHONHASHSEED="0")
     out = subprocess.run([sys.executable, "-c", code], cwd=clone, env=env, capture_output=True, text=True, check=True)
     res = json.loads(out.stdout.strip().splitlines()[-1])
-    assert res["pkg"].startswith(str(clone))
+    assert res["pkg"].startswith(str(clone)) and res["n_att"] == 76
+    assert res["n"]["C"] == 24 and res["n"]["L"] == 24
     assert res["n"]["H"] == 24 and res["clusters"]["H"] == 12
-    assert 36 <= res["n"]["A"] <= 40 and res["clusters"]["A"] == 10
+    assert res["n"]["A"] == 40 and res["clusters"]["A"] == 10
     assert res["deal"] > 0 and abs(res["wsum"] - 1) < 1e-9 and res["h_pool"] == 24 and res["e2"] == "E2"
 
 
-def test_sync_copies_own_island_code_and_public_results_only(built):
+def test_sync_copies_the_published_island_view_and_refuses_forbidden_strings(built):
     mc, clone, league, hc, *_ = built
-    close = league / "gen_00" / "close"
-    for d, name, text in (("island_I/code", "T2_main1.py", "x = 1\n"), ("island_II/code", "U1_main1.py", "y = 2\n"),
-                          ("public", "leaderboard.json", "{}\n")):
-        (close / d).mkdir(parents=True, exist_ok=True)
-        (close / d / name).write_text(text)
+    pub = league / "published" / "island_I" / "gen_00"       # as negotiation.league.publish_island writes it
+    for rel, text in (("leaderboard.md", "# board\n"), ("code/gen_00/T2/main1/s.py", "x = 1\n"),
+                      ("black_box/black_box.json", '{"attackers": []}\n'), ("replays/r.json", "{}\n")):
+        (pub / rel).parent.mkdir(parents=True, exist_ok=True)
+        (pub / rel).write_text(text)
     out = mc.sync("T1", 0, clone=clone, league_root=league, harness_config=hc)
-    assert (clone / "league/island_code/gen_00/T2_main1.py").exists()
-    assert (clone / "league/results/gen_00/leaderboard.json").exists()
-    assert not list(clone.rglob("U1_main1.py"))
+    assert (clone / "league/gen_00/code/gen_00/T2/main1/s.py").exists()
+    assert (clone / "league/gen_00/black_box/black_box.json").exists()
     assert json.loads((clone / ".league/state.json").read_text())["generation"] == 1
     assert out["budget_games"] == mc.BUDGET_PER_GEN
-    (close.parent.parent / "gen_01/close/public").mkdir(parents=True)
-    (close.parent.parent / "gen_01/close/public/replay.txt").write_text("a w2_ name\n")
+    bad = league / "published" / "island_I" / "gen_01"
+    bad.mkdir(parents=True)
+    (bad / "leaderboard.md").write_text("a w2_ name\n")
     with pytest.raises(SystemExit):
         mc.sync("T1", 1, clone=clone, league_root=league, harness_config=hc)
-    assert not (clone / "league/results/gen_01").exists()
+    assert not (clone / "league/gen_01").exists()
 
 
-def test_submit_writes_entry_outside_the_clone(built):
+def test_submit_registers_a_league_entry_outside_the_clone(built):
     _, clone, league, *_ = built
+    sys.path.insert(0, str(ROOT / "src"))
+    from negotiation import league as lg
+    if not (league / "league.json").exists():
+        lg.init_league(league, {"I": ["T1", "T2"], "II": ["U1"]})
     src = ROOT / "iter2/pools/A_dev/a01/s01_steady_closer.py"
     (clone / "strategies/mine.py").write_bytes(src.read_bytes())
     env = {k: v for k, v in os.environ.items() if not k.startswith("PYTHON")}
-    subprocess.run(["./submit", "main1", "strategies/mine.py", "--check", "static"], cwd=clone, env=env, check=True,
-                   capture_output=True, text=True)
-    state = json.loads((clone / ".league/state.json").read_text())["generation"]
-    edir = league / f"gen_{state:02d}" / "entries" / "T1"
-    meta = json.loads((edir / "main1.json").read_text())
-    assert (edir / "main1.py").read_bytes() == src.read_bytes() and meta["slot"] == "main1" and meta["island"] == "I"
+    for _ in range(2):                                          # a resubmission replaces the slot
+        subprocess.run(["./submit", "attack1", "strategies/mine.py", "--check", "static"], cwd=clone, env=env,
+                       check=True, capture_output=True, text=True)
+    g = json.loads((clone / ".league/state.json").read_text())["generation"]
+    ents = [e for e in lg.read_entries(league, g) if e["agent"] == "T1"]
+    assert [(e["entry_id"], e["slot"], e["island"]) for e in ents] == [("attack1", "attack", "I")]
+    assert Path(ents[0]["path"]).read_bytes() == src.read_bytes()
+
+
+def test_client_s_adv_equals_the_close_rule(tmp_path):
+    """league_client.s2's S_adv (ledgered harness) equals score2.adversarial_value (the close) exactly when
+    both play the same attackers on the same engine seed."""
+    sys.path.insert(0, str(ROOT / "src"))
+    from negotiation import attackers as at, league_client as lc, pools2, score2
+    from negotiation.e2 import E2
+    from negotiation.harness import DevHarness
+    cand = pools2.load_pool("F2_A")[0][3]
+    atts = [at.holdout_spec(d) for d in (0, 4, 10)] + [at.commit_spec(f) for f in (0.3, 0.5, 0.7, 0.9)]
+    ref = score2.adversarial_value(cand, atts, E2, n=300, seed=7)
+    h = DevHarness("t", tmp_path / "l.jsonl", 10**9, pools2.pool_specs("F2_C"), E2, 300, 0)
+    got = lc.s2(cand.meta["source"], h, atts=atts, n_pool=20, n_screen=300, n_top=300, top_k=len(atts),
+                seed=score2.attack_seed(7))
+    assert got["S_adv"] == pytest.approx(ref["S_adv"], abs=1e-9)
+    assert got["cstar_roles"] == ref["cstar_roles"]

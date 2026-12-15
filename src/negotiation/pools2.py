@@ -32,7 +32,8 @@ from negotiation.core import StrategySpec
 from negotiation.opponents import human
 
 __all__ = ["STRATA", "C_FAMILIES", "MANIFEST", "load_manifest", "load_pool", "pool_specs", "member_weights",
-           "weighted_score", "POOL_IDS", "group_members", "f2_literature_modules", "GroupUnavailable"]
+           "weighted_score", "POOL_IDS", "group_members", "f2_literature_modules", "GroupUnavailable",
+           "league_members", "league_probes", "league_fixed_suite"]
 
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "iter2" / "pools" / "F2.json"
@@ -40,7 +41,7 @@ A_DIR = ROOT / "iter2" / "pools" / "A_dev"
 STRATA = ("C", "L", "A", "H")
 # Design 2.1 family ids (used while negotiation.tactics does not export FAMILIES).
 C_FAMILIES = ("holdout", "anchor_split", "split", "steady", "boulware", "conceder", "tft", "nibbler",
-              "hardliner", "fair", "rusher", "pushover")
+              "hardliner", "fair", "rusher", "pushover")    # design 2.1 (tactics.FAMILIES is authoritative)
 POOL_IDS = ("F2", "F2_C", "F2_L", "F2_A", "F2_H")
 
 
@@ -60,59 +61,36 @@ def load_manifest(path: Path = MANIFEST) -> dict:
 # The four groups
 # ---------------------------------------------------------------------------
 def _group_c() -> list:
-    # TODO(merge): negotiation.tactics is written by the tactics builder; API per the design contract:
-    # tactics.variants(family, "dev") -> the dev variants of one family (StrategySpecs).
+    """The dev variants of every common-tactic family (``tactics.variants(family, "dev")``)."""
     try:
         tactics = importlib.import_module("negotiation.tactics")
     except ImportError as e:
-        raise GroupUnavailable(f"negotiation.tactics is not merged yet ({e})") from None
-    families = tuple(getattr(tactics, "FAMILIES", C_FAMILIES))
+        raise GroupUnavailable(f"negotiation.tactics is not available ({e})") from None
     out = []
-    for fam in families:
-        for i, v in enumerate(tactics.variants(fam, "dev")):
-            if not isinstance(v, StrategySpec):
-                raise TypeError(f"tactics.variants({fam!r}, 'dev') must return StrategySpecs, got {type(v)}")
-            out.append(("C", fam, v.name or f"C_{fam}_{i + 1}", v))
+    for fam in tactics.FAMILIES:
+        for nm, params in tactics.variants(fam, "dev"):
+            out.append(("C", fam, nm, tactics.tactic_spec(fam, nm, **params)))
     return out
 
 
 def f2_literature_modules() -> dict:
-    """{F2 family: module name in negotiation.literature}. From registry_e2 when merged, else the public
-    F2 list with '-' -> '_' (the module naming rule of the literature package)."""
+    """{F2 family: module name in negotiation.literature} (``registry_e2.F2_PARAMS``; without it, the public
+    F2 list with '-' -> '_')."""
     try:
         reg = importlib.import_module("negotiation.literature.registry_e2")
-        fams = reg.F2_FAMILIES
-        if isinstance(fams, dict):
-            return {f: (v[0] if isinstance(v, (tuple, list)) else getattr(v, "module", f.replace("-", "_")))
-                    for f, v in fams.items()}
-        return {f: f.replace("-", "_") for f in fams}
+        return {f: v[0] for f, v in reg.F2_PARAMS.items()}
     except ImportError:
         pub = json.loads((ROOT / "iter2" / "pools" / "L_split_public.json").read_text())
         return {f: f.replace("-", "_") for f in pub["F2"]}
 
 
 def _group_l() -> list:
-    # TODO(merge): negotiation.literature.registry_e2 is written by the literature builder. Accepted APIs:
-    # f2_specs() -> StrategySpecs with meta['library_family'], or F2_FAMILIES = {family: (module, class,
-    # params_instance1, params_instance2)} as in iteration 1's DEV_FAMILIES.
+    """The 12 F2 published-agent families, 2 instances each (``registry_e2.f2_specs``)."""
     try:
         reg = importlib.import_module("negotiation.literature.registry_e2")
     except ImportError as e:
-        raise GroupUnavailable(f"negotiation.literature.registry_e2 is not merged yet ({e})") from None
-    if hasattr(reg, "f2_specs"):
-        return [("L", s.meta.get("library_family") or s.meta.get("family") or s.family, s.name, s)
-                for s in reg.f2_specs()]
-    out = []
-    for fam, (mod, cls_name, p1, p2) in reg.F2_FAMILIES.items():
-        m = importlib.import_module(f"negotiation.literature.{mod}")
-        cls = getattr(m, cls_name)
-        for inst, p in ((1, p1), (2, p2)):
-            name = f"L_{mod}_{inst}"
-            spec = StrategySpec(name, functools.partial(cls, **dict(p)), "literature-F2",
-                                {"source": str(Path(m.__file__).resolve()), "class": cls_name, "params": dict(p),
-                                 "library_family": fam, "instance": inst})
-            out.append(("L", fam, name, spec))
-    return out
+        raise GroupUnavailable(f"negotiation.literature.registry_e2 is not available ({e})") from None
+    return [("L", reg.f2_family_of(s.name), s.name, s) for s in reg.f2_specs()]
 
 
 def _group_a(manifest: dict) -> list:
@@ -208,3 +186,22 @@ def weighted_score(per_member: dict, pool: list) -> float:
     if missing:
         raise KeyError(f"no value for {len(missing)} F2 members, e.g. {sorted(missing)[:3]}")
     return float(sum(w[n] * per_member[n] for n in w))
+
+
+# ---------------------------------------------------------------------------
+# League hooks (league.json "pool", "probes", "fixed_suite": "negotiation.pools2:<function>")
+# ---------------------------------------------------------------------------
+def league_members(config=None) -> list:
+    """F2 for the league: ``[(stratum, cluster, StrategySpec)]`` (strict: every group must load)."""
+    return [(st, cl, sp) for st, cl, _, sp in load_pool("F2", strict=True)]
+
+
+def league_probes(config=None) -> list:
+    """The fingerprint probes: the F2 common tactics (every dev variant)."""
+    return [m[3] for m in load_pool("F2_C", strict=True)]
+
+
+def league_fixed_suite(config=None) -> list:
+    """The fixed attacker suite over the F2 common tactics (``attackers.fixed_suite``)."""
+    from negotiation.attackers import fixed_suite
+    return fixed_suite(probe_tactics=league_probes())

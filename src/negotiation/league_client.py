@@ -7,34 +7,34 @@
     ./submit withdraw main2
     ./submit status
 
-Slots per generation: main1, main2, explore, attack1, attack2. A submission copies the file (frozen at
-that moment) into the league's entry directory for the open generation, outside this clone:
-``<league_root>/gen_<GG>/entries/<agent>/<slot>.py`` plus ``<slot>.json`` (class, params, sha256, time).
-Resubmitting a slot replaces it until the generation closes. Before writing, the client runs the E2
-eligibility checks (default ``quick``; the coordinator runs ``full`` at the close).
+Slots per generation: main1, main2 (league slot "main"), explore ("explore"), attack1, attack2 ("attack").
+A submission registers the file (frozen at that moment) with the league engine for the open generation,
+outside this clone (``negotiation.league.add_entry``: ``<league>/gen_<GG>/entries/<agent>/<slot>/``).
+Resubmitting a slot replaces it until the generation closes.
 
-Evaluations go through your ledgered harness only: ``from negotiation.league_client import harness;
-h = harness()`` returns your DevHarness (pool F2, game E2, budget set by the coordinator each generation).
+Evaluations go through your ledgered harness only:
+- ``harness()``: your DevHarness (pool F2, game E2, budget set by the coordinator each generation);
+- ``attackers()``: the attacker set as the close builds it: the fixed suite, every league attacker of your
+  island (source, from the synced island code) and of the other island (black box), minus your own;
+- ``s2(candidate)``: S2 = 1/2 U(F2) + 1/2 S_adv computed by the close's rules (screen every attacker,
+  re-score the top 3 by their own share, c* per role with the 0.5-share-point tie rule), through the ledger.
 """
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import shutil
 import sys
-from datetime import datetime, timezone
 from pathlib import Path
 
 from negotiation import firewall, runtime
 
-__all__ = ["SLOTS", "MAIN_SLOTS", "ATTACK_SLOTS", "GEN_DIR", "clone_root", "client_config", "state",
-           "entries_dir", "harness", "submit", "main"]
+__all__ = ["SLOTS", "SLOT_KIND", "GEN_DIR", "clone_root", "client_config", "state", "entries_dir", "harness",
+           "attackers", "s2", "submit", "main"]
 
-SLOTS = ("main1", "main2", "explore", "attack1", "attack2")
-MAIN_SLOTS = ("main1", "main2")
-ATTACK_SLOTS = ("attack1", "attack2")
-GEN_DIR = "gen_{g:02d}"          # league directory of generation g (shared with the coordinator's scripts)
+SLOT_KIND = {"main1": "main", "main2": "main", "explore": "explore", "attack1": "attack", "attack2": "attack"}
+SLOTS = tuple(SLOT_KIND)
+GEN_DIR = "gen_{g:02d}"          # = negotiation.league.gen_dir
 
 
 def clone_root() -> Path:
@@ -50,7 +50,7 @@ def client_config(root: Path | None = None) -> dict:
 
 def state(root: Path | None = None) -> dict:
     p = (root or clone_root()) / ".league" / "state.json"
-    return json.loads(p.read_text()) if p.exists() else {"generation": 0}
+    return json.loads(p.read_text()) if p.exists() else {"generation": 0, "synced": []}
 
 
 def entries_dir(cfg: dict, g: int) -> Path:
@@ -64,19 +64,83 @@ def harness(**kw):
     return DevHarness.for_worker(cfg["agent"], cfg["harness_config"], **kw)
 
 
-def _sha(p: Path) -> str:
-    return hashlib.sha256(p.read_bytes()).hexdigest()
+# ---------------------------------------------------------------------------
+# The attacker set and S2, by the close's rules
+# ---------------------------------------------------------------------------
+def attackers(root: Path | None = None, include_own: bool = False) -> list:
+    """The fixed suite + the league attackers published at the latest synced close (own island: source;
+    other island: black box), without this agent's own attackers (the close never counts them)."""
+    from negotiation import league, pools2
+    root = root or clone_root()
+    cfg = client_config(root)
+    out = list(pools2.league_fixed_suite())
+    synced = state(root).get("synced") or []
+    if synced:
+        pub = root / "league" / GEN_DIR.format(g=max(synced))
+        for ej in sorted((pub / "code").glob("gen_*/*/*/entry.json")):
+            e = json.loads(ej.read_text())
+            if e.get("slot") != "attack" or (e["agent"] == cfg["agent"] and not include_own):
+                continue
+            name = f"g{int(e['generation']):02d}/{e['agent']}/{e['entry_id']}"
+            out.append(firewall.load_strategy(ej.parent / e["file"], e.get("class"), e.get("params") or {}, name=name))
+        if (pub / "black_box" / "black_box.json").exists():
+            out += league.load_black_box(pub / "black_box")
+    return out
 
 
+def _pick(rows: dict, own_key: str, d_key: str, tol: float) -> str:
+    """c* for one attacker role: the attacker with the highest own payoff; ties within ``tol`` go to the one
+    that leaves the candidate least, then by name (score2.adversarial_value)."""
+    best = max(r[own_key] for r in rows.values())
+    tied = [a for a, r in rows.items() if best - r[own_key] <= tol + 1e-12]
+    return min(tied, key=lambda a: (rows[a][d_key], a))
+
+
+def s2(candidate, h=None, *, atts=None, n_pool: int = 2000, n_screen: int = 2000, n_top: int = 10_000,
+       top_k: int = 3, seed: int | None = None) -> dict:
+    """S2 of ``candidate`` (a file, Candidate or spec) through the ledger, by the close's rules. Payoffs are
+    shares of the pie (%). The close uses n_pool = 5,000 and a secret seed; ledgered repeats are free."""
+    from negotiation import pools2
+    from negotiation.e2 import E2, expected_pie, share_pct
+    from negotiation.score2 import TIE_SHARE
+    h = h or harness()
+    pool = pools2.load_pool("F2")
+    atts = attackers() if atts is None else list(atts)
+    sh = lambda x: float(share_pct(x, E2))                                       # noqa: E731
+    pu = h.evaluate(candidate, opponents=[m[3] for m in pool], n=n_pool, seed=seed).results["per_opponent"]
+    U = pools2.weighted_score({nm: sh(pu[nm]["mean"]) for _, _, nm, _ in pool}, pool)
+
+    def rows(specs, n):
+        res = h.evaluate(candidate, opponents=specs, n=n, seed=seed).results["per_opponent"]
+        return {nm: {"own_seller": r["as_buyer"]["opp_mean"], "d_seller": r["as_buyer"]["mean"],    # attacker sells
+                     "own_buyer": r["as_seller"]["opp_mean"], "d_buyer": r["as_seller"]["mean"],
+                     "own": 0.5 * (r["as_buyer"]["opp_mean"] + r["as_seller"]["opp_mean"])} for nm, r in res.items()}
+
+    scr = rows(atts, n_screen)
+    top = sorted(scr, key=lambda a: (-scr[a]["own"], a))[:top_k]
+    by = {a.name: a for a in atts}
+    fin = rows([by[a] for a in top], n_top)
+    tol = TIE_SHARE * expected_pie(E2) / 100.0
+    cs, cb = _pick(fin, "own_seller", "d_seller", tol), _pick(fin, "own_buyer", "d_buyer", tol)
+    S_adv = sh(0.5 * (fin[cs]["d_seller"] + fin[cb]["d_buyer"]))
+    return {"S2": 0.5 * U + 0.5 * S_adv, "U": U, "S_adv": S_adv, "cstar_roles": {"seller": cs, "buyer": cb},
+            "top_attackers": {a: {k: sh(v) for k, v in fin[a].items()} for a in top},
+            "n_attackers": len(atts), "budget": h.budget_status()["remaining_games"]}
+
+
+# ---------------------------------------------------------------------------
+# Submissions
+# ---------------------------------------------------------------------------
 def _open_generation(cfg: dict) -> tuple:
     g = int(state().get("generation", 0))
     gdir = Path(cfg["league_root"]) / GEN_DIR.format(g=g)
-    if (gdir / "CLOSED").exists():
+    if (gdir / "close").exists():
         raise SystemExit(f"generation {g} is closed; wait for the next generation's sync")
     return g, entries_dir(cfg, g)
 
 
 def submit(slot: str, path: str, class_name=None, params=None, check: str = "quick") -> dict:
+    from negotiation import league
     if slot not in SLOTS:
         raise SystemExit(f"unknown slot {slot!r}; slots: {', '.join(SLOTS)}")
     cfg = client_config()
@@ -89,26 +153,18 @@ def submit(slot: str, path: str, class_name=None, params=None, check: str = "qui
     if not scan.passed:
         raise SystemExit("rejected: the static scan fails:\n" + "\n".join(str(v) for v in scan.violations))
     spec = firewall.load_strategy(src, class_name, params)
-    result = {"level": "static", "passed": True, "failed": []}
     if check != "static":
         from negotiation.firewall_e2 import check_strategy_e2, passed_required
         rep = check_strategy_e2(str(src), class_name, params, level=check)
-        ok, failed = passed_required(rep, level=check)
-        result = {"level": check, "passed": ok, "failed": failed}
+        ok, _ = passed_required(rep, level=check)
         if not ok:
             raise SystemExit("rejected: E2 eligibility fails\n" + rep.format())
-    edir.mkdir(parents=True, exist_ok=True)
-    dst = edir / f"{slot}.py"
-    shutil.copyfile(src, dst)
-    meta = {"format": "iter2-league-entry/v1", "agent": cfg["agent"], "island": cfg["island"], "generation": g,
-            "slot": slot, "kind": "attacker" if slot in ATTACK_SLOTS else ("exploration" if slot == "explore" else "main"),
-            "class": spec.meta["class"], "params": params, "sha256": _sha(dst), "source_in_clone":
-            src.relative_to(clone_root()).as_posix() if src.is_relative_to(clone_root()) else src.name,
-            "eligibility": result, "submitted_utc": datetime.now(timezone.utc).isoformat(timespec="seconds")}
-    (edir / f"{slot}.json").write_text(json.dumps(meta, indent=1) + "\n")
-    print(f"generation {g}: {slot} <- {meta['source_in_clone']} ({meta['class']}, sha256 {meta['sha256'][:12]}); "
+    shutil.rmtree(edir / slot, ignore_errors=True)                 # resubmission replaces the slot
+    rec = league.add_entry(cfg["league_root"], g, cfg["agent"], SLOT_KIND[slot], src, spec.meta["class"], params,
+                           entry_id=slot)
+    print(f"generation {g}: {slot} <- {src.name} ({rec['class']}, sha256 {rec['source_sha256'][:12]}); "
           f"eligibility {check}: pass")
-    return meta
+    return rec
 
 
 def main(argv=None) -> int:
@@ -123,7 +179,7 @@ def main(argv=None) -> int:
     if a.what == "status":
         g = int(state().get("generation", 0))
         edir = entries_dir(cfg, g)
-        have = sorted(p.stem for p in edir.glob("*.json")) if edir.exists() else []
+        have = sorted(p.parent.name for p in edir.glob("*/entry.json")) if edir.exists() else []
         notes = (edir / "NOTES.md").exists()
         print(f"agent {cfg['agent']} (island {cfg['island']}), generation {g} open; submitted: {have or 'nothing'}; "
               f"notes: {'yes' if notes else 'MISSING'}")
@@ -140,9 +196,10 @@ def main(argv=None) -> int:
         print(f"generation {g}: NOTES.md submitted")
         return 0
     if a.what == "withdraw":
+        if a.arg not in SLOTS:
+            ap.error(f"withdraw takes a slot ({', '.join(SLOTS)})")
         g, edir = _open_generation(cfg)
-        for ext in (".py", ".json"):
-            (edir / f"{a.arg}{ext}").unlink(missing_ok=True)
+        shutil.rmtree(edir / a.arg, ignore_errors=True)
         print(f"generation {g}: {a.arg} withdrawn")
         return 0
     if not a.arg:

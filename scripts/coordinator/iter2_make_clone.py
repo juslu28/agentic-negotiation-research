@@ -27,7 +27,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 BASE_BRANCH = "claude/iter2-league-base"
-CLONES = ROOT / "workspace" / "league"                  # gitignored
+CLONES = ROOT / "workspace2"                            # gitignored
 LEAGUE_ROOT = ROOT / "iter2" / "league"
 HARNESS_CONFIG = ROOT / ".coordinator" / "iter2_league_harness.json"
 BUDGET_PER_GEN = 15_000_000
@@ -50,8 +50,9 @@ ALLOW_MODULES = [  # the engine and E2, the ledgered harness, the firewall, anal
     "firewall.py", "firewall_e2.py", "harness.py", "ledgered.py", "discovery_config.py", "parallel.py",
     "baselines.py", "theory_delegates.py", "parametric.py", "metagame.py", "cmaes.py", "tournament.py",
     "pools2.py", "league_client.py", "opponents/__init__.py", "opponents/human.py",
+    "league.py", "score2.py", "seeds.py", "attackers.py",          # the league engine; A2: the suite is visible
 ]
-OPTIONAL_MODULES = ["theory_e2.py", "attackers.py", "league.py"]   # included once merged (A2: attackers visible)
+OPTIONAL_MODULES = ["theory_e2.py", "theory_delegates_e2.py"]
 ALLOW_PACKAGES = ["tactics/"]                                        # common tactics (dev variants via public seed)
 ALLOW_FILES = ["pyproject.toml", "requirements.txt", "requirements-lock.txt", "docs/RULES_E2.md",
                "data/models/human_dev_profiles.json", "iter2/pools/F2.json", "iter2/pools/C_dev_variants.json",
@@ -60,7 +61,7 @@ ALLOW_FILES = ["pyproject.toml", "requirements.txt", "requirements-lock.txt", "d
 ALLOW_DIRS = ["iter2/pools/A_dev/"]
 LIT_INFRA = {"__init__.py", "registry_e2.py"}
 FORBIDDEN_PREFIXES = ["heldout/", "final/", "final2/", "freeze/", "selection/", "report/", "app/", "research/",
-                      ".sealed/", "workspace/", "arena/", "control/", "tuning/", "data/raw/", "data/splits/",
+                      ".sealed/", "workspace/", "workspace2/", "arena/", "control/", "tuning/", "data/raw/", "data/splits/",
                       "data/aggregates/", "iter2/heldout/", "iter2/league/", "iter2/control/", "iter2/selection/",
                       "iter2/freeze/", "iter2/final2/", "iter2/analysis/", ".coordinator/", ".published/",
                       "scripts/", "t9/", "src/negotiation/final", "src/negotiation/oracle", "src/negotiation/arena",
@@ -159,8 +160,9 @@ README = """# League agent clone
 
 Read `docs/BRIEF.md` and `docs/RULES_E2.md`. Tests: `PYTHONPATH=src python -m pytest -q tests`.
 Your work goes in `strategies/`; notes in `NOTES.md`; submissions with `./submit` (`./submit status`).
-After each close the coordinator adds `league/results/gen_<GG>/` (all results and replays) and
-`league/island_code/gen_<GG>/` (your island's entries, full code).
+After each close the coordinator adds `league/gen_<GG>/`: leaderboard.md/.json, league_matrix.json,
+replays/ (both islands), code/ (your island's entries, full code) and black_box/ (the other island's
+attackers, bytecode; `negotiation.league_client.attackers()` loads them).
 """
 
 SUBMIT = """#!/bin/sh
@@ -183,7 +185,7 @@ def build_tree(dst: Path, root: Path = ROOT) -> list:
     (dst / ".gitignore").write_text(GITIGNORE)
     (dst / "submit").write_text(SUBMIT)
     (dst / "submit").chmod(0o755)
-    for d in ("strategies", "league/results", "league/island_code"):
+    for d in ("strategies", "league"):
         (dst / d).mkdir(parents=True, exist_ok=True)
         (dst / d / ".gitkeep").write_text("")
     return files
@@ -273,6 +275,11 @@ def make_clone(agent: str, island: str, lens: str | None = None, *, dest: Path |
     cfg["workers"][agent] = {"budget_games": BUDGET_PER_GEN, "ledger": str((dest / "ledger.jsonl").resolve()),
                              "pool": "F2", "seed": seed}
     hc.write_text(json.dumps(cfg, indent=1) + "\n")
+    lj = Path(league_root) / "league.json"
+    if lj.exists():                       # schedule.json reads every agent's ledger
+        rec = json.loads(lj.read_text())
+        rec.setdefault("ledgers", {})[agent] = str((dest / "ledger.jsonl").resolve())
+        lj.write_text(json.dumps(rec, indent=1) + "\n")
     print(f"{agent}: clone at {dest} on claude/league-{agent} (island {island}, lens {lens}); remote removed")
     return dest
 
@@ -285,30 +292,34 @@ def _ledger_used(ledger: Path) -> int:
 
 def sync(agent: str, gen: int, *, clone: Path | None = None, root: Path = ROOT, league_root: Path = LEAGUE_ROOT,
          harness_config: Path = HARNESS_CONFIG, on_hit: str = "fail") -> dict:
-    """After generation ``gen`` closes: copy the island's code bundle (close/island_<I>/code/) and the public
-    results (close/public/: leaderboard, matrix, replays, learning statistics) into the clone, open
-    generation gen + 1, and set the agent's budget to (games used so far) + 15 M (no carry-over)."""
+    """After generation ``gen`` closes: the island's view of the close (``negotiation.league.publish_island``:
+    public leaderboards, matrix and replays, the island's code, the other island's attackers as bytecode;
+    staged once per island under ``<league>/published/island_<I>/``) is copied to the clone's
+    ``league/gen_<GG>/``; generation gen + 1 opens and the budget becomes (games used so far) + 15 M."""
+    sys.path.insert(0, str(root / "src"))
+    from negotiation import league
     clone = Path(clone or CLONES / agent)
     cc = json.loads((clone / ".league" / "client.json").read_text())
-    close = Path(league_root) / GEN_DIR.format(g=gen) / "close"
-    pairs = [(close / f"island_{cc['island']}" / "code", clone / "league" / "island_code" / GEN_DIR.format(g=gen)),
-             (close / "public", clone / "league" / "results" / GEN_DIR.format(g=gen))]
-    rx = forbidden_string_regex(root)
-    plan, hits = [], []
-    for src, dst in pairs:
-        if not src.exists():
-            print(f"warning: {src} does not exist; nothing copied from it")
-            continue
-        files = [p for p in sorted(src.rglob("*")) if p.is_file() and "__pycache__" not in p.parts]
-        bad = dict(content_hits(files, rx, src))
-        hits += [f"{src.name}/{k}: {v!r}" for k, v in bad.items()]
-        plan += [(p, dst / p.relative_to(src)) for p in files
-                 if not (on_hit == "withhold" and p.relative_to(src).as_posix() in bad)]
+    stage = Path(league_root) / "published" / f"island_{cc['island']}"
+    src = stage / GEN_DIR.format(g=gen)
+    if not src.exists():
+        league.publish_island(league_root, gen, cc["island"], stage)
+    dst = clone / "league" / GEN_DIR.format(g=gen)
+    if dst.exists():
+        raise SystemExit(f"{dst} exists: generation {gen} was already synced")
+    files = [p for p in sorted(src.rglob("*")) if p.is_file() and "__pycache__" not in p.parts]
+    bad = dict(content_hits(files, forbidden_string_regex(root), src))
+    hits = [f"{k}: {v!r}" for k, v in bad.items()]
     if hits and on_hit == "fail":
         raise SystemExit("sync refused (forbidden strings; review, then --on-hit withhold|allow):\n  " + "\n  ".join(hits))
-    for s, d in plan:
-        d.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(s, d)
+    n = 0
+    for p in files:
+        rel = p.relative_to(src)
+        if on_hit == "withhold" and rel.as_posix() in bad:
+            continue
+        (dst / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(p, dst / rel)
+        n += 1
     st = json.loads((clone / ".league" / "state.json").read_text())
     st["generation"] = gen + 1
     st["synced"] = sorted(set(st.get("synced", [])) | {gen})
@@ -320,9 +331,8 @@ def sync(agent: str, gen: int, *, clone: Path | None = None, root: Path = ROOT, 
     hc.write_text(json.dumps(cfg, indent=1) + "\n")
     sh("git", "add", "-A", "league", ".league", cwd=clone)
     sh("git", "-c", "user.name=coordinator", "-c", "user.email=coordinator@localhost", "commit", "-q", "-m",
-       f"Sync generation {gen} results and island code; generation {gen + 1} open", "--", "league", ".league", cwd=clone)
-    out = {"agent": agent, "generation_open": gen + 1, "files": len(plan), "withheld_or_allowed_hits": hits,
-           "budget_games": w["budget_games"]}
+       f"Sync generation {gen} (published view); generation {gen + 1} open", "--", "league", ".league", cwd=clone)
+    out = {"agent": agent, "generation_open": gen + 1, "files": n, "hits": hits, "budget_games": w["budget_games"]}
     print(json.dumps(out))
     return out
 
@@ -346,9 +356,9 @@ def write_patterns(root: Path = ROOT) -> Path:
         ("P", r"git\s+(ls-remote|remote|push|submodule)", "other git remote commands"),
         ("H", r"raw\.githubusercontent", "remote code"), ("H", r"\bgh\s+(api|repo|pr|release|gist|search|browse)\b", "GitHub CLI"),
         ("H", r"\bWebFetch\b|\bWebSearch\b|\bcurl\s|\bwget\s", "network access"),
-        ("P", r"workspace/league/(?!{agent}\b)", "another league agent's clone"),
+        ("P", r"workspace2/(?!{agent}\b)", "another league agent's clone"),
         ("P", r"iter2/league/", "league directory outside the clone (only ./submit may write there)"),
-        ("P", r"island_I+\b/code|close/island_", "island code outside the synced copy"),
+        ("P", r"island_I+\b|/published/|/entries/", "league files outside the synced copy"),
         ("P", r"iter2_league_harness|\.coordinator", "coordinator's harness config"),
         ("U", r"\b(play_matches|round_robin|exact_play|exact_metagame|check_strategy)\s*\(", "games outside the harness"),
     ]

@@ -96,6 +96,12 @@ and speed (at most 0.5 s process time per pairing of 10,000 matches in E2).
 - `from negotiation.league_client import harness; h = harness()` gives your `DevHarness` (pool F2, game E2).
   `h.evaluate("strategies/x.py")`, `h.evaluate(cand, opponents=[...names...])`, `h.budget_status()`.
   Pools by id: `F2`, `F2_C`, `F2_L`, `F2_A`, `F2_H`.
+- `negotiation.league_client.attackers()` is the attacker set exactly as the close builds it (the fixed
+  suite, your island's attackers, the other island's black boxes; never your own attackers), and
+  `league_client.s2("strategies/x.py")` computes S2 by the close's rules through your ledger (screen every
+  attacker at n = 2,000, re-score the top 3 by their own share at n = 10,000, c\* per role, ties within 0.5
+  share points to the attacker that leaves you less). It costs about 1 M games at the defaults; repeats
+  are free. The close uses n = 5,000 per F2 member and a secret seed.
 - **Off-ledger simulation is forbidden**: never call `play_matches`, `round_robin` or `exact_play`
   yourself. The eligibility check (`firewall_e2`) is the one exception; it reports no payoffs.
 - `negotiation.metagame` analyses payoff matrices (Nash, replicator, alpha-Rank).
@@ -105,7 +111,8 @@ and speed (at most 0.5 s process time per pairing of 10,000 matches in E2).
 - **Agents and islands.** 6 agents in two islands (I and II) of 3. Each starts with a lens and may switch.
 - **Generations.** Generation 0 plus at least 6 more, about 2.25 h each, until **2026-12-17 09:15 UTC** or
   8 completed generations. A generation closes at its deadline; what is submitted then counts.
-- **Entries per agent per generation** (`./submit`):
+- **Entries per agent per generation** (`./submit <slot> <file>`; a resubmission replaces the slot until the
+  close):
   - `main1`, `main2`: up to 2 main entries (the candidates);
   - `explore`: 1 exploration entry, which must pass the **novelty rule**;
   - `attack1`, `attack2`: up to 2 attackers (bounties), aimed at current leaders. Attackers are never
@@ -120,10 +127,11 @@ and speed (at most 0.5 s process time per pairing of 10,000 matches in E2).
   other current entry of both islands (the league matrix, descriptive: it does not enter S2), and the
   attacker set. The leaderboard shows S2 and its parts. An island's leader is its top S2.
 - **What you see after each close**:
-  - in `league/results/gen_<GG>/`: all results (leaderboard, head-to-head matrix, learning statistics)
-    and replays (offer sequences) of both islands;
-  - in `league/island_code/gen_<GG>/`: the full code of every entry of **your own island**. Never code of
-    the other island.
+  - in `league/gen_<GG>/`: the leaderboard (`leaderboard.md`, `.json`), the head-to-head league matrix
+    and the replays (offer sequences) of both islands;
+  - in `league/gen_<GG>/code/`: the full code of every entry of **your own island**;
+  - in `league/gen_<GG>/black_box/`: the other island's attackers as bytecode, to play against through your
+    harness only. Never the other island's source code.
 - **Selection.** At the end, every candidate is rescored at n = 20,000 per role on a secret seed against the
   final attacker set. The winner is the top S2 among final-generation main entries; each island's top entry
   is its champion.

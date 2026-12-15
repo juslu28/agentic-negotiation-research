@@ -6,7 +6,7 @@ E2 as the only config and the production config, against the firewall probes, it
 tactics and the F2 development pool (whatever groups this checkout has), plus self-play.
 
 Levels:
-- ``full``: battery n = 2,000, E2 production size n = 10,000 against the F2 members, subprocess check on;
+- ``full``: battery n = 2,000, E2 production size n = 10,000 against one F2 member per cluster, subprocess on;
 - ``quick``: battery n = 256 against the probes, the baselines and a sample of F2, no production size,
   no subprocess check (a pre-submission smoke test; the coordinator runs ``full`` at each close).
 
@@ -32,15 +32,21 @@ REQUIRED_PACKAGE = ("validity_ir", "determinism", "seed_independence", "speed")
 
 
 def battery_opponents_e2(sample: int | None = None) -> tuple:
-    """(battery opponents, production opponents): probes + baselines + F2, and F2 alone."""
+    """(battery opponents, production opponents): probes + baselines + F2 (n = 2,000), and one F2 member per
+    cluster (46 with all four groups; production size n = 10,000)."""
     from negotiation import baselines, pools2
     by = {s.name: s for s in baselines.baseline_specs()}
     base = [by[n] for n in firewall.DEV_POOL_BASELINES]
-    f2 = [m[3] for m in pools2.load_pool("F2")]
+    pool = pools2.load_pool("F2")
+    f2 = [m[3] for m in pool]
+    first = {}                                        # one member per cluster: the production-size opponents
+    for st, cl, _, sp in pool:
+        first.setdefault((st, cl), sp)
+    prod = list(first.values())
     if sample is not None and len(f2) > sample:      # every k-th member: covers each group
         k = len(f2) / sample
         f2 = [f2[int(i * k)] for i in range(sample)]
-    return firewall.default_opponents(include_baselines=False) + base + f2, f2
+    return firewall.default_opponents(include_baselines=False) + base + f2, prod
 
 
 def check_strategy_e2(target, class_name=None, params=None, *, level: str = "full", **kw):

@@ -1,0 +1,32 @@
+{
+ "islands": {
+  "I": [
+   "a1",
+   "a2",
+   "a3"
+  ],
+  "II": [
+   "a4",
+   "a5",
+   "a6"
+  ]
+ },
+ "limits": {
+  "main": 2,
+  "explore": 1,
+  "attack": 2
+ },
+ "pool": "negotiation.pools2:league_members",
+ "probes": "negotiation.pools2:league_probes",
+ "fixed_suite": "negotiation.pools2:league_fixed_suite",
+ "ledgers": {
+  "a1": "/home/user/agentic-negotiation-research/workspace2/a1/ledger.jsonl",
+  "a2": "/home/user/agentic-negotiation-research/workspace2/a2/ledger.jsonl",
+  "a3": "/home/user/agentic-negotiation-research/workspace2/a3/ledger.jsonl",
+  "a4": "/home/user/agentic-negotiation-research/workspace2/a4/ledger.jsonl",
+  "a5": "/home/user/agentic-negotiation-research/workspace2/a5/ledger.jsonl",
+  "a6": "/home/user/agentic-negotiation-research/workspace2/a6/ledger.jsonl"
+ },
+ "budget_games_per_generation": 15000000,
+ "format": "iter2-league/v1"
+}

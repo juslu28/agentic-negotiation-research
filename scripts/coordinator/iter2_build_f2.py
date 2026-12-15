@@ -96,14 +96,15 @@ def _check_one(i):
     from negotiation.parallel import context
     st, cl, nm, spec = context()["members"][i]
     t0 = time.time()
-    if st == "H":    # package code: no single source file (static scan and subprocess check cannot run)
+    package = st in "CH"    # trusted package code (tactics package; human model + profile file), as iteration 1's H
+    if st == "H":           # no single source file: static scan and subprocess check cannot run
         target = StrategySpec(nm, spec.factory, spec.family, {k: v for k, v in spec.meta.items() if k != "source"})
     else:
         target = spec
     rep = firewall_e2.check_strategy_e2(target, level="full")
-    ok, failed = firewall_e2.passed_required(rep, package_code=(st == "H"))
+    ok, failed = firewall_e2.passed_required(rep, package_code=package)
     return {"name": nm, "stratum": st, "cluster": cl, "passed": ok, "failed": failed,
-            "required": list(firewall_e2.REQUIRED_PACKAGE if st == "H" else firewall_e2.REQUIRED_FILE),
+            "required": list(firewall_e2.REQUIRED_PACKAGE if package else firewall_e2.REQUIRED_FILE),
             "checks": {c.name: {"passed": c.passed, "skipped": c.skipped, "summary": c.details[0] if c.details else "",
                                 "details": c.details[1:8]} for c in rep.checks},
             "seconds": round(time.time() - t0, 1)}
@@ -112,7 +113,7 @@ def _check_one(i):
 def run_checks(processes: int) -> dict:
     from negotiation.harness import engine_fingerprint
     from negotiation.parallel import fork_map
-    members = [m for m in pools2.load_pool("F2", groups=("A", "H")) if m[0] in "AH"]
+    members = pools2.load_pool("F2", strict=True)
     fp = engine_fingerprint()
     done = {}                       # per-member checkpoint (same engine fingerprint): a restart resumes
     if CKPT.exists():
@@ -137,16 +138,14 @@ def run_checks(processes: int) -> dict:
            "engine_fingerprint": fp,
            "settings": "negotiation.firewall_e2.check_strategy_e2(level='full'): E2 battery n=2000 vs the 8 probes, "
                        "the 9 iteration-1 baselines and F2 (groups present) + self-play; E2 production size n=10000 vs "
-                       "F2; subprocess under PYTHONHASHSEED 0 and 1729; speed n=10000 limit 0.5 s",
+                       "one F2 member per cluster; subprocess under PYTHONHASHSEED 0 and 1729; speed n=10000 limit 0.5 s",
            "summary": {"members": len(rows), "passed": sum(r["passed"] for r in rows),
                        "by_stratum": {s: {"members": sum(r["stratum"] == s for r in rows),
-                                          "passed": sum(r["passed"] for r in rows if r["stratum"] == s)} for s in "AH"}},
+                                          "passed": sum(r["passed"] for r in rows if r["stratum"] == s)} for s in pools2.STRATA}},
            "members": rows, "excluded": excluded}
     ELIG.write_text(json.dumps(rec, indent=1) + "\n")
     man = pools2.load_manifest()
-    keep = {x["name"]: x for x in man.get("excluded", []) if x.get("stratum") not in ("A", "H")}
-    keep.update({x["name"]: x for x in excluded})
-    man["excluded"] = sorted(keep.values(), key=lambda x: x["name"])
+    man["excluded"] = sorted(excluded, key=lambda x: x["name"])
     pools2.MANIFEST.write_text(json.dumps(man, indent=1) + "\n")
     print(json.dumps(rec["summary"]), "excluded:", [x["name"] for x in excluded])
     return rec
@@ -202,9 +201,9 @@ def write_report(rec: dict) -> None:
     from negotiation.e2 import E2
     by = {s.name: s for s in baselines.baseline_specs()}
     opps = {"self-play": None, "linear": by["linear"], "boulware": by["boulware"]}
-    members = pools2.load_pool("F2", groups=("A", "H"))
+    members = pools2.load_pool("F2", strict=True)
     elig = {r["name"]: r for r in rec["members"]}
-    L = ["# F2 development pool: groups A and H in E2", "",
+    L = ["# F2 development pool in E2", "",
          f"Generated {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')} by "
          "`scripts/coordinator/iter2_build_f2.py check`. Descriptive only (not a ledgered evaluation). "
          "Units: share of the pie (%), role-averaged; 50% is an even split of every deal.", "",
@@ -213,12 +212,13 @@ def write_report(rec: dict) -> None:
          "four discovery workers' strategies are deliberately not in F2 (their detection rules were tuned to "
          "published agents that are now held out).",
          "- **H** (human-calibrated, synthetic, not people): the 12 DEV cells x value mappings A and B (cluster = cell).",
-         "- **C** and **L** enter the manifest when the tactics and literature builders merge "
-         f"(manifest status: {pools2.load_manifest().get('groups')}).", "",
+         "- **C** (common tactics): the dev variants of the 12 families of `negotiation.tactics` (cluster = family).",
+         "- **L** (published agents): the 12 F2 families of `negotiation.literature.registry_e2`, 2 instances each "
+         "(cluster = family).", "",
          "## E2 eligibility", "",
-         f"Single-strategy firewall checks in E2 ({rec['settings']}). A: every check required. H (package code, "
-         "no single source file): validity_ir, determinism, seed_independence and speed required, as in "
-         "iteration 1.", "",
+         f"Single-strategy firewall checks in E2 ({rec['settings']}). A and L (single files): every check required. "
+         "C and H (trusted package code; H has no single source file): validity_ir, determinism, "
+         "seed_independence and speed required, as for iteration 1's H; the other checks are run and reported.", "",
          f"Result: {rec['summary']['passed']} of {rec['summary']['members']} passed. Excluded: "
          + (", ".join(f"`{x['name']}` ({x['reason']})" for x in rec["excluded"]) or "none") + ".", "",
          f"## Per member in E2 (n = {STATS_N:,} per role, seed {STATS_SEED})", "",
