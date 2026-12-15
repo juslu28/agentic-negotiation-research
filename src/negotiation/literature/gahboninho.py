@@ -10,6 +10,11 @@ target = u_best + (1 - u_best)(1 - z)^2 with z = (tau - tau_p)/(1 - tau_p). Offe
 P(target), accept iff u(b) >= target; final response: the same test at tau = 1.
 Instance 1: tau_p = 0.2, rho0 = 0.02, lam = 0.15; instance 2: tau_p = 0.3,
 rho0 = 0.05, lam = 0.25.
+
+Iteration 2 (E2, ``value_mode == "ordered"``): rho is a concession per opponent offer, and rho0 was set for
+E0, where offers are 2/19 of the clock apart. In ordered-value configs rho0 is rescaled to the same rate per
+unit of clock, i.e. multiplied by 19/(T - 1) (2.11 in E2). E0 and every independent-value config are
+unchanged.
 """
 from __future__ import annotations
 
@@ -77,7 +82,8 @@ class Gahboninho(Strategy):
         m = u.shape[1]
         best = u.max(axis=1) if m else np.zeros(self.n)
         rho = (u[:, -1] - u[:, 0]) / (m - 1) if m >= 2 else np.zeros(self.n)
-        pressure = rho >= self.rho0
+        rho0 = self.rho0 * 19.0 / (self.config.T - 1) if self.config.value_mode == "ordered" else self.rho0
+        pressure = rho >= rho0
         z = min(max((tau - self.tau_p) / (1.0 - self.tau_p), 0.0), 1.0)
         target = np.where(pressure, np.maximum(best, 1.0 - self.lam * tau),
                           best + (1.0 - best) * (1.0 - z) ** 2)

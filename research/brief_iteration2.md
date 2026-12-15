@@ -3,8 +3,10 @@
 The owner's feedback on iteration 1 (2026-12-15), their answers to the coordinator's questions, and the
 deadline. This file and `research/brief.md` are the owner's instructions. Where they conflict, this file wins.
 
-**Deadline.** Everything must be finished by **2026-12-18 14:00 UTC**, which is 16 hours before the 2026-12-19
-06:00 UTC due date, so that the owner has time to check it. This is the final iteration.
+**Deadline.** Everything must be finished by **2026-12-18 18:15 UTC** (1:15 pm EST), about 12 hours before the
+2026-12-19 06:00 UTC due date, so that the owner has time to check it. The owner paused the work on
+2026-12-15 from 19:14 to 23:30 UTC (6:30 pm EST) to save usage, and moved the original 14:00 UTC finish back
+by the length of the pause. This is the final iteration.
 
 **Spirit.** "Simple problem, deep efficient research." Study one simple bargaining game thoroughly before any
 more complex or realistic version. Say so if the research should be simplified further.

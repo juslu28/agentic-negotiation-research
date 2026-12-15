@@ -48,10 +48,13 @@ from .parallel import context, fork_map
 from .score2 import TIE_SHARE
 from .strategy_utils import make_actions, reservation_price
 
-__all__ = ["OracleLiteResult", "oracle_lite", "run_many", "exact_final_offer_br", "exact_ordered_play",
+__all__ = ["OracleLiteResult", "oracle_lite", "run_target", "run_many", "GROUPS", "exact_final_offer_br", "exact_ordered_play",
            "DEFAULT_SEED", "CAP_SECONDS"]
 
 DEFAULT_SEED = 20261216
+# attacker groups: all candidates (c* of record); every non-league candidate; (a) "common" = fixed suite plus the
+# per-target search, without the white-box; (b) the white-box (deterministic d only); (c) the league attackers
+GROUPS = ("all", "nonleague", "common", "whitebox", "league")
 CAP_SECONDS = 45 * 60
 ROLES = (SELLER, BUYER)
 
@@ -103,7 +106,7 @@ class OracleLiteResult:
             return out
 
         groups = {}
-        for g in ("all", "common", "whitebox", "league"):
+        for g in GROUPS:
             if g in self.attackers:
                 a, b = self.attackers[g], self.attackers[f"{g}_no_tie"]
                 groups[g] = dict(S_adv=_sh(a.s_adv(), cfg), S_adv_se=_sh(a.se("d"), cfg), attacker=_sh(a.u_c(), cfg),
@@ -148,7 +151,7 @@ def oracle_lite(target: StrategySpec, config: EnvConfig = E2, suite=None, probe_
                 runs: int = 3, evals: int = 1500, n_search: int = 2000, n_screen: int = 2000, top_screen: int = 8,
                 n_sel: int = 20000, n_final: int = 50000, seed: int = DEFAULT_SEED, cap_seconds: float = CAP_SECONDS,
                 reserve_seconds: float | None = None, whitebox: bool = True, extra_roots=(), processes: int = 1,
-                log=None) -> OracleLiteResult:
+                log=None, select_seed: int | None = None, reeval_seed: int | None = None) -> OracleLiteResult:
     """The final oracle for one target (module docstring). Payoffs inside RoleStats are price points;
     ``summary()`` reports shares of the pie."""
     say = log or (lambda *a: None)
@@ -162,8 +165,9 @@ def oracle_lite(target: StrategySpec, config: EnvConfig = E2, suite=None, probe_
         named[sp.name] = ("suite", sp)
     for sp in league_attackers:
         named[f"league:{sp.name}"] = ("league", sp)
-    seeds = dict(seed=int(seed), screen=o._derive(seed, 31), selection=o._derive(seed, 4), final=o._derive(seed, 5),
-                 whitebox=o._derive(seed, 7))
+    seeds = dict(seed=int(seed), screen=o._derive(seed, 31),
+                 selection=o._derive(seed, 4) if select_seed is None else int(select_seed),
+                 final=o._derive(seed, 5) if reeval_seed is None else int(reeval_seed), whitebox=o._derive(seed, 7))
     budgets = dict(runs=runs, evals=evals, n_search=n_search, n_screen=n_screen, top_screen=top_screen, n_sel=n_sel,
                    n_final=n_final, suite=len(suite), league=len(league_attackers))
 
@@ -227,8 +231,9 @@ def oracle_lite(target: StrategySpec, config: EnvConfig = E2, suite=None, probe_
                           else "common" if named[nm][0] == "suite" else "league")
         sel_rows[role] = [(nm, o.role_stats(sp, target, role, config, n_sel, seeds["selection"])) for nm, sp in c]
     picks, selection = {}, {}
-    for grp in ("all", "common", "whitebox", "league"):
-        sub = {r: [x for x in sel_rows[r] if grp == "all" or source[x[0]] == grp] for r in ROLES}
+    for grp in GROUPS:
+        sub = {r: [x for x in sel_rows[r] if grp == "all" or source[x[0]] == grp
+                   or (grp == "nonleague" and source[x[0]] != "league")] for r in ROLES}
         if not all(sub.values()):
             continue
         picks[grp], selection[grp] = {}, {}
@@ -271,6 +276,49 @@ def oracle_lite(target: StrategySpec, config: EnvConfig = E2, suite=None, probe_
     return OracleLiteResult(target=target.name, config=config, cstar=cstar, selection=sel, attackers=attackers,
                             screening=scr, runs=fam, whitebox=wbinfo, timings=tm, cap=cap, seeds=seeds,
                             budgets=budgets, cstar_spec=cstar_spec, specs=specs)
+
+
+def _version(res: OracleLiteResult, grp: str) -> dict | None:
+    """One group of a result in final2's version shape (shares of the pie; c* per attacker role)."""
+    if grp not in res.attackers:
+        return None
+    cfg = res.config
+    a, b = res.attackers[grp], res.attackers[f"{grp}_no_tie"]
+    names = a.name.split(":", 1)[1].split("|") if grp != "all" else [res.cstar[SELLER], res.cstar[BUYER]]
+    names_nt = b.name.split(":", 1)[1].split("|")
+    ds, db = a.roles[BUYER], a.roles[SELLER]          # d sells when the attacker buys, and vice versa
+    real = sum(a.roles[r].efficiency * a.roles[r].n for r in ROLES) / sum(a.roles[r].n for r in ROLES)
+    return dict(S_adv=_sh(a.s_adv(), cfg), S_adv_se=_sh(a.se("d"), cfg), S_adv_seller=_sh(ds.u_d, cfg),
+                S_adv_buyer=_sh(db.u_d, cfg), U_cstar=_sh(a.u_c(), cfg),
+                efficiency=real, deal_rate=0.5 * (ds.deal_rate + db.deal_rate),
+                cstar={"vs_d_seller": names[1], "vs_d_buyer": names[0]},
+                S_adv_no_tie=_sh(b.s_adv(), cfg), S_adv_no_tie_se=_sh(b.se("d"), cfg),
+                cstar_no_tie={"vs_d_seller": names_nt[1], "vs_d_buyer": names_nt[0]},
+                attackers=[dict(r, role=role) for role, rows in res.selection[grp].items() for r in rows],
+                search_runs=sum(len(v) for v in res.runs.values()), capped=bool(res.cap["hit"]))
+
+
+def run_target(spec: StrategySpec, *, config: EnvConfig = E2, select_seed: int | None = None,
+               reeval_seed: int | None = None, budget: dict | None = None, league_attackers=(),
+               time_cap_s: float | None = None, seed: int = DEFAULT_SEED, processes: int = 1, suite=None,
+               log=None) -> dict:
+    """final2's entry point: :func:`oracle_lite` with final2's budget dict (search_runs, search_evals, search_n,
+    reeval_n, time_cap_s, whitebox) and seeds, returned as {"common": version (i), "with_league": version (ii) or
+    None, "groups", "summary", "timings", "capped"}. Version (i) is every non-league candidate (fixed suite,
+    per-target search and, for deterministic d, the white-box); version (ii) adds the league attackers (whose
+    authors the caller has already excluded). "groups" also reports the suite plus search without the
+    white-box, the white-box alone and the league attackers alone."""
+    b = dict(budget or {})
+    res = oracle_lite(spec, config, suite=suite, league_attackers=list(league_attackers or ()),
+                      runs=int(b.get("search_runs", 3)), evals=int(b.get("search_evals", 1500)),
+                      n_search=int(b.get("search_n", 2000)), n_final=int(b.get("reeval_n", 50000)),
+                      cap_seconds=float(time_cap_s if time_cap_s is not None else b.get("time_cap_s", CAP_SECONDS)),
+                      whitebox=bool(b.get("whitebox", True)), seed=seed, select_seed=select_seed,
+                      reeval_seed=reeval_seed, processes=processes, log=log)
+    summ = json.loads(json.dumps(res.summary(), default=float))
+    return dict(common=_version(res, "nonleague"),
+                with_league=_version(res, "all") if league_attackers else None,
+                groups=summ["groups"], summary=summ, timings=res.timings, capped=bool(res.cap["hit"]))
 
 
 # ---------------------------------------------------------------------------

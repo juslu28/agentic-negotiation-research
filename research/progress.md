@@ -2,7 +2,67 @@
 
 Newest entries first.
 
-## CURRENT STATE (2026-12-02 17:15 UTC): PROJECT COMPLETE (merged to main: PR #2, 2c8d2b0)
+## CURRENT STATE (2026-12-15 20:30 UTC): ITERATION 2, setting up (deadline 2026-12-18 18:15 UTC; owner moved it from 14:00 for the pause)
+
+- **Owner's brief:** `research/brief_iteration2.md`. **Design (the builders' contract):**
+  `research/iteration2_design.md`. **Decisions:** D-010 to D-015.
+- **Game E2:**
+  - ordered values (a deal is always possible);
+  - 5 rounds (T = 10) and no breakdown;
+  - scores as share of the pie (`src/negotiation/e2.py`).
+  - Iteration 1 is unchanged and reproducible at `bdb3f24`.
+- **Sealed:**
+  - the split salt (`.sealed/iter2/split_salt.txt`; the L split's public part is in
+    `iter2/pools/L_split_public.json`);
+  - the seeds (public hash in `iter2/seeds_public.json`);
+  - the held-out author personas and prompts (public hash in `iter2/heldout_public.json`).
+- **Running:** nine builder agents in worktrees:
+  - theory_e2;
+  - tactics and the pocket family;
+  - the L dev half;
+  - the league engine;
+  - the F2 pool and the agents' clones;
+  - score2, attackers and oracle_lite;
+  - control2 and the pocket search;
+  - HaggleLab;
+  - the protocol v2 draft.
+- **Next:**
+  1. Merge the builders, then test and validate (oracle_lite positive controls).
+  2. Two review rounds of protocol v2, then fix it at a commit.
+  3. Compute the held-out C draws with the salt (sealed).
+  4. Launch the league: 2 islands × 3 agents; discovery ends 2026-12-17 09:15 UTC.
+  5. Run the held-out authors and implementers during discovery (sealed).
+  6. Build final2 during discovery.
+- **Status at 2026-12-15 22:00 UTC** (resumed 21:20 on Claude Fable 5.2; usage is limited, be token-efficient):
+  - **Merged into the integration branch:** tactics and pocket, control2 with the parametric E2 path, the
+    league engine with a TEMPORARY score2, and protocol v2 v1.0.
+  - **Protocol v2:** it passed two review rounds but is NOT yet fixed. Before generation 0:
+    1. measure `control2 speed` on the real F2;
+    2. record the budget B in its section 13;
+    3. write the fixing commit into section 13.
+  - **Builders still running.** If one died at a usage limit, resume it with SendMessage: "continue where you
+    left off; check git status in your worktree". Their work is on disk in `.claude/worktrees/agent-<id>`:
+    - a6869f25b532f776f: theory;
+    - a8553f089c7f32caa: the L dev half;
+    - a540919db7b2521c4: F2 and the clones;
+    - a39bf0d0ab43cff7d: the real score2, the attackers and oracle_lite. When it lands, it replaces the
+      TEMPORARY score2; keep the `exclude` argument, the tie rule and `per_attacker[name]["own"]`;
+    - a2e93cf4723d735da: HaggleLab;
+    - a02ae9c470f7aae59: final2.
+  - **Then:**
+    1. merge everything, set the league's pool, probes and suite references, and run one mock close on the
+       real F2;
+    2. compute the held-out C draws with the salt (sealed);
+    3. launch generation 0: 6 Fable agents in two islands, with the brief in `docs/league_agent_brief.md`;
+    4. during discovery, run the held-out authors and implementers (sealed prompts in `.sealed/iter2/`).
+  - **After a usage limit:** the hourly resume check (trig_01X4ys51GVPA2dFVtPzxUwGR) wakes the session.
+    Re-arm the keep-alive, then resume the agents as above. League generations extend by the length of any
+    pause.
+- **Keep-alive:** a background task wakes the coordinator at least every 40 minutes. Never leave an
+  approval-gated tool pending while a long run works.
+
+### Earlier state (iteration 1 complete, 2026-12-02)
+#### Iteration 1 final state (2026-12-02 17:15 UTC): PROJECT COMPLETE (merged to main: PR #2, 2c8d2b0)
 
 - **Done:**
   - Final evaluation (results 477f777) and `verify_final.py` passed.

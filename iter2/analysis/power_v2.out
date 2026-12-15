@@ -1,0 +1,89 @@
+pie E0 16.6650  pie E2 33.6667  scale share 6.0006  scale points 2.9703
+iteration-1 R cluster-level SDs (points): {'H_R': 0.0566, 'A_R': 0.8799, 'L_R': 1.5533}
+classic-baseline stand-in SD (points, per opponent): 1.7009
+iteration-1 Delta 0.6468 points = 3.881 share points (E0 pie); CI [1.155, 6.607]; m = 0.5 points = 3.000 share points
+
+=== A (base): iteration-1 R cluster SDs; C from classic baselines
+   cluster-level SDs (share points): {'C': 8.839, 'L': 9.321, 'A': 5.28, 'H': 0.34}
+   expected SE of Delta 1.017 share points; Satterthwaite df ~ 28.9; 95% half-width ~ 2.08
+   m = 1.5: power_projection -> P(no meaningful adv | 0) = 0.290, P(Superior | m) = 0.295, P(Superior | 0) = 0.026, P(no meaningful adv | m) = 0.023
+      Delta =  0.00: Superior 0.026  no-meaningful-adv 0.290 (equivalent 0.001)  inconclusive 0.684
+      Delta =  1.50: Superior 0.295  no-meaningful-adv 0.023 (equivalent 0.000)  inconclusive 0.682
+      Delta =  3.00: Superior 0.814  no-meaningful-adv 0.001 (equivalent 0.000)  inconclusive 0.185
+      Delta =  3.88: Superior 0.959  no-meaningful-adv 0.000 (equivalent 0.000)  inconclusive 0.041
+      Delta =  6.00: Superior 1.000  no-meaningful-adv 0.000 (equivalent 0.000)  inconclusive 0.000
+   m = 3.0: power_projection -> P(no meaningful adv | 0) = 0.808, P(Superior | m) = 0.814, P(Superior | 0) = 0.026, P(no meaningful adv | m) = 0.022
+      Delta =  0.00: Superior 0.026  no-meaningful-adv 0.808 (equivalent 0.622)  inconclusive 0.166
+      Delta =  1.50: Superior 0.295  no-meaningful-adv 0.288 (equivalent 0.279)  inconclusive 0.416
+      Delta =  3.00: Superior 0.814  no-meaningful-adv 0.022 (equivalent 0.022)  inconclusive 0.164
+      Delta =  3.88: Superior 0.959  no-meaningful-adv 0.002 (equivalent 0.002)  inconclusive 0.039
+      Delta =  6.00: Superior 1.000  no-meaningful-adv 0.000 (equivalent 0.000)  inconclusive 0.000
+   smallest Delta with P(Superior) >= 0.80: 3.0
+
+=== B: iteration-1 F stand-ins (its own projection plug-ins)
+   cluster-level SDs (share points): {'C': 9.144, 'L': 9.144, 'A': 7.277, 'H': 0.481}
+   expected SE of Delta 1.097 share points; Satterthwaite df ~ 31.0; 95% half-width ~ 2.24
+   m = 1.5: power_projection -> P(no meaningful adv | 0) = 0.257, P(Superior | m) = 0.261, P(Superior | 0) = 0.026, P(no meaningful adv | m) = 0.022
+      Delta =  0.00: Superior 0.026  no-meaningful-adv 0.257 (equivalent 0.000)  inconclusive 0.717
+      Delta =  1.50: Superior 0.261  no-meaningful-adv 0.022 (equivalent 0.000)  inconclusive 0.717
+      Delta =  3.00: Superior 0.753  no-meaningful-adv 0.000 (equivalent 0.000)  inconclusive 0.246
+      Delta =  3.88: Superior 0.929  no-meaningful-adv 0.000 (equivalent 0.000)  inconclusive 0.071
+      Delta =  6.00: Superior 1.000  no-meaningful-adv 0.000 (equivalent 0.000)  inconclusive 0.000
+   m = 3.0: power_projection -> P(no meaningful adv | 0) = 0.749, P(Superior | m) = 0.753, P(Superior | 0) = 0.026, P(no meaningful adv | m) = 0.022
+      Delta =  0.00: Superior 0.026  no-meaningful-adv 0.749 (equivalent 0.502)  inconclusive 0.225
+      Delta =  1.50: Superior 0.261  no-meaningful-adv 0.256 (equivalent 0.235)  inconclusive 0.483
+      Delta =  3.00: Superior 0.753  no-meaningful-adv 0.022 (equivalent 0.021)  inconclusive 0.225
+      Delta =  3.88: Superior 0.929  no-meaningful-adv 0.003 (equivalent 0.003)  inconclusive 0.068
+      Delta =  6.00: Superior 1.000  no-meaningful-adv 0.000 (equivalent 0.000)  inconclusive 0.000
+   smallest Delta with P(Superior) >= 0.80: 3.2
+
+=== C: scenario A at half the spread (differences equal in price points, not in shares)
+   cluster-level SDs (share points): {'C': 4.42, 'L': 4.66, 'A': 2.64, 'H': 0.17}
+   expected SE of Delta 0.508 share points; Satterthwaite df ~ 28.9; 95% half-width ~ 1.04
+   m = 1.5: power_projection -> P(no meaningful adv | 0) = 0.808, P(Superior | m) = 0.814, P(Superior | 0) = 0.026, P(no meaningful adv | m) = 0.022
+      Delta =  0.00: Superior 0.026  no-meaningful-adv 0.808 (equivalent 0.622)  inconclusive 0.166
+      Delta =  1.50: Superior 0.814  no-meaningful-adv 0.022 (equivalent 0.022)  inconclusive 0.164
+      Delta =  3.00: Superior 1.000  no-meaningful-adv 0.000 (equivalent 0.000)  inconclusive 0.000
+      Delta =  3.88: Superior 1.000  no-meaningful-adv 0.000 (equivalent 0.000)  inconclusive 0.000
+      Delta =  6.00: Superior 1.000  no-meaningful-adv 0.000 (equivalent 0.000)  inconclusive 0.000
+   m = 3.0: power_projection -> P(no meaningful adv | 0) = 0.974, P(Superior | m) = 1.000, P(Superior | 0) = 0.026, P(no meaningful adv | m) = 0.000
+      Delta =  0.00: Superior 0.026  no-meaningful-adv 0.974 (equivalent 0.974)  inconclusive 0.000
+      Delta =  1.50: Superior 0.814  no-meaningful-adv 0.186 (equivalent 0.186)  inconclusive 0.000
+      Delta =  3.00: Superior 1.000  no-meaningful-adv 0.000 (equivalent 0.000)  inconclusive 0.000
+      Delta =  3.88: Superior 1.000  no-meaningful-adv 0.000 (equivalent 0.000)  inconclusive 0.000
+      Delta =  6.00: Superior 1.000  no-meaningful-adv 0.000 (equivalent 0.000)  inconclusive 0.000
+   smallest Delta with P(Superior) >= 0.80: 1.5
+
+=== D: scenario A at 1.5x the spread
+   cluster-level SDs (share points): {'C': 13.259, 'L': 13.981, 'A': 7.92, 'H': 0.51}
+   expected SE of Delta 1.525 share points; Satterthwaite df ~ 28.9; 95% half-width ~ 3.12
+   m = 1.5: power_projection -> P(no meaningful adv | 0) = 0.153, P(Superior | m) = 0.156, P(Superior | 0) = 0.026, P(no meaningful adv | m) = 0.023
+      Delta =  0.00: Superior 0.026  no-meaningful-adv 0.153 (equivalent 0.000)  inconclusive 0.821
+      Delta =  1.50: Superior 0.156  no-meaningful-adv 0.023 (equivalent 0.000)  inconclusive 0.822
+      Delta =  3.00: Superior 0.474  no-meaningful-adv 0.001 (equivalent 0.000)  inconclusive 0.525
+      Delta =  3.88: Superior 0.694  no-meaningful-adv 0.000 (equivalent 0.000)  inconclusive 0.306
+      Delta =  6.00: Superior 0.968  no-meaningful-adv 0.000 (equivalent 0.000)  inconclusive 0.032
+   m = 3.0: power_projection -> P(no meaningful adv | 0) = 0.468, P(Superior | m) = 0.474, P(Superior | 0) = 0.026, P(no meaningful adv | m) = 0.023
+      Delta =  0.00: Superior 0.026  no-meaningful-adv 0.468 (equivalent 0.059)  inconclusive 0.505
+      Delta =  1.50: Superior 0.156  no-meaningful-adv 0.153 (equivalent 0.039)  inconclusive 0.691
+      Delta =  3.00: Superior 0.474  no-meaningful-adv 0.023 (equivalent 0.009)  inconclusive 0.503
+      Delta =  3.88: Superior 0.694  no-meaningful-adv 0.005 (equivalent 0.002)  inconclusive 0.301
+      Delta =  6.00: Superior 0.968  no-meaningful-adv 0.000 (equivalent 0.000)  inconclusive 0.031
+   smallest Delta with P(Superior) >= 0.80: 4.45
+
+=== A with the L floor of 8 families
+   cluster-level SDs (share points): {'C': 8.839, 'L': 9.321, 'A': 5.28, 'H': 0.34}
+   expected SE of Delta 1.123 share points; Satterthwaite df ~ 18.9; 95% half-width ~ 2.35
+   m = 1.5: power_projection -> P(no meaningful adv | 0) = 0.241, P(Superior | m) = 0.247, P(Superior | 0) = 0.025, P(no meaningful adv | m) = 0.024
+      Delta =  0.00: Superior 0.025  no-meaningful-adv 0.241 (equivalent 0.001)  inconclusive 0.735
+      Delta =  1.50: Superior 0.247  no-meaningful-adv 0.024 (equivalent 0.000)  inconclusive 0.729
+      Delta =  3.00: Superior 0.717  no-meaningful-adv 0.000 (equivalent 0.000)  inconclusive 0.283
+      Delta =  3.88: Superior 0.905  no-meaningful-adv 0.000 (equivalent 0.000)  inconclusive 0.095
+      Delta =  6.00: Superior 0.999  no-meaningful-adv 0.000 (equivalent 0.000)  inconclusive 0.001
+   m = 3.0: power_projection -> P(no meaningful adv | 0) = 0.705, P(Superior | m) = 0.717, P(Superior | 0) = 0.025, P(no meaningful adv | m) = 0.023
+      Delta =  0.00: Superior 0.025  no-meaningful-adv 0.705 (equivalent 0.431)  inconclusive 0.270
+      Delta =  1.50: Superior 0.247  no-meaningful-adv 0.240 (equivalent 0.210)  inconclusive 0.513
+      Delta =  3.00: Superior 0.717  no-meaningful-adv 0.023 (equivalent 0.023)  inconclusive 0.260
+      Delta =  3.88: Superior 0.905  no-meaningful-adv 0.003 (equivalent 0.003)  inconclusive 0.092
+      Delta =  6.00: Superior 0.999  no-meaningful-adv 0.000 (equivalent 0.000)  inconclusive 0.001
+   smallest Delta with P(Superior) >= 0.80: 3.35

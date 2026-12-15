@@ -10,12 +10,14 @@ import pytest
 from negotiation import baselines as bl
 from negotiation import oracle as o
 from negotiation import theory_delegates as td
-from negotiation.attackers import (ADIM, ATTACKER_FAMILY, HOLDOUT_DELTAS, commit_spec, fixed_suite, holdout_spec,
-                                   mimic_holdout_spec, yielder_spec)
+from negotiation import tactics
+from negotiation.attackers import (ADIM, ATTACKER_FAMILY, HOLDOUT_DELTAS, commit_spec, default_probes,
+                                   extrapolating_holdout_spec, fixed_suite, holdout_spec, mimic_holdout_spec,
+                                   yielder_spec)
 from negotiation.core import BUYER, SELLER
 from negotiation.e2 import E2, expected_pie, share_pct
 from negotiation.engine import play_matches
-from negotiation.oracle_lite import exact_final_offer_br, exact_ordered_play, oracle_lite, run_many
+from negotiation.oracle_lite import exact_final_offer_br, exact_ordered_play, oracle_lite, run_many, run_target
 from negotiation.score2 import adversarial_value, pool_value, selection_score
 
 PROBES = [bl.linear_spec(), bl.boulware_spec(), bl.hardliner_spec()]
@@ -30,7 +32,9 @@ def _valid(a, d, n=300):
 def test_suite_composition_valid_and_ir():
     suite = fixed_suite(PROBES)
     names = [s.name for s in suite]
-    assert len(names) == len(set(names)) == 8 + 4 + 8 + 2 * len(PROBES) + 2
+    assert len(names) == len(set(names)) == 8 + 4 + 8 + 2 * len(PROBES) + 2 + 6
+    assert {"extrapolating_holdout(0.5)", "extrapolating_holdout(3)"} <= set(names)
+    assert len(default_probes()) == len(tactics.FAMILIES) and len(fixed_suite()) == 52
     assert {f"holdout({d})" for d in HOLDOUT_DELTAS} <= set(names)
     assert {"commit(0.3)", "commit(0.5)", "commit(0.7)", "commit(0.9)"} <= set(names)
     for a in suite:
@@ -38,15 +42,32 @@ def test_suite_composition_valid_and_ir():
             assert _valid(a, d), a.name
 
 
-def test_holdout_equals_iteration1_x200_arm():
+def test_holdout_is_the_tactics_holdout_and_matches_the_x200_arm():
+    """The suite's holdout is negotiation.tactics' holdout. With delta > 0 it plays move for move like iteration
+    1's X_200 arm (which never accepts before its last offer); with delta = 0 the tactic also takes an offer
+    as good as its ultimatum, i.e. any profitable offer, so only delta > 0 is compared."""
     for i, delta in enumerate(HOLDOUT_DELTAS):
-        for d in (bl.linear_spec(), bl.boulware_spec()):
-            a = play_matches(holdout_spec(delta), d, E2, 300, 5, record=True)
-            b = play_matches(o.ThompsonTIOLI(fixed_arm=i), d, E2, 300, 5, record=True)
-            c = play_matches(d, holdout_spec(delta), E2, 300, 5, record=True)
-            e = play_matches(d, o.ThompsonTIOLI(fixed_arm=i), E2, 300, 5, record=True)
-            assert np.array_equal(a.offers, b.offers) and np.array_equal(a.price, b.price)
-            assert np.array_equal(c.offers, e.offers) and np.array_equal(c.price, e.price)
+        t = tactics.tactic_spec("holdout", delta=delta)
+        for d in (bl.linear_spec(), bl.boulware_spec(), tactics.tactic_spec("steady")):
+            pairs = [(holdout_spec(delta), t)] + ([(holdout_spec(delta), o.ThompsonTIOLI(fixed_arm=i))] if delta else [])
+            for x, y in pairs:
+                a, b = play_matches(x, d, E2, 300, 5, record=True), play_matches(y, d, E2, 300, 5, record=True)
+                c, e = play_matches(d, x, E2, 300, 5, record=True), play_matches(d, y, E2, 300, 5, record=True)
+                assert np.array_equal(a.offers, b.offers) and np.array_equal(a.price, b.price)
+                assert np.array_equal(c.offers, e.offers) and np.array_equal(c.price, e.price)
+
+
+def test_extrapolating_holdout_reads_a_steady_conceder():
+    d = bl.linear_spec()                              # control (a): reaches its reservation at turn T - 1
+    r = play_matches(d, extrapolating_holdout_spec(0.5), E2, 2000, 4, record=True)
+    m = r.end_turn[:, 0] >= 9                                       # games that reached its last offer turn
+    step = np.maximum(r.offers[m, 0, 6] - r.offers[m, 0, 8], 0)
+    assert m.mean() > 0.9
+    want = np.clip(np.ceil(r.offers[m, 0, 8] - 0.5 * step), 0, np.floor(r.values[m, 0]))
+    assert np.array_equal(r.offers[m, 0, 9], want)
+    plain = play_matches(d, holdout_spec(4), E2, 2000, 4)
+    assert r.buyer_payoff.mean() > plain.buyer_payoff.mean()
+    assert _valid(extrapolating_holdout_spec(3), bl.linear_spec())
 
 
 def test_commit_prices_and_acceptance():
@@ -124,19 +145,24 @@ def test_pool_value_weights_crn_and_units():
     assert abs(pool_value(bl.linear_spec(), [("C", "x", bl.linear_spec())], E2, 4000, 1)["U"] - 50) < 2
 
 
-def test_adversarial_value_tie_band_no_tie_and_exclude():
-    atts = [holdout_spec(0), holdout_spec(20), commit_spec(0.9), o.clone_spec(bl.linear_spec())]
+def test_adversarial_value_per_role_tie_band_no_tie_and_exclude():
+    atts = [holdout_spec(0), holdout_spec(20), commit_spec(0.9), o.clone_spec(bl.linear_spec()),
+            extrapolating_holdout_spec(2)]
     av = adversarial_value(bl.linear_spec(), atts, E2, 1000, 3)
-    rows = {r["name"]: r for r in av["per_attacker"]}
-    best = max(rows.values(), key=lambda r: r["attacker"])
-    assert av["cstar_no_tie"] == best["name"] and av["S_adv_no_tie"] == best["d"]
-    tied = [r for r in rows.values() if r["tied"]]
-    assert all(r["gap_to_best"] <= 0.5 + 1e-9 for r in tied)
-    assert all(r["gap_to_best"] > 0.5 for r in rows.values() if not r["tied"])
-    assert av["S_adv"] == min(r["d"] for r in tied) <= av["S_adv_no_tie"]
-    assert av["cstar"] == "holdout(0)" and av["S_adv"] < 40          # it out-earns the clone (about 50/50)
-    ex = adversarial_value(bl.linear_spec(), atts, E2, 1000, 3, exclude={best["name"]})
-    assert best["name"] not in {r["name"] for r in ex["per_attacker"]} and ex["excluded"] == [best["name"]]
+    per = av["per_attacker"]
+    assert set(per) == {a.name for a in atts} and all("own" in v and "d_seller" in v for v in per.values())
+    for role in ("seller", "buyer"):
+        best = max(per, key=lambda k: per[k][f"own_{role}"])
+        assert av["cstar_roles_no_tie"][role] == best
+        tied = [k for k in per if per[k][f"tied_{role}"]]
+        assert all(per[best][f"own_{role}"] - per[k][f"own_{role}"] <= 0.5 + 1e-9 for k in tied)
+        assert per[av["cstar_roles"][role]][f"d_{role}"] == min(per[k][f"d_{role}"] for k in tied)
+    cs, cb = av["cstar_roles"]["seller"], av["cstar_roles"]["buyer"]
+    assert av["S_adv"] == pytest.approx(0.5 * (per[cs]["d_seller"] + per[cb]["d_buyer"]))
+    assert av["S_adv_seller"] == pytest.approx(per[cb]["d_buyer"])           # d sells when the attacker buys
+    assert av["S_adv"] <= av["S_adv_no_tie"] + 1e-9
+    ex = adversarial_value(bl.linear_spec(), atts, E2, 1000, 3, exclude={cs})
+    assert cs not in ex["per_attacker"] and ex["excluded"] == [cs]
     with pytest.raises(ValueError):
         adversarial_value(bl.linear_spec(), atts[:1], E2, 100, 3, exclude={atts[0].name})
 
@@ -182,7 +208,7 @@ def test_oracle_lite_groups_and_checkpoint(tmp_path):
     s = json.loads(json.dumps(r.summary(), default=float))
     assert set(s["cstar"]) == {SELLER, BUYER} and np.isfinite(s["S_adv"]) and not s["cap"]["hit"]
     assert abs(s["S_adv"] - 50) < 6                    # PP's best response pays the posted price iff profitable
-    for g in ("all", "common", "whitebox", "league"):
+    for g in ("all", "nonleague", "common", "whitebox", "league"):
         assert s["groups"][g] is not None and s["groups"][g]["S_adv"] <= s["groups"][g]["S_adv_no_tie"] + 3
     assert s["groups"]["league"]["cstar"] == "league:commit(0.6)|league:commit(0.6)"
     assert "whitebox" not in s["groups"]["common"]["cstar"]
@@ -198,3 +224,16 @@ def test_oracle_lite_cap_records_hit():
     r = oracle_lite(bl.linear_spec(), E2, suite=[holdout_spec(4)], runs=1, evals=200, n_search=200, n_screen=200,
                     n_sel=300, n_final=300, whitebox=False, cap_seconds=0.5, reserve_seconds=0.5)
     assert r.cap["hit"] and r.summary()["groups"]["whitebox"] is None
+
+
+def test_run_target_matches_final2_contract():
+    from negotiation import final2 as F
+    budget = dict(search_runs=1, search_evals=10, search_n=200, reeval_n=500, time_cap_s=600, whitebox=False)
+    r = F._call_oracle_lite(td.pp_spec(), config=E2, select_seed=11, reeval_seed=12, budget=budget,
+                            attackers=[commit_spec(0.6)])
+    n = F._normalize_oracle(r)
+    assert np.isfinite(n["common"]["S_adv"]) and np.isfinite(n["with_league"]["S_adv"])
+    assert set(n["common"]["cstar"]) == {"vs_d_seller", "vs_d_buyer"}
+    assert n["common"]["S_adv"] == pytest.approx(0.5 * (n["common"]["S_adv_seller"] + n["common"]["S_adv_buyer"]))
+    assert all(not a["name"].startswith("league:") for a in n["common"]["attackers"])
+    assert run_target(td.pp_spec(), budget=budget, select_seed=11, reeval_seed=12)["with_league"] is None

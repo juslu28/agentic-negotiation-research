@@ -6,9 +6,10 @@ even split of every deal) and, alongside, in price points (``*_points``).
   each; common random numbers per member: both roles, and every entry scored against that member, use the
   member's engine seed), averaged over members within a cluster, clusters within a stratum, and strata with
   equal weights.
-* :func:`adversarial_value` -- S_adv(d; attackers): d's share against c*, the attacker that earns the most
-  for ITSELF against d (role-averaged); attackers within 0.5 share points of the best (paired) are tied and
-  the tie goes to the lower d share (``S_adv_no_tie`` without the tie rule).
+* :func:`adversarial_value` -- S_adv(d; attackers): c* is chosen PER ROLE (as in oracle_lite and iteration
+  1): in each role, the attacker that earns the most for ITSELF against d; attackers within 0.5 share points
+  of that best (paired, common random numbers) are tied and the tie goes to the lower d share. S_adv is the
+  mean over the two roles of d's share against that role's c* (``S_adv_no_tie``: the per-role argmax).
   All attackers share one engine seed, so their comparison is paired.
 * :func:`selection_score` -- S2 = 0.5 U + 0.5 S_adv, with both results merged in.
 
@@ -26,7 +27,8 @@ import numpy as np
 from .e2 import E2, expected_pie, share_pct
 from .engine import play_matches
 
-__all__ = ["member_seed", "attack_seed", "play_both_roles", "pool_value", "adversarial_value", "selection_score"]
+__all__ = ["member_seed", "attack_seed", "play_both_roles", "pair_shares", "pool_value", "adversarial_value",
+           "selection_score", "TIE_SHARE", "TIE_POINTS"]
 
 _TAG_ADV = 0x5ADF
 
@@ -65,7 +67,8 @@ def play_both_roles(a, b, config=E2, n: int = 2000, seed: int = 0) -> dict:
     ends = np.concatenate([rs.end_turn.ravel(), rb.end_turn.ravel()])
     real = rs.realized_surplus.sum() + rb.realized_surplus.sum()
     fb = rs.first_best_surplus.sum() + rb.first_best_surplus.sum()
-    return dict(a_match=0.5 * (a_s + a_b), b_match=0.5 * (b_s + b_b),
+    return dict(a_match=0.5 * (a_s + a_b), b_match=0.5 * (b_s + b_b), a_s_match=a_s, a_b_match=a_b,
+                b_vs_a_s_match=b_s, b_vs_a_b_match=b_b,
                 a_seller=float(a_s.mean()), a_buyer=float(a_b.mean()),
                 b_seller=float(b_b.mean()), b_buyer=float(b_s.mean()),     # b's surplus in b's role
                 deal_rate=float(deals.mean()), efficiency=float(real / fb) if fb > 0 else float("nan"),
@@ -73,6 +76,17 @@ def play_both_roles(a, b, config=E2, n: int = 2000, seed: int = 0) -> dict:
                 invalid_a=int(rs.invalid_seller + rb.invalid_buyer),
                 ir_violations_a=int(rs.ir_violations_seller + rb.ir_violations_buyer),
                 invalid_b=int(rs.invalid_buyer + rb.invalid_seller))
+
+
+def pair_shares(a, b, config=E2, n: int = 2000, seed: int = 0) -> dict:
+    """:func:`play_both_roles` on the share scale (the league's interface): ``a``/``b`` per-match role-averaged
+    shares of a and of b, ``a_seller``/``a_buyer`` a's role shares, deal statistics, invalid / IR counts of a."""
+    r = play_both_roles(a, b, config, n, seed)
+    return dict(a=share_pct(r["a_match"], config), b=share_pct(r["b_match"], config),
+                a_seller=float(share_pct(r["a_seller"], config)), a_buyer=float(share_pct(r["a_buyer"], config)),
+                b_seller=float(share_pct(r["b_seller"], config)), b_buyer=float(share_pct(r["b_buyer"], config)),
+                deal_rate=r["deal_rate"], efficiency=r["efficiency"], mean_round=r["mean_round"],
+                invalid=r["invalid_a"], ir_violations=r["ir_violations_a"])
 
 
 def _weights(pool) -> np.ndarray:
@@ -125,48 +139,67 @@ def pool_value(spec, pool, config=E2, n: int = 5000, seed: int = 0) -> dict:
                 deal_rate=_wmean([r["deal_rate"] for r in rows], w),
                 efficiency=_wmean([r["efficiency"] for r in rows], w),
                 mean_round=_wmean([r["mean_round"] for r in rows], w),
-                U_se=se, consistency=min(per_stratum.values()))
+                U_se=se, consistency=min(per_stratum.values()),
+                per_opponent={r["name"]: r["U"] for r in rows},
+                invalid=int(sum(r["invalid"] for r in rows)), ir_violations=int(sum(r["ir_violations"] for r in rows)))
 
 
 TIE_SHARE = 0.5      # protocol review: attackers within 0.5 share points of the best attacker payoff are tied
+TIE_POINTS = TIE_SHARE
 
 
 def adversarial_value(spec, attackers, config=E2, n: int = 2000, seed: int = 0, exclude=None) -> dict:
-    """S_adv(spec; attackers): spec's share against c*, the attacker that earns the most for ITSELF
-    (role-averaged). Tie rule (protocol review): every attacker whose own payoff is within ``TIE_SHARE`` = 0.5
-    share points of the best (paired difference; one engine seed for all attackers, so common random numbers),
-    whatever n, is tied, and among the tied the one with the lowest spec share is c*. ``S_adv_no_tie`` is
-    spec's share against the plain argmax. ``exclude``: attacker names that never count (e.g. those written by
-    spec's own agent). ``per_attacker`` rows hold both sides' shares, SEs, per-role numbers and deal stats."""
+    """S_adv(spec; attackers), c* chosen per role (module docstring). ``exclude``: attacker names that never
+    count (e.g. those written by spec's own agent). One engine seed for every attacker and both roles.
+
+    Returns ``S_adv``, ``S_adv_se``, ``S_adv_points``, ``S_adv_seller`` / ``S_adv_buyer`` (spec's share when
+    IT sells / buys), ``cstar`` (one name, or "seller-role c*|buyer-role c*" when they differ), ``cstar_roles``
+    ({attacker role: name}), the same without the tie rule (``S_adv_no_tie``, ``cstar_no_tie``,
+    ``cstar_roles_no_tie``), and ``per_attacker``: {name: {"own", "own_se", "d", "d_se" (role-averaged shares),
+    "own_seller", "own_buyer", "d_seller", "d_buyer" (by the ATTACKER's role), "tied_seller", "tied_buyer",
+    "deal_rate", "efficiency", "mean_round", "invalid"}}."""
     excl = set(exclude or ())
     attackers = [a for a in attackers if a.name not in excl]
     if not attackers:
         raise ValueError("no attackers (after exclusions)")
+    if len({a.name for a in attackers}) != len(attackers):
+        raise ValueError("attacker names must be unique")
     s = attack_seed(seed)
     res = [play_both_roles(a, spec, config, n, s) for a in attackers]
-    own = np.array([r["a_match"].mean() for r in res])
-    b = int(np.argmax(own))
-    tol = TIE_SHARE * expected_pie(config) / 100.0                    # 0.5 share points, in price points
-    rows, tied = [], []
-    for i, (a, r) in enumerate(zip(attackers, res)):
-        diff = res[b]["a_match"] - r["a_match"]
-        t = bool(diff.mean() <= tol + 1e-12)
-        if t:
-            tied.append(i)
-        rows.append(dict(name=a.name, attacker=float(share_pct(r["a_match"].mean(), config)),
-                         d=float(share_pct(r["b_match"].mean(), config)),
-                         attacker_se=float(share_pct(_se(r["a_match"]), config)),
-                         d_se=float(share_pct(_se(r["b_match"]), config)),
-                         attacker_seller=float(share_pct(r["a_seller"], config)),
-                         attacker_buyer=float(share_pct(r["a_buyer"], config)),
-                         d_seller=float(share_pct(r["b_seller"], config)), d_buyer=float(share_pct(r["b_buyer"], config)),
-                         gap_to_best=float(share_pct(diff.mean(), config)), gap_se=float(share_pct(_se(diff), config)),
-                         tied=t, deal_rate=r["deal_rate"], efficiency=r["efficiency"], mean_round=r["mean_round"],
-                         invalid_attacker=r["invalid_a"]))
-    ci = min(tied, key=lambda i: rows[i]["d"])
-    return dict(S_adv=rows[ci]["d"], cstar=rows[ci]["name"], per_attacker=rows, S_adv_se=rows[ci]["d_se"],
-                S_adv_points=float(res[ci]["b_match"].mean()), S_adv_no_tie=rows[b]["d"],
-                cstar_no_tie=rows[b]["name"], excluded=sorted(excl), n=int(n), seed=s)
+    sh = lambda x: share_pct(x, config)                                   # noqa: E731
+    per = {}
+    for a, r in zip(attackers, res):
+        per[a.name] = dict(own=float(sh(r["a_match"].mean())), own_se=float(sh(_se(r["a_match"]))),
+                           d=float(sh(r["b_match"].mean())), d_se=float(sh(_se(r["b_match"]))),
+                           own_seller=float(sh(r["a_seller"])), own_buyer=float(sh(r["a_buyer"])),
+                           d_seller=float(sh(r["b_vs_a_s_match"].mean())), d_buyer=float(sh(r["b_vs_a_b_match"].mean())),
+                           deal_rate=r["deal_rate"], efficiency=r["efficiency"], mean_round=r["mean_round"],
+                           invalid=r["invalid_a"])
+    pick, pick_nt = {}, {}
+    for role, own_key, d_key in (("seller", "a_s_match", "b_vs_a_s_match"), ("buyer", "a_b_match", "b_vs_a_b_match")):
+        own = np.array([r[own_key].mean() for r in res])
+        b = int(np.argmax(own))
+        tol = TIE_SHARE * expected_pie(config) / 100.0                  # 0.5 share points, in price points
+        tied = [i for i, r in enumerate(res) if (res[b][own_key] - r[own_key]).mean() <= tol + 1e-12]
+        for i, a in enumerate(attackers):
+            per[a.name][f"tied_{role}"] = i in tied
+        ci = min(tied, key=lambda i: (res[i][d_key].mean(), attackers[i].name))
+        pick[role], pick_nt[role] = ci, b
+
+    def value(pk):
+        dm = 0.5 * (res[pk["seller"]]["b_vs_a_s_match"] + res[pk["buyer"]]["b_vs_a_b_match"])
+        roles = {r: attackers[pk[r]].name for r in ("seller", "buyer")}
+        label = roles["seller"] if roles["seller"] == roles["buyer"] else f"{roles['seller']}|{roles['buyer']}"
+        return dm, roles, label
+
+    dm, roles, label = value(pick)
+    dm_nt, roles_nt, label_nt = value(pick_nt)
+    return dict(S_adv=float(sh(dm.mean())), S_adv_se=float(sh(_se(dm))), S_adv_points=float(dm.mean()),
+                S_adv_seller=float(sh(res[pick["buyer"]]["b_vs_a_b_match"].mean())),
+                S_adv_buyer=float(sh(res[pick["seller"]]["b_vs_a_s_match"].mean())),
+                cstar=label, cstar_roles=roles, S_adv_no_tie=float(sh(dm_nt.mean())), S_adv_no_tie_se=float(sh(_se(dm_nt))),
+                cstar_no_tie=label_nt, cstar_roles_no_tie=roles_nt, per_attacker=per, excluded=sorted(excl),
+                n=int(n), seed=s)
 
 
 def selection_score(spec, pool, attackers, config=E2, n: int = 5000, seed: int = 0, exclude=None) -> dict:

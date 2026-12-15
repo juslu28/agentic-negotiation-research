@@ -6,7 +6,7 @@ is written from it. If the two disagree, the fixed protocol wins, and this file 
 Iteration 1 stays reproducible at commit `bdb3f24`; nothing here may change its files in `final/`, `freeze/`,
 `heldout/`, `selection/` or `control/`.
 
-**Spirit:** a simple game, studied in depth, finished by **2026-12-18 14:00 UTC**.
+**Spirit:** a simple game, studied in depth, finished by **2026-12-18 18:15 UTC**.
 
 ## 1. The game, E2 (`src/negotiation/e2.py`; done)
 
@@ -32,7 +32,7 @@ The four opponent groups (strata), with their clusters:
 |---|---|---|---|---|
 | **C**, common tactics | Well-known human haggling tactics, as code (§2.1) | Every family, dev parameter draws | Every family, fresh secret parameter draws | family |
 | **L**, published agents | Negotiation agents from the literature (ANAC and others), adapted to single-issue haggling | About half of about 24 families, by random split | The other half | family |
-| **A**, AI-written | Strategies written by AI agents | Iteration 1's AI-written strategies (its held-out authors' 40 strategies and its four workers' final candidates, A\* included) | 10 new isolated authors × 4 strategies, same model tier as the league agents, written during discovery and sealed | author |
+| **A**, AI-written | Strategies written by AI agents | Iteration 1's held-out authors' 40 strategies (written with only the rules and 9 baselines). Iteration 1's discovery strategies, A\* included, are excluded: they carry detection rules tuned to iteration 1's published agents, some of which are now in R2 | 10 new isolated authors × 4 strategies, same model tier as the league agents, written during discovery and sealed | author |
 | **H**, human-calibrated | Models fitted to CraigslistBargain chats (synthetic, **not people**) | Iteration 1's H_F (12 cells × mappings A and B) | Iteration 1's H_R (12 cells × A, B and K; built from different chats) | cell |
 
 - **Weights.** The primary estimand weights the four held-out strata **1/4 each**, with cluster means as in
@@ -130,7 +130,7 @@ given its parameters, its value and the history.
   - simplicity and robustness;
   - exploitation of rivals.
 - **Generations:** generation 0 plus at least 6 more, about 2.25 h each, until the pre-specified deadline
-  (**2026-12-17 05:00 UTC**) or 8 completed generations. Usage-limit pauses extend the open generation.
+  (**2026-12-17 09:15 UTC**) or 8 completed generations. Usage-limit pauses extend the open generation.
 - **Submissions per agent per generation:**
   - **Main entries:** up to 2.
   - **Exploration entry:** 1. It must pass the **novelty rule**: a fingerprint distance ≥ D_min from every
@@ -225,9 +225,9 @@ given its parameters, its value and the history.
 ## 7. Freeze and final evaluation (`src/negotiation/final2.py`, new; `final2/`)
 
 - **Freeze:**
-  - Manifest 1 hashes the code, ranking set, configs, seeds and the margin m = 1.5 share points.
-  - **m = 1.5 share points:** iteration 1's 0.5 points was 3% of the per-role first best; here 1.5 points is
-    about 3% of the 50% even split. Final value fixed in the protocol.
+  - Manifest 1 hashes the code, ranking set, configs, seeds and the margin m = 3.0 share points.
+  - **m = 3.0 share points:** iteration 1's 0.5 points was 3.0% of E0's pie (16.665 points per game), i.e.
+    3.0 share points. Final value fixed in the protocol.
 - **Before the reveal:**
   - an auditor writes A\*'s ablations and its tier-2 "distilled" cheat-sheet version;
   - tiers are assigned.
@@ -236,7 +236,7 @@ given its parameters, its value and the history.
   - Manifest 2 then hashes R2.
 - **Stages (run once, guarded, checkpointed; target under 4 h of compute):**
   1. **Primary:** Δ = U(A\*; R2) − U(C\*; R2), with the stratified cluster t interval and decision rule as in
-     iteration 1, rescaled to share points (m = 1.5).
+     iteration 1, rescaled to share points (m = 3.0).
   2. **Family 1 (Holm):** A\* against the best member of each other non-AI class, plus the 10%-rule ratio
      against the best tier-1 or tier-2 strategy.
   3. **Exploitability (key secondary, descriptive):** S_adv and X for the ranking set, the island champions
@@ -283,10 +283,10 @@ given its parameters, its value and the history.
 
 | By | Milestone |
 |---|---|
-| Dec 16 08:00 | Protocol v2 fixed after two review rounds; F2 built and split; league, attackers, control and pocket family built, tested and validated |
-| Dec 17 05:00 | Discovery ends; the control finishes about 2 h later. Held-out authors and implementers have worked during discovery. |
-| Dec 17 14:00 | Selection, audits, freeze, reveal, final evaluation |
-| Dec 18 14:00 | Analysis, paper, HaggleLab, fact-checks, PR merged |
+| Dec 16 12:15 | Protocol v2 fixed after two review rounds; F2 built and split; league, attackers, control and pocket family built, tested and validated |
+| Dec 17 09:15 | Discovery ends; the control finishes about 2 h later. Held-out authors and implementers have worked during discovery. |
+| Dec 17 18:15 | Selection, audits, freeze, reveal, final evaluation |
+| Dec 18 18:15 | Analysis, paper, HaggleLab, fact-checks, PR merged |
 
 - **Keep-alive:** a background task wakes the coordinator at least every 40 minutes for the whole project.
 - **Long runs:** they never wait on an approval.
@@ -306,3 +306,27 @@ given its parameters, its value and the history.
   - `analysis/`.
 - **Sealed items:** they live under `.sealed/iter2/` (gitignored), with their hashes committed in the
   protocol. These are the salt, the held-out prompts and the held-out outputs before the reveal.
+
+## 11. Amendments after the coordinator's review of 2026-12-15 (binding; they override the text above)
+
+- **A1, walking away is a legal move.** The engine's WALK action stays: at any of its turns a player may end
+  the game with no deal. The human-calibrated models use it, so toughness has a cost against them. Tactics
+  and theory strategies walk only when they cannot make an individually rational move.
+- **A2, commitment attackers.** In E2 the main strategic tension is commitment (a game of chicken): a seller
+  who posts one price, or a buyer who makes one final offer, each takes about half the pie from an opponent
+  who yields, and two committed players never trade. The fixed attacker suite therefore also contains
+  `commit(f)` in both roles, for f in {0.3, 0.5, 0.7, 0.9}:
+  - as seller it asks c + f × (price_max − c) at every turn and accepts only offers at or above it, also at
+    the final response;
+  - as buyer it bids v − f × (v − price_min) at every turn and accepts only asks at or below it.
+  
+  The theory note must derive this structure: PP against the last-offer strategy D, the commit/yield 2×2
+  game, and the bound S_adv ≤ the optimal-mechanism share.
+- **A3, matched budget.** In each generation every control seed spends at least the whole league's games:
+  each of its 4 lineages gets max(the largest single-agent spend, the league total / 4).
+- **A4, models.** The league agents and the held-out AI authors run on the same model, Claude Fable 5.2.
+  The owner switched the project to it on 2026-12-15. Builders, reviewers and auditors may use other tiers.
+- **A5, usage.** The owner's Fable usage is limited to about a week's allowance for the whole project. So:
+  - mechanical builders and checkers run on cheaper tiers where quality allows;
+  - reviews are batched;
+  - the coordinator keeps wake-up turns minimal.

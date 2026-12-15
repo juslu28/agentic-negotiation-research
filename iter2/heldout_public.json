@@ -1,0 +1,6 @@
+{
+ "format": "iter2-heldout-public/v1",
+ "heldout_authors_iter2_md_sha256": "dff87b28d468ea1857fd4c7b2f5202e2bc1c5236188fecb013a1558c2dc8fcb9",
+ "note": "Sealed personas and verbatim prompts of the 10 held-out AI authors and the held-out literature implementer prompt; revealed after the freeze.",
+ "SPECS_R2_new_md_sha256": "44c452a185b62a452803316feb1d0c4789e55e7e236dccbf01b515019fba017f"
+}

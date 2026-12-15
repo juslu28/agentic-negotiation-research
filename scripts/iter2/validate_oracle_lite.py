@@ -1,7 +1,10 @@
 """Validation of oracle_lite before discovery (research/iteration2_design.md section 6): positive controls with
 exact answers in E2, plus scoring timings. Writes iter2/validation/oracle_lite_validation.json.
 
-    PYTHONPATH=src python scripts/iter2/validate_oracle_lite.py [--quick]
+    PYTHONPATH=src python scripts/iter2/validate_oracle_lite.py [--quick] [--no-whitebox] [--only a,d]
+
+``--no-whitebox`` runs the oracle without the white-box attacker (fixed suite plus per-target search only) and
+writes oracle_lite_validation_nowhitebox.json; ``--only`` restricts the controls by their letter.
 """
 import json
 import sys
@@ -19,11 +22,19 @@ from negotiation.oracle_lite import exact_final_offer_br, exact_ordered_play, or
 from negotiation.score2 import adversarial_value
 
 QUICK = "--quick" in sys.argv
-OUT = Path("iter2/validation/oracle_lite_validation.json")
+NO_WB = "--no-whitebox" in sys.argv
+ONLY = sys.argv[sys.argv.index("--only") + 1].split(",") if "--only" in sys.argv else None
+OUT = Path("iter2/validation/oracle_lite_validation" + ("_nowhitebox" if NO_WB else "") + ".json")
 
 
 def probes():
-    """Stand-ins for the F2 common tactics (negotiation.tactics is not on this branch): 12 iteration-1 baselines."""
+    """The mimicked tactics: one F2 variant per negotiation.tactics family (attackers.default_probes)."""
+    from negotiation.attackers import default_probes
+    return default_probes()
+
+
+def probes_v1():
+    """The stand-ins used before negotiation.tactics was merged (first validation run): 12 iteration-1 baselines."""
     return [bl.boulware_spec(), bl.linear_spec(), bl.conceder_spec(), bl.hardliner_spec(),
             bl.split_difference_spec(), bl.tit_for_tat_spec(mode="absolute"), bl.tit_for_tat_spec(mode="relative"),
             bl.naive_acceptor_spec(), bl.time_dependent_spec("td_psi0.5", psi=0.5),
@@ -54,7 +65,11 @@ def main():
     controls = [("a_steady_conceder", "linear", bl.linear_spec()), ("b_posted_price", "pp", td.pp_spec()),
                 ("c_hardliner", "hardliner", bl.hardliner_spec(margin=25)), ("d_yielder", "yielder", yielder_spec(15))]
     kw = dict(runs=1, evals=100, n_sel=5000, n_final=10000) if QUICK else {}
-    out = dict(config="E2", pie_points=expected_pie(E2), quick=QUICK, controls={}, timings={})
+    kw["whitebox"] = not NO_WB
+    if ONLY:
+        controls = [c for c in controls if c[0][0] in ONLY]
+    out = dict(config="E2", pie_points=expected_pie(E2), quick=QUICK, whitebox=not NO_WB, suite=len(fixed_suite(probes())),
+               controls={}, timings={})
     for key, short, d in controls:
         t = time.perf_counter()
         ex = {r: exact_final_offer_br(d, r, E2) for r in (SELLER, BUYER)}

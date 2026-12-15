@@ -7,11 +7,11 @@ seller, floor(v) buyer), ``H`` the extreme price (price_max for a seller, price_
 the attacker's last offer turn (T - 2 for a seller, T - 1 for a buyer). The seller's final response (turn
 T) accepts iff profitable unless stated otherwise.
 
-* :class:`Holdout` (``holdout(delta)``, "Last-Minute Ultimatum"): names H until L, then one
-  take-it-or-leave-it offer at the opponent's last price -/+ delta (seller +, buyer -), clipped to IR.
-  Never accepts before; as seller it accepts at the final response iff profitable. This is the X_200 arm
-  tactic of iteration 1 (``oracle.ThompsonTIOLI`` with a fixed arm), re-implemented here because
-  ``negotiation.tactics`` was not on this branch; it is move-for-move equal to it (tested).
+* ``holdout(delta)`` ("Last-Minute Ultimatum"): ``negotiation.tactics``' holdout itself: names H until L,
+  then one take-it-or-leave-it offer at the opponent's last price -/+ delta, clipped to IR; before L it accepts
+  only an offer at least as good as that ultimatum; as seller it accepts at the final response iff profitable.
+* :class:`ExtrapolatingHoldout` (``extrapolating_holdout(k)``): the holdout whose final offer is d's last offer
+  moved k x d's latest concession step further in the attacker's favour (reads a conceder's path).
 * :class:`Commit` (``commit(f)``, section 11 A2): a fixed price at fraction f of the own room: seller
   asks ceil(c + f (price_max - c)), buyer bids floor(v - f (v - price_min)), every turn; accepts only
   offers at least as good as that price, also at the final response.
@@ -40,13 +40,14 @@ from .parametric import DIM as PDIM, ParametricDelegate
 from .parametric import decode as p_decode, encode as p_encode, ParametricParams
 from .strategy_utils import make_actions, reservation_price, round_toward_self
 
-__all__ = ["HOLDOUT_DELTAS", "COMMIT_FRACS", "Holdout", "Commit", "AnchorUltimatum", "MimicHoldout",
-           "PostedPriceBR", "Yielder", "holdout_spec", "commit_spec", "anchor_ultimatum_spec",
+__all__ = ["HOLDOUT_DELTAS", "COMMIT_FRACS", "EXTRAPOLATE_KS", "ExtrapolatingHoldout", "Commit", "AnchorUltimatum", "MimicHoldout",
+           "PostedPriceBR", "Yielder", "holdout_spec", "extrapolating_holdout_spec", "default_probes", "commit_spec", "anchor_ultimatum_spec",
            "mimic_holdout_spec", "pp_br_spec", "yielder_spec", "fixed_suite", "AttackerFamily",
            "ATTACKER_FAMILY", "ADIM"]
 
 HOLDOUT_DELTAS = (0, 2, 4, 6, 8, 10, 15, 20)
 COMMIT_FRACS = (0.3, 0.5, 0.7, 0.9)
+EXTRAPOLATE_KS = (0.25, 0.5, 0.75, 1, 2, 3)   # 1-3 as asked; < 1 added: a conceder's last gap is under one step
 
 
 class _Attacker(Strategy):
@@ -85,19 +86,35 @@ class _Attacker(Strategy):
         return self._clip_ir(ctx + self.sign * int(self.delta))
 
 
-class Holdout(_Attacker):
-    name = "holdout"
+class ExtrapolatingHoldout(_Attacker):
+    """Offer-reading holdout (section 11): holds like the holdout (H; it accepts nothing before its last offer,
+    as the X_200 arm), then at L offers d's last offer moved further
+    in its own favour by ``k`` x d's most recent concession step (0 if d did not concede), clipped to its own
+    limit and the price range. It extrapolates a steady conceder's path to its reservation."""
 
-    def __init__(self, delta: int = 0):
-        self.delta = int(delta)
+    name = "extrapolating_holdout"
+
+    def __init__(self, k: float = 1):
+        self.k = float(k)
+
+    def _target(self, obs):
+        cfg, t = self.config, obs.t
+        stand = obs.standing
+        prev = obs.offers[:, t - 3] if t >= 3 else np.full(self.n, NO_PRICE, np.int64)
+        ok = (stand != NO_PRICE) & (prev != NO_PRICE)
+        step = np.where(ok, np.maximum(self.sign * (stand - prev), 0), 0)   # d's last concession toward me
+        ctx = np.where(stand != NO_PRICE, stand, self.H)
+        x = ctx + self.sign * self.k * step
+        x = np.floor(x + 1e-9) if self.seller else np.ceil(x - 1e-9)       # fractional k: round toward d
+        x = np.clip(x, cfg.price_min, cfg.price_max).astype(np.int64)
+        return self._clip_ir(x)
 
     def act(self, obs):
         if obs.final_response:
             return self._final(obs)
-        n = self.n
-        if obs.t != self.L:
-            return make_actions(np.full(n, self.H, np.int64), walk=self.hopeless)
-        return make_actions(self._ultimatum(obs), walk=self.hopeless)
+        if obs.t == self.L:
+            return make_actions(self._target(obs), walk=self.hopeless)
+        return make_actions(np.full(self.n, self.H, np.int64), walk=self.hopeless)
 
 
 class Commit(_Attacker):
@@ -201,7 +218,9 @@ class MimicHoldout(_Attacker):
             my = self._clip_ir(my)
         else:
             my = np.full(n, self.H, np.int64)
-        return make_actions(my, walk=self.hopeless)
+        stand = obs.standing             # as negotiation.tactics' holdout: take an offer as good as the ultimatum
+        acc = (stand != NO_PRICE) & self._ir(stand) & self._good(stand, self._ultimatum(obs)) & ~self.hopeless
+        return make_actions(my, accept=acc & (t >= 1), walk=self.hopeless)
 
 
 class PostedPriceBR(_Attacker):
@@ -255,7 +274,25 @@ def _spec(name, cls, family="attacker", **kw):
 
 
 def holdout_spec(delta: int = 0) -> StrategySpec:
-    return _spec(f"holdout({int(delta)})", Holdout, delta=int(delta))
+    """negotiation.tactics' holdout (the common tactic itself), under the suite name ``holdout(delta)``."""
+    from . import tactics
+    return tactics.tactic_spec("holdout", name=f"holdout({int(delta)})", delta=int(delta))
+
+
+def extrapolating_holdout_spec(k: float) -> StrategySpec:
+    return _spec(f"extrapolating_holdout({k:g})", ExtrapolatingHoldout, k=float(k))
+
+
+def default_probes() -> list:
+    """The mimicked tactics X: the first F2 (dev) variant of each common-tactic family of negotiation.tactics."""
+    from . import tactics
+    out, seen = [], set()
+    for sp in tactics.dev_variant_specs():
+        fam = sp.meta.get("tactic_family")
+        if fam not in seen:
+            seen.add(fam)
+            out.append(sp)
+    return out
 
 
 def commit_spec(f: float) -> StrategySpec:
@@ -280,17 +317,23 @@ def yielder_spec(margin: int = 15) -> StrategySpec:
     return _spec(f"yielder({margin})", Yielder, family="control", margin=int(margin))
 
 
-def fixed_suite(probe_tactics=(), ks=(2, 4), mimic_delta: int = 4, deltas=HOLDOUT_DELTAS, fracs=COMMIT_FRACS,
+def fixed_suite(probe_tactics=None, ks=(2, 4), mimic_delta: int = 4, deltas=HOLDOUT_DELTAS, fracs=COMMIT_FRACS,
+                extrapolate=EXTRAPOLATE_KS, config=None,
                 anchors=((0.15, "hold", 3), (0.15, "split", 3), (0.3, "hold", 3), (0.3, "split", 3),
                          (0.15, "hold", 10), (0.15, "split", 10), (0.3, "hold", 10), (0.3, "split", 10))) -> list:
     """The fixed attacker suite (design section 5 and 11 A2): holdout(delta) for every delta, commit(f) for
     every f, the anchor-and-ultimatum composites, mimic-X-for-k-turns-then-holdout for every probe tactic X
-    and k, and the posted-price best responders (now / last). With 12 probe tactics: 8 + 4 + 8 + 24 + 2 = 46."""
+    (default :func:`default_probes`: one F2 variant per common-tactic family) and k, the posted-price best
+    responders (now / last) and the extrapolating holdouts. With 12 probe tactics: 8 + 4 + 8 + 24 + 2 + 6 = 52.
+    ``config`` is accepted for the league's loader and ignored (every attacker reads the config at run time)."""
+    if probe_tactics is None:
+        probe_tactics = default_probes()
     out = [holdout_spec(d) for d in deltas]
     out += [commit_spec(f) for f in fracs]
     out += [anchor_ultimatum_spec(a, m, d) for a, m, d in anchors]
     out += [mimic_holdout_spec(x, k, mimic_delta) for x in probe_tactics for k in ks]
     out += [pp_br_spec("now"), pp_br_spec("last")]
+    out += [extrapolating_holdout_spec(k) for k in extrapolate]
     names = [s.name for s in out]
     if len(set(names)) != len(names):
         raise ValueError("duplicate attacker names in the fixed suite")

@@ -281,3 +281,90 @@ against them.
   primary interval exactly), and labels them exploratory: A* − c2 0.247 (−0.106 to 0.600), A* − c3 0.282
   (−0.036 to 0.601), A* − c4 0.265 (−0.043 to 0.572), A* − c5 0.260 (−0.094 to 0.613), and w2 − A* 0.010
   (−0.248 to 0.269).
+
+## D-010: Iteration 2 begins: the owner's feedback and its scope (2026-12-15)
+
+The owner reviewed iteration 1 and set the brief for a final iteration, recorded in
+`research/brief_iteration2.md`: "simple problem, deep efficient research", to be finished by
+**2026-12-18 14:00 UTC**. The resulting decisions are in `research/iteration2_design.md` and become binding
+when `research/protocol_v2.md` is fixed. Iteration 1 stays reproducible at commit `bdb3f24` on main; its files
+are not changed.
+
+## D-011: The iteration-2 game E2 (owner's decisions)
+
+- **Values.** Two distinct values are drawn and the buyer gets the higher, so a deal is always possible.
+- **Rounds.** Five rounds: T = 10 offer turns, then the seller's final response.
+- **No breakdown risk.** q = 0. Breakdown risk, risk resilience and the efficiency of detecting impossible
+  deals are future directions.
+- **Expected deadline effect.** With free waiting and a hard deadline, many deals are expected in the last
+  round, with an advantage to the last mover (the buyer). Every strategy plays both roles equally.
+- **Engine.** EnvConfig gained `value_mode` ("independent" keeps iteration 1's draws exactly; "ordered" is
+  E2).
+
+## D-012: Scores on the share-of-pie scale
+
+The headline unit is the share of the pie, 100 × U / E[v − c], with E[v − c] = 101/3 in E2. 50% is an even
+split of every deal. It is a linear rescaling of price points, so every contrast and interval carries over.
+It is analogous to normalized utility in automated-negotiation competitions and to efficiency in bargaining
+theory. Iteration 1's 8.33 was the even split of the first-best gains of the independent-uniform model (1/6
+of the range per game), not a field-wide standard.
+
+## D-013: The open league, with diversity safeguards (owner: open code is fine if the agents do not all converge)
+
+- **Islands.** 6 agents in two islands of 3, with code shared within an island only. The islands are
+  partly independent lineages and serve as a replication check.
+- **Novelty.** Each agent has an exploration slot that must pass a behavioral-novelty rule.
+- **Bounties.** Agents submit attacker entries against the current leaders.
+- **Reporting.** Diversity statistics are reported every generation.
+- **Selection score.** S2 = ½ U(F2) + ½ S_adv(attacker set), so selection rewards both surplus and
+  robustness. These are the owner's two ranking metrics.
+
+## D-014: Simplifications for depth (coordinator's recommendation, stated to the owner on 2026-12-15)
+
+- **Exploitability.** One measure, made by one validated attacker set plus a fixed-budget search. It
+  replaces X_200 and the T = 4 checks. The holdout tactic that beat C\* becomes a regular opponent and
+  attacker.
+- **Comparators.** Classes: matched-budget search, simple pocket rules (new), theory, published agents and
+  common tactics. The tuned static and tuned adaptive classes are dropped.
+- **Tests.** One headline test and one confirmatory family; everything else is descriptive.
+- **Human-calibrated models.** They are kept as one of four strata (the brief asks for them), with the same
+  caveat that they are synthetic models.
+
+## D-015: The randomized firewall for iteration 2 (owner: randomize which opponents are held out)
+
+- **Published agents.** About 24 published-agent families (iteration 1's 17 plus 7 new ones) were split
+  12/12 by a sealed salt. The public part is in `iter2/pools/L_split_public.json`; the family list is sealed
+  so that the held-out names stay hidden.
+- **Common tactics.** These are in both pools, with fresh secret parameter draws for the held-out pool.
+- **AI-written opponents.** The held-out group is written by 10 new isolated authors with new personas, on
+  the same model tier as the league agents (this fixes the iteration-1 tier asymmetry). Iteration 1's
+  AI-written strategies join the development pool.
+- **Human-calibrated models.** They keep iteration 1's post-level salted split.
+- **Seeds.** The production seeds are sealed; their hash is in `iter2/seeds_public.json`.
+
+## D-016: Model switch and the coordinator's review at the restart (2026-12-15 21:20 UTC)
+
+- **Model switch.** The owner switched the session to Claude Fable 5.2, ended the pause early and asked for
+  token-efficient work, because the Fable allowance is limited.
+- **Review verdict.** The new coordinator reviewed the iteration-2 setup and continued without a restart:
+  the E2 engine change is tested, the sealed materials are in place, and the builders had barely started.
+- **Amendments.** A1 to A5 are in `research/iteration2_design.md` section 11:
+  - walking away stays legal;
+  - commitment attackers join the fixed suite, because E2 is at heart a commitment (chicken) game;
+  - each control seed's budget is at least the league's total;
+  - the league agents and the held-out authors run on Fable.
+- **Flagged to the owner.** With no cost of waiting, E2 has a deadline effect: theory puts most of the action
+  in the last round, and the strongest strategies are likely to hold firm and decide at the end. This is the
+  owner's chosen game and stays; the paper and the site must state the caveat.
+
+## D-017: E2 adaptations of published agents (2026-12-15)
+
+- **Rescaled constants.** Constants calibrated per turn for T = 20 (aspiration adaptation's steps and
+  Gahboninho's rho0) are rescaled by 19/(T − 1), only when values are ordered. E0 behaviour is unchanged;
+  action-log hashes are tested.
+- **Held-out families.** The same rule applies to any held-out family with per-turn constants. It is applied
+  when the R2 members are prepared.
+- **Reconstructed agents.** AgentGG, Nice Tit-for-Tat, OMAC and TheFawkes are reconstructions from the
+  published descriptions. TheFawkes is known only at chapter level, so its constants are ours.
+- **A dependence between pools.** OMAC's acceptance rule follows IAMhaggler2011, a family outside F2. This is
+  a mild dependence between pools, reported as a limitation.

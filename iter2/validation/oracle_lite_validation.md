@@ -106,3 +106,51 @@ All four are far below the 1-minute limit.
 - **Simple targets only.** The controls are simple deterministic targets. Against stochastic d, the white-box is
   not used, so oracle strength rests on the suite and the search.
 - **Stand-in probe tactics.** The mimic composites used iteration-1 baselines, not the F2 common tactics.
+
+## Update after the merge with the integration branch (2026-12-15)
+
+### What changed
+
+- **Mimicked tactics.** The suite now mimics `negotiation.tactics` (one F2 variant per family) instead of the
+  iteration-1 stand-ins.
+- **Holdout.** The suite's `holdout(delta)` is now the tactics holdout itself.
+  - With delta > 0 it is move-for-move equal to iteration 1's X_200 arm (unit test).
+  - With delta = 0 the tactic also accepts any profitable standing offer at once.
+- **Extrapolating holdouts.** The suite adds offer-reading "extrapolating holdouts". Each holds out, then makes
+  a final offer at d's last offer moved k × d's latest concession step further in the attacker's favour,
+  clipped to the attacker's limit and the price range.
+  - The coordinator asked for k ∈ {1, 2, 3}.
+  - k ∈ {0.25, 0.5, 0.75} were added. A conceder's remaining gap at its last offer is under one step, so in the
+    buyer role k ≥ 1 overshoots and loses the deal. Against the linear conceder, the k = 1 buyer gets 0.2% of
+    the pie and the k = 0.5 buyer gets 98.1%.
+  - The suite now has 52 attackers.
+- **Per-role c\*.** c\* is chosen per role everywhere (`score2.adversarial_value` as well), with the 0.5-point
+  tie band applied per role. S_adv is the mean of the two roles.
+
+### Controls (a) and (d) without the white-box attacker
+
+These runs use the fixed suite plus the per-target search only, at full budgets
+(`--no-whitebox --only a,d`, `oracle_lite_validation_nowhitebox.json`).
+
+| Control | Attacker role | Exact attacker | Oracle attacker ± SE | Gap | c\* | Exact d | Oracle d | Within 2 SE |
+|---|---|---|---|---|---|---|---|---|
+| (a) steady conceder | seller | 98.51 | 98.51 ± 0.31 | +0.00 | pp_br(last) | 1.49 | 1.49 | yes |
+| (a) | buyer | 98.22 | 96.63 ± 0.31 | +1.59 | extrapolating_holdout(0.5) | 1.77 | 3.37 | no |
+| (d) yielder | seller | 97.70 | 78.58 ± 0.32 | +19.12 | family_run0 | 2.17 | 18.12 | no |
+| (d) | buyer | 98.35 | 98.19 ± 0.31 | +0.16 | holdout(15) | 1.55 | 1.45 | yes |
+
+S_adv without the white-box:
+
+| Target | Before the extrapolating holdouts | With them | With the white-box (exact ≈) |
+|---|---|---|---|
+| steady conceder | 7.02 | 2.43 | 1.63 |
+| yielder | 9.78 | 9.78 | 1.81 |
+
+The extrapolating holdouts close most of the gap for a conceder that reaches its limit at a constant step.
+
+They do not help against the yielder. When the attacker sells to it, the yielder concedes linearly to its
+limit − 15 and then accepts any profitable ask at its last decision. The best ask is its value, which is
+15 points beyond where its offer path points, so no fixed k reaches it. Only the white-box attacker, which
+infers d's value from its offers, gets there.
+
+Without the white-box attacker, S_adv for this kind of strategy is overstated by about 8 share points.
