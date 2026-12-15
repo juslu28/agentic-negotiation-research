@@ -1,28 +1,23 @@
-:root {
-  --bg: #f7f8fa; --surface: #ffffff; --text: #1b2330; --muted: #5b6676; --border: #d9dee6;
-  --accent: #2c5fb3; --accent-soft: #e4ecf8; --accent2: #c2570c; --accent2-soft: #fbeadc;
+:root { --accent2: #c2570c; --accent2-soft: #fbeadc;
   --seller: #e8eefb; --buyer: #e7f4ec; --good: #1f7a46; --bad: #b3261e; --grid: #e3e7ee;
   --formal: #3b3a8f; --formal-soft: #eceafa;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #12161d; --surface: #1a2029; --text: #e7ebf1; --muted: #9aa5b5; --border: #2e3745;
-    --accent: #6ea0f0; --accent-soft: #1f2d45; --accent2: #f0953f; --accent2-soft: #3a2a1b;
+  :root:not([data-theme="light"]) { --accent2: #f0953f; --accent2-soft: #3a2a1b;
     --seller: #1f2c45; --buyer: #1a3326; --good: #58c585; --bad: #f2877f; --grid: #2a3340;
     --formal: #a9a6f5; --formal-soft: #25244a;
   }
 }
-:root[data-theme="dark"] {
-  --bg: #12161d; --surface: #1a2029; --text: #e7ebf1; --muted: #9aa5b5; --border: #2e3745;
-  --accent: #6ea0f0; --accent-soft: #1f2d45; --accent2: #f0953f; --accent2-soft: #3a2a1b;
+:root[data-theme="dark"] { --accent2: #f0953f; --accent2-soft: #3a2a1b;
   --seller: #1f2c45; --buyer: #1a3326; --good: #58c585; --bad: #f2877f; --grid: #2a3340;
   --formal: #a9a6f5; --formal-soft: #25244a;
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 64px; }
-body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+/* Research page: shares HaggleLab's tokens, font, header and footer (/css/hagglelab.css). */
+body { margin: 0; }
 .wrap { max-width: 980px; margin: 0 auto; padding: 0 16px; }
-.top { position: sticky; top: 0; z-index: 5; background: var(--surface); border-bottom: 1px solid var(--border); }
+.top-old { position: sticky; top: 0; z-index: 5; background: var(--surface); border-bottom: 1px solid var(--border); }
 .top-in { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding-top: 8px; padding-bottom: 8px; }
 .brand { font-weight: 700; margin-right: auto; }
 nav { display: flex; gap: 4px 14px; flex-wrap: wrap; font-size: 14px; }
@@ -118,3 +113,13 @@ summary { cursor: pointer; font-size: 14px; font-weight: 600; padding: 4px 0; }
 .md code { font: 12.5px ui-monospace, Menlo, Consolas, monospace; background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; overflow-wrap: anywhere; }
 #replay-about div { margin: 2px 0; }
 .scroll svg { min-width: 640px; }
+/* HaggleLab restyle (iteration 2): section links under the shared header, softer panels. */
+.research-intro { padding-top: 22px; }
+.research-intro .eyebrow { margin: 0 0 8px; }
+.research-nav { display: flex; flex-wrap: wrap; gap: 6px; }
+.research-nav a { color: var(--text); text-decoration: none; font-weight: 700; font-size: 14px; padding: 6px 12px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); }
+.research-nav a:hover { border-color: var(--accent); }
+.research-nav a.nav-formal { color: var(--formal); }
+.panel { border-radius: 20px; box-shadow: var(--shadow); }
+h1 { font-weight: 900; letter-spacing: -0.02em; }
+h2 { font-weight: 850; }

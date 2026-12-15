@@ -709,10 +709,10 @@
   function fail(e) {
     var n = $("build-note"); n.textContent = "Could not load data: " + e.message; n.className = "note err";
   }
-  initTheme();
+  // The colour theme is handled by the shared site header (/js/site.js).
   Promise.all([
-    getJSON("data/arena.json"), getJSON("data/control.json"), getJSON("data/selection.json"), getJSON("data/final.json"),
-    getJSON("data/traces.json"), getJSON("data/render_templates.json"), getJSON("data/strategy_descriptions.json"), getJSON("data/t9.json")
+    getJSON("/data/arena.json"), getJSON("/data/control.json"), getJSON("/data/selection.json"), getJSON("/data/final.json"),
+    getJSON("/data/traces.json"), getJSON("/data/render_templates.json"), getJSON("/data/strategy_descriptions.json"), getJSON("/data/t9.json")
   ]).then(function (r) {
     D.arena = r[0]; D.ctl = r[1]; D.sel = r[2]; D.fin = r[3]; D.traces = r[4]; D.tpl = r[5]; D.desc = r[6]; D.t9 = r[7];
     $("build-note").textContent = "Data: " + D.arena.generations.length + " arena generations, " + Object.keys(D.ctl.replicates).length +
