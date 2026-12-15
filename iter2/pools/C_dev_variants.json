@@ -1,0 +1,376 @@
+{
+ "format": "iter2-C-variants/v1",
+ "pool": "dev",
+ "n_per_family": 2,
+ "seed_rule": "numpy.random.default_rng(int(sha256('iter2-dev:' + family).hexdigest(), 16) % 2**63); per variant, PARAMS in order; int: integers(lo, hi+1); float: uniform; log: log-uniform; choice: integers(len); floats rounded to 3 decimals",
+ "source": "src/negotiation/tactics/families.py",
+ "source_sha256": "0ea7606131039807815336b03381146239747b3a8f99777f15e9ac4209373c8b",
+ "families": {
+  "holdout": {
+   "plain_name": "Last-Minute Ultimatum",
+   "class": "Holdout",
+   "param_ranges": {
+    "delta": {
+     "lo": 0,
+     "hi": 20,
+     "kind": "int"
+    }
+   },
+   "variants": [
+    {
+     "name": "holdout_dev1",
+     "params": {
+      "delta": 17
+     }
+    },
+    {
+     "name": "holdout_dev2",
+     "params": {
+      "delta": 15
+     }
+    }
+   ]
+  },
+  "anchor_split": {
+   "plain_name": "Lowballer / Highballer",
+   "class": "AnchorSplit",
+   "param_ranges": {
+    "anchor": {
+     "lo": 0.0,
+     "hi": 0.3,
+     "kind": "float"
+    },
+    "accept_gap": {
+     "lo": 0,
+     "hi": 5,
+     "kind": "int"
+    }
+   },
+   "variants": [
+    {
+     "name": "anchor_split_dev1",
+     "params": {
+      "anchor": 0.188,
+      "accept_gap": 2
+     }
+    },
+    {
+     "name": "anchor_split_dev2",
+     "params": {
+      "anchor": 0.295,
+      "accept_gap": 3
+     }
+    }
+   ]
+  },
+  "split": {
+   "plain_name": "Split the Difference",
+   "class": "Split",
+   "param_ranges": {
+    "open_frac": {
+     "lo": 0.3,
+     "hi": 0.7,
+     "kind": "float"
+    },
+    "accept_gap": {
+     "lo": 0,
+     "hi": 5,
+     "kind": "int"
+    }
+   },
+   "variants": [
+    {
+     "name": "split_dev1",
+     "params": {
+      "open_frac": 0.632,
+      "accept_gap": 1
+     }
+    },
+    {
+     "name": "split_dev2",
+     "params": {
+      "open_frac": 0.37,
+      "accept_gap": 3
+     }
+    }
+   ]
+  },
+  "steady": {
+   "plain_name": "Steady Conceder",
+   "class": "Steady",
+   "param_ranges": {
+    "open_frac": {
+     "lo": 0.6,
+     "hi": 1.0,
+     "kind": "float"
+    },
+    "margin": {
+     "lo": 0,
+     "hi": 15,
+     "kind": "int"
+    }
+   },
+   "variants": [
+    {
+     "name": "steady_dev1",
+     "params": {
+      "open_frac": 0.861,
+      "margin": 9
+     }
+    },
+    {
+     "name": "steady_dev2",
+     "params": {
+      "open_frac": 0.797,
+      "margin": 1
+     }
+    }
+   ]
+  },
+  "boulware": {
+   "plain_name": "Slow Conceder",
+   "class": "Boulware",
+   "param_ranges": {
+    "psi": {
+     "lo": 0.1,
+     "hi": 0.5,
+     "kind": "log"
+    },
+    "margin": {
+     "lo": 0,
+     "hi": 15,
+     "kind": "int"
+    }
+   },
+   "variants": [
+    {
+     "name": "boulware_dev1",
+     "params": {
+      "psi": 0.386,
+      "margin": 12
+     }
+    },
+    {
+     "name": "boulware_dev2",
+     "params": {
+      "psi": 0.217,
+      "margin": 12
+     }
+    }
+   ]
+  },
+  "conceder": {
+   "plain_name": "Quick Conceder",
+   "class": "Conceder",
+   "param_ranges": {
+    "psi": {
+     "lo": 2.0,
+     "hi": 8.0,
+     "kind": "log"
+    },
+    "margin": {
+     "lo": 0,
+     "hi": 15,
+     "kind": "int"
+    }
+   },
+   "variants": [
+    {
+     "name": "conceder_dev1",
+     "params": {
+      "psi": 2.185,
+      "margin": 0
+     }
+    },
+    {
+     "name": "conceder_dev2",
+     "params": {
+      "psi": 4.903,
+      "margin": 4
+     }
+    }
+   ]
+  },
+  "tft": {
+   "plain_name": "Tit-for-Tat",
+   "class": "TitForTat",
+   "param_ranges": {
+    "mode": {
+     "lo": [
+      "absolute",
+      "relative"
+     ],
+     "hi": null,
+     "kind": "choice"
+    },
+    "initial_frac": {
+     "lo": 0.05,
+     "hi": 0.3,
+     "kind": "float"
+    }
+   },
+   "variants": [
+    {
+     "name": "tft_dev1",
+     "params": {
+      "mode": "relative",
+      "initial_frac": 0.274
+     }
+    },
+    {
+     "name": "tft_dev2",
+     "params": {
+      "mode": "absolute",
+      "initial_frac": 0.141
+     }
+    }
+   ]
+  },
+  "nibbler": {
+   "plain_name": "Nibbler",
+   "class": "Nibbler",
+   "param_ranges": {
+    "open_frac": {
+     "lo": 0.3,
+     "hi": 0.7,
+     "kind": "float"
+    },
+    "nibble": {
+     "lo": 1,
+     "hi": 5,
+     "kind": "int"
+    },
+    "accept_gap": {
+     "lo": 0,
+     "hi": 5,
+     "kind": "int"
+    }
+   },
+   "variants": [
+    {
+     "name": "nibbler_dev1",
+     "params": {
+      "open_frac": 0.366,
+      "nibble": 4,
+      "accept_gap": 1
+     }
+    },
+    {
+     "name": "nibbler_dev2",
+     "params": {
+      "open_frac": 0.677,
+      "nibble": 3,
+      "accept_gap": 5
+     }
+    }
+   ]
+  },
+  "hardliner": {
+   "plain_name": "Hardliner",
+   "class": "Hardliner",
+   "param_ranges": {
+    "margin": {
+     "lo": 10,
+     "hi": 40,
+     "kind": "int"
+    }
+   },
+   "variants": [
+    {
+     "name": "hardliner_dev1",
+     "params": {
+      "margin": 13
+     }
+    },
+    {
+     "name": "hardliner_dev2",
+     "params": {
+      "margin": 24
+     }
+    }
+   ]
+  },
+  "fair": {
+   "plain_name": "Straight Shooter",
+   "class": "Fair",
+   "param_ranges": {
+    "step": {
+     "lo": 0,
+     "hi": 3,
+     "kind": "int"
+    }
+   },
+   "variants": [
+    {
+     "name": "fair_dev1",
+     "params": {
+      "step": 1
+     }
+    },
+    {
+     "name": "fair_dev2",
+     "params": {
+      "step": 3
+     }
+    }
+   ]
+  },
+  "rusher": {
+   "plain_name": "Deadline Rusher",
+   "class": "Rusher",
+   "param_ranges": {
+    "hold_frac": {
+     "lo": 0.7,
+     "hi": 1.0,
+     "kind": "float"
+    },
+    "final_frac": {
+     "lo": 0.6,
+     "hi": 0.9,
+     "kind": "float"
+    }
+   },
+   "variants": [
+    {
+     "name": "rusher_dev1",
+     "params": {
+      "hold_frac": 0.958,
+      "final_frac": 0.777
+     }
+    },
+    {
+     "name": "rusher_dev2",
+     "params": {
+      "hold_frac": 0.874,
+      "final_frac": 0.864
+     }
+    }
+   ]
+  },
+  "pushover": {
+   "plain_name": "Pushover",
+   "class": "Pushover",
+   "param_ranges": {
+    "psi": {
+     "lo": 3.0,
+     "hi": 10.0,
+     "kind": "log"
+    }
+   },
+   "variants": [
+    {
+     "name": "pushover_dev1",
+     "params": {
+      "psi": 9.488
+     }
+    },
+    {
+     "name": "pushover_dev2",
+     "params": {
+      "psi": 8.33
+     }
+    }
+   ]
+  }
+ }
+}
