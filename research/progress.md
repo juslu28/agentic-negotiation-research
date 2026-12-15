@@ -2,7 +2,7 @@
 
 Newest entries first.
 
-## CURRENT STATE (2026-12-15 20:30 UTC): ITERATION 2, setting up (deadline 2026-12-18 14:00 UTC)
+## CURRENT STATE (2026-12-15 20:30 UTC): ITERATION 2, setting up (deadline 2026-12-18 16:00 UTC; owner moved it from 14:00)
 
 - **Owner's brief:** `research/brief_iteration2.md`. **Design (the builders' contract):**
   `research/iteration2_design.md`. **Decisions:** D-010 to D-015.
@@ -30,7 +30,7 @@ Newest entries first.
   1. Merge the builders, then test and validate (oracle_lite positive controls).
   2. Two review rounds of protocol v2, then fix it at a commit.
   3. Compute the held-out C draws with the salt (sealed).
-  4. Launch the league: 2 islands × 3 agents; discovery ends 2026-12-17 05:00 UTC.
+  4. Launch the league: 2 islands × 3 agents; discovery ends 2026-12-17 07:00 UTC.
   5. Run the held-out authors and implementers during discovery (sealed).
   6. Build final2 during discovery.
 - **PAUSED at the owner's request (2026-12-15 ~19:25 UTC, for about 2 h, to save usage).** All ten builder
