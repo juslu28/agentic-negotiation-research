@@ -2,7 +2,42 @@
 
 Newest entries first.
 
-## CURRENT STATE (2026-12-02 17:15 UTC): PROJECT COMPLETE (merged to main: PR #2, 2c8d2b0)
+## CURRENT STATE (2026-12-15 20:30 UTC): ITERATION 2, setting up (deadline 2026-12-18 14:00 UTC)
+
+- **Owner's brief:** `research/brief_iteration2.md`. **Design (the builders' contract):**
+  `research/iteration2_design.md`. **Decisions:** D-010 to D-015.
+- **Game E2:**
+  - ordered values (a deal is always possible);
+  - 5 rounds (T = 10) and no breakdown;
+  - scores as share of the pie (`src/negotiation/e2.py`).
+  - Iteration 1 is unchanged and reproducible at `bdb3f24`.
+- **Sealed:**
+  - the split salt (`.sealed/iter2/split_salt.txt`; the L split's public part is in
+    `iter2/pools/L_split_public.json`);
+  - the seeds (public hash in `iter2/seeds_public.json`);
+  - the held-out author personas and prompts (public hash in `iter2/heldout_public.json`).
+- **Running:** nine builder agents in worktrees:
+  - theory_e2;
+  - tactics and the pocket family;
+  - the L dev half;
+  - the league engine;
+  - the F2 pool and the agents' clones;
+  - score2, attackers and oracle_lite;
+  - control2 and the pocket search;
+  - HaggleLab;
+  - the protocol v2 draft.
+- **Next:**
+  1. Merge the builders, then test and validate (oracle_lite positive controls).
+  2. Two review rounds of protocol v2, then fix it at a commit.
+  3. Compute the held-out C draws with the salt (sealed).
+  4. Launch the league: 2 islands × 3 agents; discovery ends 2026-12-17 05:00 UTC.
+  5. Run the held-out authors and implementers during discovery (sealed).
+  6. Build final2 during discovery.
+- **Keep-alive:** a background task wakes the coordinator at least every 40 minutes. Never leave an
+  approval-gated tool pending while a long run works.
+
+### Earlier state (iteration 1 complete, 2026-12-02)
+#### Iteration 1 final state (2026-12-02 17:15 UTC): PROJECT COMPLETE (merged to main: PR #2, 2c8d2b0)
 
 - **Done:**
   - Final evaluation (results 477f777) and `verify_final.py` passed.
