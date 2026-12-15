@@ -156,15 +156,23 @@ Formats, the author kit and how each H_R member becomes a `StrategySpec` are
 documented in the script's docstring. Tests use fake sealed inputs
 (`tests/fixtures/heldout_fake/`).
 
-## Demo site
+## Website: HaggleLab
 
-Static site in `app/` (vanilla JS, same-origin only; Vercel serves it via `vercel.json`).
+Static site in `app/` (vanilla JS, no build step, same-origin only, self-hosted font; Vercel serves it via
+`vercel.json`). HaggleLab is the tool-first public site: `index.html` (the tool), `plan.html` (the plan in the
+user's numbers, what beats it, and a practice simulator) and `guide.html` (every strategy). The game logic is in
+`app/js/hagglelab/` (`model.js` E2 rules, `bots.js` JS ports of the common tactics, `recommend.js`, `simulate.js`).
+Its data contract is `docs/hagglelab_data.md`. Iteration 1's research site lives at `app/research/` and reads
+`app/data/*.json`.
 
 ```bash
-PYTHONPATH=src python scripts/site/build_data.py        # rebuild app/data/*.json from committed files
+python scripts/site/build_hagglelab.py --placeholder    # app/data/hagglelab.json (placeholder, fake scores)
+PYTHONPATH=src python scripts/site/build_data.py        # rebuild the research page's app/data/*.json
 python -m http.server -d app 8000                       # view it
-node scripts/site/smoke_test.mjs --shot /tmp/site.png   # Playwright smoke test (console must be clean)
-python -m pytest -q tests/test_site_data.py tests/test_vercel_config.py
+node scripts/site/hagglelab_selftest.mjs                # game-logic self-test (also run by pytest)
+node scripts/site/smoke_test.mjs                        # Playwright smoke test of every page, desktop and mobile;
+                                                        # screenshots in report/hagglelab/screenshots/
+python -m pytest -q tests/test_site_data.py tests/test_vercel_config.py tests/test_hagglelab_data.py tests/test_hagglelab_js.py
 ```
 
 The final-results panel shows all six stages, rebuilt from the committed `final/` (before

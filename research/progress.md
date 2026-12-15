@@ -33,21 +33,31 @@ Newest entries first.
   4. Launch the league: 2 islands × 3 agents; discovery ends 2026-12-17 09:15 UTC.
   5. Run the held-out authors and implementers during discovery (sealed).
   6. Build final2 during discovery.
-- **Resumed 2026-12-15 21:20 UTC on Claude Fable 5.2** (the owner switched models and ended the pause early).
-  - The ten builders were resumed with SendMessage; their agent ids:
+- **Status at 2026-12-15 22:00 UTC** (resumed 21:20 on Claude Fable 5.2; usage is limited, be token-efficient):
+  - **Merged into the integration branch:** tactics and pocket, control2 with the parametric E2 path, the
+    league engine with a TEMPORARY score2, and protocol v2 v1.0.
+  - **Protocol v2:** it passed two review rounds but is NOT yet fixed. Before generation 0:
+    1. measure `control2 speed` on the real F2;
+    2. record the budget B in its section 13;
+    3. write the fixing commit into section 13.
+  - **Builders still running.** If one died at a usage limit, resume it with SendMessage: "continue where you
+    left off; check git status in your worktree". Their work is on disk in `.claude/worktrees/agent-<id>`:
     - a6869f25b532f776f: theory;
-    - abc7d31b821fd67c7: tactics;
-    - a8553f089c7f32caa: L dev half;
-    - ab42afab5aa30ba64: league;
-    - a540919db7b2521c4: F2 and clones;
-    - a39bf0d0ab43cff7d: score2, attackers and oracle_lite;
-    - a6841fb02660373dc: control2;
+    - a8553f089c7f32caa: the L dev half;
+    - a540919db7b2521c4: F2 and the clones;
+    - a39bf0d0ab43cff7d: the real score2, the attackers and oracle_lite. When it lands, it replaces the
+      TEMPORARY score2; keep the `exclude` argument, the tie rule and `per_attacker[name]["own"]`;
     - a2e93cf4723d735da: HaggleLab;
-    - a30adbb2f083c349b: protocol v2 draft;
     - a02ae9c470f7aae59: final2.
-  - The design's section 11 (amendments A1 to A5) is binding.
-  - A resume-check scheduled task (trig_01X4ys51GVPA2dFVtPzxUwGR) fires every 2 h.
-  - **Usage is limited:** be token-efficient.
+  - **Then:**
+    1. merge everything, set the league's pool, probes and suite references, and run one mock close on the
+       real F2;
+    2. compute the held-out C draws with the salt (sealed);
+    3. launch generation 0: 6 Fable agents in two islands, with the brief in `docs/league_agent_brief.md`;
+    4. during discovery, run the held-out authors and implementers (sealed prompts in `.sealed/iter2/`).
+  - **After a usage limit:** the hourly resume check (trig_01X4ys51GVPA2dFVtPzxUwGR) wakes the session.
+    Re-arm the keep-alive, then resume the agents as above. League generations extend by the length of any
+    pause.
 - **Keep-alive:** a background task wakes the coordinator at least every 40 minutes. Never leave an
   approval-gated tool pending while a long run works.
 

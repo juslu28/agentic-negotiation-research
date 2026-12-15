@@ -101,6 +101,21 @@ Obstinacy detection (theory: Abreu & Gul 2000; normal mode only)
    ``2 * obst_hazard * (-ln(1-q)) * |extreme - own offer| / gap`` per own turn (reset to 0
    otherwise); once it reaches ln 2 (the median AG concession time) the delegate accepts the
    standing offer if it is IR and at least as good as the target (see theory_delegates).
+
+E2 reading of the Abreu-Gul module (parameters 23-25; active only when ``config.q == 0`` and
+``config.value_mode == "ordered"``, i.e. in E2; normal mode only; every other config, iteration 1's E0 and
+its q = 0 sensitivity environment S1 included, plays exactly as above). With q = 0 the AG rate -ln(1 - q) is 0,
+so the hazard module above would be inert; E2 is a commitment (chicken) game, so the family instead gets a
+direct reply to a stubborn opponent:
+ * window W = 1 + round_half_up(3 (obst_window - 2) / 4), i.e. 1-4 of the opponent's latest offer changes
+   (2->1, 3->2, 4->3, 5->3, 6->4); with fewer offers, all of its changes so far (at least one is needed);
+ * the opponent is obstinate if its total movement sum |change| over the window is at most
+   ``obst_threshold`` (integer ticks) while the demands are incompatible;
+ * ``y = obst_hazard / 10`` in [0, 1] is a yield fraction (0 = module off). Against an obstinate opponent, at
+   its own last offer turn (seller T - 2, buyer T - 1) the delegate offers its planned offer moved a fraction
+   y of the way to the opponent's standing offer, never beyond its reservation (rounded toward its own side);
+   at its last accept-or-reject decision (buyer T - 1, seller the final response T) it also accepts the
+   standing offer if it is IR and y >= 0.5.
 """
 from __future__ import annotations
 
@@ -338,6 +353,8 @@ class ParametricDelegate(Strategy):
                 self.final_thr = self.tioli
         self.cumhaz = np.zeros(self.n)
         self.rate = ag_rate(cfg.q) if p.obst_hazard else 0.0
+        # E2 reading of the obstinacy module (see the module docstring); never active outside E2-like configs
+        self.e2_obst = bool(p.obst_hazard) and cfg.q == 0 and getattr(cfg, "value_mode", "independent") == "ordered"
 
     def end_game(self, end) -> None:
         p, q = self.p, self.q
@@ -384,6 +401,8 @@ class ParametricDelegate(Strategy):
         n, t = self.n, obs.t
         if obs.final_response:
             acc = self._better(obs.standing, self.final_thr) & ~self.hopeless
+            if self.e2_obst and self.mode == END_NONE:
+                acc |= self._e2_yield_accept(obs, self.final_thr) & ~self.hopeless
             return make_actions(np.zeros(n, np.int64), accept=acc, walk=~acc)
         if self.mode != END_NONE:
             return self._act_end_mode(obs)
@@ -405,6 +424,13 @@ class ParametricDelegate(Strategy):
             x = np.where(usable, x - p.claim_credence * (x - claimed), x)
         x = np.clip(x, cfg.price_min, cfg.price_max)
         my = round_toward_self(self.role, x)
+        e2_last = self.e2_obst and t >= 1 and t == (cfg.T - 2 if self.seller else cfg.T - 1)
+        if e2_last:
+            obst = self._e2_obstinate(obs, my)
+            y = p.obst_hazard / 10.0
+            moved = self._no_worse_than(my + y * (obs.standing - my), self.res_in)
+            moved = round_toward_self(self.role, np.clip(moved, cfg.price_min, cfg.price_max))
+            my = np.where(obst, moved, my)
 
         if t >= 1:
             stand = obs.standing
@@ -421,8 +447,10 @@ class ParametricDelegate(Strategy):
                 code, _ = latest_claim(opp, obs.claims, obs.claim_values, t)
                 thr = my - p.claim_credence * (my - self.res_in)
                 acc |= (code == CLAIM_FINAL) & self._better(stand, thr)
-            if p.obst_hazard:
+            if p.obst_hazard and not self.e2_obst:
                 acc |= self._obstinacy(obs, my)
+            if e2_last and not self.seller:
+                acc |= self._e2_yield_accept(obs, my)
             acc &= ir & has_standing
         else:
             acc = np.zeros(n, bool)
@@ -443,6 +471,26 @@ class ParametricDelegate(Strategy):
         obstinate = (obs.standing != NO_PRICE) & (conc <= p.obst_threshold) & (gap > 0)
         self.cumhaz = np.where(obstinate, self.cumhaz + inc, 0.0)
         return obstinate & (self.cumhaz >= LN2) & self._better(obs.standing, self.target)
+
+    def _e2_obstinate(self, obs, mine):
+        """E2: the opponent moved at most obst_threshold over its last W offer changes while the standing
+        offer is worse for this delegate than ``mine``."""
+        p, t = self.p, obs.t
+        opp = offers_by(opponent_role(self.role), obs.offers, t)
+        if opp.shape[1] < 2:
+            return np.zeros(self.n, bool)
+        W = 1 + int(np.floor(3.0 * (int(p.obst_window) - 2) / 4.0 + 0.5))
+        m = min(W, opp.shape[1] - 1)
+        movement = np.abs(np.diff(opp[:, -(m + 1):], axis=1)).sum(axis=1)
+        gap = self.sign * (np.asarray(mine, np.float64) - obs.standing)
+        return (obs.standing != NO_PRICE) & (movement <= p.obst_threshold) & (gap > 0)
+
+    def _e2_yield_accept(self, obs, mine):
+        """E2: at the last accept-or-reject decision, accept an IR standing offer of an obstinate opponent
+        if the yield fraction is at least 1/2."""
+        if self.p.obst_hazard / 10.0 < 0.5:
+            return np.zeros(self.n, bool)
+        return self._e2_obstinate(obs, mine) & self._better(obs.standing, self.res)
 
     def _act_end_mode(self, obs):
         """TIOLI / posted-price modes (see parameters 20-22)."""

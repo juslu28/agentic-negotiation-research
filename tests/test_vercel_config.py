@@ -1,8 +1,12 @@
-"""The root vercel.json and app/vercel.json agree, and the site is served from app/."""
+"""The root vercel.json and app/vercel.json agree, the site is served from app/, and every page (HaggleLab's home,
+plan and guide pages, and the research page at /research/) is same-origin only and CSP-clean."""
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+APP = ROOT / "app"
+PAGES = ["index.html", "plan.html", "guide.html", "research/index.html"]
 
 
 def _load(p):
@@ -18,20 +22,60 @@ def test_vercel_settings():
     assert c["outputDirectory"] == "app"
     assert c["framework"] is None            # no Python auto-detection (PYTHON_ENTRYPOINT_NOT_FOUND)
     assert c["installCommand"] == "" and c["buildCommand"] == ""
-    assert (ROOT / c["outputDirectory"] / "index.html").exists()
+    for p in PAGES:
+        assert (APP / p).exists(), p
 
 
 def test_csp_is_same_origin_only():
     c = _load("vercel.json")
     hdr = {h["key"]: h["value"] for r in c["headers"] for h in r["headers"]}
     csp = hdr["Content-Security-Policy"]
-    assert "default-src 'self'" in csp and "script-src 'self'" in csp
+    assert "default-src 'self'" in csp and "script-src 'self'" in csp and "style-src 'self'" in csp
     assert "unsafe-inline" not in csp and "http" not in csp
     assert any(r["source"].startswith("/data/") for r in c["headers"])      # cache headers for app/data/
 
 
-def test_page_has_no_external_resources():
-    html = (ROOT / "app" / "index.html").read_text()
-    import re
-    for u in re.findall(r'(?:src|href)="([^"]+)"', html):
-        assert not u.startswith(("http:", "https:", "//")), u
+def _refs(html):
+    return re.findall(r'(?:src|href)="([^"]+)"', html)
+
+
+def test_pages_have_no_external_resources_and_all_local_refs_exist():
+    for p in PAGES:
+        html = (APP / p).read_text()
+        base = (APP / p).parent
+        for u in _refs(html):
+            assert not u.startswith(("http:", "https:", "//", "data:")), (p, u)
+            if u.startswith("#") or u.startswith("mailto:"):
+                continue
+            path = u.split("#")[0].split("?")[0]
+            target = APP / path.lstrip("/") if path.startswith("/") else base / path
+            if path.endswith("/") or path in ("", "./"):
+                target = target / "index.html"
+            assert target.exists(), (p, u)
+
+
+def test_pages_are_csp_clean():
+    """No inline scripts, style elements or style attributes (blocked by the CSP); the meta CSP matches."""
+    csp = {h["key"]: h["value"] for r in _load("vercel.json")["headers"] for h in r["headers"]}["Content-Security-Policy"]
+    for p in PAGES:
+        html = (APP / p).read_text()
+        assert re.search(r"<script(?![^>]*\bsrc=)[^>]*>", html) is None, p
+        assert "<style" not in html and " style=" not in html, p
+        assert not re.search(r"<[^>]+\son[a-z]+=", html), p          # no inline event handlers
+        meta = re.search(r'http-equiv="Content-Security-Policy" content="([^"]+)"', html).group(1)
+        assert meta == csp.replace("; frame-ancestors 'none'", ""), p
+
+
+def test_research_page_uses_root_absolute_paths():
+    """/research and /research/ serve the same file, so its assets and data must not be page-relative."""
+    html = (APP / "research/index.html").read_text()
+    for u in _refs(html):
+        assert u.startswith(("/", "#")), u
+    js = (APP / "research/app.js").read_text()
+    assert 'getJSON("data/' not in js and 'getJSON("/data/' in js
+
+
+def test_scripts_and_styles_are_self_hosted():
+    for f in list((APP / "js").rglob("*.js")) + list((APP / "css").rglob("*.css")):
+        text = f.read_text()
+        assert not re.search(r"https?://(?!www\.w3\.org/2000/svg)", text), f

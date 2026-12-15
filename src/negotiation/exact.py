@@ -62,7 +62,13 @@ def _build(x):
 def grid_pairs(config: EnvConfig):
     """All (cost, value) pairs of the grids with their probabilities.
 
-    Returns ``costs`` [m], ``values`` [m], ``weights`` [m] (summing to 1)."""
+    Returns ``costs`` [m], ``values`` [m], ``weights`` [m] (summing to 1).
+    ``value_mode="ordered"`` (E2): every pair of distinct grid indices i < j, equally likely, with the
+    seller at the lower point (as :func:`negotiation.engine.draw_match_randomness` draws them)."""
+    if getattr(config, "value_mode", "independent") == "ordered":
+        g = config.cost_grid
+        i, j = np.triu_indices(g.size, k=1)
+        return g[i], g[j], np.full(i.size, 1.0 / i.size)
     c, fc = np.unique(config.cost_grid, return_counts=True)
     v, fv = np.unique(config.value_grid, return_counts=True)
     C, V = np.meshgrid(c, v, indexing="ij")

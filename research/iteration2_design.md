@@ -225,9 +225,9 @@ given its parameters, its value and the history.
 ## 7. Freeze and final evaluation (`src/negotiation/final2.py`, new; `final2/`)
 
 - **Freeze:**
-  - Manifest 1 hashes the code, ranking set, configs, seeds and the margin m = 1.5 share points.
-  - **m = 1.5 share points:** iteration 1's 0.5 points was 3% of the per-role first best; here 1.5 points is
-    about 3% of the 50% even split. Final value fixed in the protocol.
+  - Manifest 1 hashes the code, ranking set, configs, seeds and the margin m = 3.0 share points.
+  - **m = 3.0 share points:** iteration 1's 0.5 points was 3.0% of E0's pie (16.665 points per game), i.e.
+    3.0 share points. Final value fixed in the protocol.
 - **Before the reveal:**
   - an auditor writes A\*'s ablations and its tier-2 "distilled" cheat-sheet version;
   - tiers are assigned.
@@ -236,7 +236,7 @@ given its parameters, its value and the history.
   - Manifest 2 then hashes R2.
 - **Stages (run once, guarded, checkpointed; target under 4 h of compute):**
   1. **Primary:** Δ = U(A\*; R2) − U(C\*; R2), with the stratified cluster t interval and decision rule as in
-     iteration 1, rescaled to share points (m = 1.5).
+     iteration 1, rescaled to share points (m = 3.0).
   2. **Family 1 (Holm):** A\* against the best member of each other non-AI class, plus the 10%-rule ratio
      against the best tier-1 or tier-2 strategy.
   3. **Exploitability (key secondary, descriptive):** S_adv and X for the ranking set, the island champions
