@@ -586,10 +586,10 @@ U(T\*; R2) ≈ 40 share points (illustrative).
 |---|---|
 | L split salt | `b42ca45e720aab46d6e0895af252e6f4e08b66734223a2b9f5e85a6235b175b2` |
 | L family list | `ece0d4c669e1db134140868b27aa709a20c66b84818954d5079d4a981cf470c5` |
-| Held-out authors' personas and prompts, R2 implementer prompt | `dff87b28d468ea1857fd4c7b2f5202e2bc1c5236188fecb013a1558c2dc8fcb9` |
+| Held-out authors' personas and prompts, R2 implementer prompt (re-sealed before fixing: walking away is legal) | `b707f61818089e6b2db5c09e583bacb2319cd621922e7b9543801f1e18dcffa1` |
 | Specifications of the new R2 families | `44c452a185b62a452803316feb1d0c4789e55e7e236dccbf01b515019fba017f` |
 | Production seeds (sorted JSON) | `c7e5af6abe6a0bfbb2143824925b60887109803b3ad02cf1840185a53fe108be` |
-| oracle_lite code and spec; control, pocket and selection code; fingerprint code and D_min; C dev seed and draw code; launch brief and notice templates; `theory_e2.md` | to be added before generation 0 |
+| oracle_lite, control, pocket, selection-score, league, fingerprint and tactics code; the F2 manifest; C dev variants; the launch brief and rules; `theory_e2.md` | per file, in `iter2/freeze/prediscovery_hashes.json` (committed with this protocol) |
 
 If a sealed file is lost before the freeze, it is regenerated, re-hashed and logged as a deviation (v1 §13).
 
@@ -653,7 +653,9 @@ changes"). All changes applied in v0.3:**
 |---|---|
 | Margin m | 3.0 share points |
 | Stratum weights | 1/4 each (C_R, L_R, A_R, H_R) |
-| Per-agent league budget B | 15 M games per generation (lowered only by the §5.2 speed check; measured value recorded here) |
+| Per-agent league budget B | 15 M games per generation. Speed check (§5.2) on the real F2 (112 members) and the fixed suite (76 attackers): 64,000 games/s per process at n = 200; one control generation of 600 M games (5 seeds × 4 lineages × 30 M) is projected at 1.3 h on 2 processes, under the 2.0 h limit, so B stays 15 M |
+| Models | league agents and held-out authors: Claude Fable 5.2; builders, reviewers and the R2 implementer: other tiers |
+| Per-role attacker choice | c\* is chosen per role, with the 0.5-share-point tie band per role, in every S_adv (closes, selection, oracle) |
 | Discovery deadline | 2026-12-17 09:15 UTC |
 | Last oracle target start | 2026-12-17 16:15 UTC |
 | Completion deadline | 2026-12-18 18:15 UTC |
