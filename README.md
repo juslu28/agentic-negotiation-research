@@ -80,21 +80,34 @@ bash report/build.sh                           # the PDFs; needs pandoc, Node, P
 An independent fresh-clone check regenerated `report/results_tables.md`, both result figures, the strategy
 notes and every `app/data/*.json` byte for byte from the committed files (`research/final_audit.md`).
 
-## Iteration 2: development pool F2 and league clones (coordinator)
+## Iteration 2: development pool F2 and the league (coordinator)
 
 ```bash
-python scripts/coordinator/iter2_build_f2.py manifest        # group A copy + iter2/pools/F2.json (re-run after C, L merge)
-python scripts/coordinator/iter2_build_f2.py check           # E2 eligibility of A and H -> F2_eligibility.json, F2_report.md
-python scripts/coordinator/iter2_make_clone.py base          # orphan allowlisted base branch claude/iter2-league-base
-python scripts/coordinator/iter2_make_clone.py clone I1 I --lens game_theory   # workspace/league/I1
-python scripts/coordinator/iter2_make_clone.py sync I1 0     # after generation 0 closes
-python scripts/coordinator/iter2_make_clone.py verify workspace/league/I1
+python scripts/coordinator/iter2_build_f2.py manifest        # iter2/pools/F2.json (C, L, A, H; group A copied to A_dev/)
+python scripts/coordinator/iter2_build_f2.py check           # E2 eligibility -> F2_eligibility.json, F2_report.md
+python -m negotiation.league --root iter2/league init --island I=a1,a2,a3 --island II=a4,a5,a6 \
+    --pool negotiation.pools2:league_members --probes negotiation.pools2:league_probes \
+    --fixed-suite negotiation.pools2:league_fixed_suite      # done: iter2/league/league.json
+python scripts/coordinator/iter2_make_clone.py base          # orphan allowlisted branch claude/iter2-league-base
+python scripts/coordinator/iter2_make_clone.py clone a1 I --lens game_theory   # done for a1..a6 (workspace2/)
+python scripts/coordinator/iter2_make_clone.py verify workspace2/a1
 python scripts/coordinator/iter2_make_clone.py patterns      # research/audits/iter2_patterns.json
-python -m negotiation.firewall_e2 strategy.py --level full   # E2 eligibility of one strategy file
 ```
 
-Agents read `docs/RULES_E2.md` and their brief (rendered from `docs/league_agent_brief.md`); they submit with
-`./submit` (`negotiation.league_client`).
+Each generation G (agents register entries themselves with `./submit`, which calls `league.add_entry`
+into `iter2/league/gen_<GG>/entries/<agent>/<slot>/`; no import step):
+
+```bash
+python -m negotiation.league --root iter2/league check --gen G --processes 2
+python -m negotiation.league --root iter2/league close --gen G --seeds-file SEALED.json --processes 2   # ledgers from league.json
+for a in a1 a2 a3 a4 a5 a6; do python scripts/coordinator/iter2_make_clone.py sync $a G; done
+# sync publishes each island's view once (iter2/league/published/island_<I>/gen_<GG>/), copies it to the
+# clone's league/gen_<GG>/, opens G+1 and sets the budget to used + 15 M
+python scripts/coordinator/iter2_make_clone.py fetch a1      # collect an agent's branch (claude/league-a1)
+```
+
+Agents read `docs/RULES_E2.md` and their brief (rendered from `docs/league_agent_brief.md`); they evaluate
+with `negotiation.league_client` (`harness()`, `attackers()`, `s2()`) and submit with `./submit`.
 
 ## Package (`src/negotiation/`)
 

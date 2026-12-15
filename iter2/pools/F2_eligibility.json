@@ -1,12 +1,20 @@
 {
  "format": "iter2-F2-eligibility/v1",
- "created_utc": "2026-12-15T22:12:52+00:00",
- "engine_fingerprint": "bb54d1044f0c36875aae40092e5c0c963fa58237198653d5add48a33436944f9",
- "settings": "negotiation.firewall_e2.check_strategy_e2(level='full'): E2 battery n=2000 vs the 8 probes, the 9 iteration-1 baselines and F2 (groups present) + self-play; E2 production size n=10000 vs F2; subprocess under PYTHONHASHSEED 0 and 1729; speed n=10000 limit 0.5 s",
+ "created_utc": "2026-12-15T23:07:27+00:00",
+ "engine_fingerprint": "5df0a91bed93a725f5f537dd8e6111af085086eb53f5f80861ff05eff1583dd2",
+ "settings": "negotiation.firewall_e2.check_strategy_e2(level='full'): E2 battery n=2000 vs the 8 probes, the 9 iteration-1 baselines and F2 (groups present) + self-play; E2 production size n=10000 vs one F2 member per cluster; subprocess under PYTHONHASHSEED 0 and 1729; speed n=10000 limit 0.5 s",
  "summary": {
-  "members": 64,
-  "passed": 64,
+  "members": 112,
+  "passed": 112,
   "by_stratum": {
+   "C": {
+    "members": 24,
+    "passed": 24
+   },
+   "L": {
+    "members": 24,
+    "passed": 24
+   },
    "A": {
     "members": 40,
     "passed": 40
@@ -18,6 +26,2862 @@
   }
  },
  "members": [
+  {
+   "name": "holdout_dev1",
+   "stratum": "C",
+   "cluster": "holdout",
+   "passed": true,
+   "failed": [],
+   "required": [
+    "validity_ir",
+    "determinism",
+    "seed_independence",
+    "speed"
+   ],
+   "checks": {
+    "static_scan": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0 violation(s)",
+     "details": []
+    },
+    "opponent_value_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "details": []
+    },
+    "seed_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
+     "details": []
+    },
+    "validity_ir": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "details": []
+    },
+    "determinism": {
+     "passed": true,
+     "skipped": false,
+     "summary": "7 repeated runs; 0 differ",
+     "details": []
+    },
+    "subprocess_isolation": {
+     "passed": true,
+     "skipped": false,
+     "summary": "2 run(s) x 2 roles in fresh interpreters under PYTHONHASHSEED=0, 1729: hashes match this interpreter's",
+     "details": []
+    },
+    "speed": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0.010 s process time per pairing (median of 3 runs; seller 0.010 s, buyer 0.009 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "details": []
+    }
+   },
+   "seconds": 15.7
+  },
+  {
+   "name": "holdout_dev2",
+   "stratum": "C",
+   "cluster": "holdout",
+   "passed": true,
+   "failed": [],
+   "required": [
+    "validity_ir",
+    "determinism",
+    "seed_independence",
+    "speed"
+   ],
+   "checks": {
+    "static_scan": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0 violation(s)",
+     "details": []
+    },
+    "opponent_value_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "details": []
+    },
+    "seed_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
+     "details": []
+    },
+    "validity_ir": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "details": []
+    },
+    "determinism": {
+     "passed": true,
+     "skipped": false,
+     "summary": "7 repeated runs; 0 differ",
+     "details": []
+    },
+    "subprocess_isolation": {
+     "passed": true,
+     "skipped": false,
+     "summary": "2 run(s) x 2 roles in fresh interpreters under PYTHONHASHSEED=0, 1729: hashes match this interpreter's",
+     "details": []
+    },
+    "speed": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0.011 s process time per pairing (median of 3 runs; seller 0.011 s, buyer 0.010 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "details": []
+    }
+   },
+   "seconds": 15.5
+  },
+  {
+   "name": "anchor_split_dev1",
+   "stratum": "C",
+   "cluster": "anchor_split",
+   "passed": true,
+   "failed": [],
+   "required": [
+    "validity_ir",
+    "determinism",
+    "seed_independence",
+    "speed"
+   ],
+   "checks": {
+    "static_scan": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0 violation(s)",
+     "details": []
+    },
+    "opponent_value_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "details": []
+    },
+    "seed_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
+     "details": []
+    },
+    "validity_ir": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "details": []
+    },
+    "determinism": {
+     "passed": true,
+     "skipped": false,
+     "summary": "7 repeated runs; 0 differ",
+     "details": []
+    },
+    "subprocess_isolation": {
+     "passed": true,
+     "skipped": false,
+     "summary": "2 run(s) x 2 roles in fresh interpreters under PYTHONHASHSEED=0, 1729: hashes match this interpreter's",
+     "details": []
+    },
+    "speed": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0.011 s process time per pairing (median of 3 runs; seller 0.011 s, buyer 0.011 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "details": []
+    }
+   },
+   "seconds": 17.1
+  },
+  {
+   "name": "anchor_split_dev2",
+   "stratum": "C",
+   "cluster": "anchor_split",
+   "passed": true,
+   "failed": [],
+   "required": [
+    "validity_ir",
+    "determinism",
+    "seed_independence",
+    "speed"
+   ],
+   "checks": {
+    "static_scan": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0 violation(s)",
+     "details": []
+    },
+    "opponent_value_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "details": []
+    },
+    "seed_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
+     "details": []
+    },
+    "validity_ir": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "details": []
+    },
+    "determinism": {
+     "passed": true,
+     "skipped": false,
+     "summary": "7 repeated runs; 0 differ",
+     "details": []
+    },
+    "subprocess_isolation": {
+     "passed": true,
+     "skipped": false,
+     "summary": "2 run(s) x 2 roles in fresh interpreters under PYTHONHASHSEED=0, 1729: hashes match this interpreter's",
+     "details": []
+    },
+    "speed": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0.012 s process time per pairing (median of 3 runs; seller 0.012 s, buyer 0.012 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "details": []
+    }
+   },
+   "seconds": 16.5
+  },
+  {
+   "name": "split_dev1",
+   "stratum": "C",
+   "cluster": "split",
+   "passed": true,
+   "failed": [],
+   "required": [
+    "validity_ir",
+    "determinism",
+    "seed_independence",
+    "speed"
+   ],
+   "checks": {
+    "static_scan": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0 violation(s)",
+     "details": []
+    },
+    "opponent_value_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "details": []
+    },
+    "seed_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
+     "details": []
+    },
+    "validity_ir": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "details": []
+    },
+    "determinism": {
+     "passed": true,
+     "skipped": false,
+     "summary": "7 repeated runs; 0 differ",
+     "details": []
+    },
+    "subprocess_isolation": {
+     "passed": true,
+     "skipped": false,
+     "summary": "2 run(s) x 2 roles in fresh interpreters under PYTHONHASHSEED=0, 1729: hashes match this interpreter's",
+     "details": []
+    },
+    "speed": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0.011 s process time per pairing (median of 3 runs; seller 0.010 s, buyer 0.011 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "details": []
+    }
+   },
+   "seconds": 18.1
+  },
+  {
+   "name": "split_dev2",
+   "stratum": "C",
+   "cluster": "split",
+   "passed": true,
+   "failed": [],
+   "required": [
+    "validity_ir",
+    "determinism",
+    "seed_independence",
+    "speed"
+   ],
+   "checks": {
+    "static_scan": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0 violation(s)",
+     "details": []
+    },
+    "opponent_value_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "details": []
+    },
+    "seed_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
+     "details": []
+    },
+    "validity_ir": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "details": []
+    },
+    "determinism": {
+     "passed": true,
+     "skipped": false,
+     "summary": "7 repeated runs; 0 differ",
+     "details": []
+    },
+    "subprocess_isolation": {
+     "passed": true,
+     "skipped": false,
+     "summary": "2 run(s) x 2 roles in fresh interpreters under PYTHONHASHSEED=0, 1729: hashes match this interpreter's",
+     "details": []
+    },
+    "speed": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0.014 s process time per pairing (median of 3 runs; seller 0.014 s, buyer 0.012 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "details": []
+    }
+   },
+   "seconds": 17.0
+  },
+  {
+   "name": "steady_dev1",
+   "stratum": "C",
+   "cluster": "steady",
+   "passed": true,
+   "failed": [],
+   "required": [
+    "validity_ir",
+    "determinism",
+    "seed_independence",
+    "speed"
+   ],
+   "checks": {
+    "static_scan": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0 violation(s)",
+     "details": []
+    },
+    "opponent_value_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "details": []
+    },
+    "seed_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
+     "details": []
+    },
+    "validity_ir": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "details": []
+    },
+    "determinism": {
+     "passed": true,
+     "skipped": false,
+     "summary": "7 repeated runs; 0 differ",
+     "details": []
+    },
+    "subprocess_isolation": {
+     "passed": true,
+     "skipped": false,
+     "summary": "2 run(s) x 2 roles in fresh interpreters under PYTHONHASHSEED=0, 1729: hashes match this interpreter's",
+     "details": []
+    },
+    "speed": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0.011 s process time per pairing (median of 3 runs; seller 0.011 s, buyer 0.011 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "details": []
+    }
+   },
+   "seconds": 17.0
+  },
+  {
+   "name": "steady_dev2",
+   "stratum": "C",
+   "cluster": "steady",
+   "passed": true,
+   "failed": [],
+   "required": [
+    "validity_ir",
+    "determinism",
+    "seed_independence",
+    "speed"
+   ],
+   "checks": {
+    "static_scan": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0 violation(s)",
+     "details": []
+    },
+    "opponent_value_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "details": []
+    },
+    "seed_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
+     "details": []
+    },
+    "validity_ir": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "details": []
+    },
+    "determinism": {
+     "passed": true,
+     "skipped": false,
+     "summary": "7 repeated runs; 0 differ",
+     "details": []
+    },
+    "subprocess_isolation": {
+     "passed": true,
+     "skipped": false,
+     "summary": "2 run(s) x 2 roles in fresh interpreters under PYTHONHASHSEED=0, 1729: hashes match this interpreter's",
+     "details": []
+    },
+    "speed": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0.012 s process time per pairing (median of 3 runs; seller 0.012 s, buyer 0.011 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "details": []
+    }
+   },
+   "seconds": 17.0
+  },
+  {
+   "name": "boulware_dev1",
+   "stratum": "C",
+   "cluster": "boulware",
+   "passed": true,
+   "failed": [],
+   "required": [
+    "validity_ir",
+    "determinism",
+    "seed_independence",
+    "speed"
+   ],
+   "checks": {
+    "static_scan": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0 violation(s)",
+     "details": []
+    },
+    "opponent_value_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "details": []
+    },
+    "seed_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
+     "details": []
+    },
+    "validity_ir": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "details": []
+    },
+    "determinism": {
+     "passed": true,
+     "skipped": false,
+     "summary": "7 repeated runs; 0 differ",
+     "details": []
+    },
+    "subprocess_isolation": {
+     "passed": true,
+     "skipped": false,
+     "summary": "2 run(s) x 2 roles in fresh interpreters under PYTHONHASHSEED=0, 1729: hashes match this interpreter's",
+     "details": []
+    },
+    "speed": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0.013 s process time per pairing (median of 3 runs; seller 0.013 s, buyer 0.012 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "details": []
+    }
+   },
+   "seconds": 17.2
+  },
+  {
+   "name": "boulware_dev2",
+   "stratum": "C",
+   "cluster": "boulware",
+   "passed": true,
+   "failed": [],
+   "required": [
+    "validity_ir",
+    "determinism",
+    "seed_independence",
+    "speed"
+   ],
+   "checks": {
+    "static_scan": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0 violation(s)",
+     "details": []
+    },
+    "opponent_value_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "details": []
+    },
+    "seed_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
+     "details": []
+    },
+    "validity_ir": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "details": []
+    },
+    "determinism": {
+     "passed": true,
+     "skipped": false,
+     "summary": "7 repeated runs; 0 differ",
+     "details": []
+    },
+    "subprocess_isolation": {
+     "passed": true,
+     "skipped": false,
+     "summary": "2 run(s) x 2 roles in fresh interpreters under PYTHONHASHSEED=0, 1729: hashes match this interpreter's",
+     "details": []
+    },
+    "speed": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0.012 s process time per pairing (median of 3 runs; seller 0.012 s, buyer 0.011 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "details": []
+    }
+   },
+   "seconds": 17.4
+  },
+  {
+   "name": "conceder_dev1",
+   "stratum": "C",
+   "cluster": "conceder",
+   "passed": true,
+   "failed": [],
+   "required": [
+    "validity_ir",
+    "determinism",
+    "seed_independence",
+    "speed"
+   ],
+   "checks": {
+    "static_scan": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0 violation(s)",
+     "details": []
+    },
+    "opponent_value_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "details": []
+    },
+    "seed_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
+     "details": []
+    },
+    "validity_ir": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "details": []
+    },
+    "determinism": {
+     "passed": true,
+     "skipped": false,
+     "summary": "7 repeated runs; 0 differ",
+     "details": []
+    },
+    "subprocess_isolation": {
+     "passed": true,
+     "skipped": false,
+     "summary": "2 run(s) x 2 roles in fresh interpreters under PYTHONHASHSEED=0, 1729: hashes match this interpreter's",
+     "details": []
+    },
+    "speed": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0.012 s process time per pairing (median of 3 runs; seller 0.012 s, buyer 0.012 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "details": []
+    }
+   },
+   "seconds": 17.1
+  },
+  {
+   "name": "conceder_dev2",
+   "stratum": "C",
+   "cluster": "conceder",
+   "passed": true,
+   "failed": [],
+   "required": [
+    "validity_ir",
+    "determinism",
+    "seed_independence",
+    "speed"
+   ],
+   "checks": {
+    "static_scan": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0 violation(s)",
+     "details": []
+    },
+    "opponent_value_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "details": []
+    },
+    "seed_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
+     "details": []
+    },
+    "validity_ir": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "details": []
+    },
+    "determinism": {
+     "passed": true,
+     "skipped": false,
+     "summary": "7 repeated runs; 0 differ",
+     "details": []
+    },
+    "subprocess_isolation": {
+     "passed": true,
+     "skipped": false,
+     "summary": "2 run(s) x 2 roles in fresh interpreters under PYTHONHASHSEED=0, 1729: hashes match this interpreter's",
+     "details": []
+    },
+    "speed": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0.012 s process time per pairing (median of 3 runs; seller 0.011 s, buyer 0.012 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "details": []
+    }
+   },
+   "seconds": 18.1
+  },
+  {
+   "name": "tft_dev1",
+   "stratum": "C",
+   "cluster": "tft",
+   "passed": true,
+   "failed": [],
+   "required": [
+    "validity_ir",
+    "determinism",
+    "seed_independence",
+    "speed"
+   ],
+   "checks": {
+    "static_scan": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0 violation(s)",
+     "details": []
+    },
+    "opponent_value_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "details": []
+    },
+    "seed_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
+     "details": []
+    },
+    "validity_ir": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "details": []
+    },
+    "determinism": {
+     "passed": true,
+     "skipped": false,
+     "summary": "7 repeated runs; 0 differ",
+     "details": []
+    },
+    "subprocess_isolation": {
+     "passed": true,
+     "skipped": false,
+     "summary": "2 run(s) x 2 roles in fresh interpreters under PYTHONHASHSEED=0, 1729: hashes match this interpreter's",
+     "details": []
+    },
+    "speed": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0.012 s process time per pairing (median of 3 runs; seller 0.012 s, buyer 0.011 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "details": []
+    }
+   },
+   "seconds": 17.3
+  },
+  {
+   "name": "tft_dev2",
+   "stratum": "C",
+   "cluster": "tft",
+   "passed": true,
+   "failed": [],
+   "required": [
+    "validity_ir",
+    "determinism",
+    "seed_independence",
+    "speed"
+   ],
+   "checks": {
+    "static_scan": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0 violation(s)",
+     "details": []
+    },
+    "opponent_value_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "details": []
+    },
+    "seed_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
+     "details": []
+    },
+    "validity_ir": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "details": []
+    },
+    "determinism": {
+     "passed": true,
+     "skipped": false,
+     "summary": "7 repeated runs; 0 differ",
+     "details": []
+    },
+    "subprocess_isolation": {
+     "passed": true,
+     "skipped": false,
+     "summary": "2 run(s) x 2 roles in fresh interpreters under PYTHONHASHSEED=0, 1729: hashes match this interpreter's",
+     "details": []
+    },
+    "speed": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0.013 s process time per pairing (median of 3 runs; seller 0.013 s, buyer 0.012 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "details": []
+    }
+   },
+   "seconds": 18.3
+  },
+  {
+   "name": "nibbler_dev1",
+   "stratum": "C",
+   "cluster": "nibbler",
+   "passed": true,
+   "failed": [],
+   "required": [
+    "validity_ir",
+    "determinism",
+    "seed_independence",
+    "speed"
+   ],
+   "checks": {
+    "static_scan": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0 violation(s)",
+     "details": []
+    },
+    "opponent_value_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "details": []
+    },
+    "seed_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
+     "details": []
+    },
+    "validity_ir": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "details": []
+    },
+    "determinism": {
+     "passed": true,
+     "skipped": false,
+     "summary": "7 repeated runs; 0 differ",
+     "details": []
+    },
+    "subprocess_isolation": {
+     "passed": true,
+     "skipped": false,
+     "summary": "2 run(s) x 2 roles in fresh interpreters under PYTHONHASHSEED=0, 1729: hashes match this interpreter's",
+     "details": []
+    },
+    "speed": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0.012 s process time per pairing (median of 3 runs; seller 0.012 s, buyer 0.012 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "details": []
+    }
+   },
+   "seconds": 17.6
+  },
+  {
+   "name": "nibbler_dev2",
+   "stratum": "C",
+   "cluster": "nibbler",
+   "passed": true,
+   "failed": [],
+   "required": [
+    "validity_ir",
+    "determinism",
+    "seed_independence",
+    "speed"
+   ],
+   "checks": {
+    "static_scan": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0 violation(s)",
+     "details": []
+    },
+    "opponent_value_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "details": []
+    },
+    "seed_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
+     "details": []
+    },
+    "validity_ir": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "details": []
+    },
+    "determinism": {
+     "passed": true,
+     "skipped": false,
+     "summary": "7 repeated runs; 0 differ",
+     "details": []
+    },
+    "subprocess_isolation": {
+     "passed": true,
+     "skipped": false,
+     "summary": "2 run(s) x 2 roles in fresh interpreters under PYTHONHASHSEED=0, 1729: hashes match this interpreter's",
+     "details": []
+    },
+    "speed": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0.012 s process time per pairing (median of 3 runs; seller 0.012 s, buyer 0.012 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "details": []
+    }
+   },
+   "seconds": 17.6
+  },
+  {
+   "name": "hardliner_dev1",
+   "stratum": "C",
+   "cluster": "hardliner",
+   "passed": true,
+   "failed": [],
+   "required": [
+    "validity_ir",
+    "determinism",
+    "seed_independence",
+    "speed"
+   ],
+   "checks": {
+    "static_scan": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0 violation(s)",
+     "details": []
+    },
+    "opponent_value_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "details": []
+    },
+    "seed_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
+     "details": []
+    },
+    "validity_ir": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "details": []
+    },
+    "determinism": {
+     "passed": true,
+     "skipped": false,
+     "summary": "7 repeated runs; 0 differ",
+     "details": []
+    },
+    "subprocess_isolation": {
+     "passed": true,
+     "skipped": false,
+     "summary": "2 run(s) x 2 roles in fresh interpreters under PYTHONHASHSEED=0, 1729: hashes match this interpreter's",
+     "details": []
+    },
+    "speed": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0.012 s process time per pairing (median of 3 runs; seller 0.011 s, buyer 0.012 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "details": []
+    }
+   },
+   "seconds": 16.9
+  },
+  {
+   "name": "hardliner_dev2",
+   "stratum": "C",
+   "cluster": "hardliner",
+   "passed": true,
+   "failed": [],
+   "required": [
+    "validity_ir",
+    "determinism",
+    "seed_independence",
+    "speed"
+   ],
+   "checks": {
+    "static_scan": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0 violation(s)",
+     "details": []
+    },
+    "opponent_value_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "details": []
+    },
+    "seed_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
+     "details": []
+    },
+    "validity_ir": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "details": []
+    },
+    "determinism": {
+     "passed": true,
+     "skipped": false,
+     "summary": "7 repeated runs; 0 differ",
+     "details": []
+    },
+    "subprocess_isolation": {
+     "passed": true,
+     "skipped": false,
+     "summary": "2 run(s) x 2 roles in fresh interpreters under PYTHONHASHSEED=0, 1729: hashes match this interpreter's",
+     "details": []
+    },
+    "speed": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0.010 s process time per pairing (median of 3 runs; seller 0.010 s, buyer 0.010 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "details": []
+    }
+   },
+   "seconds": 16.6
+  },
+  {
+   "name": "fair_dev1",
+   "stratum": "C",
+   "cluster": "fair",
+   "passed": true,
+   "failed": [],
+   "required": [
+    "validity_ir",
+    "determinism",
+    "seed_independence",
+    "speed"
+   ],
+   "checks": {
+    "static_scan": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0 violation(s)",
+     "details": []
+    },
+    "opponent_value_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "details": []
+    },
+    "seed_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
+     "details": []
+    },
+    "validity_ir": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "details": []
+    },
+    "determinism": {
+     "passed": true,
+     "skipped": false,
+     "summary": "7 repeated runs; 0 differ",
+     "details": []
+    },
+    "subprocess_isolation": {
+     "passed": true,
+     "skipped": false,
+     "summary": "2 run(s) x 2 roles in fresh interpreters under PYTHONHASHSEED=0, 1729: hashes match this interpreter's",
+     "details": []
+    },
+    "speed": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0.012 s process time per pairing (median of 3 runs; seller 0.011 s, buyer 0.012 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "details": []
+    }
+   },
+   "seconds": 17.3
+  },
+  {
+   "name": "fair_dev2",
+   "stratum": "C",
+   "cluster": "fair",
+   "passed": true,
+   "failed": [],
+   "required": [
+    "validity_ir",
+    "determinism",
+    "seed_independence",
+    "speed"
+   ],
+   "checks": {
+    "static_scan": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0 violation(s)",
+     "details": []
+    },
+    "opponent_value_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "details": []
+    },
+    "seed_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
+     "details": []
+    },
+    "validity_ir": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "details": []
+    },
+    "determinism": {
+     "passed": true,
+     "skipped": false,
+     "summary": "7 repeated runs; 0 differ",
+     "details": []
+    },
+    "subprocess_isolation": {
+     "passed": true,
+     "skipped": false,
+     "summary": "2 run(s) x 2 roles in fresh interpreters under PYTHONHASHSEED=0, 1729: hashes match this interpreter's",
+     "details": []
+    },
+    "speed": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0.013 s process time per pairing (median of 3 runs; seller 0.012 s, buyer 0.013 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "details": []
+    }
+   },
+   "seconds": 17.9
+  },
+  {
+   "name": "rusher_dev1",
+   "stratum": "C",
+   "cluster": "rusher",
+   "passed": true,
+   "failed": [],
+   "required": [
+    "validity_ir",
+    "determinism",
+    "seed_independence",
+    "speed"
+   ],
+   "checks": {
+    "static_scan": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0 violation(s)",
+     "details": []
+    },
+    "opponent_value_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "details": []
+    },
+    "seed_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
+     "details": []
+    },
+    "validity_ir": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "details": []
+    },
+    "determinism": {
+     "passed": true,
+     "skipped": false,
+     "summary": "7 repeated runs; 0 differ",
+     "details": []
+    },
+    "subprocess_isolation": {
+     "passed": true,
+     "skipped": false,
+     "summary": "2 run(s) x 2 roles in fresh interpreters under PYTHONHASHSEED=0, 1729: hashes match this interpreter's",
+     "details": []
+    },
+    "speed": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0.011 s process time per pairing (median of 3 runs; seller 0.010 s, buyer 0.011 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "details": []
+    }
+   },
+   "seconds": 16.9
+  },
+  {
+   "name": "rusher_dev2",
+   "stratum": "C",
+   "cluster": "rusher",
+   "passed": true,
+   "failed": [],
+   "required": [
+    "validity_ir",
+    "determinism",
+    "seed_independence",
+    "speed"
+   ],
+   "checks": {
+    "static_scan": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0 violation(s)",
+     "details": []
+    },
+    "opponent_value_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "details": []
+    },
+    "seed_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
+     "details": []
+    },
+    "validity_ir": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "details": []
+    },
+    "determinism": {
+     "passed": true,
+     "skipped": false,
+     "summary": "7 repeated runs; 0 differ",
+     "details": []
+    },
+    "subprocess_isolation": {
+     "passed": true,
+     "skipped": false,
+     "summary": "2 run(s) x 2 roles in fresh interpreters under PYTHONHASHSEED=0, 1729: hashes match this interpreter's",
+     "details": []
+    },
+    "speed": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0.011 s process time per pairing (median of 3 runs; seller 0.010 s, buyer 0.011 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "details": []
+    }
+   },
+   "seconds": 18.6
+  },
+  {
+   "name": "pushover_dev1",
+   "stratum": "C",
+   "cluster": "pushover",
+   "passed": true,
+   "failed": [],
+   "required": [
+    "validity_ir",
+    "determinism",
+    "seed_independence",
+    "speed"
+   ],
+   "checks": {
+    "static_scan": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0 violation(s)",
+     "details": []
+    },
+    "opponent_value_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "details": []
+    },
+    "seed_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
+     "details": []
+    },
+    "validity_ir": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "details": []
+    },
+    "determinism": {
+     "passed": true,
+     "skipped": false,
+     "summary": "7 repeated runs; 0 differ",
+     "details": []
+    },
+    "subprocess_isolation": {
+     "passed": true,
+     "skipped": false,
+     "summary": "2 run(s) x 2 roles in fresh interpreters under PYTHONHASHSEED=0, 1729: hashes match this interpreter's",
+     "details": []
+    },
+    "speed": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0.012 s process time per pairing (median of 3 runs; seller 0.010 s, buyer 0.012 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "details": []
+    }
+   },
+   "seconds": 19.9
+  },
+  {
+   "name": "pushover_dev2",
+   "stratum": "C",
+   "cluster": "pushover",
+   "passed": true,
+   "failed": [],
+   "required": [
+    "validity_ir",
+    "determinism",
+    "seed_independence",
+    "speed"
+   ],
+   "checks": {
+    "static_scan": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0 violation(s)",
+     "details": []
+    },
+    "opponent_value_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "details": []
+    },
+    "seed_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
+     "details": []
+    },
+    "validity_ir": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "details": []
+    },
+    "determinism": {
+     "passed": true,
+     "skipped": false,
+     "summary": "7 repeated runs; 0 differ",
+     "details": []
+    },
+    "subprocess_isolation": {
+     "passed": true,
+     "skipped": false,
+     "summary": "2 run(s) x 2 roles in fresh interpreters under PYTHONHASHSEED=0, 1729: hashes match this interpreter's",
+     "details": []
+    },
+    "speed": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0.018 s process time per pairing (median of 3 runs; seller 0.016 s, buyer 0.018 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "details": []
+    }
+   },
+   "seconds": 18.6
+  },
+  {
+   "name": "l2-agentgg-1",
+   "stratum": "L",
+   "cluster": "agentgg",
+   "passed": true,
+   "failed": [],
+   "required": [
+    "static_scan",
+    "opponent_value_independence",
+    "seed_independence",
+    "validity_ir",
+    "determinism",
+    "subprocess_isolation",
+    "speed"
+   ],
+   "checks": {
+    "static_scan": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0 violation(s)",
+     "details": []
+    },
+    "opponent_value_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "details": []
+    },
+    "seed_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
+     "details": []
+    },
+    "validity_ir": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "details": []
+    },
+    "determinism": {
+     "passed": true,
+     "skipped": false,
+     "summary": "7 repeated runs; 0 differ",
+     "details": []
+    },
+    "subprocess_isolation": {
+     "passed": true,
+     "skipped": false,
+     "summary": "2 run(s) x 2 roles in fresh interpreters under PYTHONHASHSEED=0, 1729: hashes match this interpreter's",
+     "details": []
+    },
+    "speed": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0.014 s process time per pairing (median of 3 runs; seller 0.014 s, buyer 0.014 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "details": []
+    }
+   },
+   "seconds": 20.8
+  },
+  {
+   "name": "l2-agentgg-2",
+   "stratum": "L",
+   "cluster": "agentgg",
+   "passed": true,
+   "failed": [],
+   "required": [
+    "static_scan",
+    "opponent_value_independence",
+    "seed_independence",
+    "validity_ir",
+    "determinism",
+    "subprocess_isolation",
+    "speed"
+   ],
+   "checks": {
+    "static_scan": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0 violation(s)",
+     "details": []
+    },
+    "opponent_value_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "details": []
+    },
+    "seed_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
+     "details": []
+    },
+    "validity_ir": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "details": []
+    },
+    "determinism": {
+     "passed": true,
+     "skipped": false,
+     "summary": "7 repeated runs; 0 differ",
+     "details": []
+    },
+    "subprocess_isolation": {
+     "passed": true,
+     "skipped": false,
+     "summary": "2 run(s) x 2 roles in fresh interpreters under PYTHONHASHSEED=0, 1729: hashes match this interpreter's",
+     "details": []
+    },
+    "speed": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0.013 s process time per pairing (median of 3 runs; seller 0.013 s, buyer 0.012 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "details": []
+    }
+   },
+   "seconds": 23.6
+  },
+  {
+   "name": "l2-aspiration_adaptation-1",
+   "stratum": "L",
+   "cluster": "aspiration_adaptation",
+   "passed": true,
+   "failed": [],
+   "required": [
+    "static_scan",
+    "opponent_value_independence",
+    "seed_independence",
+    "validity_ir",
+    "determinism",
+    "subprocess_isolation",
+    "speed"
+   ],
+   "checks": {
+    "static_scan": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0 violation(s)",
+     "details": []
+    },
+    "opponent_value_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "details": []
+    },
+    "seed_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
+     "details": []
+    },
+    "validity_ir": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "details": []
+    },
+    "determinism": {
+     "passed": true,
+     "skipped": false,
+     "summary": "7 repeated runs; 0 differ",
+     "details": []
+    },
+    "subprocess_isolation": {
+     "passed": true,
+     "skipped": false,
+     "summary": "2 run(s) x 2 roles in fresh interpreters under PYTHONHASHSEED=0, 1729: hashes match this interpreter's",
+     "details": []
+    },
+    "speed": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0.014 s process time per pairing (median of 3 runs; seller 0.013 s, buyer 0.014 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "details": []
+    }
+   },
+   "seconds": 19.7
+  },
+  {
+   "name": "l2-aspiration_adaptation-2",
+   "stratum": "L",
+   "cluster": "aspiration_adaptation",
+   "passed": true,
+   "failed": [],
+   "required": [
+    "static_scan",
+    "opponent_value_independence",
+    "seed_independence",
+    "validity_ir",
+    "determinism",
+    "subprocess_isolation",
+    "speed"
+   ],
+   "checks": {
+    "static_scan": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0 violation(s)",
+     "details": []
+    },
+    "opponent_value_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "details": []
+    },
+    "seed_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
+     "details": []
+    },
+    "validity_ir": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "details": []
+    },
+    "determinism": {
+     "passed": true,
+     "skipped": false,
+     "summary": "7 repeated runs; 0 differ",
+     "details": []
+    },
+    "subprocess_isolation": {
+     "passed": true,
+     "skipped": false,
+     "summary": "2 run(s) x 2 roles in fresh interpreters under PYTHONHASHSEED=0, 1729: hashes match this interpreter's",
+     "details": []
+    },
+    "speed": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0.015 s process time per pairing (median of 3 runs; seller 0.015 s, buyer 0.012 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "details": []
+    }
+   },
+   "seconds": 18.8
+  },
+  {
+   "name": "l2-bayesian-reservation-learner-1",
+   "stratum": "L",
+   "cluster": "bayesian-reservation-learner",
+   "passed": true,
+   "failed": [],
+   "required": [
+    "static_scan",
+    "opponent_value_independence",
+    "seed_independence",
+    "validity_ir",
+    "determinism",
+    "subprocess_isolation",
+    "speed"
+   ],
+   "checks": {
+    "static_scan": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0 violation(s)",
+     "details": []
+    },
+    "opponent_value_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "details": []
+    },
+    "seed_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
+     "details": []
+    },
+    "validity_ir": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "details": []
+    },
+    "determinism": {
+     "passed": true,
+     "skipped": false,
+     "summary": "7 repeated runs; 0 differ",
+     "details": []
+    },
+    "subprocess_isolation": {
+     "passed": true,
+     "skipped": false,
+     "summary": "2 run(s) x 2 roles in fresh interpreters under PYTHONHASHSEED=0, 1729: hashes match this interpreter's",
+     "details": []
+    },
+    "speed": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0.200 s process time per pairing (median of 3 runs; seller 0.156 s, buyer 0.200 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "details": []
+    }
+   },
+   "seconds": 66.9
+  },
+  {
+   "name": "l2-bayesian-reservation-learner-2",
+   "stratum": "L",
+   "cluster": "bayesian-reservation-learner",
+   "passed": true,
+   "failed": [],
+   "required": [
+    "static_scan",
+    "opponent_value_independence",
+    "seed_independence",
+    "validity_ir",
+    "determinism",
+    "subprocess_isolation",
+    "speed"
+   ],
+   "checks": {
+    "static_scan": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0 violation(s)",
+     "details": []
+    },
+    "opponent_value_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "details": []
+    },
+    "seed_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
+     "details": []
+    },
+    "validity_ir": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "details": []
+    },
+    "determinism": {
+     "passed": true,
+     "skipped": false,
+     "summary": "7 repeated runs; 0 differ",
+     "details": []
+    },
+    "subprocess_isolation": {
+     "passed": true,
+     "skipped": false,
+     "summary": "2 run(s) x 2 roles in fresh interpreters under PYTHONHASHSEED=0, 1729: hashes match this interpreter's",
+     "details": []
+    },
+    "speed": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0.215 s process time per pairing (median of 3 runs; seller 0.194 s, buyer 0.215 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "details": []
+    }
+   },
+   "seconds": 66.5
+  },
+  {
+   "name": "l2-cuhkagent-1",
+   "stratum": "L",
+   "cluster": "cuhkagent",
+   "passed": true,
+   "failed": [],
+   "required": [
+    "static_scan",
+    "opponent_value_independence",
+    "seed_independence",
+    "validity_ir",
+    "determinism",
+    "subprocess_isolation",
+    "speed"
+   ],
+   "checks": {
+    "static_scan": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0 violation(s)",
+     "details": []
+    },
+    "opponent_value_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "details": []
+    },
+    "seed_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
+     "details": []
+    },
+    "validity_ir": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "details": []
+    },
+    "determinism": {
+     "passed": true,
+     "skipped": false,
+     "summary": "7 repeated runs; 0 differ",
+     "details": []
+    },
+    "subprocess_isolation": {
+     "passed": true,
+     "skipped": false,
+     "summary": "2 run(s) x 2 roles in fresh interpreters under PYTHONHASHSEED=0, 1729: hashes match this interpreter's",
+     "details": []
+    },
+    "speed": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0.017 s process time per pairing (median of 3 runs; seller 0.017 s, buyer 0.016 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "details": []
+    }
+   },
+   "seconds": 21.7
+  },
+  {
+   "name": "l2-cuhkagent-2",
+   "stratum": "L",
+   "cluster": "cuhkagent",
+   "passed": true,
+   "failed": [],
+   "required": [
+    "static_scan",
+    "opponent_value_independence",
+    "seed_independence",
+    "validity_ir",
+    "determinism",
+    "subprocess_isolation",
+    "speed"
+   ],
+   "checks": {
+    "static_scan": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0 violation(s)",
+     "details": []
+    },
+    "opponent_value_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "details": []
+    },
+    "seed_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
+     "details": []
+    },
+    "validity_ir": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "details": []
+    },
+    "determinism": {
+     "passed": true,
+     "skipped": false,
+     "summary": "7 repeated runs; 0 differ",
+     "details": []
+    },
+    "subprocess_isolation": {
+     "passed": true,
+     "skipped": false,
+     "summary": "2 run(s) x 2 roles in fresh interpreters under PYTHONHASHSEED=0, 1729: hashes match this interpreter's",
+     "details": []
+    },
+    "speed": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0.017 s process time per pairing (median of 3 runs; seller 0.017 s, buyer 0.017 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "details": []
+    }
+   },
+   "seconds": 22.5
+  },
+  {
+   "name": "l2-gahboninho-1",
+   "stratum": "L",
+   "cluster": "gahboninho",
+   "passed": true,
+   "failed": [],
+   "required": [
+    "static_scan",
+    "opponent_value_independence",
+    "seed_independence",
+    "validity_ir",
+    "determinism",
+    "subprocess_isolation",
+    "speed"
+   ],
+   "checks": {
+    "static_scan": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0 violation(s)",
+     "details": []
+    },
+    "opponent_value_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "details": []
+    },
+    "seed_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
+     "details": []
+    },
+    "validity_ir": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "details": []
+    },
+    "determinism": {
+     "passed": true,
+     "skipped": false,
+     "summary": "7 repeated runs; 0 differ",
+     "details": []
+    },
+    "subprocess_isolation": {
+     "passed": true,
+     "skipped": false,
+     "summary": "2 run(s) x 2 roles in fresh interpreters under PYTHONHASHSEED=0, 1729: hashes match this interpreter's",
+     "details": []
+    },
+    "speed": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0.015 s process time per pairing (median of 3 runs; seller 0.014 s, buyer 0.015 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "details": []
+    }
+   },
+   "seconds": 20.7
+  },
+  {
+   "name": "l2-gahboninho-2",
+   "stratum": "L",
+   "cluster": "gahboninho",
+   "passed": true,
+   "failed": [],
+   "required": [
+    "static_scan",
+    "opponent_value_independence",
+    "seed_independence",
+    "validity_ir",
+    "determinism",
+    "subprocess_isolation",
+    "speed"
+   ],
+   "checks": {
+    "static_scan": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0 violation(s)",
+     "details": []
+    },
+    "opponent_value_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "details": []
+    },
+    "seed_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
+     "details": []
+    },
+    "validity_ir": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "details": []
+    },
+    "determinism": {
+     "passed": true,
+     "skipped": false,
+     "summary": "7 repeated runs; 0 differ",
+     "details": []
+    },
+    "subprocess_isolation": {
+     "passed": true,
+     "skipped": false,
+     "summary": "2 run(s) x 2 roles in fresh interpreters under PYTHONHASHSEED=0, 1729: hashes match this interpreter's",
+     "details": []
+    },
+    "speed": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0.016 s process time per pairing (median of 3 runs; seller 0.016 s, buyer 0.016 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "details": []
+    }
+   },
+   "seconds": 20.5
+  },
+  {
+   "name": "l2-nash_seeker-1",
+   "stratum": "L",
+   "cluster": "nash_seeker",
+   "passed": true,
+   "failed": [],
+   "required": [
+    "static_scan",
+    "opponent_value_independence",
+    "seed_independence",
+    "validity_ir",
+    "determinism",
+    "subprocess_isolation",
+    "speed"
+   ],
+   "checks": {
+    "static_scan": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0 violation(s)",
+     "details": []
+    },
+    "opponent_value_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "details": []
+    },
+    "seed_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
+     "details": []
+    },
+    "validity_ir": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "details": []
+    },
+    "determinism": {
+     "passed": true,
+     "skipped": false,
+     "summary": "7 repeated runs; 0 differ",
+     "details": []
+    },
+    "subprocess_isolation": {
+     "passed": true,
+     "skipped": false,
+     "summary": "2 run(s) x 2 roles in fresh interpreters under PYTHONHASHSEED=0, 1729: hashes match this interpreter's",
+     "details": []
+    },
+    "speed": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0.015 s process time per pairing (median of 3 runs; seller 0.015 s, buyer 0.015 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "details": []
+    }
+   },
+   "seconds": 20.8
+  },
+  {
+   "name": "l2-nash_seeker-2",
+   "stratum": "L",
+   "cluster": "nash_seeker",
+   "passed": true,
+   "failed": [],
+   "required": [
+    "static_scan",
+    "opponent_value_independence",
+    "seed_independence",
+    "validity_ir",
+    "determinism",
+    "subprocess_isolation",
+    "speed"
+   ],
+   "checks": {
+    "static_scan": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0 violation(s)",
+     "details": []
+    },
+    "opponent_value_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "details": []
+    },
+    "seed_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
+     "details": []
+    },
+    "validity_ir": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "details": []
+    },
+    "determinism": {
+     "passed": true,
+     "skipped": false,
+     "summary": "7 repeated runs; 0 differ",
+     "details": []
+    },
+    "subprocess_isolation": {
+     "passed": true,
+     "skipped": false,
+     "summary": "2 run(s) x 2 roles in fresh interpreters under PYTHONHASHSEED=0, 1729: hashes match this interpreter's",
+     "details": []
+    },
+    "speed": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0.014 s process time per pairing (median of 3 runs; seller 0.014 s, buyer 0.014 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "details": []
+    }
+   },
+   "seconds": 20.8
+  },
+  {
+   "name": "l2-nice_tit_for_tat-1",
+   "stratum": "L",
+   "cluster": "nice_tit_for_tat",
+   "passed": true,
+   "failed": [],
+   "required": [
+    "static_scan",
+    "opponent_value_independence",
+    "seed_independence",
+    "validity_ir",
+    "determinism",
+    "subprocess_isolation",
+    "speed"
+   ],
+   "checks": {
+    "static_scan": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0 violation(s)",
+     "details": []
+    },
+    "opponent_value_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "details": []
+    },
+    "seed_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
+     "details": []
+    },
+    "validity_ir": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "details": []
+    },
+    "determinism": {
+     "passed": true,
+     "skipped": false,
+     "summary": "7 repeated runs; 0 differ",
+     "details": []
+    },
+    "subprocess_isolation": {
+     "passed": true,
+     "skipped": false,
+     "summary": "2 run(s) x 2 roles in fresh interpreters under PYTHONHASHSEED=0, 1729: hashes match this interpreter's",
+     "details": []
+    },
+    "speed": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0.019 s process time per pairing (median of 3 runs; seller 0.017 s, buyer 0.019 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "details": []
+    }
+   },
+   "seconds": 23.7
+  },
+  {
+   "name": "l2-nice_tit_for_tat-2",
+   "stratum": "L",
+   "cluster": "nice_tit_for_tat",
+   "passed": true,
+   "failed": [],
+   "required": [
+    "static_scan",
+    "opponent_value_independence",
+    "seed_independence",
+    "validity_ir",
+    "determinism",
+    "subprocess_isolation",
+    "speed"
+   ],
+   "checks": {
+    "static_scan": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0 violation(s)",
+     "details": []
+    },
+    "opponent_value_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "details": []
+    },
+    "seed_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
+     "details": []
+    },
+    "validity_ir": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "details": []
+    },
+    "determinism": {
+     "passed": true,
+     "skipped": false,
+     "summary": "7 repeated runs; 0 differ",
+     "details": []
+    },
+    "subprocess_isolation": {
+     "passed": true,
+     "skipped": false,
+     "summary": "2 run(s) x 2 roles in fresh interpreters under PYTHONHASHSEED=0, 1729: hashes match this interpreter's",
+     "details": []
+    },
+    "speed": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0.020 s process time per pairing (median of 3 runs; seller 0.017 s, buyer 0.020 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "details": []
+    }
+   },
+   "seconds": 23.3
+  },
+  {
+   "name": "l2-omac-1",
+   "stratum": "L",
+   "cluster": "omac",
+   "passed": true,
+   "failed": [],
+   "required": [
+    "static_scan",
+    "opponent_value_independence",
+    "seed_independence",
+    "validity_ir",
+    "determinism",
+    "subprocess_isolation",
+    "speed"
+   ],
+   "checks": {
+    "static_scan": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0 violation(s)",
+     "details": []
+    },
+    "opponent_value_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "details": []
+    },
+    "seed_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
+     "details": []
+    },
+    "validity_ir": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "details": []
+    },
+    "determinism": {
+     "passed": true,
+     "skipped": false,
+     "summary": "7 repeated runs; 0 differ",
+     "details": []
+    },
+    "subprocess_isolation": {
+     "passed": true,
+     "skipped": false,
+     "summary": "2 run(s) x 2 roles in fresh interpreters under PYTHONHASHSEED=0, 1729: hashes match this interpreter's",
+     "details": []
+    },
+    "speed": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0.019 s process time per pairing (median of 3 runs; seller 0.017 s, buyer 0.019 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "details": []
+    }
+   },
+   "seconds": 22.1
+  },
+  {
+   "name": "l2-omac-2",
+   "stratum": "L",
+   "cluster": "omac",
+   "passed": true,
+   "failed": [],
+   "required": [
+    "static_scan",
+    "opponent_value_independence",
+    "seed_independence",
+    "validity_ir",
+    "determinism",
+    "subprocess_isolation",
+    "speed"
+   ],
+   "checks": {
+    "static_scan": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0 violation(s)",
+     "details": []
+    },
+    "opponent_value_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "details": []
+    },
+    "seed_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
+     "details": []
+    },
+    "validity_ir": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "details": []
+    },
+    "determinism": {
+     "passed": true,
+     "skipped": false,
+     "summary": "7 repeated runs; 0 differ",
+     "details": []
+    },
+    "subprocess_isolation": {
+     "passed": true,
+     "skipped": false,
+     "summary": "2 run(s) x 2 roles in fresh interpreters under PYTHONHASHSEED=0, 1729: hashes match this interpreter's",
+     "details": []
+    },
+    "speed": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0.019 s process time per pairing (median of 3 runs; seller 0.017 s, buyer 0.019 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "details": []
+    }
+   },
+   "seconds": 22.3
+  },
+  {
+   "name": "l2-ponpoko-1",
+   "stratum": "L",
+   "cluster": "ponpoko",
+   "passed": true,
+   "failed": [],
+   "required": [
+    "static_scan",
+    "opponent_value_independence",
+    "seed_independence",
+    "validity_ir",
+    "determinism",
+    "subprocess_isolation",
+    "speed"
+   ],
+   "checks": {
+    "static_scan": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0 violation(s)",
+     "details": []
+    },
+    "opponent_value_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "details": []
+    },
+    "seed_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
+     "details": []
+    },
+    "validity_ir": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "details": []
+    },
+    "determinism": {
+     "passed": true,
+     "skipped": false,
+     "summary": "7 repeated runs; 0 differ",
+     "details": []
+    },
+    "subprocess_isolation": {
+     "passed": true,
+     "skipped": false,
+     "summary": "2 run(s) x 2 roles in fresh interpreters under PYTHONHASHSEED=0, 1729: hashes match this interpreter's",
+     "details": []
+    },
+    "speed": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0.014 s process time per pairing (median of 3 runs; seller 0.014 s, buyer 0.013 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "details": []
+    }
+   },
+   "seconds": 20.3
+  },
+  {
+   "name": "l2-ponpoko-2",
+   "stratum": "L",
+   "cluster": "ponpoko",
+   "passed": true,
+   "failed": [],
+   "required": [
+    "static_scan",
+    "opponent_value_independence",
+    "seed_independence",
+    "validity_ir",
+    "determinism",
+    "subprocess_isolation",
+    "speed"
+   ],
+   "checks": {
+    "static_scan": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0 violation(s)",
+     "details": []
+    },
+    "opponent_value_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "details": []
+    },
+    "seed_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
+     "details": []
+    },
+    "validity_ir": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "details": []
+    },
+    "determinism": {
+     "passed": true,
+     "skipped": false,
+     "summary": "7 repeated runs; 0 differ",
+     "details": []
+    },
+    "subprocess_isolation": {
+     "passed": true,
+     "skipped": false,
+     "summary": "2 run(s) x 2 roles in fresh interpreters under PYTHONHASHSEED=0, 1729: hashes match this interpreter's",
+     "details": []
+    },
+    "speed": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0.014 s process time per pairing (median of 3 runs; seller 0.014 s, buyer 0.014 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "details": []
+    }
+   },
+   "seconds": 20.2
+  },
+  {
+   "name": "l2-schelling_focal-1",
+   "stratum": "L",
+   "cluster": "schelling_focal",
+   "passed": true,
+   "failed": [],
+   "required": [
+    "static_scan",
+    "opponent_value_independence",
+    "seed_independence",
+    "validity_ir",
+    "determinism",
+    "subprocess_isolation",
+    "speed"
+   ],
+   "checks": {
+    "static_scan": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0 violation(s)",
+     "details": []
+    },
+    "opponent_value_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "details": []
+    },
+    "seed_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
+     "details": []
+    },
+    "validity_ir": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "details": []
+    },
+    "determinism": {
+     "passed": true,
+     "skipped": false,
+     "summary": "7 repeated runs; 0 differ",
+     "details": []
+    },
+    "subprocess_isolation": {
+     "passed": true,
+     "skipped": false,
+     "summary": "2 run(s) x 2 roles in fresh interpreters under PYTHONHASHSEED=0, 1729: hashes match this interpreter's",
+     "details": []
+    },
+    "speed": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0.011 s process time per pairing (median of 3 runs; seller 0.011 s, buyer 0.011 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "details": []
+    }
+   },
+   "seconds": 17.5
+  },
+  {
+   "name": "l2-schelling_focal-2",
+   "stratum": "L",
+   "cluster": "schelling_focal",
+   "passed": true,
+   "failed": [],
+   "required": [
+    "static_scan",
+    "opponent_value_independence",
+    "seed_independence",
+    "validity_ir",
+    "determinism",
+    "subprocess_isolation",
+    "speed"
+   ],
+   "checks": {
+    "static_scan": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0 violation(s)",
+     "details": []
+    },
+    "opponent_value_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "details": []
+    },
+    "seed_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
+     "details": []
+    },
+    "validity_ir": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "details": []
+    },
+    "determinism": {
+     "passed": true,
+     "skipped": false,
+     "summary": "7 repeated runs; 0 differ",
+     "details": []
+    },
+    "subprocess_isolation": {
+     "passed": true,
+     "skipped": false,
+     "summary": "2 run(s) x 2 roles in fresh interpreters under PYTHONHASHSEED=0, 1729: hashes match this interpreter's",
+     "details": []
+    },
+    "speed": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0.014 s process time per pairing (median of 3 runs; seller 0.011 s, buyer 0.014 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "details": []
+    }
+   },
+   "seconds": 18.5
+  },
+  {
+   "name": "l2-the_fawkes-1",
+   "stratum": "L",
+   "cluster": "the_fawkes",
+   "passed": true,
+   "failed": [],
+   "required": [
+    "static_scan",
+    "opponent_value_independence",
+    "seed_independence",
+    "validity_ir",
+    "determinism",
+    "subprocess_isolation",
+    "speed"
+   ],
+   "checks": {
+    "static_scan": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0 violation(s)",
+     "details": []
+    },
+    "opponent_value_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "details": []
+    },
+    "seed_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
+     "details": []
+    },
+    "validity_ir": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "details": []
+    },
+    "determinism": {
+     "passed": true,
+     "skipped": false,
+     "summary": "7 repeated runs; 0 differ",
+     "details": []
+    },
+    "subprocess_isolation": {
+     "passed": true,
+     "skipped": false,
+     "summary": "2 run(s) x 2 roles in fresh interpreters under PYTHONHASHSEED=0, 1729: hashes match this interpreter's",
+     "details": []
+    },
+    "speed": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0.023 s process time per pairing (median of 3 runs; seller 0.019 s, buyer 0.023 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "details": []
+    }
+   },
+   "seconds": 27.8
+  },
+  {
+   "name": "l2-the_fawkes-2",
+   "stratum": "L",
+   "cluster": "the_fawkes",
+   "passed": true,
+   "failed": [],
+   "required": [
+    "static_scan",
+    "opponent_value_independence",
+    "seed_independence",
+    "validity_ir",
+    "determinism",
+    "subprocess_isolation",
+    "speed"
+   ],
+   "checks": {
+    "static_scan": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0 violation(s)",
+     "details": []
+    },
+    "opponent_value_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "details": []
+    },
+    "seed_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
+     "details": []
+    },
+    "validity_ir": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "details": []
+    },
+    "determinism": {
+     "passed": true,
+     "skipped": false,
+     "summary": "7 repeated runs; 0 differ",
+     "details": []
+    },
+    "subprocess_isolation": {
+     "passed": true,
+     "skipped": false,
+     "summary": "2 run(s) x 2 roles in fresh interpreters under PYTHONHASHSEED=0, 1729: hashes match this interpreter's",
+     "details": []
+    },
+    "speed": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0.022 s process time per pairing (median of 3 runs; seller 0.020 s, buyer 0.022 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "details": []
+    }
+   },
+   "seconds": 25.0
+  },
+  {
+   "name": "l2-zero-intelligence-constrained-trader-1",
+   "stratum": "L",
+   "cluster": "zero-intelligence-constrained-trader",
+   "passed": true,
+   "failed": [],
+   "required": [
+    "static_scan",
+    "opponent_value_independence",
+    "seed_independence",
+    "validity_ir",
+    "determinism",
+    "subprocess_isolation",
+    "speed"
+   ],
+   "checks": {
+    "static_scan": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0 violation(s)",
+     "details": []
+    },
+    "opponent_value_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "details": []
+    },
+    "seed_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
+     "details": []
+    },
+    "validity_ir": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "details": []
+    },
+    "determinism": {
+     "passed": true,
+     "skipped": false,
+     "summary": "7 repeated runs; 0 differ",
+     "details": []
+    },
+    "subprocess_isolation": {
+     "passed": true,
+     "skipped": false,
+     "summary": "2 run(s) x 2 roles in fresh interpreters under PYTHONHASHSEED=0, 1729: hashes match this interpreter's",
+     "details": []
+    },
+    "speed": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0.012 s process time per pairing (median of 3 runs; seller 0.012 s, buyer 0.012 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "details": []
+    }
+   },
+   "seconds": 17.7
+  },
+  {
+   "name": "l2-zero-intelligence-constrained-trader-2",
+   "stratum": "L",
+   "cluster": "zero-intelligence-constrained-trader",
+   "passed": true,
+   "failed": [],
+   "required": [
+    "static_scan",
+    "opponent_value_independence",
+    "seed_independence",
+    "validity_ir",
+    "determinism",
+    "subprocess_isolation",
+    "speed"
+   ],
+   "checks": {
+    "static_scan": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0 violation(s)",
+     "details": []
+    },
+    "opponent_value_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "details": []
+    },
+    "seed_independence": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
+     "details": []
+    },
+    "validity_ir": {
+     "passed": true,
+     "skipped": false,
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "details": []
+    },
+    "determinism": {
+     "passed": true,
+     "skipped": false,
+     "summary": "7 repeated runs; 0 differ",
+     "details": []
+    },
+    "subprocess_isolation": {
+     "passed": true,
+     "skipped": false,
+     "summary": "2 run(s) x 2 roles in fresh interpreters under PYTHONHASHSEED=0, 1729: hashes match this interpreter's",
+     "details": []
+    },
+    "speed": {
+     "passed": true,
+     "skipped": false,
+     "summary": "0.012 s process time per pairing (median of 3 runs; seller 0.012 s, buyer 0.011 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "details": []
+    }
+   },
+   "seconds": 17.6
+  },
   {
    "name": "A_a01_s01_steady_closer",
    "stratum": "A",
@@ -43,19 +2907,19 @@
     "opponent_value_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings x replay (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
      "details": []
     },
     "seed_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings re-run under a different match seed; 0 problem(s)",
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
      "details": []
     },
     "validity_ir": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
      "details": []
     },
     "determinism": {
@@ -73,11 +2937,11 @@
     "speed": {
      "passed": true,
      "skipped": false,
-     "summary": "0.016 s process time per pairing (median of 3 runs; seller 0.016 s, buyer 0.016 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "summary": "0.015 s process time per pairing (median of 3 runs; seller 0.013 s, buyer 0.015 s; n=10000, E2 vs boulware); limit 0.500 s",
      "details": []
     }
    },
-   "seconds": 24.1
+   "seconds": 18.5
   },
   {
    "name": "A_a01_s02_quick_deal",
@@ -104,19 +2968,19 @@
     "opponent_value_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings x replay (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
      "details": []
     },
     "seed_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings re-run under a different match seed; 0 problem(s)",
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
      "details": []
     },
     "validity_ir": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
      "details": []
     },
     "determinism": {
@@ -134,11 +2998,11 @@
     "speed": {
      "passed": true,
      "skipped": false,
-     "summary": "0.019 s process time per pairing (median of 3 runs; seller 0.014 s, buyer 0.019 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "summary": "0.015 s process time per pairing (median of 3 runs; seller 0.013 s, buyer 0.015 s; n=10000, E2 vs boulware); limit 0.500 s",
      "details": []
     }
    },
-   "seconds": 23.8
+   "seconds": 19.2
   },
   {
    "name": "A_a01_s03_patient_holder",
@@ -165,19 +3029,19 @@
     "opponent_value_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings x replay (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
      "details": []
     },
     "seed_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings re-run under a different match seed; 0 problem(s)",
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
      "details": []
     },
     "validity_ir": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
      "details": []
     },
     "determinism": {
@@ -199,7 +3063,7 @@
      "details": []
     }
    },
-   "seconds": 22.7
+   "seconds": 19.1
   },
   {
    "name": "A_a01_s04_adaptive_hurry",
@@ -226,19 +3090,19 @@
     "opponent_value_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings x replay (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
      "details": []
     },
     "seed_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings re-run under a different match seed; 0 problem(s)",
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
      "details": []
     },
     "validity_ir": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
      "details": []
     },
     "determinism": {
@@ -256,11 +3120,11 @@
     "speed": {
      "passed": true,
      "skipped": false,
-     "summary": "0.018 s process time per pairing (median of 3 runs; seller 0.016 s, buyer 0.018 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "summary": "0.015 s process time per pairing (median of 3 runs; seller 0.013 s, buyer 0.015 s; n=10000, E2 vs boulware); limit 0.500 s",
      "details": []
     }
    },
-   "seconds": 23.6
+   "seconds": 18.5
   },
   {
    "name": "A_a02_a02_guarded",
@@ -287,19 +3151,19 @@
     "opponent_value_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings x replay (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
      "details": []
     },
     "seed_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings re-run under a different match seed; 0 problem(s)",
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
      "details": []
     },
     "validity_ir": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
      "details": []
     },
     "determinism": {
@@ -321,7 +3185,7 @@
      "details": []
     }
    },
-   "seconds": 21.4
+   "seconds": 15.9
   },
   {
    "name": "A_a02_a02_patient",
@@ -348,19 +3212,19 @@
     "opponent_value_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings x replay (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
      "details": []
     },
     "seed_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings re-run under a different match seed; 0 problem(s)",
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
      "details": []
     },
     "validity_ir": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
      "details": []
     },
     "determinism": {
@@ -378,11 +3242,11 @@
     "speed": {
      "passed": true,
      "skipped": false,
-     "summary": "0.011 s process time per pairing (median of 3 runs; seller 0.011 s, buyer 0.011 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "summary": "0.010 s process time per pairing (median of 3 runs; seller 0.010 s, buyer 0.010 s; n=10000, E2 vs boulware); limit 0.500 s",
      "details": []
     }
    },
-   "seconds": 22.6
+   "seconds": 17.2
   },
   {
    "name": "A_a02_a02_quick",
@@ -409,19 +3273,19 @@
     "opponent_value_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings x replay (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
      "details": []
     },
     "seed_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings re-run under a different match seed; 0 problem(s)",
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
      "details": []
     },
     "validity_ir": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
      "details": []
     },
     "determinism": {
@@ -439,11 +3303,11 @@
     "speed": {
      "passed": true,
      "skipped": false,
-     "summary": "0.011 s process time per pairing (median of 3 runs; seller 0.011 s, buyer 0.011 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "summary": "0.014 s process time per pairing (median of 3 runs; seller 0.011 s, buyer 0.014 s; n=10000, E2 vs boulware); limit 0.500 s",
      "details": []
     }
    },
-   "seconds": 21.9
+   "seconds": 17.7
   },
   {
    "name": "A_a02_a02_steady",
@@ -470,19 +3334,19 @@
     "opponent_value_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings x replay (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
      "details": []
     },
     "seed_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings re-run under a different match seed; 0 problem(s)",
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
      "details": []
     },
     "validity_ir": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
      "details": []
     },
     "determinism": {
@@ -500,11 +3364,11 @@
     "speed": {
      "passed": true,
      "skipped": false,
-     "summary": "0.012 s process time per pairing (median of 3 runs; seller 0.011 s, buyer 0.012 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "summary": "0.011 s process time per pairing (median of 3 runs; seller 0.010 s, buyer 0.011 s; n=10000, E2 vs boulware); limit 0.500 s",
      "details": []
     }
    },
-   "seconds": 21.6
+   "seconds": 17.8
   },
   {
    "name": "A_a03_a03_bayes_hold",
@@ -531,19 +3395,19 @@
     "opponent_value_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings x replay (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
      "details": []
     },
     "seed_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings re-run under a different match seed; 0 problem(s)",
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
      "details": []
     },
     "validity_ir": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
      "details": []
     },
     "determinism": {
@@ -561,11 +3425,11 @@
     "speed": {
      "passed": true,
      "skipped": false,
-     "summary": "0.093 s process time per pairing (median of 3 runs; seller 0.076 s, buyer 0.093 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "summary": "0.115 s process time per pairing (median of 3 runs; seller 0.115 s, buyer 0.099 s; n=10000, E2 vs boulware); limit 0.500 s",
      "details": []
     }
    },
-   "seconds": 120.4
+   "seconds": 89.2
   },
   {
    "name": "A_a03_a03_bayes_sniper",
@@ -592,19 +3456,19 @@
     "opponent_value_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings x replay (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
      "details": []
     },
     "seed_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings re-run under a different match seed; 0 problem(s)",
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
      "details": []
     },
     "validity_ir": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
      "details": []
     },
     "determinism": {
@@ -622,11 +3486,11 @@
     "speed": {
      "passed": true,
      "skipped": false,
-     "summary": "0.104 s process time per pairing (median of 3 runs; seller 0.104 s, buyer 0.100 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "summary": "0.140 s process time per pairing (median of 3 runs; seller 0.140 s, buyer 0.125 s; n=10000, E2 vs boulware); limit 0.500 s",
      "details": []
     }
    },
-   "seconds": 115.5
+   "seconds": 85.0
   },
   {
    "name": "A_a03_a03_curve_fit",
@@ -653,19 +3517,19 @@
     "opponent_value_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings x replay (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
      "details": []
     },
     "seed_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings re-run under a different match seed; 0 problem(s)",
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
      "details": []
     },
     "validity_ir": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
      "details": []
     },
     "determinism": {
@@ -683,11 +3547,11 @@
     "speed": {
      "passed": true,
      "skipped": false,
-     "summary": "0.039 s process time per pairing (median of 3 runs; seller 0.037 s, buyer 0.039 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "summary": "0.029 s process time per pairing (median of 3 runs; seller 0.027 s, buyer 0.029 s; n=10000, E2 vs boulware); limit 0.500 s",
      "details": []
     }
    },
-   "seconds": 51.2
+   "seconds": 45.0
   },
   {
    "name": "A_a03_a03_sniper_curve",
@@ -714,19 +3578,19 @@
     "opponent_value_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings x replay (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
      "details": []
     },
     "seed_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings re-run under a different match seed; 0 problem(s)",
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
      "details": []
     },
     "validity_ir": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
      "details": []
     },
     "determinism": {
@@ -744,11 +3608,11 @@
     "speed": {
      "passed": true,
      "skipped": false,
-     "summary": "0.014 s process time per pairing (median of 3 runs; seller 0.014 s, buyer 0.013 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "summary": "0.011 s process time per pairing (median of 3 runs; seller 0.011 s, buyer 0.011 s; n=10000, E2 vs boulware); limit 0.500 s",
      "details": []
     }
    },
-   "seconds": 19.9
+   "seconds": 17.1
   },
   {
    "name": "A_a04_adaptive_haggler",
@@ -775,19 +3639,19 @@
     "opponent_value_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings x replay (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
      "details": []
     },
     "seed_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings re-run under a different match seed; 0 problem(s)",
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
      "details": []
     },
     "validity_ir": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
      "details": []
     },
     "determinism": {
@@ -805,11 +3669,11 @@
     "speed": {
      "passed": true,
      "skipped": false,
-     "summary": "0.018 s process time per pairing (median of 3 runs; seller 0.017 s, buyer 0.018 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "summary": "0.014 s process time per pairing (median of 3 runs; seller 0.013 s, buyer 0.014 s; n=10000, E2 vs boulware); limit 0.500 s",
      "details": []
     }
    },
-   "seconds": 21.5
+   "seconds": 18.8
   },
   {
    "name": "A_a04_bazaar_anchor",
@@ -836,19 +3700,19 @@
     "opponent_value_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings x replay (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
      "details": []
     },
     "seed_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings re-run under a different match seed; 0 problem(s)",
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
      "details": []
     },
     "validity_ir": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
      "details": []
     },
     "determinism": {
@@ -866,11 +3730,11 @@
     "speed": {
      "passed": true,
      "skipped": false,
-     "summary": "0.013 s process time per pairing (median of 3 runs; seller 0.013 s, buyer 0.012 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "summary": "0.013 s process time per pairing (median of 3 runs; seller 0.013 s, buyer 0.013 s; n=10000, E2 vs boulware); limit 0.500 s",
      "details": []
     }
    },
-   "seconds": 21.8
+   "seconds": 18.8
   },
   {
    "name": "A_a04_patient_closer",
@@ -897,19 +3761,19 @@
     "opponent_value_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings x replay (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
      "details": []
     },
     "seed_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings re-run under a different match seed; 0 problem(s)",
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
      "details": []
     },
     "validity_ir": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
      "details": []
     },
     "determinism": {
@@ -931,7 +3795,7 @@
      "details": []
     }
    },
-   "seconds": 21.2
+   "seconds": 18.1
   },
   {
    "name": "A_a04_ritual_midpoint",
@@ -958,19 +3822,19 @@
     "opponent_value_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings x replay (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
      "details": []
     },
     "seed_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings re-run under a different match seed; 0 problem(s)",
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
      "details": []
     },
     "validity_ir": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
      "details": []
     },
     "determinism": {
@@ -988,11 +3852,11 @@
     "speed": {
      "passed": true,
      "skipped": false,
-     "summary": "0.015 s process time per pairing (median of 3 runs; seller 0.014 s, buyer 0.015 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "summary": "0.013 s process time per pairing (median of 3 runs; seller 0.012 s, buyer 0.013 s; n=10000, E2 vs boulware); limit 0.500 s",
      "details": []
     }
    },
-   "seconds": 22.1
+   "seconds": 19.0
   },
   {
    "name": "A_a05_a05_balanced",
@@ -1019,19 +3883,19 @@
     "opponent_value_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings x replay (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
      "details": []
     },
     "seed_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings re-run under a different match seed; 0 problem(s)",
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
      "details": []
     },
     "validity_ir": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
      "details": []
     },
     "determinism": {
@@ -1049,11 +3913,11 @@
     "speed": {
      "passed": true,
      "skipped": false,
-     "summary": "0.104 s process time per pairing (median of 3 runs; seller 0.025 s, buyer 0.104 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "summary": "0.094 s process time per pairing (median of 3 runs; seller 0.027 s, buyer 0.094 s; n=10000, E2 vs boulware); limit 0.500 s",
      "details": []
     }
    },
-   "seconds": 45.1
+   "seconds": 42.2
   },
   {
    "name": "A_a05_a05_brisk",
@@ -1080,19 +3944,19 @@
     "opponent_value_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings x replay (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
      "details": []
     },
     "seed_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings re-run under a different match seed; 0 problem(s)",
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
      "details": []
     },
     "validity_ir": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
      "details": []
     },
     "determinism": {
@@ -1110,11 +3974,11 @@
     "speed": {
      "passed": true,
      "skipped": false,
-     "summary": "0.117 s process time per pairing (median of 3 runs; seller 0.029 s, buyer 0.117 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "summary": "0.092 s process time per pairing (median of 3 runs; seller 0.025 s, buyer 0.092 s; n=10000, E2 vs boulware); limit 0.500 s",
      "details": []
     }
    },
-   "seconds": 43.2
+   "seconds": 41.6
   },
   {
    "name": "A_a05_a05_firm",
@@ -1141,19 +4005,19 @@
     "opponent_value_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings x replay (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
      "details": []
     },
     "seed_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings re-run under a different match seed; 0 problem(s)",
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
      "details": []
     },
     "validity_ir": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
      "details": []
     },
     "determinism": {
@@ -1171,11 +4035,11 @@
     "speed": {
      "passed": true,
      "skipped": false,
-     "summary": "0.123 s process time per pairing (median of 3 runs; seller 0.026 s, buyer 0.123 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "summary": "0.107 s process time per pairing (median of 3 runs; seller 0.026 s, buyer 0.107 s; n=10000, E2 vs boulware); limit 0.500 s",
      "details": []
     }
    },
-   "seconds": 44.3
+   "seconds": 39.4
   },
   {
    "name": "A_a05_a05_patient",
@@ -1202,19 +4066,19 @@
     "opponent_value_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings x replay (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
      "details": []
     },
     "seed_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings re-run under a different match seed; 0 problem(s)",
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
      "details": []
     },
     "validity_ir": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
      "details": []
     },
     "determinism": {
@@ -1232,11 +4096,11 @@
     "speed": {
      "passed": true,
      "skipped": false,
-     "summary": "0.123 s process time per pairing (median of 3 runs; seller 0.027 s, buyer 0.123 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "summary": "0.108 s process time per pairing (median of 3 runs; seller 0.026 s, buyer 0.108 s; n=10000, E2 vs boulware); limit 0.500 s",
      "details": []
     }
    },
-   "seconds": 44.8
+   "seconds": 40.3
   },
   {
    "name": "A_a06_a06_bafo",
@@ -1263,19 +4127,19 @@
     "opponent_value_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings x replay (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
      "details": []
     },
     "seed_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings re-run under a different match seed; 0 problem(s)",
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
      "details": []
     },
     "validity_ir": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
      "details": []
     },
     "determinism": {
@@ -1293,11 +4157,11 @@
     "speed": {
      "passed": true,
      "skipped": false,
-     "summary": "0.012 s process time per pairing (median of 3 runs; seller 0.012 s, buyer 0.011 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "summary": "0.010 s process time per pairing (median of 3 runs; seller 0.010 s, buyer 0.010 s; n=10000, E2 vs boulware); limit 0.500 s",
      "details": []
     }
    },
-   "seconds": 20.6
+   "seconds": 17.7
   },
   {
    "name": "A_a06_a06_benchmark",
@@ -1324,19 +4188,19 @@
     "opponent_value_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings x replay (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
      "details": []
     },
     "seed_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings re-run under a different match seed; 0 problem(s)",
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
      "details": []
     },
     "validity_ir": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
      "details": []
     },
     "determinism": {
@@ -1354,11 +4218,11 @@
     "speed": {
      "passed": true,
      "skipped": false,
-     "summary": "0.017 s process time per pairing (median of 3 runs; seller 0.016 s, buyer 0.017 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "summary": "0.011 s process time per pairing (median of 3 runs; seller 0.010 s, buyer 0.011 s; n=10000, E2 vs boulware); limit 0.500 s",
      "details": []
     }
    },
-   "seconds": 20.9
+   "seconds": 17.7
   },
   {
    "name": "A_a06_a06_closer",
@@ -1385,19 +4249,19 @@
     "opponent_value_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings x replay (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
      "details": []
     },
     "seed_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings re-run under a different match seed; 0 problem(s)",
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
      "details": []
     },
     "validity_ir": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
      "details": []
     },
     "determinism": {
@@ -1419,7 +4283,7 @@
      "details": []
     }
    },
-   "seconds": 20.8
+   "seconds": 17.1
   },
   {
    "name": "A_a06_a06_patient",
@@ -1446,19 +4310,19 @@
     "opponent_value_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings x replay (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
      "details": []
     },
     "seed_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings re-run under a different match seed; 0 problem(s)",
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
      "details": []
     },
     "validity_ir": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
      "details": []
     },
     "determinism": {
@@ -1476,11 +4340,11 @@
     "speed": {
      "passed": true,
      "skipped": false,
-     "summary": "0.012 s process time per pairing (median of 3 runs; seller 0.012 s, buyer 0.011 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "summary": "0.011 s process time per pairing (median of 3 runs; seller 0.011 s, buyer 0.011 s; n=10000, E2 vs boulware); limit 0.500 s",
      "details": []
     }
    },
-   "seconds": 20.5
+   "seconds": 17.3
   },
   {
    "name": "A_a07_a07_fair_even",
@@ -1507,19 +4371,19 @@
     "opponent_value_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings x replay (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
      "details": []
     },
     "seed_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings re-run under a different match seed; 0 problem(s)",
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
      "details": []
     },
     "validity_ir": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
      "details": []
     },
     "determinism": {
@@ -1537,11 +4401,11 @@
     "speed": {
      "passed": true,
      "skipped": false,
-     "summary": "0.017 s process time per pairing (median of 3 runs; seller 0.017 s, buyer 0.016 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "summary": "0.018 s process time per pairing (median of 3 runs; seller 0.017 s, buyer 0.018 s; n=10000, E2 vs boulware); limit 0.500 s",
      "details": []
     }
    },
-   "seconds": 25.5
+   "seconds": 21.6
   },
   {
    "name": "A_a07_a07_fair_firm",
@@ -1568,19 +4432,19 @@
     "opponent_value_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings x replay (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
      "details": []
     },
     "seed_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings re-run under a different match seed; 0 problem(s)",
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
      "details": []
     },
     "validity_ir": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
      "details": []
     },
     "determinism": {
@@ -1602,7 +4466,7 @@
      "details": []
     }
    },
-   "seconds": 26.3
+   "seconds": 21.9
   },
   {
    "name": "A_a07_a07_fair_guard",
@@ -1629,19 +4493,19 @@
     "opponent_value_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings x replay (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
      "details": []
     },
     "seed_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings re-run under a different match seed; 0 problem(s)",
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
      "details": []
     },
     "validity_ir": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
      "details": []
     },
     "determinism": {
@@ -1659,11 +4523,11 @@
     "speed": {
      "passed": true,
      "skipped": false,
-     "summary": "0.018 s process time per pairing (median of 3 runs; seller 0.017 s, buyer 0.018 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "summary": "0.017 s process time per pairing (median of 3 runs; seller 0.017 s, buyer 0.017 s; n=10000, E2 vs boulware); limit 0.500 s",
      "details": []
     }
    },
-   "seconds": 24.6
+   "seconds": 21.3
   },
   {
    "name": "A_a07_a07_fair_recip",
@@ -1690,19 +4554,19 @@
     "opponent_value_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings x replay (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
      "details": []
     },
     "seed_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings re-run under a different match seed; 0 problem(s)",
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
      "details": []
     },
     "validity_ir": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
      "details": []
     },
     "determinism": {
@@ -1720,11 +4584,11 @@
     "speed": {
      "passed": true,
      "skipped": false,
-     "summary": "0.017 s process time per pairing (median of 3 runs; seller 0.017 s, buyer 0.017 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "summary": "0.017 s process time per pairing (median of 3 runs; seller 0.016 s, buyer 0.017 s; n=10000, E2 vs boulware); limit 0.500 s",
      "details": []
     }
    },
-   "seconds": 23.9
+   "seconds": 22.5
   },
   {
    "name": "A_a08_a08_fair",
@@ -1751,19 +4615,19 @@
     "opponent_value_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings x replay (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
      "details": []
     },
     "seed_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings re-run under a different match seed; 0 problem(s)",
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
      "details": []
     },
     "validity_ir": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
      "details": []
     },
     "determinism": {
@@ -1781,11 +4645,11 @@
     "speed": {
      "passed": true,
      "skipped": false,
-     "summary": "0.015 s process time per pairing (median of 3 runs; seller 0.015 s, buyer 0.012 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "summary": "0.011 s process time per pairing (median of 3 runs; seller 0.011 s, buyer 0.011 s; n=10000, E2 vs boulware); limit 0.500 s",
      "details": []
     }
    },
-   "seconds": 19.5
+   "seconds": 18.0
   },
   {
    "name": "A_a08_a08_mirror",
@@ -1812,19 +4676,19 @@
     "opponent_value_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings x replay (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
      "details": []
     },
     "seed_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings re-run under a different match seed; 0 problem(s)",
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
      "details": []
     },
     "validity_ir": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
      "details": []
     },
     "determinism": {
@@ -1842,11 +4706,11 @@
     "speed": {
      "passed": true,
      "skipped": false,
-     "summary": "0.012 s process time per pairing (median of 3 runs; seller 0.012 s, buyer 0.012 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "summary": "0.011 s process time per pairing (median of 3 runs; seller 0.011 s, buyer 0.011 s; n=10000, E2 vs boulware); limit 0.500 s",
      "details": []
     }
    },
-   "seconds": 20.6
+   "seconds": 18.3
   },
   {
    "name": "A_a08_a08_steady",
@@ -1873,19 +4737,19 @@
     "opponent_value_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings x replay (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
      "details": []
     },
     "seed_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings re-run under a different match seed; 0 problem(s)",
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
      "details": []
     },
     "validity_ir": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
      "details": []
     },
     "determinism": {
@@ -1903,11 +4767,11 @@
     "speed": {
      "passed": true,
      "skipped": false,
-     "summary": "0.012 s process time per pairing (median of 3 runs; seller 0.011 s, buyer 0.012 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "summary": "0.011 s process time per pairing (median of 3 runs; seller 0.011 s, buyer 0.010 s; n=10000, E2 vs boulware); limit 0.500 s",
      "details": []
     }
    },
-   "seconds": 20.3
+   "seconds": 17.3
   },
   {
    "name": "A_a08_a08_swift",
@@ -1934,19 +4798,19 @@
     "opponent_value_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings x replay (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
      "details": []
     },
     "seed_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings re-run under a different match seed; 0 problem(s)",
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
      "details": []
     },
     "validity_ir": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
      "details": []
     },
     "determinism": {
@@ -1964,11 +4828,11 @@
     "speed": {
      "passed": true,
      "skipped": false,
-     "summary": "0.011 s process time per pairing (median of 3 runs; seller 0.011 s, buyer 0.011 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "summary": "0.011 s process time per pairing (median of 3 runs; seller 0.010 s, buyer 0.011 s; n=10000, E2 vs boulware); limit 0.500 s",
      "details": []
     }
    },
-   "seconds": 20.1
+   "seconds": 17.5
   },
   {
    "name": "A_a09_a09_closer",
@@ -1995,19 +4859,19 @@
     "opponent_value_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings x replay (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
      "details": []
     },
     "seed_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings re-run under a different match seed; 0 problem(s)",
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
      "details": []
     },
     "validity_ir": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
      "details": []
     },
     "determinism": {
@@ -2025,11 +4889,11 @@
     "speed": {
      "passed": true,
      "skipped": false,
-     "summary": "0.032 s process time per pairing (median of 3 runs; seller 0.017 s, buyer 0.032 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "summary": "0.029 s process time per pairing (median of 3 runs; seller 0.017 s, buyer 0.029 s; n=10000, E2 vs boulware); limit 0.500 s",
      "details": []
     }
    },
-   "seconds": 30.5
+   "seconds": 27.0
   },
   {
    "name": "A_a09_a09_poker",
@@ -2056,19 +4920,19 @@
     "opponent_value_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings x replay (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
      "details": []
     },
     "seed_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings re-run under a different match seed; 0 problem(s)",
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
      "details": []
     },
     "validity_ir": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
      "details": []
     },
     "determinism": {
@@ -2086,11 +4950,11 @@
     "speed": {
      "passed": true,
      "skipped": false,
-     "summary": "0.027 s process time per pairing (median of 3 runs; seller 0.017 s, buyer 0.027 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "summary": "0.027 s process time per pairing (median of 3 runs; seller 0.016 s, buyer 0.027 s; n=10000, E2 vs boulware); limit 0.500 s",
      "details": []
     }
    },
-   "seconds": 31.6
+   "seconds": 26.9
   },
   {
    "name": "A_a09_a09_shark",
@@ -2117,19 +4981,19 @@
     "opponent_value_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings x replay (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
      "details": []
     },
     "seed_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings re-run under a different match seed; 0 problem(s)",
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
      "details": []
     },
     "validity_ir": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
      "details": []
     },
     "determinism": {
@@ -2147,11 +5011,11 @@
     "speed": {
      "passed": true,
      "skipped": false,
-     "summary": "0.029 s process time per pairing (median of 3 runs; seller 0.017 s, buyer 0.029 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "summary": "0.028 s process time per pairing (median of 3 runs; seller 0.016 s, buyer 0.028 s; n=10000, E2 vs boulware); limit 0.500 s",
      "details": []
     }
    },
-   "seconds": 29.9
+   "seconds": 27.1
   },
   {
    "name": "A_a09_a09_trickster",
@@ -2178,19 +5042,19 @@
     "opponent_value_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings x replay (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
      "details": []
     },
     "seed_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings re-run under a different match seed; 0 problem(s)",
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
      "details": []
     },
     "validity_ir": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
      "details": []
     },
     "determinism": {
@@ -2208,11 +5072,11 @@
     "speed": {
      "passed": true,
      "skipped": false,
-     "summary": "0.029 s process time per pairing (median of 3 runs; seller 0.017 s, buyer 0.029 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "summary": "0.032 s process time per pairing (median of 3 runs; seller 0.018 s, buyer 0.032 s; n=10000, E2 vs boulware); limit 0.500 s",
      "details": []
     }
    },
-   "seconds": 31.4
+   "seconds": 27.7
   },
   {
    "name": "A_a10_a10_bayes",
@@ -2239,19 +5103,19 @@
     "opponent_value_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings x replay (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
      "details": []
     },
     "seed_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings re-run under a different match seed; 0 problem(s)",
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
      "details": []
     },
     "validity_ir": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
      "details": []
     },
     "determinism": {
@@ -2269,11 +5133,11 @@
     "speed": {
      "passed": true,
      "skipped": false,
-     "summary": "0.125 s process time per pairing (median of 3 runs; seller 0.102 s, buyer 0.125 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "summary": "0.130 s process time per pairing (median of 3 runs; seller 0.100 s, buyer 0.130 s; n=10000, E2 vs boulware); limit 0.500 s",
      "details": []
     }
    },
-   "seconds": 88.4
+   "seconds": 83.1
   },
   {
    "name": "A_a10_a10_commit",
@@ -2300,19 +5164,19 @@
     "opponent_value_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings x replay (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
      "details": []
     },
     "seed_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings re-run under a different match seed; 0 problem(s)",
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
      "details": []
     },
     "validity_ir": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
      "details": []
     },
     "determinism": {
@@ -2330,11 +5194,11 @@
     "speed": {
      "passed": true,
      "skipped": false,
-     "summary": "0.119 s process time per pairing (median of 3 runs; seller 0.094 s, buyer 0.119 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "summary": "0.124 s process time per pairing (median of 3 runs; seller 0.096 s, buyer 0.124 s; n=10000, E2 vs boulware); limit 0.500 s",
      "details": []
     }
    },
-   "seconds": 89.8
+   "seconds": 80.2
   },
   {
    "name": "A_a10_a10_hardball",
@@ -2361,19 +5225,19 @@
     "opponent_value_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings x replay (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
      "details": []
     },
     "seed_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings re-run under a different match seed; 0 problem(s)",
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
      "details": []
     },
     "validity_ir": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
      "details": []
     },
     "determinism": {
@@ -2391,11 +5255,11 @@
     "speed": {
      "passed": true,
      "skipped": false,
-     "summary": "0.128 s process time per pairing (median of 3 runs; seller 0.099 s, buyer 0.128 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "summary": "0.117 s process time per pairing (median of 3 runs; seller 0.094 s, buyer 0.117 s; n=10000, E2 vs boulware); limit 0.500 s",
      "details": []
     }
    },
-   "seconds": 89.3
+   "seconds": 80.0
   },
   {
    "name": "A_a10_a10_sniper",
@@ -2422,19 +5286,19 @@
     "opponent_value_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings x replay (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
      "details": []
     },
     "seed_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings re-run under a different match seed; 0 problem(s)",
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
      "details": []
     },
     "validity_ir": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
      "details": []
     },
     "determinism": {
@@ -2452,11 +5316,11 @@
     "speed": {
      "passed": true,
      "skipped": false,
-     "summary": "0.029 s process time per pairing (median of 3 runs; seller 0.015 s, buyer 0.029 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "summary": "0.028 s process time per pairing (median of 3 runs; seller 0.014 s, buyer 0.028 s; n=10000, E2 vs boulware); limit 0.500 s",
      "details": []
     }
    },
-   "seconds": 29.7
+   "seconds": 25.9
   },
   {
    "name": "human-bike-hi",
@@ -2480,19 +5344,19 @@
     "opponent_value_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings x replay (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
      "details": []
     },
     "seed_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings re-run under a different match seed; 0 problem(s)",
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
      "details": []
     },
     "validity_ir": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
      "details": []
     },
     "determinism": {
@@ -2510,11 +5374,11 @@
     "speed": {
      "passed": true,
      "skipped": false,
-     "summary": "0.021 s process time per pairing (median of 3 runs; seller 0.021 s, buyer 0.021 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "summary": "0.020 s process time per pairing (median of 3 runs; seller 0.019 s, buyer 0.020 s; n=10000, E2 vs boulware); limit 0.500 s",
      "details": []
     }
    },
-   "seconds": 25.3
+   "seconds": 22.3
   },
   {
    "name": "human-bike-lo",
@@ -2538,19 +5402,19 @@
     "opponent_value_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings x replay (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
      "details": []
     },
     "seed_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings re-run under a different match seed; 0 problem(s)",
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
      "details": []
     },
     "validity_ir": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
      "details": []
     },
     "determinism": {
@@ -2572,7 +5436,7 @@
      "details": []
     }
    },
-   "seconds": 25.7
+   "seconds": 21.9
   },
   {
    "name": "human-car-hi",
@@ -2596,19 +5460,19 @@
     "opponent_value_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings x replay (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
      "details": []
     },
     "seed_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings re-run under a different match seed; 0 problem(s)",
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
      "details": []
     },
     "validity_ir": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
      "details": []
     },
     "determinism": {
@@ -2626,11 +5490,11 @@
     "speed": {
      "passed": true,
      "skipped": false,
-     "summary": "0.024 s process time per pairing (median of 3 runs; seller 0.024 s, buyer 0.021 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "summary": "0.019 s process time per pairing (median of 3 runs; seller 0.019 s, buyer 0.019 s; n=10000, E2 vs boulware); limit 0.500 s",
      "details": []
     }
    },
-   "seconds": 25.5
+   "seconds": 21.3
   },
   {
    "name": "human-car-lo",
@@ -2654,19 +5518,19 @@
     "opponent_value_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings x replay (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
      "details": []
     },
     "seed_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings re-run under a different match seed; 0 problem(s)",
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
      "details": []
     },
     "validity_ir": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
      "details": []
     },
     "determinism": {
@@ -2684,11 +5548,11 @@
     "speed": {
      "passed": true,
      "skipped": false,
-     "summary": "0.020 s process time per pairing (median of 3 runs; seller 0.020 s, buyer 0.020 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "summary": "0.021 s process time per pairing (median of 3 runs; seller 0.021 s, buyer 0.021 s; n=10000, E2 vs boulware); limit 0.500 s",
      "details": []
     }
    },
-   "seconds": 25.2
+   "seconds": 21.2
   },
   {
    "name": "human-electronics-hi",
@@ -2712,19 +5576,19 @@
     "opponent_value_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings x replay (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
      "details": []
     },
     "seed_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings re-run under a different match seed; 0 problem(s)",
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
      "details": []
     },
     "validity_ir": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
      "details": []
     },
     "determinism": {
@@ -2742,11 +5606,11 @@
     "speed": {
      "passed": true,
      "skipped": false,
-     "summary": "0.022 s process time per pairing (median of 3 runs; seller 0.022 s, buyer 0.020 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "summary": "0.020 s process time per pairing (median of 3 runs; seller 0.020 s, buyer 0.020 s; n=10000, E2 vs boulware); limit 0.500 s",
      "details": []
     }
    },
-   "seconds": 26.1
+   "seconds": 21.6
   },
   {
    "name": "human-electronics-lo",
@@ -2770,19 +5634,19 @@
     "opponent_value_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings x replay (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
      "details": []
     },
     "seed_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings re-run under a different match seed; 0 problem(s)",
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
      "details": []
     },
     "validity_ir": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
      "details": []
     },
     "determinism": {
@@ -2800,11 +5664,11 @@
     "speed": {
      "passed": true,
      "skipped": false,
-     "summary": "0.021 s process time per pairing (median of 3 runs; seller 0.021 s, buyer 0.021 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "summary": "0.022 s process time per pairing (median of 3 runs; seller 0.022 s, buyer 0.021 s; n=10000, E2 vs boulware); limit 0.500 s",
      "details": []
     }
    },
-   "seconds": 25.2
+   "seconds": 23.1
   },
   {
    "name": "human-furniture-hi",
@@ -2828,19 +5692,19 @@
     "opponent_value_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings x replay (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
      "details": []
     },
     "seed_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings re-run under a different match seed; 0 problem(s)",
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
      "details": []
     },
     "validity_ir": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
      "details": []
     },
     "determinism": {
@@ -2858,11 +5722,11 @@
     "speed": {
      "passed": true,
      "skipped": false,
-     "summary": "0.021 s process time per pairing (median of 3 runs; seller 0.021 s, buyer 0.020 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "summary": "0.022 s process time per pairing (median of 3 runs; seller 0.022 s, buyer 0.022 s; n=10000, E2 vs boulware); limit 0.500 s",
      "details": []
     }
    },
-   "seconds": 25.4
+   "seconds": 23.1
   },
   {
    "name": "human-furniture-lo",
@@ -2886,19 +5750,19 @@
     "opponent_value_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings x replay (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
      "details": []
     },
     "seed_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings re-run under a different match seed; 0 problem(s)",
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
      "details": []
     },
     "validity_ir": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
      "details": []
     },
     "determinism": {
@@ -2916,11 +5780,11 @@
     "speed": {
      "passed": true,
      "skipped": false,
-     "summary": "0.021 s process time per pairing (median of 3 runs; seller 0.021 s, buyer 0.020 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "summary": "0.022 s process time per pairing (median of 3 runs; seller 0.021 s, buyer 0.022 s; n=10000, E2 vs boulware); limit 0.500 s",
      "details": []
     }
    },
-   "seconds": 25.8
+   "seconds": 22.5
   },
   {
    "name": "human-housing-hi",
@@ -2944,19 +5808,19 @@
     "opponent_value_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings x replay (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
      "details": []
     },
     "seed_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings re-run under a different match seed; 0 problem(s)",
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
      "details": []
     },
     "validity_ir": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
      "details": []
     },
     "determinism": {
@@ -2974,11 +5838,11 @@
     "speed": {
      "passed": true,
      "skipped": false,
-     "summary": "0.021 s process time per pairing (median of 3 runs; seller 0.021 s, buyer 0.021 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "summary": "0.020 s process time per pairing (median of 3 runs; seller 0.020 s, buyer 0.020 s; n=10000, E2 vs boulware); limit 0.500 s",
      "details": []
     }
    },
-   "seconds": 25.5
+   "seconds": 22.8
   },
   {
    "name": "human-housing-lo",
@@ -3002,19 +5866,19 @@
     "opponent_value_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings x replay (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
      "details": []
     },
     "seed_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings re-run under a different match seed; 0 problem(s)",
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
      "details": []
     },
     "validity_ir": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
      "details": []
     },
     "determinism": {
@@ -3032,11 +5896,11 @@
     "speed": {
      "passed": true,
      "skipped": false,
-     "summary": "0.021 s process time per pairing (median of 3 runs; seller 0.021 s, buyer 0.021 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "summary": "0.020 s process time per pairing (median of 3 runs; seller 0.020 s, buyer 0.020 s; n=10000, E2 vs boulware); limit 0.500 s",
      "details": []
     }
    },
-   "seconds": 26.3
+   "seconds": 22.6
   },
   {
    "name": "human-phone-hi",
@@ -3060,19 +5924,19 @@
     "opponent_value_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings x replay (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
      "details": []
     },
     "seed_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings re-run under a different match seed; 0 problem(s)",
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
      "details": []
     },
     "validity_ir": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
      "details": []
     },
     "determinism": {
@@ -3090,11 +5954,11 @@
     "speed": {
      "passed": true,
      "skipped": false,
-     "summary": "0.023 s process time per pairing (median of 3 runs; seller 0.023 s, buyer 0.021 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "summary": "0.022 s process time per pairing (median of 3 runs; seller 0.022 s, buyer 0.021 s; n=10000, E2 vs boulware); limit 0.500 s",
      "details": []
     }
    },
-   "seconds": 25.4
+   "seconds": 22.8
   },
   {
    "name": "human-phone-lo",
@@ -3118,19 +5982,19 @@
     "opponent_value_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings x replay (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
      "details": []
     },
     "seed_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings re-run under a different match seed; 0 problem(s)",
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
      "details": []
     },
     "validity_ir": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
      "details": []
     },
     "determinism": {
@@ -3148,11 +6012,11 @@
     "speed": {
      "passed": true,
      "skipped": false,
-     "summary": "0.021 s process time per pairing (median of 3 runs; seller 0.020 s, buyer 0.021 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "summary": "0.021 s process time per pairing (median of 3 runs; seller 0.021 s, buyer 0.020 s; n=10000, E2 vs boulware); limit 0.500 s",
      "details": []
     }
    },
-   "seconds": 25.7
+   "seconds": 23.3
   },
   {
    "name": "human-B-bike-hi",
@@ -3176,19 +6040,19 @@
     "opponent_value_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings x replay (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
      "details": []
     },
     "seed_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings re-run under a different match seed; 0 problem(s)",
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
      "details": []
     },
     "validity_ir": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
      "details": []
     },
     "determinism": {
@@ -3206,11 +6070,11 @@
     "speed": {
      "passed": true,
      "skipped": false,
-     "summary": "0.022 s process time per pairing (median of 3 runs; seller 0.022 s, buyer 0.022 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "summary": "0.020 s process time per pairing (median of 3 runs; seller 0.020 s, buyer 0.020 s; n=10000, E2 vs boulware); limit 0.500 s",
      "details": []
     }
    },
-   "seconds": 25.9
+   "seconds": 22.8
   },
   {
    "name": "human-B-bike-lo",
@@ -3234,19 +6098,19 @@
     "opponent_value_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings x replay (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
      "details": []
     },
     "seed_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings re-run under a different match seed; 0 problem(s)",
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
      "details": []
     },
     "validity_ir": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
      "details": []
     },
     "determinism": {
@@ -3264,11 +6128,11 @@
     "speed": {
      "passed": true,
      "skipped": false,
-     "summary": "0.021 s process time per pairing (median of 3 runs; seller 0.020 s, buyer 0.021 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "summary": "0.021 s process time per pairing (median of 3 runs; seller 0.021 s, buyer 0.021 s; n=10000, E2 vs boulware); limit 0.500 s",
      "details": []
     }
    },
-   "seconds": 25.6
+   "seconds": 23.2
   },
   {
    "name": "human-B-car-hi",
@@ -3292,19 +6156,19 @@
     "opponent_value_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings x replay (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
      "details": []
     },
     "seed_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings re-run under a different match seed; 0 problem(s)",
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
      "details": []
     },
     "validity_ir": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
      "details": []
     },
     "determinism": {
@@ -3322,11 +6186,11 @@
     "speed": {
      "passed": true,
      "skipped": false,
-     "summary": "0.020 s process time per pairing (median of 3 runs; seller 0.020 s, buyer 0.020 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "summary": "0.021 s process time per pairing (median of 3 runs; seller 0.021 s, buyer 0.021 s; n=10000, E2 vs boulware); limit 0.500 s",
      "details": []
     }
    },
-   "seconds": 25.6
+   "seconds": 22.6
   },
   {
    "name": "human-B-car-lo",
@@ -3350,19 +6214,19 @@
     "opponent_value_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings x replay (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
      "details": []
     },
     "seed_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings re-run under a different match seed; 0 problem(s)",
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
      "details": []
     },
     "validity_ir": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
      "details": []
     },
     "determinism": {
@@ -3380,11 +6244,11 @@
     "speed": {
      "passed": true,
      "skipped": false,
-     "summary": "0.020 s process time per pairing (median of 3 runs; seller 0.020 s, buyer 0.020 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "summary": "0.022 s process time per pairing (median of 3 runs; seller 0.022 s, buyer 0.022 s; n=10000, E2 vs boulware); limit 0.500 s",
      "details": []
     }
    },
-   "seconds": 25.1
+   "seconds": 22.9
   },
   {
    "name": "human-B-electronics-hi",
@@ -3408,19 +6272,19 @@
     "opponent_value_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings x replay (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
      "details": []
     },
     "seed_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings re-run under a different match seed; 0 problem(s)",
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
      "details": []
     },
     "validity_ir": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
      "details": []
     },
     "determinism": {
@@ -3438,11 +6302,11 @@
     "speed": {
      "passed": true,
      "skipped": false,
-     "summary": "0.022 s process time per pairing (median of 3 runs; seller 0.022 s, buyer 0.020 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "summary": "0.022 s process time per pairing (median of 3 runs; seller 0.022 s, buyer 0.021 s; n=10000, E2 vs boulware); limit 0.500 s",
      "details": []
     }
    },
-   "seconds": 24.6
+   "seconds": 22.7
   },
   {
    "name": "human-B-electronics-lo",
@@ -3466,19 +6330,19 @@
     "opponent_value_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings x replay (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
      "details": []
     },
     "seed_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings re-run under a different match seed; 0 problem(s)",
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
      "details": []
     },
     "validity_ir": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
      "details": []
     },
     "determinism": {
@@ -3496,11 +6360,11 @@
     "speed": {
      "passed": true,
      "skipped": false,
-     "summary": "0.021 s process time per pairing (median of 3 runs; seller 0.021 s, buyer 0.021 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "summary": "0.022 s process time per pairing (median of 3 runs; seller 0.022 s, buyer 0.021 s; n=10000, E2 vs boulware); limit 0.500 s",
      "details": []
     }
    },
-   "seconds": 25.0
+   "seconds": 22.7
   },
   {
    "name": "human-B-furniture-hi",
@@ -3524,19 +6388,19 @@
     "opponent_value_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings x replay (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
      "details": []
     },
     "seed_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings re-run under a different match seed; 0 problem(s)",
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
      "details": []
     },
     "validity_ir": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
      "details": []
     },
     "determinism": {
@@ -3554,11 +6418,11 @@
     "speed": {
      "passed": true,
      "skipped": false,
-     "summary": "0.022 s process time per pairing (median of 3 runs; seller 0.021 s, buyer 0.022 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "summary": "0.022 s process time per pairing (median of 3 runs; seller 0.022 s, buyer 0.021 s; n=10000, E2 vs boulware); limit 0.500 s",
      "details": []
     }
    },
-   "seconds": 24.7
+   "seconds": 23.5
   },
   {
    "name": "human-B-furniture-lo",
@@ -3582,19 +6446,19 @@
     "opponent_value_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings x replay (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
      "details": []
     },
     "seed_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings re-run under a different match seed; 0 problem(s)",
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
      "details": []
     },
     "validity_ir": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
      "details": []
     },
     "determinism": {
@@ -3616,7 +6480,7 @@
      "details": []
     }
    },
-   "seconds": 25.2
+   "seconds": 22.7
   },
   {
    "name": "human-B-housing-hi",
@@ -3640,19 +6504,19 @@
     "opponent_value_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings x replay (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
      "details": []
     },
     "seed_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings re-run under a different match seed; 0 problem(s)",
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
      "details": []
     },
     "validity_ir": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
      "details": []
     },
     "determinism": {
@@ -3674,7 +6538,7 @@
      "details": []
     }
    },
-   "seconds": 25.1
+   "seconds": 22.2
   },
   {
    "name": "human-B-housing-lo",
@@ -3698,19 +6562,19 @@
     "opponent_value_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings x replay (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
      "details": []
     },
     "seed_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings re-run under a different match seed; 0 problem(s)",
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
      "details": []
     },
     "validity_ir": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
      "details": []
     },
     "determinism": {
@@ -3728,11 +6592,11 @@
     "speed": {
      "passed": true,
      "skipped": false,
-     "summary": "0.020 s process time per pairing (median of 3 runs; seller 0.020 s, buyer 0.020 s; n=10000, E2 vs boulware); limit 0.500 s",
+     "summary": "0.021 s process time per pairing (median of 3 runs; seller 0.021 s, buyer 0.021 s; n=10000, E2 vs boulware); limit 0.500 s",
      "details": []
     }
    },
-   "seconds": 25.7
+   "seconds": 22.9
   },
   {
    "name": "human-B-phone-hi",
@@ -3756,19 +6620,19 @@
     "opponent_value_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings x replay (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
      "details": []
     },
     "seed_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings re-run under a different match seed; 0 problem(s)",
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
      "details": []
     },
     "validity_ir": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
      "details": []
     },
     "determinism": {
@@ -3790,7 +6654,7 @@
      "details": []
     }
    },
-   "seconds": 25.9
+   "seconds": 22.7
   },
   {
    "name": "human-B-phone-lo",
@@ -3814,19 +6678,19 @@
     "opponent_value_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings x replay (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
+     "summary": "354 pairings x replay (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); opponent values changed in 100% of games; 0 problem(s)",
      "details": []
     },
     "seed_independence": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings re-run under a different match seed; 0 problem(s)",
+     "summary": "354 pairings re-run under a different match seed; 0 problem(s)",
      "details": []
     },
     "validity_ir": {
      "passed": true,
      "skipped": false,
-     "summary": "294 pairings (1 configs x 81 opponents + self-play at n=2000, E2 x 64 pool members at n=[10000]); 0 with invalid or IR-violating actions",
+     "summary": "354 pairings (1 configs x 129 opponents + self-play at n=2000, E2 x 46 pool members at n=[10000]); 0 with invalid or IR-violating actions",
      "details": []
     },
     "determinism": {
@@ -3848,7 +6712,7 @@
      "details": []
     }
    },
-   "seconds": 25.4
+   "seconds": 23.0
   }
  ],
  "excluded": []
