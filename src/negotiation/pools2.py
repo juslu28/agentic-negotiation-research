@@ -70,6 +70,8 @@ def _group_c() -> list:
     out = []
     for fam in families:
         for i, v in enumerate(tactics.variants(fam, "dev")):
+            if isinstance(v, tuple) and hasattr(tactics, "tactic_spec"):    # the merged API: (name, params)
+                v = tactics.tactic_spec(fam, v[0], **v[1])
             if not isinstance(v, StrategySpec):
                 raise TypeError(f"tactics.variants({fam!r}, 'dev') must return StrategySpecs, got {type(v)}")
             out.append(("C", fam, v.name or f"C_{fam}_{i + 1}", v))
