@@ -1,7 +1,7 @@
 # Protocol v2 (pre-specified): iteration 2, HaggleLab
 
-**Status: DRAFT v0.3 (2026-12-15), after review round 1 (section 12). Not fixed.** The drafter's open items were
-settled by the coordinator (section 12). The protocol is fixed at a
+**Status: v1.0 of protocol v2, to be fixed at the commit recorded in section 13.** Review rounds 1 and 2
+are done; their changes are in the change log (section 12). The protocol is fixed at a
 commit titled "Protocol v2 FIXED"; every later change is a labelled deviation (section 11).
 
 **Sources.** It implements `research/brief_iteration2.md` (the owner's brief), `research/iteration2_design.md`
@@ -34,9 +34,11 @@ price points appear in appendices only. The rescaling is linear, so every contra
   chosen per role (the best attacker against d-as-seller and against d-as-buyer may differ) and then
   role-averaged. Attackers whose own payoff is within 0.5 share points of the best (paired difference on
   common random numbers, whatever n) count as tied, and ties go to the lower U(d; c). S_adv is reported both
-  with and without this tie rule. A spiteful attacker earns no credit. Attackers written by d's own agent
-  never count in d's S_adv.
-- **Selection score** S2(d) = ½ U(d; F2) + ½ S_adv(d; 𝒜_final). Leave-self-out as v1 §1: if d is
+  S2, selection and §6.4 use this tie rule; the version without it is descriptive. A spiteful attacker earns
+  no credit. Attackers written by d's own agent never count in d's S_adv, in every attacker set: at closes,
+  in selection and in the oracle.
+- **Selection score** S2(d) = ½ U(d; F2) + ½ S_adv(d; 𝒜_final); the final choice within each top 5 uses
+  S2_sel (§5.4). Leave-self-out applies on F2 and, for ranking-set members, on R2: if d is
   behaviourally identical to an F2 member, that cell is dropped and its cluster renormalized.
 - **Primary estimand** Δ = U(A\*; R2) − U(C\*; R2), paired per held-out opponent with common random numbers.
   It concerns two realized strategies and is conditional on one league run and on the five control seeds' search.
@@ -115,7 +117,9 @@ n = 10,000 per opponent per role. Production seeds are sealed (`iter2/seeds_publ
 (design §2.1; the `holdout` tactic is iteration 1's Last-Minute Ultimatum). Dev variants come from a public
 seed recorded in `iter2/pools/` before discovery. Each held-out variant's parameters are drawn uniformly from
 the family's public range with `numpy.random.default_rng(int(SHA-256(salt + ":C:" + family), 16))`; integer
-parameters uniformly over integers, categorical ones uniformly over categories. The draws are computed only
+parameters uniformly over integers, categorical ones uniformly over categories. An R2 draw that is
+behaviourally identical (§5.4) to an F2 dev variant is redrawn with the suffix ":2", then ":3", and so on
+appended to the hashed string. The draws are computed only
 at the reveal (§8.3), by code hashed before discovery. C is "in-distribution held-out": it tests
 generalization over parameters, not over designs.
 
@@ -215,8 +219,11 @@ falls below D_min for two consecutive closes, this is reported as "convergence";
 | (f) common tactics | the 24 F2 variants | none | each member |
 
 The control's code and hyperparameters are hashed before discovery. "Matched" means matched league games:
-the oracle, close and O_dev games are reported as totals. Control seeds are run in order 1 to 5; a seed not
-finished at Manifest 1 is reported as not run (§8.4). All five seeds' winners are candidates for C\*
+the oracle, close and O_dev games are reported as totals. Within each control generation the seeds run in
+priority order 1 to 5; a seed is "finished" only if it completed every generation (§8.4).
+**Speed check before generation 0:** control2's speed is measured against F2 plus the suite. If one control
+generation (5 seeds) is projected to exceed 2.0 h on its allotted processes, the per-agent budget B (15 M) is
+lowered to fit, and B is recorded in the parameters table of section 13. All five seeds' winners are candidates for C\*
 (design §5): this gives the strongest comparator and removes iteration 1's dependence on one seed.
 
 ### 5.3 Attacker sets
@@ -233,19 +240,23 @@ finished at Manifest 1 is reported as not run (§8.4). All five seeds' winners a
 ### 5.4 Selection (before the freeze)
 
 All candidates of every arm are rescored on 𝒜_final at n = 20,000 per role on sealed seed
-`selection_rescore`. For the top 5 candidates by S2 in each arm, S_adv(d) is then recomputed on 𝒜_final plus
-a fresh O_dev attacker built against d (same budget for every d, sealed seed derived from
-`selection_tiebreak`). A\* and C\* are chosen on these `selection_rescore` S2 values.
+`selection_rescore`. **Two steps, for every selection below** (A\*, the island champions, C\*, the class
+bests, T\*):
+1. take the top 5 of the selection's pool by S2 on 𝒜_final (league attackers are used only in this step);
+2. choose within those 5 by S2_sel(d) = ½ U(d; F2) + ½ S_adv(d; fixed suite ∪ a fresh O_dev attacker built
+   against d), with the same O_dev budget for every d and a sealed seed derived from `selection_tiebreak`.
+
+"Top S2" below means this two-step rule.
 - **A\*** = top S2 among the active main and exploration entries at the last close. The **island champions**
   A\*_I and A\*_II are the top S2 within each island; one of them is A\*.
 - **C\*** = top S2 among all candidates of classes (b)–(f), including the winners of all five control seeds.
 - **T\*** (10% rule) = top S2 among the candidates assigned tier 1 or 2 from: all candidates of classes
   (b)–(f), the theory strategies, the best `holdout` variant and the distilled A\* (which answers "is the full
   AI strategy worth it over its cheat-sheet version?"). Every one of these is tiered at the freeze (§6.5).
-- **Tie rule.** Candidates within 2 simulation SE of the top on S2 are broken by the lower X_dev = U(d; F2) −
+- **Tie rule.** Candidates within 2 simulation SE of the top on S2_sel are broken by the lower X_dev = U(d; F2) −
   S_adv(d; c\*_dev), with the same O_dev budget per candidate and a common seed (`selection_tiebreak`). The
   tie SE is the paired simulation SE of the per-role payoff difference on the same seed. For this check,
-  S2's S_adv uses the attacker chosen on `selection_rescore`, re-evaluated on `selection_tiebreak`. (v1 also
+  the S_adv term uses the attacker chosen on `selection_rescore`, re-evaluated on `selection_tiebreak`. (v1 also
   used the opponent-level SE; the attacker half of S2 has none.)
 - **Ranking set (frozen):** A\*, the other island champion, each league agent's best active entry, C\*, the
   best of each class (b)–(f), the winners of all five control seeds, all four theory strategies, T\*, the distilled
@@ -261,12 +272,16 @@ a fresh O_dev attacker built against d (same budget for every d, sealed seed der
 
 ### 6.1 Units and interval (as v1 §10.1)
 
-Clusters: C and L families, A authors, H cells; equal weights within strata, w_s = 1/4. Δ = Σ_s w_s Δ_s, with
+Clusters: C and L families, A authors, H cells; equal weights within strata, w_s = 1/4. The stratum keys
+in code are C_R, L_R, A_R and H_R. Δ = Σ_s w_s Δ_s, with
 Δ_s the mean of the cluster differences. **Primary 95% interval:** stratified cluster-level t with
-Satterthwaite df (`negotiation.analysis.stratified_contrast`). The v2 analysis code passes the strata keys
-{C, L, A, H}, weights of 1/4 and margin = 3.0 explicitly to every call; within-cluster weights are equal for
-C, L and A, and ½ mean(A, B) + ½ K for H. A unit test checks that a call with the v1 defaults (three strata,
-m = 0.5) fails. The code is hashed in Manifest 1. Each held-out
+Satterthwaite df (`negotiation.analysis.stratified_contrast`). `negotiation.analysis` gains a v2 wrapper that
+fixes the four strata, weights of 1/4, m = 3.0 and the flag names (C_R: "in-distribution only"); within-cluster
+weights are equal for C, L and A, and ½ mean(A, B) + ½ K for H. Guard tests check that calls with the v1
+defaults (three strata, m = 0.5) fail for `stratified_contrast`, `decide`, `power_projection`,
+`cluster_bootstrap`, `dirichlet_reweighting`, `leave_one_cluster_out`, `carried_by` and `opponent_weights`;
+a unit test checks that an H_R cell value equals ½ mean(A, B) + ½ K. The code is hashed in Manifest 1. Each
+held-out
 opponent gets its own sealed seed shared by every ranking-set member; n = 20,000 per role per pairing.
 Simulation SEs are footnotes.
 
@@ -290,7 +305,7 @@ P(no meaningful advantage | Δ = 0) ≈ 0.81; m = 1.5 would give 0.29.
 **Freeze-time projection** (as v1 §10.2, run before R2 exists), exactly:
 `power_projection(plugin_sd={s: SD of the A* − C* cluster differences on F2's stratum s}, cluster_sizes={s:
 [1] * k_s}, correlations={s: 1.0}, weights={s: 0.25}, margin=3.0, runs=20_000, seed=<sealed>)`, for
-s ∈ {C, L, A, H} and k_s the realized R2 cluster counts. The H plug-in uses the cells' mean(A, B), since F2
+s ∈ {C_R, L_R, A_R, H_R} and k_s the realized R2 cluster counts. The H plug-in uses the cells' mean(A, B), since F2
 has no K. All plug-ins are in-sample (A\* and C\* were selected on F2), which is stated. It prints P(no meaningful advantage | Δ = 0) beside every verdict. The skew
 check (v1 §10.2) resamples the centred F2 differences; a false-Superior rate above 0.035 adds
 "size-sensitive (skew)".
@@ -370,7 +385,7 @@ efficiency = E[(v − c) · 1{deal}] / E[v − c]); deal rate and mean agreement
   response → accept any IR offer) is reported too.
 - **Distilled A\*.** The auditor writes a tier-2 cheat-sheet version of A\* before the reveal.
 - **Tiers** (ease of execution), assigned at the freeze, before the reveal, by an auditor with this rubric,
-  and checked by a second auditor; a disagreement goes to the higher tier:
+  and checked by a second auditor; a disagreement goes to the larger tier number (harder to execute):
   - tier 1, pocket rule: at most 3 numbers; an open-loop offer schedule plus an acceptance rule;
   - tier 2, cheat sheet: an offer table plus at most 2 if-then reactions to the opponent's moves;
   - tier 3: needs a computer (anything else).
@@ -448,6 +463,10 @@ before the final evaluation.
   island's entry code (§5.1).
 - **Observation limits:** `check_strategy` (§3).
 - **The control and pocket arms** see only F2 and the attacker set.
+- **Builder audit (before generation 0).** The transcripts of the builders of every non-AI candidate family
+  (control, pocket, theory, tactics, published agents) are audited with the Appendix B patterns. Any read of
+  H_R or of iteration-1 per-opponent results is reported, and the affected class contrast is flagged
+  "builder saw R2".
 - **Held-out authors and R2 implementers** work in isolated directories with path allowlists, verbatim
   pre-hashed prompts and the isolation sentences of v1 Deviations 3 and 8.
 - **The coordinator** knows iteration 1's held-out members and results, and sends only verbatim, committed
@@ -500,10 +519,12 @@ before the final evaluation.
 Fallbacks, applied in this order and logged, never after any R2 result exists:
 1. Fewer generations: stop at the deadline with the label of §5.1.
 2. Control seeds 5, 4, 3, 2 are dropped in that order if unfinished at Manifest 1 (at least seed 1 is
-   required); C\* is then chosen over the finished seeds, and this is logged.
+   required); C\* is then chosen over the finished seeds, and this is logged. A control generation that lags
+   more than one league generation behind drops seeds 5, 4, … at once, until it no longer lags.
 3. A held-out author or implementer that has not delivered by the freeze is relaunched once on the same
    prompt; after that its cluster is dropped, subject to the minimum counts of §4.
-4. Oracle targets after the class bests: "not run (time)".
+4. Oracle targets after the class bests: "not run (time)". The oracle stage starts no target after
+   **2026-12-17 16:15 UTC**; targets not started by then are "not run (time)".
 
 ### 8.5 Deviations policy
 
@@ -608,4 +629,30 @@ changes"). All changes applied in v0.3:**
   with and without (§1); ablation H4 for detection rules of unseen published agents (§6.5, §8.2);
   definitions of behavioural identity, active set and O_dev disclosure (§5.1, §5.4).
 
-Review round 2: findings and resolutions are to be appended here.
+**Review round 2 (2026-12-15; verdict "ok to fix after the listed changes"). All changes applied in v1.0:**
+- R1: stratum keys C_R, L_R, A_R, H_R; a v2 analysis wrapper; guard tests on eight functions; H cell-value
+  test (§6.1, §6.2).
+- R2: every selection is two-step: top 5 by S2 on 𝒜_final, then S2_sel with the fixed suite and a fresh
+  O_dev attacker; league attackers only screen (§5.4).
+- R3: builder-transcript audit before generation 0, flag "builder saw R2" (§8.1).
+- R4: control speed check and budget B (§5.2, §13); lagging control drops seeds at once; no oracle target
+  starts after 2026-12-17 16:15 UTC (§8.4).
+- R5: the tie rule governs S2, selection and §6.4; own-agent exclusion in every attacker set (§1).
+- R6: tier disagreements go to the larger tier number (§6.5).
+- R7: R2 C draws identical to F2 variants are redrawn; leave-self-out on R2 (§1, §4).
+- R8: seed priority within a control generation; "finished" = every generation completed (§5.2).
+
+---
+
+## 13. Fixing and parameters
+
+- **Fixed at commit:** to be recorded here by the commit after "Protocol v2 FIXED".
+
+| Parameter | Value |
+|---|---|
+| Margin m | 3.0 share points |
+| Stratum weights | 1/4 each (C_R, L_R, A_R, H_R) |
+| Per-agent league budget B | 15 M games per generation (lowered only by the §5.2 speed check; measured value recorded here) |
+| Discovery deadline | 2026-12-17 09:15 UTC |
+| Last oracle target start | 2026-12-17 16:15 UTC |
+| Completion deadline | 2026-12-18 18:15 UTC |
