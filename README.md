@@ -80,6 +80,22 @@ bash report/build.sh                           # the PDFs; needs pandoc, Node, P
 An independent fresh-clone check regenerated `report/results_tables.md`, both result figures, the strategy
 notes and every `app/data/*.json` byte for byte from the committed files (`research/final_audit.md`).
 
+## Iteration 2: development pool F2 and league clones (coordinator)
+
+```bash
+python scripts/coordinator/iter2_build_f2.py manifest        # group A copy + iter2/pools/F2.json (re-run after C, L merge)
+python scripts/coordinator/iter2_build_f2.py check           # E2 eligibility of A and H -> F2_eligibility.json, F2_report.md
+python scripts/coordinator/iter2_make_clone.py base          # orphan allowlisted base branch claude/iter2-league-base
+python scripts/coordinator/iter2_make_clone.py clone I1 I --lens game_theory   # workspace/league/I1
+python scripts/coordinator/iter2_make_clone.py sync I1 0     # after generation 0 closes
+python scripts/coordinator/iter2_make_clone.py verify workspace/league/I1
+python scripts/coordinator/iter2_make_clone.py patterns      # research/audits/iter2_patterns.json
+python -m negotiation.firewall_e2 strategy.py --level full   # E2 eligibility of one strategy file
+```
+
+Agents read `docs/RULES_E2.md` and their brief (rendered from `docs/league_agent_brief.md`); they submit with
+`./submit` (`negotiation.league_client`).
+
 ## Package (`src/negotiation/`)
 
 - `core.py`: the game and the strategy contract (observations, actions, firewall rules).

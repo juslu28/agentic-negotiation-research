@@ -39,3 +39,4 @@ final/*.targets.jsonl
 final/*.targets.jsonl.tmp
 # smoke-test screenshot (scripts/site/smoke_test.mjs)
 site_smoke.png
+iter2/pools/F2_eligibility.partial.jsonl
