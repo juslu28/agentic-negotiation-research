@@ -238,9 +238,11 @@ def write_report(rec: dict) -> None:
           "so some E0 games cannot trade). Round k = turns 2k-2 and 2k-1; the final response counts in the last "
           "round. Opening ratios: the seller's first ask / 100 and the buyer's first counter / the seller's ask "
           "(medians).", ""]
+    dyn = {}
     for v in ("A", "B"):
         specs = [m[3] for m in members if m[0] == "H" and m[3].meta.get("variant") == v]
         d2, d0 = h_dynamics(specs, E2), h_dynamics(specs, e0)
+        dyn[v] = d2
         L += [f"**Mapping {v}**", "", "| Game | Deal rate | Walk-away rate | Mean agreement round | Seller opening "
               "/ 100 | Buyer first counter / ask | Agreements by round |", "|---|---|---|---|---|---|---|"]
         for nm_, d in (("E2", d2), ("E0", d0)):
@@ -248,14 +250,21 @@ def write_report(rec: dict) -> None:
             L.append(f"| {nm_} | {d['deal']:.2f} | {d['walk']:.2f} | {d['mean_round']:.2f} | {d['seller_open']:.2f} | "
                      f"{d['buyer_first_ratio']:.2f} | {dist} |")
         L.append("")
+    early = {v: d["round_dist"][2] + d["round_dist"][3] for v, d in dyn.items()}
+    last = {v: d["round_dist"][5] for v, d in dyn.items()}
     L += ["## Validity note", "",
-          "The H models were fitted to CraigslistBargain chats that had **no 5-round limit** (and no fixed deadline "
-          "at all), then mapped onto iteration 1's 10-round E0 game. E2 cuts the game to 5 rounds without refitting: "
-          "the models keep their per-round acceptance, concession and walk-away behaviour and do not speed up as the "
-          "deadline nears, so they will tend to agree later in relative terms (or reach the last round still apart) "
-          "and their walk-away hazard has fewer rounds to act. Their openings are unchanged by design. The models "
-          "also never saw ordered values (a deal is always possible in E2). Treat H as a synthetic stress test "
-          "calibrated to human openings and concession sizes, not as a prediction of how people would play a "
+          "The H models were fitted to CraigslistBargain chats that had **no 5-round limit** (no fixed deadline at "
+          "all), then mapped onto iteration 1's 10-round E0 game; E2 cuts the game to 5 rounds without refitting. "
+          "They neither know nor react to the deadline, so the deadline effect that theory predicts for strategic "
+          "players is absent from their own play: in E2 self-play "
+          f"{early['A']:.0%} (mapping A) and {early['B']:.0%} (B) of their agreements come in rounds 2-3 and only "
+          f"{last['A']:.0%} and {last['B']:.0%} in round 5, much as in E0. The cut therefore rarely binds in their "
+          "own play, but it would against an opponent that stalls. The bigger change is the values: in E2 a deal is "
+          "always possible, so every walk-away (fitted hazard, unchanged) destroys surplus; "
+          f"{dyn['A']['walk']:.0%} (A) and {dyn['B']['walk']:.0%} (B) of their self-play games end that way. "
+          "Against tough opponents they walk or concede a lot (see their low shares against `boulware` above). "
+          "The models also never saw ordered values. Treat H as a synthetic stress test calibrated to human "
+          "openings, concession sizes and walk-away rates, not as a prediction of how people would play a "
           "five-round game.", ""]
     REPORT.write_text("\n".join(L))
     print(f"wrote {REPORT.relative_to(ROOT)}")
