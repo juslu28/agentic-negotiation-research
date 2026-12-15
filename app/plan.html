@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="color-scheme" content="light dark">
+<title>Your haggling plan · HaggleLab</title>
+<meta name="description" content="Your five-round haggling plan in your own numbers, why it works, what beats it, and a practice simulator.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/hagglelab.css">
+<script src="js/theme-init.js"></script>
+</head>
+<body data-page="plan">
+<a class="skip" href="#main">Skip to content</a>
+<header class="hl-header">
+  <div class="hl-wrap">
+    <a class="hl-logo" href="./" aria-label="HaggleLab home"><svg aria-hidden="true"><use href="img/icons.svg#i-logo"/></svg><span>Haggle<b>Lab</b></span></a>
+    <nav class="hl-nav" aria-label="Main">
+      <a href="guide.html"><span class="long">Strategy guide</span><span class="short">Guide</span></a>
+      <a href="research/"><span class="long">The research</span><span class="short">Research</span></a>
+    </nav>
+    <button id="theme" class="theme-btn" type="button" aria-label="Colour theme"><svg aria-hidden="true"><use href="img/icons.svg#i-auto"/></svg></button>
+  </div>
+</header>
+
+<main id="main" class="hl-wrap plan-top">
+  <a class="back" id="change" href="./#tool"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#i-back"/></svg>Change my situation</a>
+  <ul class="situation" id="situation" aria-label="Your situation"></ul>
+  <div id="plan-status" class="banner" hidden></div>
+  <div id="plan-error" class="card" hidden></div>
+
+  <div id="plan" hidden>
+    <section class="card strategy-hero" aria-labelledby="s-name">
+      <div>
+        <div class="eyebrow"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#i-trophy"/></svg><span id="s-eyebrow">Your recommended strategy</span></div>
+        <h1 id="s-name"></h1>
+        <p class="desc" id="s-desc"></p>
+        <div class="meta"><span id="s-tier"></span><span class="code" id="s-code"></span></div>
+      </div>
+      <p class="why-pick" id="s-pick"></p>
+    </section>
+
+    <section class="section" aria-labelledby="rounds-h">
+      <div class="section-head">
+        <div class="eyebrow">How to do it</div>
+        <h2 id="rounds-h">Your five rounds</h2>
+        <p id="rounds-intro"></p>
+      </div>
+      <ol class="rounds" id="rounds"></ol>
+      <div class="grid three rules" id="rules"></div>
+    </section>
+
+    <section class="section" aria-labelledby="why-h">
+      <div class="grid two">
+        <div class="card"><span class="bubble-icon"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#i-target"/></svg></span><h2 id="why-h" class="h3">Why it works</h2><p id="s-why"></p></div>
+        <div class="card"><span class="bubble-icon sun"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#i-list"/></svg></span><h2 class="h3">Why this one for you</h2><p id="s-reason" class="muted"></p>
+          <details class="alts"><summary>Compare with the other strategies</summary><div class="scroll-x" id="alts"></div></details></div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="weak-h">
+      <div class="section-head">
+        <div class="eyebrow">Watch out</div>
+        <h2 id="weak-h">What beats it, and how to handle it</h2>
+      </div>
+      <div class="grid two" id="weak"></div>
+    </section>
+
+    <section class="section" id="practice" aria-labelledby="prac-h">
+      <div class="section-head">
+        <div class="eyebrow">Practice</div>
+        <h2 id="prac-h">Try it against a bot</h2>
+        <p>Pick an opponent. Its walk-away price is hidden and drawn at random, as in the research game. The coach shows what your plan would do on each turn.</p>
+      </div>
+      <div class="bots" id="bots" role="group" aria-label="Choose an opponent"></div>
+      <div class="arena" id="arena" hidden>
+        <div class="card">
+          <div class="table-head"><strong id="vs"></strong><div class="pips" id="pips" aria-label="Round progress"></div></div>
+          <div class="log" id="log" role="log" aria-live="polite" aria-label="Haggling conversation"></div>
+          <div class="moves" id="moves">
+            <form class="offer-row" id="offer-form" novalidate>
+              <div class="money"><span class="cur" aria-hidden="true" id="offer-cur">$</span><input class="input" id="offer" type="number" inputmode="decimal" step="any" aria-label="Your price" aria-describedby="offer-err"></div>
+              <button class="btn" type="submit" id="btn-offer">Name price</button>
+            </form>
+            <p class="err-text" id="offer-err" hidden></p>
+            <div class="move-btns">
+              <button class="btn ghost" type="button" id="btn-accept"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#i-check"/></svg><span>Accept</span></button>
+              <button class="btn warn" type="button" id="btn-walk"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#i-walk"/></svg>Walk away</button>
+            </div>
+          </div>
+          <div class="card debrief" id="debrief" hidden tabindex="-1"></div>
+        </div>
+        <aside class="card coach" aria-labelledby="coach-h">
+          <label class="coach-toggle"><input type="checkbox" id="coach-on" checked>Show the coach</label>
+          <h3 id="coach-h"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#i-spark"/></svg>Coach</h3>
+          <div id="coach-body" aria-live="polite"></div>
+        </aside>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="hl-footer">
+  <div class="hl-wrap">
+    <div>
+      <p><b>HaggleLab</b> is the public side of the Agentic Negotiation Research project: AI research agents discover haggling strategies through agent-versus-agent tournaments.</p>
+      <p>Scores are a share of the pie: the gap between the buyer's and the seller's walk-away prices, and how much of it you keep. 50% is an even split. All opponents are simulated.</p>
+    </div>
+    <div class="links"><a href="./">Home</a><a href="guide.html">Strategy guide</a><a href="research/">The research</a></div>
+  </div>
+</footer>
+<script src="js/site.js" defer></script>
+<script src="js/hagglelab/model.js" defer></script>
+<script src="js/hagglelab/bots.js" defer></script>
+<script src="js/hagglelab/recommend.js" defer></script>
+<script src="js/hagglelab/simulate.js" defer></script>
+<script src="js/hagglelab/ui.js" defer></script>
+</body>
+</html>

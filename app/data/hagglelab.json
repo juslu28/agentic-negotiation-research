@@ -1,0 +1,1970 @@
+{
+ "schema": "hagglelab/1",
+ "status": "placeholder",
+ "note": "PLACEHOLDER: every score in this file is fake (repeated-digit numbers), for layout and testing only. The texts, plan templates and bots are real; the numbers are not results.",
+ "game": {
+  "rounds": 5,
+  "unit": "share of the pie (%)",
+  "expected_pie_points": 33.6667
+ },
+ "tiers": [
+  {
+   "tier": 1,
+   "name": "Simple",
+   "short": "Pocket rule: a few numbers you can keep in your head"
+  },
+  {
+   "tier": 2,
+   "name": "Moderate",
+   "short": "Cheat sheet: a price table plus one or two if-then reactions"
+  },
+  {
+   "tier": 3,
+   "name": "Needs a computer",
+   "short": "Computer-assisted: use the practice coach to work out each move"
+  }
+ ],
+ "groups": [
+  {
+   "id": "people",
+   "name": "A typical person",
+   "pools": [
+    "C",
+    "H"
+   ],
+   "description": "Everyday hagglers: common tactics and models fitted to real bargaining chats."
+  },
+  {
+   "id": "pro",
+   "name": "A pro or software agent",
+   "pools": [
+    "L"
+   ],
+   "description": "Negotiation agents from the research literature."
+  },
+  {
+   "id": "ai",
+   "name": "An AI negotiator",
+   "pools": [
+    "A"
+   ],
+   "description": "Strategies written by AI agents."
+  },
+  {
+   "id": "all",
+   "name": "Not sure",
+   "pools": [
+    "C",
+    "L",
+    "A",
+    "H"
+   ],
+   "description": "All four groups, weighted equally."
+  }
+ ],
+ "strategies": [
+  {
+   "id": "ai_champion",
+   "name": "The AI Champion",
+   "code_name": "A*",
+   "tier": 3,
+   "description": "The strategy the AI agents' league picked. It will be described here after the final evaluation.",
+   "why": "Placeholder: the reasons will come from the final results.",
+   "plan_template": {
+    "seller": {
+     "basis": "room",
+     "open": 0.95,
+     "targets": [
+      0.95,
+      0.85,
+      0.7,
+      0.55,
+      0.4
+     ],
+     "accept": {
+      "next": true,
+      "at_least": null
+     },
+     "final": {
+      "at_least": 0.0
+     },
+     "walk_away": {
+      "room": 0.0
+     },
+     "reactions": [
+      {
+       "if": "they hold firm for two rounds",
+       "then": "slow down your concessions"
+      },
+      {
+       "if": "they jump toward you",
+       "then": "match half of their jump"
+      }
+     ]
+    },
+    "buyer": {
+     "basis": "room",
+     "open": 0.95,
+     "targets": [
+      0.95,
+      0.85,
+      0.7,
+      0.55,
+      0.4
+     ],
+     "accept": {
+      "next": true,
+      "at_least": null
+     },
+     "final": {
+      "at_least": 0.0
+     },
+     "walk_away": {
+      "room": 0.0
+     },
+     "reactions": [
+      {
+       "if": "they hold firm for two rounds",
+       "then": "slow down your concessions"
+      },
+      {
+       "if": "they jump toward you",
+       "then": "match half of their jump"
+      }
+     ]
+    }
+   },
+   "scores": {
+    "people": {
+     "U": 56.66,
+     "S_adv": 22.77,
+     "deal_rate": 0.88
+    },
+    "pro": {
+     "U": 53.33,
+     "S_adv": 21.11,
+     "deal_rate": 0.88
+    },
+    "ai": {
+     "U": 54.44,
+     "S_adv": 21.66,
+     "deal_rate": 0.88
+    },
+    "all": {
+     "U": 55.55,
+     "S_adv": 22.22,
+     "deal_rate": 0.88
+    }
+   },
+   "weaknesses": [
+    {
+     "opponent_id": "holdout",
+     "opponent_name": "Last-Minute Ultimatum",
+     "why": "It never moves, waits until your concessions are used up, then offers just enough to make saying no painful.",
+     "counter": "Keep your last-round price firm. If they have not moved by round 4, stop conceding: an ultimatum only works on someone who has already given ground."
+    }
+   ],
+   "js_impl": null,
+   "placeholder": true
+  },
+  {
+   "id": "ai_cheatsheet",
+   "name": "The AI Cheat Sheet",
+   "code_name": "A*-distilled",
+   "tier": 2,
+   "description": "A two-rule cheat-sheet version of the AI Champion, written by an auditor. Placeholder until the freeze.",
+   "why": "Placeholder: it keeps the champion's offer table and its two most important reactions.",
+   "plan_template": {
+    "seller": {
+     "basis": "room",
+     "open": 0.95,
+     "targets": [
+      0.95,
+      0.85,
+      0.7,
+      0.55,
+      0.45
+     ],
+     "accept": {
+      "next": true,
+      "at_least": null
+     },
+     "final": {
+      "at_least": 0.0
+     },
+     "walk_away": {
+      "room": 0.0
+     },
+     "reactions": [
+      {
+       "if": "they hold firm for two rounds",
+       "then": "repeat your last price once"
+      }
+     ]
+    },
+    "buyer": {
+     "basis": "room",
+     "open": 0.95,
+     "targets": [
+      0.95,
+      0.85,
+      0.7,
+      0.55,
+      0.45
+     ],
+     "accept": {
+      "next": true,
+      "at_least": null
+     },
+     "final": {
+      "at_least": 0.0
+     },
+     "walk_away": {
+      "room": 0.0
+     },
+     "reactions": [
+      {
+       "if": "they hold firm for two rounds",
+       "then": "repeat your last price once"
+      }
+     ]
+    }
+   },
+   "scores": {
+    "people": {
+     "U": 52.22,
+     "S_adv": 25.0,
+     "deal_rate": 0.88
+    },
+    "pro": {
+     "U": 48.89,
+     "S_adv": 23.33,
+     "deal_rate": 0.88
+    },
+    "ai": {
+     "U": 50.0,
+     "S_adv": 23.89,
+     "deal_rate": 0.88
+    },
+    "all": {
+     "U": 51.11,
+     "S_adv": 24.44,
+     "deal_rate": 0.88
+    }
+   },
+   "weaknesses": [
+    {
+     "opponent_id": "holdout",
+     "opponent_name": "Last-Minute Ultimatum",
+     "why": "It never moves, waits until your concessions are used up, then offers just enough to make saying no painful.",
+     "counter": "Keep your last-round price firm. If they have not moved by round 4, stop conceding: an ultimatum only works on someone who has already given ground."
+    }
+   ],
+   "js_impl": null,
+   "placeholder": true
+  },
+  {
+   "id": "search_champion",
+   "name": "The Search Champion",
+   "code_name": "C*",
+   "tier": 3,
+   "description": "The best strategy found by automated search without AI designers. Placeholder until the final results.",
+   "why": "Placeholder: the reasons will come from the final results.",
+   "plan_template": {
+    "seller": {
+     "basis": "room",
+     "open": 1.0,
+     "targets": [
+      1.0,
+      0.8,
+      0.65,
+      0.5,
+      0.35
+     ],
+     "accept": {
+      "next": true,
+      "at_least": null
+     },
+     "final": {
+      "at_least": 0.0
+     },
+     "walk_away": {
+      "room": 0.0
+     },
+     "reactions": []
+    },
+    "buyer": {
+     "basis": "room",
+     "open": 1.0,
+     "targets": [
+      1.0,
+      0.8,
+      0.65,
+      0.5,
+      0.35
+     ],
+     "accept": {
+      "next": true,
+      "at_least": null
+     },
+     "final": {
+      "at_least": 0.0
+     },
+     "walk_away": {
+      "room": 0.0
+     },
+     "reactions": []
+    }
+   },
+   "scores": {
+    "people": {
+     "U": 51.1,
+     "S_adv": 28.32,
+     "deal_rate": 0.88
+    },
+    "pro": {
+     "U": 47.77,
+     "S_adv": 26.66,
+     "deal_rate": 0.88
+    },
+    "ai": {
+     "U": 48.88,
+     "S_adv": 27.21,
+     "deal_rate": 0.88
+    },
+    "all": {
+     "U": 49.99,
+     "S_adv": 27.77,
+     "deal_rate": 0.88
+    }
+   },
+   "weaknesses": [
+    {
+     "opponent_id": "holdout",
+     "opponent_name": "Last-Minute Ultimatum",
+     "why": "It never moves, waits until your concessions are used up, then offers just enough to make saying no painful.",
+     "counter": "Keep your last-round price firm. If they have not moved by round 4, stop conceding: an ultimatum only works on someone who has already given ground."
+    },
+    {
+     "opponent_id": "commit_half",
+     "opponent_name": "Posted Price",
+     "why": "A fixed price that never moves: if your plan never reaches it, there is no deal.",
+     "counter": "If their price is the same every round and is acceptable to you, take it in the last round rather than end with nothing."
+    }
+   ],
+   "js_impl": null,
+   "placeholder": true
+  },
+  {
+   "id": "pocket_rule",
+   "name": "The Pocket Rule",
+   "code_name": "pocket",
+   "tier": 1,
+   "description": "Open high, give up a set share of your room each round, and accept anything at least as good as your next price.",
+   "why": "Steady, predictable steps leave you room to move without signalling panic.",
+   "plan_template": {
+    "seller": {
+     "basis": "room",
+     "open": 0.9,
+     "targets": [
+      0.9,
+      0.7,
+      0.55,
+      0.45,
+      0.35
+     ],
+     "accept": {
+      "next": true,
+      "at_least": null
+     },
+     "final": {
+      "at_least": 0.0
+     },
+     "walk_away": {
+      "room": 0.0
+     },
+     "reactions": []
+    },
+    "buyer": {
+     "basis": "room",
+     "open": 0.9,
+     "targets": [
+      0.9,
+      0.7,
+      0.55,
+      0.45,
+      0.35
+     ],
+     "accept": {
+      "next": true,
+      "at_least": null
+     },
+     "final": {
+      "at_least": 0.0
+     },
+     "walk_away": {
+      "room": 0.0
+     },
+     "reactions": []
+    }
+   },
+   "scores": {
+    "people": {
+     "U": 47.77,
+     "S_adv": 33.88,
+     "deal_rate": 0.88
+    },
+    "pro": {
+     "U": 44.44,
+     "S_adv": 32.22,
+     "deal_rate": 0.88
+    },
+    "ai": {
+     "U": 45.55,
+     "S_adv": 32.77,
+     "deal_rate": 0.88
+    },
+    "all": {
+     "U": 46.66,
+     "S_adv": 33.33,
+     "deal_rate": 0.88
+    }
+   },
+   "weaknesses": [
+    {
+     "opponent_id": "holdout",
+     "opponent_name": "Last-Minute Ultimatum",
+     "why": "It never moves, waits until your concessions are used up, then offers just enough to make saying no painful.",
+     "counter": "Keep your last-round price firm. If they have not moved by round 4, stop conceding: an ultimatum only works on someone who has already given ground."
+    }
+   ],
+   "js_impl": null,
+   "placeholder": true
+  },
+  {
+   "id": "commit_half",
+   "name": "Posted Price",
+   "code_name": "commit(0.5) / PP",
+   "tier": 1,
+   "description": "Name one fair-but-firm price, halfway between your walk-away and your end of the range, and never move.",
+   "why": "A price that never moves is hard to push around: nobody gains by waiting you out.",
+   "plan_template": {
+    "seller": {
+     "basis": "room",
+     "open": 0.5,
+     "targets": [
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5
+     ],
+     "accept": {
+      "next": true,
+      "at_least": 0.5
+     },
+     "final": {
+      "at_least": 0.5
+     },
+     "walk_away": {
+      "room": 0.0
+     },
+     "reactions": []
+    },
+    "buyer": {
+     "basis": "room",
+     "open": 0.5,
+     "targets": [
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5
+     ],
+     "accept": {
+      "next": true,
+      "at_least": 0.5
+     },
+     "final": {
+      "at_least": 0.5
+     },
+     "walk_away": {
+      "room": 0.0
+     },
+     "reactions": []
+    }
+   },
+   "scores": {
+    "people": {
+     "U": 45.55,
+     "S_adv": 44.99,
+     "deal_rate": 0.88
+    },
+    "pro": {
+     "U": 42.22,
+     "S_adv": 43.33,
+     "deal_rate": 0.88
+    },
+    "ai": {
+     "U": 43.33,
+     "S_adv": 43.88,
+     "deal_rate": 0.88
+    },
+    "all": {
+     "U": 44.44,
+     "S_adv": 44.44,
+     "deal_rate": 0.88
+    }
+   },
+   "weaknesses": [
+    {
+     "opponent_id": "hardliner",
+     "opponent_name": "Hardliner",
+     "why": "One demand, never moves. A plan that waits for them to move ends with no deal.",
+     "counter": "Decide early whether their demand beats your walk-away price. If it does, accept by the last round."
+    }
+   ],
+   "js_impl": {
+    "family": "commit",
+    "params": {
+     "f": 0.5
+    }
+   },
+   "placeholder": true
+  },
+  {
+   "id": "last_word",
+   "name": "The Last Word",
+   "code_name": "theory D",
+   "tier": 1,
+   "description": "Hold your opening price until the last round, then make one take-it-or-leave-it offer halfway into your room.",
+   "why": "With no cost to waiting, the final offer is the one that matters, so save your concessions for it.",
+   "plan_template": {
+    "seller": {
+     "basis": "room",
+     "open": 1.0,
+     "targets": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      0.5
+     ],
+     "accept": {
+      "next": true,
+      "at_least": null
+     },
+     "final": {
+      "at_least": 0.0
+     },
+     "walk_away": {
+      "room": 0.0
+     },
+     "reactions": []
+    },
+    "buyer": {
+     "basis": "room",
+     "open": 1.0,
+     "targets": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      0.5
+     ],
+     "accept": {
+      "next": true,
+      "at_least": null
+     },
+     "final": {
+      "at_least": 0.0
+     },
+     "walk_away": {
+      "room": 0.0
+     },
+     "reactions": []
+    }
+   },
+   "scores": {
+    "people": {
+     "U": 48.88,
+     "S_adv": 30.55,
+     "deal_rate": 0.88
+    },
+    "pro": {
+     "U": 45.55,
+     "S_adv": 28.89,
+     "deal_rate": 0.88
+    },
+    "ai": {
+     "U": 46.66,
+     "S_adv": 29.45,
+     "deal_rate": 0.88
+    },
+    "all": {
+     "U": 47.77,
+     "S_adv": 30.0,
+     "deal_rate": 0.88
+    }
+   },
+   "weaknesses": [
+    {
+     "opponent_id": "commit_half",
+     "opponent_name": "Posted Price",
+     "why": "A fixed price that never moves: if your plan never reaches it, there is no deal.",
+     "counter": "If their price is the same every round and is acceptable to you, take it in the last round rather than end with nothing."
+    },
+    {
+     "opponent_id": "hardliner",
+     "opponent_name": "Hardliner",
+     "why": "One demand, never moves. A plan that waits for them to move ends with no deal.",
+     "counter": "Decide early whether their demand beats your walk-away price. If it does, accept by the last round."
+    }
+   ],
+   "js_impl": null,
+   "placeholder": true
+  },
+  {
+   "id": "holdout",
+   "name": "Last-Minute Ultimatum",
+   "code_name": "holdout",
+   "tier": 1,
+   "description": "Name your best price every round, then in the last round offer their latest price nudged a little your way.",
+   "why": "It lets the other side do all the conceding and keeps the final say.",
+   "plan_template": {
+    "seller": {
+     "basis": "room",
+     "open": 1.0,
+     "targets": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      0.5
+     ],
+     "accept": {
+      "next": false,
+      "at_least": null
+     },
+     "final": {
+      "at_least": 0.0
+     },
+     "walk_away": {
+      "room": 0.0
+     },
+     "reactions": [
+      {
+       "if": "it is your last price",
+       "then": "offer their latest price, nudged a little your way"
+      }
+     ]
+    },
+    "buyer": {
+     "basis": "room",
+     "open": 1.0,
+     "targets": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      0.5
+     ],
+     "accept": {
+      "next": false,
+      "at_least": null
+     },
+     "final": {
+      "at_least": 0.0
+     },
+     "walk_away": {
+      "room": 0.0
+     },
+     "reactions": [
+      {
+       "if": "it is your last price",
+       "then": "offer their latest price, nudged a little your way"
+      }
+     ]
+    }
+   },
+   "scores": {
+    "people": {
+     "U": 48.88,
+     "S_adv": 11.66,
+     "deal_rate": 0.88
+    },
+    "pro": {
+     "U": 45.55,
+     "S_adv": 10.0,
+     "deal_rate": 0.88
+    },
+    "ai": {
+     "U": 46.66,
+     "S_adv": 10.55,
+     "deal_rate": 0.88
+    },
+    "all": {
+     "U": 47.77,
+     "S_adv": 11.11,
+     "deal_rate": 0.88
+    }
+   },
+   "weaknesses": [
+    {
+     "opponent_id": "commit_half",
+     "opponent_name": "Posted Price",
+     "why": "A fixed price that never moves: if your plan never reaches it, there is no deal.",
+     "counter": "If their price is the same every round and is acceptable to you, take it in the last round rather than end with nothing."
+    },
+    {
+     "opponent_id": "hardliner",
+     "opponent_name": "Hardliner",
+     "why": "One demand, never moves. A plan that waits for them to move ends with no deal.",
+     "counter": "Decide early whether their demand beats your walk-away price. If it does, accept by the last round."
+    }
+   ],
+   "js_impl": {
+    "family": "holdout",
+    "params": {
+     "delta": 4
+    }
+   },
+   "placeholder": true
+  },
+  {
+   "id": "anchor_split",
+   "name": "Lowballer / Highballer",
+   "code_name": "anchor_split",
+   "tier": 2,
+   "description": "Open at an extreme price, then always meet them halfway between your last price and theirs.",
+   "why": "The extreme opening pulls the halfway points your way.",
+   "plan_template": {
+    "seller": {
+     "basis": "room",
+     "open": 1.0,
+     "targets": [
+      1.0,
+      0.75,
+      0.55,
+      0.4,
+      0.3
+     ],
+     "accept": {
+      "next": true,
+      "at_least": null
+     },
+     "final": {
+      "at_least": 0.0
+     },
+     "walk_away": {
+      "room": 0.0
+     },
+     "reactions": [
+      {
+       "if": "they make a new offer",
+       "then": "offer halfway between your last price and theirs"
+      }
+     ]
+    },
+    "buyer": {
+     "basis": "room",
+     "open": 1.0,
+     "targets": [
+      1.0,
+      0.75,
+      0.55,
+      0.4,
+      0.3
+     ],
+     "accept": {
+      "next": true,
+      "at_least": null
+     },
+     "final": {
+      "at_least": 0.0
+     },
+     "walk_away": {
+      "room": 0.0
+     },
+     "reactions": [
+      {
+       "if": "they make a new offer",
+       "then": "offer halfway between your last price and theirs"
+      }
+     ]
+    }
+   },
+   "scores": {
+    "people": {
+     "U": 41.11,
+     "S_adv": 20.55,
+     "deal_rate": 0.88
+    },
+    "pro": {
+     "U": 37.78,
+     "S_adv": 18.89,
+     "deal_rate": 0.88
+    },
+    "ai": {
+     "U": 38.89,
+     "S_adv": 19.45,
+     "deal_rate": 0.88
+    },
+    "all": {
+     "U": 40.0,
+     "S_adv": 20.0,
+     "deal_rate": 0.88
+    }
+   },
+   "weaknesses": [
+    {
+     "opponent_id": "holdout",
+     "opponent_name": "Last-Minute Ultimatum",
+     "why": "It never moves, waits until your concessions are used up, then offers just enough to make saying no painful.",
+     "counter": "Keep your last-round price firm. If they have not moved by round 4, stop conceding: an ultimatum only works on someone who has already given ground."
+    }
+   ],
+   "js_impl": {
+    "family": "anchor_split",
+    "params": {
+     "anchor": 0.1,
+     "accept_gap": 2
+    }
+   },
+   "placeholder": true
+  },
+  {
+   "id": "split",
+   "name": "Split the Difference",
+   "code_name": "split",
+   "tier": 2,
+   "description": "Open at a moderate price, then always offer the midpoint of your last price and theirs.",
+   "why": "Fair and quick: it closes deals with most people.",
+   "plan_template": {
+    "seller": {
+     "basis": "room",
+     "open": 0.5,
+     "targets": [
+      0.5,
+      0.4,
+      0.3,
+      0.25,
+      0.2
+     ],
+     "accept": {
+      "next": true,
+      "at_least": null
+     },
+     "final": {
+      "at_least": 0.0
+     },
+     "walk_away": {
+      "room": 0.0
+     },
+     "reactions": [
+      {
+       "if": "they make a new offer",
+       "then": "offer halfway between your last price and theirs"
+      }
+     ]
+    },
+    "buyer": {
+     "basis": "room",
+     "open": 0.5,
+     "targets": [
+      0.5,
+      0.4,
+      0.3,
+      0.25,
+      0.2
+     ],
+     "accept": {
+      "next": true,
+      "at_least": null
+     },
+     "final": {
+      "at_least": 0.0
+     },
+     "walk_away": {
+      "room": 0.0
+     },
+     "reactions": [
+      {
+       "if": "they make a new offer",
+       "then": "offer halfway between your last price and theirs"
+      }
+     ]
+    }
+   },
+   "scores": {
+    "people": {
+     "U": 34.44,
+     "S_adv": 17.21,
+     "deal_rate": 0.88
+    },
+    "pro": {
+     "U": 31.11,
+     "S_adv": 15.55,
+     "deal_rate": 0.88
+    },
+    "ai": {
+     "U": 32.22,
+     "S_adv": 16.11,
+     "deal_rate": 0.88
+    },
+    "all": {
+     "U": 33.33,
+     "S_adv": 16.66,
+     "deal_rate": 0.88
+    }
+   },
+   "weaknesses": [
+    {
+     "opponent_id": "holdout",
+     "opponent_name": "Last-Minute Ultimatum",
+     "why": "It never moves, waits until your concessions are used up, then offers just enough to make saying no painful.",
+     "counter": "Keep your last-round price firm. If they have not moved by round 4, stop conceding: an ultimatum only works on someone who has already given ground."
+    },
+    {
+     "opponent_id": "mimic_holdout",
+     "opponent_name": "Copycat, then Ultimatum",
+     "why": "It looks cooperative for two rounds, so you relax, then it switches to an ultimatum.",
+     "counter": "Judge them by the last rounds, not the first. Keep something in reserve for round 5."
+    }
+   ],
+   "js_impl": {
+    "family": "split",
+    "params": {
+     "open_frac": 0.5,
+     "accept_gap": 2
+    }
+   },
+   "placeholder": true
+  },
+  {
+   "id": "steady",
+   "name": "Steady Conceder",
+   "code_name": "steady",
+   "tier": 1,
+   "description": "Come down (or up) by the same step every round, from a high opening to just above your walk-away.",
+   "why": "Easy to follow and easy for the other side to read as reasonable.",
+   "plan_template": {
+    "seller": {
+     "basis": "room",
+     "open": 0.9,
+     "targets": [
+      0.9,
+      0.7,
+      0.5,
+      0.3,
+      0.1
+     ],
+     "accept": {
+      "next": true,
+      "at_least": null
+     },
+     "final": {
+      "at_least": 0.0
+     },
+     "walk_away": {
+      "room": 0.0
+     },
+     "reactions": []
+    },
+    "buyer": {
+     "basis": "room",
+     "open": 0.9,
+     "targets": [
+      0.9,
+      0.7,
+      0.5,
+      0.3,
+      0.1
+     ],
+     "accept": {
+      "next": true,
+      "at_least": null
+     },
+     "final": {
+      "at_least": 0.0
+     },
+     "walk_away": {
+      "room": 0.0
+     },
+     "reactions": []
+    }
+   },
+   "scores": {
+    "people": {
+     "U": 37.77,
+     "S_adv": 13.88,
+     "deal_rate": 0.88
+    },
+    "pro": {
+     "U": 34.44,
+     "S_adv": 12.22,
+     "deal_rate": 0.88
+    },
+    "ai": {
+     "U": 35.55,
+     "S_adv": 12.78,
+     "deal_rate": 0.88
+    },
+    "all": {
+     "U": 36.66,
+     "S_adv": 13.33,
+     "deal_rate": 0.88
+    }
+   },
+   "weaknesses": [
+    {
+     "opponent_id": "holdout",
+     "opponent_name": "Last-Minute Ultimatum",
+     "why": "It never moves, waits until your concessions are used up, then offers just enough to make saying no painful.",
+     "counter": "Keep your last-round price firm. If they have not moved by round 4, stop conceding: an ultimatum only works on someone who has already given ground."
+    }
+   ],
+   "js_impl": {
+    "family": "steady",
+    "params": {
+     "open_frac": 0.9,
+     "margin": 3
+    }
+   },
+   "placeholder": true
+  },
+  {
+   "id": "boulware",
+   "name": "Slow Conceder",
+   "code_name": "boulware",
+   "tier": 1,
+   "description": "Hold close to your opening for most of the talk, then concede in the last rounds.",
+   "why": "Waiting costs nothing here, so slow concessions keep more of the pie.",
+   "plan_template": {
+    "seller": {
+     "basis": "room",
+     "open": 1.0,
+     "targets": [
+      1.0,
+      0.99,
+      0.9,
+      0.62,
+      0.1
+     ],
+     "accept": {
+      "next": true,
+      "at_least": null
+     },
+     "final": {
+      "at_least": 0.0
+     },
+     "walk_away": {
+      "room": 0.0
+     },
+     "reactions": []
+    },
+    "buyer": {
+     "basis": "room",
+     "open": 1.0,
+     "targets": [
+      1.0,
+      0.99,
+      0.9,
+      0.62,
+      0.1
+     ],
+     "accept": {
+      "next": true,
+      "at_least": null
+     },
+     "final": {
+      "at_least": 0.0
+     },
+     "walk_away": {
+      "room": 0.0
+     },
+     "reactions": []
+    }
+   },
+   "scores": {
+    "people": {
+     "U": 43.33,
+     "S_adv": 18.32,
+     "deal_rate": 0.88
+    },
+    "pro": {
+     "U": 40.0,
+     "S_adv": 16.66,
+     "deal_rate": 0.88
+    },
+    "ai": {
+     "U": 41.11,
+     "S_adv": 17.21,
+     "deal_rate": 0.88
+    },
+    "all": {
+     "U": 42.22,
+     "S_adv": 17.77,
+     "deal_rate": 0.88
+    }
+   },
+   "weaknesses": [
+    {
+     "opponent_id": "holdout",
+     "opponent_name": "Last-Minute Ultimatum",
+     "why": "It never moves, waits until your concessions are used up, then offers just enough to make saying no painful.",
+     "counter": "Keep your last-round price firm. If they have not moved by round 4, stop conceding: an ultimatum only works on someone who has already given ground."
+    },
+    {
+     "opponent_id": "hardliner",
+     "opponent_name": "Hardliner",
+     "why": "One demand, never moves. A plan that waits for them to move ends with no deal.",
+     "counter": "Decide early whether their demand beats your walk-away price. If it does, accept by the last round."
+    }
+   ],
+   "js_impl": {
+    "family": "boulware",
+    "params": {
+     "psi": 0.3,
+     "margin": 3
+    }
+   },
+   "placeholder": true
+  },
+  {
+   "id": "conceder",
+   "name": "Quick Conceder",
+   "code_name": "conceder",
+   "tier": 1,
+   "description": "Give up most of your room in the first rounds to reach a deal fast.",
+   "why": "It almost always gets a deal, but rarely a good one.",
+   "plan_template": {
+    "seller": {
+     "basis": "room",
+     "open": 1.0,
+     "targets": [
+      1.0,
+      0.3,
+      0.16,
+      0.07,
+      0.05
+     ],
+     "accept": {
+      "next": true,
+      "at_least": null
+     },
+     "final": {
+      "at_least": 0.0
+     },
+     "walk_away": {
+      "room": 0.0
+     },
+     "reactions": []
+    },
+    "buyer": {
+     "basis": "room",
+     "open": 1.0,
+     "targets": [
+      1.0,
+      0.3,
+      0.16,
+      0.07,
+      0.05
+     ],
+     "accept": {
+      "next": true,
+      "at_least": null
+     },
+     "final": {
+      "at_least": 0.0
+     },
+     "walk_away": {
+      "room": 0.0
+     },
+     "reactions": []
+    }
+   },
+   "scores": {
+    "people": {
+     "U": 28.88,
+     "S_adv": 9.44,
+     "deal_rate": 0.88
+    },
+    "pro": {
+     "U": 25.55,
+     "S_adv": 7.77,
+     "deal_rate": 0.88
+    },
+    "ai": {
+     "U": 26.66,
+     "S_adv": 8.33,
+     "deal_rate": 0.88
+    },
+    "all": {
+     "U": 27.77,
+     "S_adv": 8.88,
+     "deal_rate": 0.88
+    }
+   },
+   "weaknesses": [
+    {
+     "opponent_id": "holdout",
+     "opponent_name": "Last-Minute Ultimatum",
+     "why": "It never moves, waits until your concessions are used up, then offers just enough to make saying no painful.",
+     "counter": "Keep your last-round price firm. If they have not moved by round 4, stop conceding: an ultimatum only works on someone who has already given ground."
+    }
+   ],
+   "js_impl": {
+    "family": "conceder",
+    "params": {
+     "psi": 4,
+     "margin": 3
+    }
+   },
+   "placeholder": true
+  },
+  {
+   "id": "tft",
+   "name": "Tit-for-Tat",
+   "code_name": "tft",
+   "tier": 2,
+   "description": "Match the other side's last move: if they give ground, give the same; if they stand still, so do you.",
+   "why": "It rewards cooperation and does not give anything away for free.",
+   "plan_template": {
+    "seller": {
+     "basis": "room",
+     "open": 1.0,
+     "targets": [
+      1.0,
+      0.9,
+      0.8,
+      0.7,
+      0.6
+     ],
+     "accept": {
+      "next": true,
+      "at_least": null
+     },
+     "final": {
+      "at_least": 0.0
+     },
+     "walk_away": {
+      "room": 0.0
+     },
+     "reactions": [
+      {
+       "if": "they move toward you",
+       "then": "move the same amount toward them"
+      },
+      {
+       "if": "they stand still",
+       "then": "stand still too"
+      }
+     ]
+    },
+    "buyer": {
+     "basis": "room",
+     "open": 1.0,
+     "targets": [
+      1.0,
+      0.9,
+      0.8,
+      0.7,
+      0.6
+     ],
+     "accept": {
+      "next": true,
+      "at_least": null
+     },
+     "final": {
+      "at_least": 0.0
+     },
+     "walk_away": {
+      "room": 0.0
+     },
+     "reactions": [
+      {
+       "if": "they move toward you",
+       "then": "move the same amount toward them"
+      },
+      {
+       "if": "they stand still",
+       "then": "stand still too"
+      }
+     ]
+    }
+   },
+   "scores": {
+    "people": {
+     "U": 39.99,
+     "S_adv": 26.11,
+     "deal_rate": 0.88
+    },
+    "pro": {
+     "U": 36.66,
+     "S_adv": 24.44,
+     "deal_rate": 0.88
+    },
+    "ai": {
+     "U": 37.77,
+     "S_adv": 25.0,
+     "deal_rate": 0.88
+    },
+    "all": {
+     "U": 38.88,
+     "S_adv": 25.55,
+     "deal_rate": 0.88
+    }
+   },
+   "weaknesses": [
+    {
+     "opponent_id": "hardliner",
+     "opponent_name": "Hardliner",
+     "why": "One demand, never moves. A plan that waits for them to move ends with no deal.",
+     "counter": "Decide early whether their demand beats your walk-away price. If it does, accept by the last round."
+    }
+   ],
+   "js_impl": {
+    "family": "tft",
+    "params": {
+     "mode": "absolute",
+     "initial_frac": 0.1
+    }
+   },
+   "placeholder": true
+  },
+  {
+   "id": "nibbler",
+   "name": "Nibbler",
+   "code_name": "nibbler",
+   "tier": 2,
+   "description": "Make reasonable offers, and when you are nearly agreed, ask for a little more every time.",
+   "why": "Small last asks often get granted just to finish the deal.",
+   "plan_template": {
+    "seller": {
+     "basis": "room",
+     "open": 0.6,
+     "targets": [
+      0.6,
+      0.5,
+      0.4,
+      0.35,
+      0.3
+     ],
+     "accept": {
+      "next": true,
+      "at_least": null
+     },
+     "final": {
+      "at_least": 0.0
+     },
+     "walk_away": {
+      "room": 0.0
+     },
+     "reactions": [
+      {
+       "if": "you are within a few points",
+       "then": "ask for a little more instead of accepting"
+      }
+     ]
+    },
+    "buyer": {
+     "basis": "room",
+     "open": 0.6,
+     "targets": [
+      0.6,
+      0.5,
+      0.4,
+      0.35,
+      0.3
+     ],
+     "accept": {
+      "next": true,
+      "at_least": null
+     },
+     "final": {
+      "at_least": 0.0
+     },
+     "walk_away": {
+      "room": 0.0
+     },
+     "reactions": [
+      {
+       "if": "you are within a few points",
+       "then": "ask for a little more instead of accepting"
+      }
+     ]
+    }
+   },
+   "scores": {
+    "people": {
+     "U": 36.66,
+     "S_adv": 19.43,
+     "deal_rate": 0.88
+    },
+    "pro": {
+     "U": 33.33,
+     "S_adv": 17.77,
+     "deal_rate": 0.88
+    },
+    "ai": {
+     "U": 34.44,
+     "S_adv": 18.32,
+     "deal_rate": 0.88
+    },
+    "all": {
+     "U": 35.55,
+     "S_adv": 18.88,
+     "deal_rate": 0.88
+    }
+   },
+   "weaknesses": [
+    {
+     "opponent_id": "hardliner",
+     "opponent_name": "Hardliner",
+     "why": "One demand, never moves. A plan that waits for them to move ends with no deal.",
+     "counter": "Decide early whether their demand beats your walk-away price. If it does, accept by the last round."
+    }
+   ],
+   "js_impl": {
+    "family": "nibbler",
+    "params": {
+     "open_frac": 0.6,
+     "nibble": 3,
+     "accept_gap": 4
+    }
+   },
+   "placeholder": true
+  },
+  {
+   "id": "hardliner",
+   "name": "Hardliner",
+   "code_name": "hardliner",
+   "tier": 1,
+   "description": "Make one firm demand and never move from it.",
+   "why": "Firmness pays against people who give in, but it loses deals against other firm players.",
+   "plan_template": {
+    "seller": {
+     "basis": "room",
+     "open": 0.4,
+     "targets": [
+      0.4,
+      0.4,
+      0.4,
+      0.4,
+      0.4
+     ],
+     "accept": {
+      "next": true,
+      "at_least": 0.4
+     },
+     "final": {
+      "at_least": 0.4
+     },
+     "walk_away": {
+      "room": 0.0
+     },
+     "reactions": []
+    },
+    "buyer": {
+     "basis": "room",
+     "open": 0.4,
+     "targets": [
+      0.4,
+      0.4,
+      0.4,
+      0.4,
+      0.4
+     ],
+     "accept": {
+      "next": true,
+      "at_least": 0.4
+     },
+     "final": {
+      "at_least": 0.4
+     },
+     "walk_away": {
+      "room": 0.0
+     },
+     "reactions": []
+    }
+   },
+   "scores": {
+    "people": {
+     "U": 41.1,
+     "S_adv": 40.55,
+     "deal_rate": 0.88
+    },
+    "pro": {
+     "U": 37.77,
+     "S_adv": 38.88,
+     "deal_rate": 0.88
+    },
+    "ai": {
+     "U": 38.88,
+     "S_adv": 39.44,
+     "deal_rate": 0.88
+    },
+    "all": {
+     "U": 39.99,
+     "S_adv": 39.99,
+     "deal_rate": 0.88
+    }
+   },
+   "weaknesses": [
+    {
+     "opponent_id": "commit_half",
+     "opponent_name": "Posted Price",
+     "why": "A fixed price that never moves: if your plan never reaches it, there is no deal.",
+     "counter": "If their price is the same every round and is acceptable to you, take it in the last round rather than end with nothing."
+    }
+   ],
+   "js_impl": {
+    "family": "hardliner",
+    "params": {
+     "margin": 25
+    }
+   },
+   "placeholder": true
+  },
+  {
+   "id": "fair",
+   "name": "Straight Shooter",
+   "code_name": "fair",
+   "tier": 1,
+   "description": "Open at a fair estimate, halfway between your walk-away and what the other side probably has, and barely move.",
+   "why": "Honest, quick and hard to argue with.",
+   "plan_template": {
+    "seller": {
+     "basis": "room",
+     "open": 0.5,
+     "targets": [
+      0.5,
+      0.48,
+      0.46,
+      0.44,
+      0.42
+     ],
+     "accept": {
+      "next": true,
+      "at_least": null
+     },
+     "final": {
+      "at_least": 0.0
+     },
+     "walk_away": {
+      "room": 0.0
+     },
+     "reactions": []
+    },
+    "buyer": {
+     "basis": "room",
+     "open": 0.5,
+     "targets": [
+      0.5,
+      0.48,
+      0.46,
+      0.44,
+      0.42
+     ],
+     "accept": {
+      "next": true,
+      "at_least": null
+     },
+     "final": {
+      "at_least": 0.0
+     },
+     "walk_away": {
+      "room": 0.0
+     },
+     "reactions": []
+    }
+   },
+   "scores": {
+    "people": {
+     "U": 38.88,
+     "S_adv": 31.66,
+     "deal_rate": 0.88
+    },
+    "pro": {
+     "U": 35.55,
+     "S_adv": 30.0,
+     "deal_rate": 0.88
+    },
+    "ai": {
+     "U": 36.66,
+     "S_adv": 30.55,
+     "deal_rate": 0.88
+    },
+    "all": {
+     "U": 37.77,
+     "S_adv": 31.11,
+     "deal_rate": 0.88
+    }
+   },
+   "weaknesses": [
+    {
+     "opponent_id": "holdout",
+     "opponent_name": "Last-Minute Ultimatum",
+     "why": "It never moves, waits until your concessions are used up, then offers just enough to make saying no painful.",
+     "counter": "Keep your last-round price firm. If they have not moved by round 4, stop conceding: an ultimatum only works on someone who has already given ground."
+    }
+   ],
+   "js_impl": {
+    "family": "fair",
+    "params": {
+     "step": 1
+    }
+   },
+   "placeholder": true
+  },
+  {
+   "id": "rusher",
+   "name": "Deadline Rusher",
+   "code_name": "rusher",
+   "tier": 1,
+   "description": "Hold firm for three rounds, then concede most of the way in the last two.",
+   "why": "Most deals in this game happen at the end anyway, so it keeps its concessions for then.",
+   "plan_template": {
+    "seller": {
+     "basis": "room",
+     "open": 0.8,
+     "targets": [
+      0.8,
+      0.8,
+      0.8,
+      0.5,
+      0.2
+     ],
+     "accept": {
+      "next": true,
+      "at_least": null
+     },
+     "final": {
+      "at_least": 0.0
+     },
+     "walk_away": {
+      "room": 0.0
+     },
+     "reactions": []
+    },
+    "buyer": {
+     "basis": "room",
+     "open": 0.8,
+     "targets": [
+      0.8,
+      0.8,
+      0.8,
+      0.5,
+      0.2
+     ],
+     "accept": {
+      "next": true,
+      "at_least": null
+     },
+     "final": {
+      "at_least": 0.0
+     },
+     "walk_away": {
+      "room": 0.0
+     },
+     "reactions": []
+    }
+   },
+   "scores": {
+    "people": {
+     "U": 42.22,
+     "S_adv": 14.99,
+     "deal_rate": 0.88
+    },
+    "pro": {
+     "U": 38.89,
+     "S_adv": 13.33,
+     "deal_rate": 0.88
+    },
+    "ai": {
+     "U": 40.0,
+     "S_adv": 13.88,
+     "deal_rate": 0.88
+    },
+    "all": {
+     "U": 41.11,
+     "S_adv": 14.44,
+     "deal_rate": 0.88
+    }
+   },
+   "weaknesses": [
+    {
+     "opponent_id": "holdout",
+     "opponent_name": "Last-Minute Ultimatum",
+     "why": "It never moves, waits until your concessions are used up, then offers just enough to make saying no painful.",
+     "counter": "Keep your last-round price firm. If they have not moved by round 4, stop conceding: an ultimatum only works on someone who has already given ground."
+    }
+   ],
+   "js_impl": {
+    "family": "rusher",
+    "params": {
+     "hold_frac": 0.8,
+     "final_frac": 0.75
+    }
+   },
+   "placeholder": true
+  },
+  {
+   "id": "pushover",
+   "name": "Pushover",
+   "code_name": "pushover",
+   "tier": 1,
+   "description": "Accept the first offer that beats your walk-away; otherwise give ground fast.",
+   "why": "You will almost never miss a deal, but you will leave a lot on the table.",
+   "plan_template": {
+    "seller": {
+     "basis": "room",
+     "open": 1.0,
+     "targets": [
+      1.0,
+      0.2,
+      0.1,
+      0.05,
+      0.0
+     ],
+     "accept": {
+      "next": false,
+      "at_least": 0.0
+     },
+     "final": {
+      "at_least": 0.0
+     },
+     "walk_away": {
+      "room": 0.0
+     },
+     "reactions": []
+    },
+    "buyer": {
+     "basis": "room",
+     "open": 1.0,
+     "targets": [
+      1.0,
+      0.2,
+      0.1,
+      0.05,
+      0.0
+     ],
+     "accept": {
+      "next": false,
+      "at_least": 0.0
+     },
+     "final": {
+      "at_least": 0.0
+     },
+     "walk_away": {
+      "room": 0.0
+     },
+     "reactions": []
+    }
+   },
+   "scores": {
+    "people": {
+     "U": 23.33,
+     "S_adv": 6.1,
+     "deal_rate": 0.88
+    },
+    "pro": {
+     "U": 20.0,
+     "S_adv": 4.44,
+     "deal_rate": 0.88
+    },
+    "ai": {
+     "U": 21.11,
+     "S_adv": 5.0,
+     "deal_rate": 0.88
+    },
+    "all": {
+     "U": 22.22,
+     "S_adv": 5.55,
+     "deal_rate": 0.88
+    }
+   },
+   "weaknesses": [
+    {
+     "opponent_id": "holdout",
+     "opponent_name": "Last-Minute Ultimatum",
+     "why": "It never moves, waits until your concessions are used up, then offers just enough to make saying no painful.",
+     "counter": "Keep your last-round price firm. If they have not moved by round 4, stop conceding: an ultimatum only works on someone who has already given ground."
+    }
+   ],
+   "js_impl": {
+    "family": "pushover",
+    "params": {
+     "psi": 5
+    }
+   },
+   "placeholder": true
+  }
+ ],
+ "bots": [
+  {
+   "id": "bot_pushover",
+   "name": "Pushover",
+   "code_name": "pushover",
+   "difficulty": "easy",
+   "kind": "common",
+   "description": "Takes the first offer that works for them; otherwise caves fast.",
+   "tip": "Ask high and do not rush: they will come to you.",
+   "js_impl": {
+    "family": "pushover",
+    "params": {
+     "psi": 5
+    }
+   }
+  },
+  {
+   "id": "bot_split",
+   "name": "Split the Difference",
+   "code_name": "split",
+   "difficulty": "easy",
+   "kind": "common",
+   "description": "Opens moderately, then always meets you halfway.",
+   "tip": "Every step you take gets halved. Make your steps small.",
+   "js_impl": {
+    "family": "split",
+    "params": {
+     "open_frac": 0.5,
+     "accept_gap": 2
+    }
+   }
+  },
+  {
+   "id": "bot_anchor",
+   "name": "Lowballer / Highballer",
+   "code_name": "anchor_split",
+   "difficulty": "medium",
+   "kind": "common",
+   "description": "Opens with an extreme price, then meets you halfway.",
+   "tip": "Ignore the opening number: it is a tactic, not information.",
+   "js_impl": {
+    "family": "anchor_split",
+    "params": {
+     "anchor": 0.05,
+     "accept_gap": 2
+    }
+   }
+  },
+  {
+   "id": "bot_boulware",
+   "name": "Slow Conceder",
+   "code_name": "boulware",
+   "difficulty": "medium",
+   "kind": "common",
+   "description": "Barely moves for three rounds, then concedes late.",
+   "tip": "Be patient: the real moves come in rounds 4 and 5.",
+   "js_impl": {
+    "family": "boulware",
+    "params": {
+     "psi": 0.3,
+     "margin": 4
+    }
+   }
+  },
+  {
+   "id": "bot_tft",
+   "name": "Tit-for-Tat",
+   "code_name": "tft",
+   "difficulty": "medium",
+   "kind": "common",
+   "description": "Copies your last move: give ground and so will they.",
+   "tip": "Small, steady concessions are mirrored; standing still freezes them too.",
+   "js_impl": {
+    "family": "tft",
+    "params": {
+     "mode": "absolute",
+     "initial_frac": 0.15
+    }
+   }
+  },
+  {
+   "id": "bot_hardliner",
+   "name": "Hardliner",
+   "code_name": "hardliner",
+   "difficulty": "hard",
+   "kind": "common",
+   "description": "One demand, never moves.",
+   "tip": "Check early whether their demand beats your walk-away; if so, take it before the end.",
+   "js_impl": {
+    "family": "hardliner",
+    "params": {
+     "margin": 20
+    }
+   }
+  },
+  {
+   "id": "bot_holdout",
+   "name": "Last-Minute Ultimatum",
+   "code_name": "holdout",
+   "difficulty": "hard",
+   "kind": "advanced",
+   "description": "Never moves until its last price, then makes one take-it-or-leave-it offer.",
+   "tip": "Do not concede into silence. Hold your price; their final offer depends on your last one.",
+   "js_impl": {
+    "family": "holdout",
+    "params": {
+     "delta": 4
+    }
+   }
+  },
+  {
+   "id": "bot_mimic",
+   "name": "Copycat, then Ultimatum",
+   "code_name": "mimic_holdout",
+   "difficulty": "hard",
+   "kind": "advanced",
+   "description": "Plays nicely for two rounds, then switches to a last-minute ultimatum.",
+   "tip": "Friendly early rounds do not mean a friendly ending. Keep room for round 5.",
+   "js_impl": {
+    "family": "mimic_holdout",
+    "params": {
+     "mimic": "split",
+     "mimic_params": {
+      "open_frac": 0.5,
+      "accept_gap": 2
+     },
+     "k": 2,
+     "delta": 4
+    }
+   }
+  }
+ ],
+ "headline": {
+  "summary": "Results are pending: the final tournament has not been run yet.",
+  "items": [
+   {
+    "id": "ten_percent",
+    "title": "Does the AI's best plan beat the best simple plan by 10% or more?",
+    "value": null,
+    "unit": "%",
+    "detail": ""
+   },
+   {
+    "id": "best_simple",
+    "title": "Which simple plan does best?",
+    "value": null,
+    "unit": "",
+    "detail": ""
+   },
+   {
+    "id": "exploit",
+    "title": "How easily can each plan be taken advantage of?",
+    "value": null,
+    "unit": "%",
+    "detail": ""
+   },
+   {
+    "id": "hardest",
+    "title": "Which opponents give most strategies trouble?",
+    "value": null,
+    "unit": "",
+    "detail": ""
+   }
+  ]
+ }
+}
