@@ -1,18 +1,19 @@
-# F2 development pool: groups A and H in E2
+# F2 development pool in E2
 
-Generated 2026-12-15 22:15 UTC by `scripts/coordinator/iter2_build_f2.py check`. Descriptive only (not a ledgered evaluation). Units: share of the pie (%), role-averaged; 50% is an even split of every deal.
+Generated 2026-12-15 23:07 UTC by `scripts/coordinator/iter2_build_f2.py check`. Descriptive only (not a ledgered evaluation). Units: share of the pie (%), role-averaged; 50% is an even split of every deal.
 
 ## Contents
 
 - **A** (AI-written): iteration 1's 40 strategies by 10 isolated authors (cluster = author). Iteration 1's four discovery workers' strategies are deliberately not in F2 (their detection rules were tuned to published agents that are now held out).
 - **H** (human-calibrated, synthetic, not people): the 12 DEV cells x value mappings A and B (cluster = cell).
-- **C** and **L** enter the manifest when the tactics and literature builders merge (manifest status: {'A': 'loaded', 'C': "pending: negotiation.tactics is not merged yet (No module named 'negotiation.tactics')", 'L': "pending: negotiation.literature.registry_e2 is not merged yet (No module named 'negotiation.literature.registry_e2')", 'H': 'loaded'}).
+- **C** (common tactics): the dev variants of the 12 families of `negotiation.tactics` (cluster = family).
+- **L** (published agents): the 12 F2 families of `negotiation.literature.registry_e2`, 2 instances each (cluster = family).
 
 ## E2 eligibility
 
-Single-strategy firewall checks in E2 (negotiation.firewall_e2.check_strategy_e2(level='full'): E2 battery n=2000 vs the 8 probes, the 9 iteration-1 baselines and F2 (groups present) + self-play; E2 production size n=10000 vs F2; subprocess under PYTHONHASHSEED 0 and 1729; speed n=10000 limit 0.5 s). A: every check required. H (package code, no single source file): validity_ir, determinism, seed_independence and speed required, as in iteration 1.
+Single-strategy firewall checks in E2 (negotiation.firewall_e2.check_strategy_e2(level='full'): E2 battery n=2000 vs the 8 probes, the 9 iteration-1 baselines and F2 (groups present) + self-play; E2 production size n=10000 vs one F2 member per cluster; subprocess under PYTHONHASHSEED 0 and 1729; speed n=10000 limit 0.5 s). A and L (single files): every check required. C and H (trusted package code; H has no single source file): validity_ir, determinism, seed_independence and speed required, as for iteration 1's H; the other checks are run and reported.
 
-Result: 64 of 64 passed. Excluded: none.
+Result: 112 of 112 passed. Excluded: none.
 
 ## Per member in E2 (n = 5,000 per role, seed 20261215)
 
@@ -20,6 +21,54 @@ Deal rate and share against itself, iteration 1's `linear` and `boulware` baseli
 
 | Member | Group | Cluster | E2 check | Deal self | Share self | Deal vs linear | Share vs linear | Deal vs boulware | Share vs boulware |
 |---|---|---|---|---|---|---|---|---|---|
+| `holdout_dev1` | C | holdout | pass | 0.00 | 0.0 | 0.50 | 48.1 | 0.93 | 44.3 |
+| `holdout_dev2` | C | holdout | pass | 0.00 | 0.0 | 0.50 | 46.6 | 0.95 | 41.4 |
+| `anchor_split_dev1` | C | anchor_split | pass | 0.73 | 44.2 | 0.99 | 30.0 | 1.00 | 5.7 |
+| `anchor_split_dev2` | C | anchor_split | pass | 0.92 | 49.8 | 1.00 | 26.9 | 1.00 | 5.0 |
+| `split_dev1` | C | split | pass | 0.71 | 44.4 | 0.99 | 25.5 | 1.00 | 4.6 |
+| `split_dev2` | C | split | pass | 1.00 | 50.7 | 1.00 | 16.4 | 1.00 | 2.7 |
+| `steady_dev1` | C | steady | pass | 0.83 | 49.4 | 0.91 | 54.5 | 0.91 | 32.2 |
+| `steady_dev2` | C | steady | pass | 0.98 | 50.6 | 0.99 | 44.8 | 0.99 | 17.2 |
+| `boulware_dev1` | C | boulware | pass | 0.78 | 48.6 | 0.89 | 69.3 | 0.89 | 38.6 |
+| `boulware_dev2` | C | boulware | pass | 0.78 | 48.6 | 0.89 | 72.9 | 0.89 | 38.6 |
+| `conceder_dev1` | C | conceder | pass | 1.00 | 50.7 | 1.00 | 35.2 | 1.00 | 11.6 |
+| `conceder_dev2` | C | conceder | pass | 0.93 | 50.4 | 0.96 | 31.5 | 0.96 | 17.1 |
+| `tft_dev1` | C | tft | pass | 0.58 | 37.4 | 0.80 | 51.9 | 0.72 | 52.0 |
+| `tft_dev2` | C | tft | pass | 0.74 | 44.3 | 0.86 | 48.1 | 0.78 | 51.9 |
+| `nibbler_dev1` | C | nibbler | pass | 0.77 | 46.8 | 0.99 | 18.0 | 1.00 | 3.4 |
+| `nibbler_dev2` | C | nibbler | pass | 0.65 | 41.6 | 0.98 | 26.8 | 1.00 | 4.9 |
+| `hardliner_dev1` | C | hardliner | pass | 0.55 | 42.1 | 0.77 | 30.7 | 0.77 | 30.7 |
+| `hardliner_dev2` | C | hardliner | pass | 0.27 | 26.5 | 0.58 | 42.4 | 0.58 | 42.4 |
+| `fair_dev1` | C | fair | pass | 0.62 | 44.5 | 0.84 | 35.4 | 0.84 | 32.8 |
+| `fair_dev2` | C | fair | pass | 0.89 | 49.9 | 0.95 | 27.0 | 0.95 | 18.7 |
+| `rusher_dev1` | C | rusher | pass | 0.78 | 48.1 | 0.89 | 68.0 | 0.89 | 42.0 |
+| `rusher_dev2` | C | rusher | pass | 0.87 | 49.7 | 0.94 | 63.2 | 0.94 | 32.3 |
+| `pushover_dev1` | C | pushover | pass | 1.00 | 50.7 | 1.00 | 12.1 | 1.00 | 4.6 |
+| `pushover_dev2` | C | pushover | pass | 1.00 | 50.7 | 1.00 | 12.5 | 1.00 | 4.9 |
+| `l2-agentgg-1` | L | agentgg | pass | 0.29 | 27.8 | 0.74 | 79.3 | 0.69 | 64.3 |
+| `l2-agentgg-2` | L | agentgg | pass | 0.44 | 36.7 | 0.76 | 76.3 | 0.75 | 62.3 |
+| `l2-aspiration_adaptation-1` | L | aspiration_adaptation | pass | 0.64 | 28.5 | 0.78 | 60.8 | 0.99 | 37.4 |
+| `l2-aspiration_adaptation-2` | L | aspiration_adaptation | pass | 0.40 | 28.2 | 0.62 | 64.5 | 0.72 | 68.8 |
+| `l2-bayesian-reservation-learner-1` | L | bayesian-reservation-learner | pass | 0.19 | 11.4 | 0.83 | 77.6 | 0.97 | 14.4 |
+| `l2-bayesian-reservation-learner-2` | L | bayesian-reservation-learner | pass | 0.69 | 44.0 | 0.97 | 69.4 | 0.97 | 13.0 |
+| `l2-cuhkagent-1` | L | cuhkagent | pass | 1.00 | 50.7 | 1.00 | 77.6 | 1.00 | 36.8 |
+| `l2-cuhkagent-2` | L | cuhkagent | pass | 1.00 | 50.7 | 1.00 | 66.0 | 1.00 | 26.9 |
+| `l2-gahboninho-1` | L | gahboninho | pass | 0.36 | 12.2 | 0.63 | 30.7 | 0.98 | 13.4 |
+| `l2-gahboninho-2` | L | gahboninho | pass | 0.75 | 29.6 | 0.89 | 53.7 | 1.00 | 14.9 |
+| `l2-nash_seeker-1` | L | nash_seeker | pass | 0.71 | 46.2 | 0.84 | 45.8 | 0.86 | 43.9 |
+| `l2-nash_seeker-2` | L | nash_seeker | pass | 0.66 | 44.3 | 0.81 | 53.2 | 0.83 | 50.1 |
+| `l2-nice_tit_for_tat-1` | L | nice_tit_for_tat | pass | 0.74 | 47.2 | 0.96 | 60.0 | 0.90 | 64.1 |
+| `l2-nice_tit_for_tat-2` | L | nice_tit_for_tat | pass | 0.75 | 47.5 | 0.96 | 55.5 | 0.90 | 60.6 |
+| `l2-omac-1` | L | omac | pass | 1.00 | 50.7 | 1.00 | 84.5 | 1.00 | 43.4 |
+| `l2-omac-2` | L | omac | pass | 0.56 | 42.2 | 0.80 | 79.3 | 0.80 | 48.8 |
+| `l2-ponpoko-1` | L | ponpoko | pass | 0.15 | 11.0 | 0.47 | 38.5 | 0.43 | 37.0 |
+| `l2-ponpoko-2` | L | ponpoko | pass | 0.26 | 19.3 | 0.62 | 52.2 | 0.58 | 48.0 |
+| `l2-schelling_focal-1` | L | schelling_focal | pass | 0.51 | 38.3 | 0.71 | 42.8 | 0.71 | 41.3 |
+| `l2-schelling_focal-2` | L | schelling_focal | pass | 0.51 | 38.3 | 0.71 | 41.3 | 0.74 | 40.0 |
+| `l2-the_fawkes-1` | L | the_fawkes | pass | 0.42 | 36.1 | 0.71 | 72.3 | 0.74 | 62.8 |
+| `l2-the_fawkes-2` | L | the_fawkes | pass | 0.66 | 45.7 | 0.84 | 72.3 | 0.85 | 47.1 |
+| `l2-zero-intelligence-constrained-trader-1` | L | zero-intelligence-constrained-trader | pass | 0.96 | 50.3 | 0.98 | 20.5 | 0.98 | 8.9 |
+| `l2-zero-intelligence-constrained-trader-2` | L | zero-intelligence-constrained-trader | pass | 0.58 | 39.8 | 0.69 | 40.2 | 0.61 | 39.8 |
 | `A_a01_s01_steady_closer` | A | a01 | pass | 0.69 | 45.6 | 0.84 | 60.3 | 0.84 | 52.5 |
 | `A_a01_s02_quick_deal` | A | a01 | pass | 0.84 | 49.2 | 0.90 | 51.2 | 0.92 | 35.9 |
 | `A_a01_s03_patient_holder` | A | a01 | pass | 0.55 | 40.2 | 0.77 | 69.6 | 0.77 | 63.7 |

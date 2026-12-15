@@ -172,7 +172,7 @@
   },
   {
    "class": "P",
-   "regex": "workspace/league/(?!{agent}\\b)",
+   "regex": "workspace2/(?!{agent}\\b)",
    "source": "iteration 2",
    "note": "another league agent's clone"
   },
@@ -184,9 +184,9 @@
   },
   {
    "class": "P",
-   "regex": "island_I+\\b/code|close/island_",
+   "regex": "island_I+\\b|/published/|/entries/",
    "source": "iteration 2",
-   "note": "island code outside the synced copy"
+   "note": "league files outside the synced copy"
   },
   {
    "class": "P",

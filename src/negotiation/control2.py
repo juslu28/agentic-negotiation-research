@@ -288,8 +288,8 @@ def load_pool(pool_id: str = "F2") -> list:
 
 def check_pool(pool) -> list:
     out = []
-    for item in pool:
-        st, cl, spec = item
+    for item in pool:          # (stratum, cluster, spec) or pools2.load_pool's (stratum, cluster, name, spec)
+        st, cl, spec = (item[0], item[1], item[-1]) if len(item) in (3, 4) else (None, None, None)
         if not isinstance(spec, StrategySpec):
             raise TypeError("pool items must be (stratum, cluster, StrategySpec)")
         out.append((str(st), str(cl), spec))

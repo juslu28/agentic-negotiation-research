@@ -8,7 +8,7 @@ AI delegates in a simple game, E2: one buyer, one seller, one price, at most 5 r
 
 ## Goal
 
-Maximize **S2 = ½ U(F2) + ½ S_adv** with your main entries: earn a large share of the pie against the
+Maximize **S2 = ½ U(F2) + ½ S_adv** with your main entries (measure it with `league_client.s2`): earn a large share of the pie against the
 development pool F2, and stay hard to exploit by the attacker that earns the most against you. A strategy
 that is simple to carry out is a plus when two entries score about the same.
 
@@ -20,10 +20,10 @@ It is a starting point. Switch freely when the evidence says so.
 
 ## What you see each generation
 
-- Your own island's code: every entry of your island, in `league/island_code/gen_<GG>/`.
-- All results of both islands: leaderboard, head-to-head matrix, learning statistics, in
-  `league/results/gen_<GG>/`.
-- Replays (offer sequences) of both islands' entries.
+- Your own island's code: every entry of your island, in `league/gen_<GG>/code/`.
+- All results of both islands: leaderboard and head-to-head matrix, in `league/gen_<GG>/`.
+- Replays (offer sequences) of both islands' entries, in `league/gen_<GG>/replays/`.
+- The other island's attackers as black boxes (`league_client.attackers()`); never its source.
 - The F2 code and the fixed attacker suite, in this clone.
 
 ## Entries each generation
