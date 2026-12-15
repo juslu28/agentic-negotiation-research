@@ -55,6 +55,17 @@ Newest entries first.
     2. compute the held-out C draws with the salt (sealed);
     3. launch generation 0: 6 Fable agents in two islands, with the brief in `docs/league_agent_brief.md`;
     4. during discovery, run the held-out authors and implementers (sealed prompts in `.sealed/iter2/`).
+  - **Held-out side, launched 2026-12-15 about 23:05 UTC:**
+    - Ten held-out authors (Fable) and the literature implementer (Opus) work in
+      `/home/user/iter2_heldout_work/author_q01..q10` and `implementer_L`.
+    - Launch text: read PROMPT.md in the sandbox and follow it; the project CLAUDE.md does not apply.
+    - Author agent ids, q01 to q10: a6db963f85700e642, ac852efe7eb3cb909, a52b1c2c1474f56fa,
+      ae018cebc0956301d, a003b8f647a2a8a81, ae5946926c1bb0473, a48a636342b49f76f, ad5a6efda03229b9a,
+      af3526ef52174db97, ab524bfff5bd9c04b. Implementer: a6335c08c8df30746.
+    - When all are done, run
+      `PYTHONPATH=src python scripts/coordinator/iter2_setup_heldout.py assemble --processes 4`.
+      Failing strategies go back to their own author (SendMessage) for repair.
+    - Integration owner a540919db7b2521c4 is wiring the league and rehearsing a close.
   - **After a usage limit:** the hourly resume check (trig_01X4ys51GVPA2dFVtPzxUwGR) wakes the session.
     Re-arm the keep-alive, then resume the agents as above. League generations extend by the length of any
     pause.
