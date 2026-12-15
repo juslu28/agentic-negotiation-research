@@ -54,6 +54,23 @@ iteration-1 Delta 0.6468 points = 3.881 share points (E0 pie); CI [1.155, 6.607]
       Delta =  6.00: Superior 1.000  no-meaningful-adv 0.000 (equivalent 0.000)  inconclusive 0.000
    smallest Delta with P(Superior) >= 0.80: 1.5
 
+=== D: scenario A at 1.5x the spread
+   cluster-level SDs (share points): {'C': 13.259, 'L': 13.981, 'A': 7.92, 'H': 0.51}
+   expected SE of Delta 1.525 share points; Satterthwaite df ~ 28.9; 95% half-width ~ 3.12
+   m = 1.5: power_projection -> P(no meaningful adv | 0) = 0.153, P(Superior | m) = 0.156, P(Superior | 0) = 0.026, P(no meaningful adv | m) = 0.023
+      Delta =  0.00: Superior 0.026  no-meaningful-adv 0.153 (equivalent 0.000)  inconclusive 0.821
+      Delta =  1.50: Superior 0.156  no-meaningful-adv 0.023 (equivalent 0.000)  inconclusive 0.822
+      Delta =  3.00: Superior 0.474  no-meaningful-adv 0.001 (equivalent 0.000)  inconclusive 0.525
+      Delta =  3.88: Superior 0.694  no-meaningful-adv 0.000 (equivalent 0.000)  inconclusive 0.306
+      Delta =  6.00: Superior 0.968  no-meaningful-adv 0.000 (equivalent 0.000)  inconclusive 0.032
+   m = 3.0: power_projection -> P(no meaningful adv | 0) = 0.468, P(Superior | m) = 0.474, P(Superior | 0) = 0.026, P(no meaningful adv | m) = 0.023
+      Delta =  0.00: Superior 0.026  no-meaningful-adv 0.468 (equivalent 0.059)  inconclusive 0.505
+      Delta =  1.50: Superior 0.156  no-meaningful-adv 0.153 (equivalent 0.039)  inconclusive 0.691
+      Delta =  3.00: Superior 0.474  no-meaningful-adv 0.023 (equivalent 0.009)  inconclusive 0.503
+      Delta =  3.88: Superior 0.694  no-meaningful-adv 0.005 (equivalent 0.002)  inconclusive 0.301
+      Delta =  6.00: Superior 0.968  no-meaningful-adv 0.000 (equivalent 0.000)  inconclusive 0.031
+   smallest Delta with P(Superior) >= 0.80: 4.45
+
 === A with the L floor of 8 families
    cluster-level SDs (share points): {'C': 8.839, 'L': 9.321, 'A': 5.28, 'H': 0.34}
    expected SE of Delta 1.123 share points; Satterthwaite df ~ 18.9; 95% half-width ~ 2.35

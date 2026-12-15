@@ -55,6 +55,8 @@ SB = scenario("B: iteration-1 F stand-ins (its own projection plug-ins)",
               {"C": 0.5, "L": 0.5, "A": 0.3, "H": 1.0})
 SC = scenario("C: scenario A at half the spread (differences equal in price points, not in shares)",
               {s: v * 0.5 for s, v in SA["sd"].items()}, base_sizes, base_rho)
+SD = scenario("D: scenario A at 1.5x the spread",
+              {s: v * 1.5 for s, v in SA["sd"].items()}, base_sizes, base_rho)
 SA8 = scenario("A with the L floor of 8 families", SA["sd"], {**base_sizes, "L": [1] * 8}, base_rho)
 
 DELTAS = [0.0, 1.5, 3.0, round(delta1 * k_share, 2), 6.0]
@@ -89,7 +91,7 @@ def rates_at(sc, margin, deltas):
 
 
 results = {}
-for sc in (SA, SB, SC, SA8):
+for sc in (SA, SB, SC, SD, SA8):
     se, df = analytic_se(sc)
     print(f"\n=== {sc['name']}")
     print("   cluster-level SDs (share points):",
