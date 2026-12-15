@@ -68,3 +68,20 @@ python -m pytest -q
 ```
 
 Further commands are listed in `README.md` as they are added.
+
+## Owner's standing working preferences (never drop these, including after a context reset or a model switch)
+
+- **Reports:** concise but detailed progress reports about every 5 hours. No frequent short updates; keep
+  end-of-turn text minimal between reports.
+- **Professor's review:** periodically step back and review the work as a professor would. Check that you
+  agree with the decisions, and change course when you don't.
+- **Pace:** thorough but efficient. Run independent work in parallel, and checkpoint and push often.
+- **Usage limits:** continue automatically through them.
+- **Long runs:**
+  - keep a background task that wakes the coordinator at least every 40 minutes (the container is reclaimed
+    when the session is idle);
+  - never leave an approval-gated tool pending while a long run works;
+  - use per-target checkpoints.
+- **Owner's briefs:** the setup prompts are `research/brief.md`, plus `research/brief_iteration2.md` for the
+  final iteration (deadline 2026-12-18 18:15 UTC). They and this section always apply. After any context
+  reset, re-read this file, both briefs and CURRENT STATE in `research/progress.md` before acting.
