@@ -306,3 +306,27 @@ given its parameters, its value and the history.
   - `analysis/`.
 - **Sealed items:** they live under `.sealed/iter2/` (gitignored), with their hashes committed in the
   protocol. These are the salt, the held-out prompts and the held-out outputs before the reveal.
+
+## 11. Amendments after the coordinator's review of 2026-12-15 (binding; they override the text above)
+
+- **A1, walking away is a legal move.** The engine's WALK action stays: at any of its turns a player may end
+  the game with no deal. The human-calibrated models use it, so toughness has a cost against them. Tactics
+  and theory strategies walk only when they cannot make an individually rational move.
+- **A2, commitment attackers.** In E2 the main strategic tension is commitment (a game of chicken): a seller
+  who posts one price, or a buyer who makes one final offer, each takes about half the pie from an opponent
+  who yields, and two committed players never trade. The fixed attacker suite therefore also contains
+  `commit(f)` in both roles, for f in {0.3, 0.5, 0.7, 0.9}:
+  - as seller it asks c + f × (price_max − c) at every turn and accepts only offers at or above it, also at
+    the final response;
+  - as buyer it bids v − f × (v − price_min) at every turn and accepts only asks at or below it.
+  
+  The theory note must derive this structure: PP against the last-offer strategy D, the commit/yield 2×2
+  game, and the bound S_adv ≤ the optimal-mechanism share.
+- **A3, matched budget.** In each generation every control seed spends at least the whole league's games:
+  each of its 4 lineages gets max(the largest single-agent spend, the league total / 4).
+- **A4, models.** The league agents and the held-out AI authors run on the same model, Claude Fable 5.2.
+  The owner switched the project to it on 2026-12-15. Builders, reviewers and auditors may use other tiers.
+- **A5, usage.** The owner's Fable usage is limited to about a week's allowance for the whole project. So:
+  - mechanical builders and checkers run on cheaper tiers where quality allows;
+  - reviews are batched;
+  - the coordinator keeps wake-up turns minimal.

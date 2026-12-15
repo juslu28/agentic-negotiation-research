@@ -341,3 +341,18 @@ of the range per game), not a field-wide standard.
   AI-written strategies join the development pool.
 - **Human-calibrated models.** They keep iteration 1's post-level salted split.
 - **Seeds.** The production seeds are sealed; their hash is in `iter2/seeds_public.json`.
+
+## D-016: Model switch and the coordinator's review at the restart (2026-12-15 21:20 UTC)
+
+- **Model switch.** The owner switched the session to Claude Fable 5.2, ended the pause early and asked for
+  token-efficient work, because the Fable allowance is limited.
+- **Review verdict.** The new coordinator reviewed the iteration-2 setup and continued without a restart:
+  the E2 engine change is tested, the sealed materials are in place, and the builders had barely started.
+- **Amendments.** A1 to A5 are in `research/iteration2_design.md` section 11:
+  - walking away stays legal;
+  - commitment attackers join the fixed suite, because E2 is at heart a commitment (chicken) game;
+  - each control seed's budget is at least the league's total;
+  - the league agents and the held-out authors run on Fable.
+- **Flagged to the owner.** With no cost of waiting, E2 has a deadline effect: theory puts most of the action
+  in the last round, and the strongest strategies are likely to hold firm and decide at the end. This is the
+  owner's chosen game and stays; the paper and the site must state the caveat.
