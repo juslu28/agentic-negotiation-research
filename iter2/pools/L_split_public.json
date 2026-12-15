@@ -1,0 +1,23 @@
+{
+ "format": "iter2-L-families/v1",
+ "n_families": 24,
+ "n_F2": 12,
+ "n_R2": 12,
+ "families_sha256": "ece0d4c669e1db134140868b27aa709a20c66b84818954d5079d4a981cf470c5",
+ "salt_sha256": "b42ca45e720aab46d6e0895af252e6f4e08b66734223a2b9f5e85a6235b175b2",
+ "rule": "order all families by SHA-256(salt + ':' + family); 0-based odd positions go to R2 (sealed); the family list and salt are revealed after the freeze",
+ "F2": [
+  "agentgg",
+  "aspiration_adaptation",
+  "bayesian-reservation-learner",
+  "cuhkagent",
+  "gahboninho",
+  "nash_seeker",
+  "nice_tit_for_tat",
+  "omac",
+  "ponpoko",
+  "schelling_focal",
+  "the_fawkes",
+  "zero-intelligence-constrained-trader"
+ ]
+}
