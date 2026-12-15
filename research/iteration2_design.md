@@ -32,7 +32,7 @@ The four opponent groups (strata), with their clusters:
 |---|---|---|---|---|
 | **C**, common tactics | Well-known human haggling tactics, as code (§2.1) | Every family, dev parameter draws | Every family, fresh secret parameter draws | family |
 | **L**, published agents | Negotiation agents from the literature (ANAC and others), adapted to single-issue haggling | About half of about 24 families, by random split | The other half | family |
-| **A**, AI-written | Strategies written by AI agents | Iteration 1's AI-written strategies (its held-out authors' 40 strategies and its four workers' final candidates, A\* included) | 10 new isolated authors × 4 strategies, same model tier as the league agents, written during discovery and sealed | author |
+| **A**, AI-written | Strategies written by AI agents | Iteration 1's held-out authors' 40 strategies (written with only the rules and 9 baselines). Iteration 1's discovery strategies, A\* included, are excluded: they carry detection rules tuned to iteration 1's published agents, some of which are now in R2 | 10 new isolated authors × 4 strategies, same model tier as the league agents, written during discovery and sealed | author |
 | **H**, human-calibrated | Models fitted to CraigslistBargain chats (synthetic, **not people**) | Iteration 1's H_F (12 cells × mappings A and B) | Iteration 1's H_R (12 cells × A, B and K; built from different chats) | cell |
 
 - **Weights.** The primary estimand weights the four held-out strata **1/4 each**, with cluster means as in
