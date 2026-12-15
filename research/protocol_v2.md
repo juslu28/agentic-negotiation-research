@@ -1,0 +1,533 @@
+# Protocol v2 (pre-specified): iteration 2, HaggleLab
+
+**Status: DRAFT v0.1 (2026-12-15), for review rounds 1 and 2. Not fixed.** Every choice the drafter could not
+settle is marked **OPEN-n**, with a recommendation; the list is in section 12. The protocol is fixed at a
+commit titled "Protocol v2 FIXED"; every later change is a labelled deviation (section 11).
+
+**Sources.** It implements `research/brief_iteration2.md` (the owner's brief), `research/iteration2_design.md`
+(design, including its binding amendments A1–A5 in §11) and decisions D-010 to D-016. Where text is unchanged
+from iteration 1, it cites `research/protocol.md` as "v1 §n" instead of repeating it. If this protocol and the
+design disagree, this protocol wins once fixed, and the design is updated.
+
+---
+
+## 1. Question, units and estimands
+
+**Question.** *When AI agents compete in an open league to design haggling strategies for a simple five-round
+price negotiation in which a deal is always possible, does the strategy they select capture more of the
+available surplus than the strongest non-AI strategy (automated search, simple rules, theory, published
+agents, common tactics), against opponents no designer has seen — and how exploitable is it?*
+
+"Unseen" means unseen *instances*. Two strata are drawn from families the designers know (C: fresh parameter
+draws; H variants A and B: refits of the same model code), and three parts are unseen designs (L, A, H
+variant K). Section 6.6 reports Δ on the unseen-design part separately.
+
+**Unit: share of the pie.** share = 100 × U / E[v − c], with E[v − c] = 101/3 ≈ 33.67 price points in E2
+(`negotiation.e2.share_pct`). 50% is an even split of every deal. All estimands below are in share points;
+price points appear in appendices only. The rescaling is linear, so every contrast and interval carries over.
+
+**Definitions** (as v1 §1, in share points and in E2):
+- U(a; b): a's expected share per game against b, averaged over the two roles with equal weight.
+- U(a; P) = Σ_s w_s · (1/k_s) · Σ_clusters (cluster value), with strata s ∈ {C, L, A, H}, w_s = 1/4 and k_s
+  clusters in stratum s. Cluster values: §4.
+- S_adv(d; 𝒜): d's share against the attacker in set 𝒜 that earns the **most for itself** against d. It is
+  chosen per role (the best attacker against d-as-seller and against d-as-buyer may differ) and then
+  role-averaged. Attackers within 2 simulation SE of the best on their own payoff count as tied, and ties go
+  to the lower U(d; c). A spiteful attacker earns no credit.
+- **Selection score** S2(d) = ½ U(d; F2) + ½ S_adv(d; 𝒜_final). Leave-self-out as v1 §1: if d is
+  behaviourally identical to an F2 member, that cell is dropped and its cluster renormalized.
+- **Primary estimand** Δ = U(A\*; R2) − U(C\*; R2), paired per held-out opponent with common random numbers.
+  It concerns two realized strategies and is conditional on one league run and on control seed 1.
+- **Key secondary (descriptive):** S_adv(d) from the oracle (§7) and X(d) = U(d; R2) − S_adv(d). X is never
+  used alone (never-trade has X = 0); robustness is reported only as the pair (U, S_adv) with the companion
+  metrics of §6.4.
+
+---
+
+## 2. Environment E2
+
+- **Values.** Two distinct points of {0.5, …, 99.5} are drawn uniformly; the buyer gets the higher one, so a
+  deal is always possible. The prior is common knowledge.
+- **Moves.** T = 10 offer turns (5 rounds); the seller moves at even turns and the buyer at odd turns. At each
+  turn the mover accepts the standing offer, names an integer price in 0–100, or **walks away** (no deal;
+  amendment A1). At turn 10 the seller only accepts or walks.
+- **No breakdown** (q = 0), cheap-talk claims off, one game per match (`negotiation.e2.E2`).
+- **Roles.** Every strategy plays both roles equally often; the headline is role-averaged, and per-role
+  results are reported.
+- **Observations** as v1 §2: public parameters, own role and value, and the moves so far. Never the
+  opponent's value, identity, code or the match seed.
+- **Deadline-effect caveat (stated in the paper and on the site).** Waiting costs nothing and the deadline is
+  hard, so theory predicts that agreements cluster in the last round and that the last mover (the buyer, who
+  names the last price) has the upper hand. E2 is at heart a commitment game (A2): a player who commits to
+  one price takes about half the pie from an opponent who yields, and two committed players never trade.
+  Results describe this game; they are not claims about haggling with real costs of delay.
+- **Validation environment:** E2 with T = 4, where `negotiation.exact` gives exact answers.
+- **No sensitivity environments.** Breakdown risk, other horizons and scales are future directions
+  (owner's brief).
+
+---
+
+## 3. Strategies, eligibility and rules of play
+
+As v1 §3, run in E2: one self-contained file; `negotiation.firewall.check_strategy` (static scan, replay test
+for opponent-value independence, seed independence, validity and individual rationality, determinism, clean
+subprocess, speed ≤ 0.5 s per pairing at n = 10,000 against an F2 member). Checked at every submission, at
+selection, at the freeze and for every R2 member. Trusted project families (the 26-parameter family, the
+pocket family, the tactics, theory strategies and attackers) take the dynamic checks only (v1 §3).
+
+**New in v2: no kin recognition or handshakes.** A strategy may condition on public moves, including to
+detect and exploit an opponent type (allowed and reported, v1 §3), but not on a signature that identifies a
+same-author or same-island strategy.
+- *Automated screen (every close).* For each entry d and each same-island entry e (and d itself), compare
+  U(d; e) with U(d; e⁺), where e⁺ is e with an independent seeded offset in {−1, 0, +1} added to each offer
+  (clipped to stay individually rational), at n = 2,000 per role with common random numbers. Flag d if
+  |U(d; e) − U(d; e⁺)| > 3 share points + 3 SE while the median of the same quantity over F2 opponents is
+  below 1 share point. **OPEN-4** (thresholds; recommend as written).
+- *Code audit* (§8.2) reviews every flag. A confirmed handshake makes the entry ineligible.
+
+**Off-ledger simulation is forbidden** (v1 §3): only the harness runs games; exact evaluations are charged at
+n = 10,000 per opponent per role. Production seeds are sealed (`iter2/seeds_public.json`, SHA-256
+`c7e5af6a…`), revealed with the step that uses them; `PYTHONHASHSEED=0` everywhere.
+
+---
+
+## 4. Opponent pools
+
+| Stratum (w = 1/4) | Development pool F2 (designers read the code) | Held-out pool R2 (hidden until the reveal) | Cluster; cluster value |
+|---|---|---|---|
+| **C** common tactics | 12 families (design §2.1) × 2 dev variants | the same 12 families × 2 fresh secret variants | family; mean of its 2 variants |
+| **L** published agents | 12 families × 2 instances | the other 12 families × 2 instances | family; mean of its 2 instances |
+| **A** AI-written | iteration 1's 40 held-out-author strategies (10 authors) | 10 new isolated authors × 4 strategies | author; mean of its 4 strategies |
+| **H** human-calibrated (synthetic, **not people**) | iteration 1's H_F: 12 cells × variants A, B | iteration 1's H_R: 12 cells × A, B, K | cell; ½ mean(A, B) + ½ K (v1 §4.2) |
+
+**C (common tactics).** Every tactic is individually rational and deterministic given its parameters
+(design §2.1; the `holdout` tactic is iteration 1's Last-Minute Ultimatum). Dev variants come from a public
+seed recorded in `iter2/pools/` before discovery. Each held-out variant's parameters are drawn uniformly from
+the family's public range with `numpy.random.default_rng(int(SHA-256(salt + ":C:" + family), 16))`; integer
+parameters uniformly over integers, categorical ones uniformly over categories. The draws are computed only
+at the reveal (§8.3), by code hashed before discovery. C is "in-distribution held-out": it tests
+generalization over parameters, not over designs.
+
+**L (published agents).** 24 families (iteration 1's 17 plus 7 new ones), each adapted to single-issue
+haggling with sources cited, 2 instances each. The split is drawn already
+(`iter2/pools/L_split_public.json`): families ordered by SHA-256(salt + ":" + family), 0-based odd positions
+to R2. Committed: SHA-256(salt) = `b42ca45e720aab46d6e0895af252e6f4e08b66734223a2b9f5e85a6235b175b2`;
+SHA-256(family list) = `ece0d4c669e1db134140868b27aa709a20c66b84818954d5079d4a981cf470c5`; F2 has 12 named
+families. The 3 new R2 families are implemented during discovery by isolated implementers from sealed
+specifications (SHA-256 `44c452a185b62a452803316feb1d0c4789e55e7e236dccbf01b515019fba017f`).
+- **Known limitation, stated.** Because iteration 1's 17 family names are public, the 9 iteration-1 families
+  in R2 can be inferred from the public F2 list. For them only the code is hidden (by the firewall, §8.1),
+  not the identity. The league agents may also know published ANAC agents from training (v1 §4.3).
+- **E2 check:** every family runs validly in E2 (T = 10, ordered values) before it enters a pool.
+
+**A (AI-written).** F2: iteration 1's 40 held-out-author strategies, written with only the rules and the 9
+classic baselines. Iteration 1's discovery strategies (A\* included) are **excluded**: they carry detection
+rules for iteration-1 published agents, some of which are now in R2. R2: 10 new authors, one sealed persona
+each (author = persona = cluster), on the league agents' model, Claude Fable 5.2 (A4). Each works in a fresh
+directory outside the repository with a verbatim, pre-hashed prompt (sealed file SHA-256
+`dff87b28d468ea1857fd4c7b2f5202e2bc1c5236188fecb013a1558c2dc8fcb9`). It sees only `core.py`,
+`strategy_utils.py`, the E2 rules and the F2 common-tactic code, with a harness against those tactics only
+(2 M games). Outputs are sealed until the reveal. A failing strategy is repaired by its own author before any
+evaluation of the ranking set. Same-model authors may share blind spots with the league: a positive result
+carried by A alone is flagged "home advantage" (§6.6).
+
+**H (human-calibrated).** As v1 §4.1–4.2, with iteration 1's post-level salted split. The models run in E2
+unchanged (their rules count own offers and treat turn T as the final response) and must pass the E2 check.
+**OPEN-6**: whether to rescale the models' round effects to five rounds; recommend unchanged, with their E2
+deal rates and agreement rounds reported. H_R was revealed in iteration 1, so it is held out from designers
+by the firewall only. H's A/B variants are in-distribution; K is out-of-model.
+
+**Minimum cluster counts** (else the stratum is reported as underpowered): C 10, L 8, A 8, H 10. A member
+that fails eligibility is repaired by its author or implementer; if repair fails it is dropped, its cluster
+renormalized and the change logged (v1 §8 step 6). Attackers never enter F2 or R2.
+
+---
+
+## 5. Arms
+
+### 5.1 AI arm: the open league (design §4.1, amended by A4)
+
+- **Agents.** 6 league agents (Claude Fable 5.2) in two islands, I and II, of 3. Each starts from a
+  different lens and may switch freely: game theory and commitment; opponent modelling; learning and
+  evolution; probing and deception; simplicity and robustness; exploitation of rivals.
+- **Generations.** Generation 0, then generations of about 2.25 h, until **2026-12-17 09:15 UTC** or 8
+  completed generations, whichever comes first. A usage-limit pause extends the open generation; the
+  deadline is never extended. No early stopping: learning curves need every generation. Labels: "complete
+  (8 generations)", "deadline-stopped (G generations)", or "truncated" if G < 4.
+- **Submissions per agent per generation:** up to 2 **main** entries; 1 **exploration** entry, which must pass
+  the novelty rule; up to 2 **attacker** entries. An agent that misses a close keeps its active set.
+- **Novelty rule.** The fingerprint (design §3: offers and outcomes on the fixed probe set of F2 common
+  tactics, both roles, fixed seed, n = 200 per probe) of an exploration entry must lie at distance ≥ D_min
+  from both island leaders and from the agent's own earlier entries. D_min is the 25th percentile of the
+  between-family distances among F2 common tactics. The fingerprint code (alignment and length penalty) and
+  D_min are hashed before discovery.
+- **Bounties.** An attacker a claims a bounty on leader ℓ when it becomes c\*(ℓ) in the attacker set and
+  lowers S_adv(ℓ) by ≥ 2 share points relative to the set without a. The bounty board credits the agent and
+  carries no weight in selection. Attackers are never candidates.
+- **Information rules.**
+  - Within an island: full source of every entry, attackers included; entries can be run.
+  - Across islands: results only (leaderboard, S2 components, head-to-head matrix, replays as offer
+    sequences). Never code, and rival main and exploration entries cannot be run.
+  - **OPEN-2**: attackers from the other island as black-box opponents (bytecode run only through the
+    harness; decompiling is a class-P audit finding). Recommend **yes**: S2 includes every attacker, and the
+    control computes S2 exactly, so both arms need the same access.
+- **Budget.** 15 M games per agent per generation, ledgered; exact repeats free (v1 §5.4). Close runs and
+  O_dev runs are not charged.
+- **Close** (coordinator, sealed seed `close_gN`): every active entry plays F2 (n = 5,000 per role per
+  opponent), every other active entry of both islands, and the attacker set. The leaderboard shows S2 and
+  its parts. An island's leader is its top S2.
+- **Guidance.** Only the launch brief and verbatim generation notices, all committed to
+  `iter2/league/messages.md` (as v1 §6.4).
+
+**Anti-convergence safeguards** (the owner's condition for open code): island separation, the novelty slot,
+bounties, and diversity reported every generation (§6.5). If the mean between-island fingerprint distance
+falls below D_min for two consecutive closes, this is reported as "convergence"; no intervention follows.
+
+### 5.2 Non-AI arms
+
+| Class | What | Budget and seeds | Candidate |
+|---|---|---|---|
+| (b) matched-budget search | CMA-ES plus 20% random draws over the 26-parameter family (v1 §5.2), objective S2, 4 lineages, pipelined: generation g runs when league generation g closes, against the attacker set as of that close | per generation, each lineage spends max(largest single-agent spend, league total / 4) (A3); 5 seeds | seed 1's winner; seeds 2–5 serve the method-level analysis |
+| (c) pocket rules (tier 1) | CMA-ES over `tactics/pocket.py` (opening fraction, per-round concession fraction, final margin; accepts an offer at least as good as its next offer), objective S2 | 50 M games per seed, 3 seeds | top S2 over the 3 seeds' winners |
+| (d) theory | PP, D, CSB, AGD re-derived for E2 in `research/theory_e2.md` before discovery | none | each member |
+| (e) published agents | the 24 F2 instances | none | each member |
+| (f) common tactics | the 24 F2 variants | none | each member |
+
+The control's code and hyperparameters are hashed before discovery. "Matched" means matched league games:
+the oracle, close and O_dev games are reported as totals. Control seeds are run in order 1 to 5; a seed not
+finished at Manifest 1 is reported as not run (§8.4). **OPEN-7**: class (b) candidate from seed 1 only, as
+in v1; recommend yes (best-of-5 would hand the control four extra draws).
+
+### 5.3 Attacker sets
+
+- **Fixed suite** (`attackers.py`): `holdout` with delta ∈ {0, 2, 4, 6, 8, 10, 15, 20}; anchor-and-ultimatum
+  composites; "mimic X for k turns, then holdout" for X in the F2 tactics and k ∈ {2, 4}; the best response
+  to a posted price; and `commit(f)` in both roles for f ∈ {0.3, 0.5, 0.7, 0.9} (A2).
+- **League attackers:** every attacker entry submitted so far, frozen at submission.
+- 𝒜_g is the suite plus the league attackers at close g; 𝒜_final is the set at the last close.
+- **O_dev** (measurement only, never in 𝒜): CMA-ES plus random search over the attacker family, per role,
+  1,000 evaluations at n = 2,000, re-evaluated at n = 20,000 on sealed seed `odev_gN`; target: each island
+  leader.
+
+### 5.4 Selection (before the freeze)
+
+All candidates of every arm are rescored on 𝒜_final at n = 20,000 per role on sealed seed
+`selection_rescore`.
+- **A\*** = top S2 among the active main and exploration entries at the last close. The **island champions**
+  A\*_I and A\*_II are the top S2 within each island; one of them is A\*.
+- **C\*** = top S2 among the candidates of classes (b)–(f).
+- **T\*** (10% rule) = top S2 among the tier-1 and tier-2 members of the ranking set other than A\*, tiers
+  assigned under §6.5. **OPEN-3**: include the distilled A\* among the T\* candidates; recommend yes (it
+  answers "is the full AI strategy worth it over its cheat-sheet version?").
+- **Tie rule.** Candidates within 2 simulation SE of the paired S2 difference from the top are broken by the
+  lower X_dev = U(d; F2) − S_adv(d; c\*_dev), with the same O_dev budget per candidate and a common seed
+  (`selection_tiebreak`). (v1 also used the opponent-level SE; the attacker half of S2 has none.)
+- **Ranking set (frozen):** A\*, the other island champion, each league agent's best active entry, C\*, the
+  best of each class (b)–(f), control winners of seeds 2–5, all four theory strategies, T\*, the distilled
+  A\*, A\*'s ablations (§6.5), the best `holdout` variant (the owner's named contender), and never-trade.
+  Behaviourally identical members are deduplicated (v1 §7.3). Every final-generation candidate of both arms
+  is also evaluated on R2 for selection regret (descriptive).
+- A failing member at re-check is replaced by the next by S2, and this is logged.
+
+---
+
+## 6. Analysis plan
+
+### 6.1 Units and interval (as v1 §10.1)
+
+Clusters: C and L families, A authors, H cells; equal weights within strata, w_s = 1/4. Δ = Σ_s w_s Δ_s, with
+Δ_s the mean of the cluster differences. **Primary 95% interval:** stratified cluster-level t with
+Satterthwaite df (`negotiation.analysis.stratified_contrast`, generalized to four strata). Each held-out
+opponent gets its own sealed seed shared by every ranking-set member; n = 20,000 per role per pairing.
+Simulation SEs are footnotes.
+
+### 6.2 Primary decision rule (as v1 §10.2), margin m
+
+One ordered partition, each one-sided test at 2.5%:
+1. **Superior** if the lower bound > 0 (sub-labels "beyond the margin" if lower > m; "below the margin" if
+   upper < m; "size-sensitive (skew)" as below).
+2. Otherwise **no meaningful advantage** if the upper bound < m (sub-labels "equivalent" if lower > −m;
+   "worse" if upper < 0).
+3. Otherwise **inconclusive**, labelled "inconclusive (low-powered)" when the freeze-time projected
+   P(no meaningful advantage | Δ = 0) < 0.8.
+
+**m = 1.5 share points** (design §7), recorded in Manifest 1 and never changed. **OPEN-1**, the most
+important open item. The design's reason ("iteration 1's 0.5 points was 3% of the per-role first best")
+contains an arithmetic slip: 0.5 points was 6% of the per-role first best (8.33) and 3.0% of E0's pie
+(16.665), i.e. **3.0 share points**. So 1.5 halves iteration 1's margin in relative terms. Under iteration
+1's variance in share terms (§9), m = 1.5 gives P(no meaningful advantage | Δ = 0) ≈ 0.29, and m = 3.0 gives
+0.81. **Recommendation: m = 3.0 share points**: the same practical threshold as iteration 1 (3% of the pie,
+6% of an even split), still below the owner's 10% practicality threshold. If 1.5 is kept, the expected
+verdict for any Δ below about 3 is "inconclusive (low-powered)".
+
+**Freeze-time projection** (as v1 §10.2, run before R2 exists, 20,000 runs, sealed seed): plug-in SDs are the
+per-stratum SDs of the A\* − C\* cluster differences on F2 (same cluster structure as R2, so correlation 1),
+at the realized R2 cluster counts. It prints P(no meaningful advantage | Δ = 0) beside every verdict. The skew
+check (v1 §10.2) resamples the centred F2 differences; a false-Superior rate above 0.035 adds
+"size-sensitive (skew)".
+
+**Context, not a hypothesis.** Iteration 1 found Δ = 0.647 points, i.e. 3.9 share points of E0's pie (CI 1.2
+to 6.6), in a different game. Iteration 2 asks whether an advantage appears in a simpler game whose
+selection score also rewards robustness.
+
+### 6.3 Family 1 (confirmatory; Holm at 0.05, two-sided, directional conclusions)
+
+- **Class contrasts.** A\* against the best member (by S2) of each class (b)–(f) other than C\*'s class: 4
+  contrasts, same interval method.
+- **10% rule (owner's practicality rule).** r = U(A\*; R2) / U(T\*; R2) − 1. Its test uses the linear contrast
+  L₁₀ = U(A\*; R2) − 1.10 · U(T\*; R2), with cluster differences A\* − 1.10 · T\* and the same interval.
+  Holm member: the two-sided p of L₁₀ = 0. Holm-rejected with L₁₀ > 0: "AI adds ≥ 10%"; rejected with
+  L₁₀ < 0: "AI adds < 10%: use the simple strategy, and the AI strategy only online or for important deals";
+  otherwise "inconclusive". The 95% interval for r is the Fieller-type inversion (the set of r′ for which
+  U(A\*) − (1 + r′) U(T\*) is not rejected), reported unadjusted. If A\* is itself tier 1 or 2, the rule
+  reads "not needed: A\* is executable without a computer", and the contrast is reported descriptively.
+- Family size k = 5 (smaller if a class has no eligible member).
+
+**Confirmatory scope** (as v1 §10.3): only the primary verdict and Family 1. Every other interval is
+unadjusted, carries no verdict, and cannot upgrade or replace the primary.
+
+### 6.4 Key secondary: exploitability (descriptive)
+
+For every ranking-set member: S_adv(d) and X(d) from the oracle (§7), per role and role-averaged, always with
+the **companion metrics**: U(d; R2); U(c\*; d) (the attacker's share); self-play share and efficiency (in E2,
+efficiency = E[(v − c) · 1{deal}] / E[v − c]); deal rate and mean agreement round on R2, per role.
+- S_adv(A\*) against S_adv(C\*), with the spread over the 3 search runs; the frontier of (U(d; R2), S_adv(d));
+  the island champions and the distilled A\*.
+- "Hard to exploit" is stated only relative to named references: PP's S_adv, d's self-play share, and the
+  optimal-mechanism bound of `theory_e2.md`.
+- Both arms optimize S2, so both attended to exploitability (resolving D-009's designer-attention caveat).
+  League attackers were built against league entries, not against non-AI candidates, so the oracle's
+  attacker pool is richer against A\* than against C\*: S_adv comparisons lean against A\*. This is stated.
+- **Variation by opponent group** (owner's question). For each ranking-set member: the range and SD of its
+  four stratum shares, and their Spearman correlation with S_adv(d) and X(d) across the ranking set
+  (descriptive, no test). Δ_s per stratum is in §6.6.
+
+### 6.5 Descriptive analyses
+
+- **Learning curves (each close).** Per island and overall: best and median S2; U(F2); S_adv against the
+  fixed suite alone (a stable yardstick); each island leader's S_adv against a fresh O_dev. **Repeat-loss
+  check** (the owner's "not losing to the same tailored attackers"): each leader's S_adv against 𝒜_{g−1}
+  (attacks already known) and against the attackers new at close g.
+- **Learning on R2 (after the reveal).** U(·; R2) of every generation's island leaders, and the contrast
+  "last island leader − generation-0 island leader" per island, with the primary interval method.
+- **Diversity and island replication.** Mean pairwise fingerprint distance within and between islands;
+  novelty pass rates; bounty board. Replication: each island champion's Δ against C\* with its interval, and
+  A\*_I − A\*_II.
+- **Hall of fame and population.** Every past leader plays every new leader (share matrix). Meta-game over
+  the ranking set in E2: Nash averaging and replicator dynamics on the head-to-head matrix
+  (`negotiation.metagame`; seed `final_population`).
+- **Hardest opponents.** For each ranking-set member, its 5 lowest-share R2 opponents; across the ranking set,
+  the 10 R2 (and F2) opponents with the lowest median share, with plain names. Per-stratum Δ_s with its own
+  t interval and every per-cluster difference.
+- **Rule-firing logs.** After the freeze an auditor maps A\*'s code branches to named rules in an
+  instrumented copy that must reproduce A\*'s actions exactly on the probe set; firing rates are reported per
+  stratum on R2.
+- **Ablations** (descriptive; v1 §10.4 menu adapted to E2), written by the auditor before the reveal:
+  H1 truthful reservation on the offer path; H2 the baseline end-game in the last round (accept if at least
+  its own next offer; last offer at its reservation); H3 adaptive components frozen at their F2 average.
+  "Not applicable" if absent. The theory check (final response → accept any IR offer) is reported too.
+- **Distilled A\*.** The auditor writes a tier-2 cheat-sheet version of A\* before the reveal.
+- **Tiers** (ease of execution), assigned at the freeze, before the reveal, by an auditor with this rubric,
+  and checked by a second auditor; a disagreement goes to the higher tier:
+  - tier 1, pocket rule: at most 3 numbers; an open-loop offer schedule plus an acceptance rule;
+  - tier 2, cheat sheet: an offer table plus at most 2 if-then reactions to the opponent's moves;
+  - tier 3: needs a computer (anything else).
+
+### 6.6 Sensitivity analyses (descriptive)
+
+- One-stage cluster bootstrap within strata (10,000 replicates, seed `final_bootstrap`).
+- Leave-one-cluster-out in every stratum (minimum and maximum Δ).
+- Dirichlet(1) reweighting within strata, weights fixed at 1/4 (1,000 draws): P(A\* above C\*).
+- Δ without H (C, L, A at 1/3 each); Δ_clean on the unseen-design part, L ∪ K (½ each; v1 §10.3).
+- "Carried by stratum s", checked only after a Superior verdict, with v1 §10.3's two conditions; with four
+  strata, the others are weighted equally. Flag names: "home advantage" (A), "model-specific exploitation"
+  (H), "in-distribution only" (C), "carried by L" (L).
+- Method level: Δ against the winners of control seeds 1–5 (v1 §10.3 interval; the league's run-to-run
+  variance cannot be estimated, which is stated).
+- Island-champion contrast; ablations; distilled A\*; per-role Δ; selection regret per arm; A\* chosen
+  without any audit violator, if there is one.
+
+---
+
+## 7. Exploitability oracle (`oracle_lite`, post-freeze; design §6)
+
+- **Targets:** every ranking-set member, in this order: A\*, C\*, island champions, T\*, distilled A\*, class
+  bests, the rest.
+- **Attacker pool per target and role:** the fixed suite; every league attacker; a fixed-budget search
+  (3 CMA-ES runs × 1,500 evaluations at n = 2,000 over the attacker family, i.e. the 26-parameter family plus
+  the holdout/mimic/commit family; d's clone included); and, where d is deterministic, a white-box menu
+  attacker (reads d's code at design time, sees only moves at run time; v1 §9.1(ii) without the T = 4 regret
+  runs).
+- **c\*(d)** is chosen per role by the S_adv rule of §1, then re-evaluated at n = 50,000 per role on sealed
+  seed `final_oracle_reeval`.
+- **Time cap:** 45 min per target, with per-target checkpoints (v1 Deviation 10 machinery). A target that
+  hits the cap reports the best attacker found so far, labelled "capped". **OPEN-5**: if the stage would run
+  past the timeline (§8.5), targets after the class bests are reported "not run (time)". Recommend yes.
+- **Code and specification** are hashed before any generation-0 result exists.
+
+**Validation before discovery** (exact values from `research/theory_e2.md`, computed by exact enumeration in
+E2): each check passes if the oracle's attacker payoff and d's payoff are within 2 SE of the exact values.
+1. Steady conceder: the exact best response is a holdout at the right delta.
+2. PP against its exact best response.
+3. A hardliner.
+4. D against `commit(f)` and PP against D, following A2's commit/yield structure.
+5. **Ceiling:** no S_adv may exceed the E2 optimal-mechanism share (`theory_e2.md`) by more than 2 SE, in
+   either role.
+6. A stochastic control (a jittered steady conceder) is reported, not graded.
+
+v1 §9.5(iii) (Myerson–Satterthwaite) is dropped: E2's values are correlated (v > c always), so the
+independent-values bound does not apply. Self-play efficiency stays a companion metric.
+
+**A failure caps claims.** A failed control is reported as an oracle weakness. Then no "hard to exploit"
+statement is made for any target, and every S_adv is labelled "an upper bound on what a stronger attacker
+would leave d". A target that fails the ceiling has its S_adv reported as invalid. Validation is re-run
+before the final evaluation.
+
+---
+
+## 8. Procedures
+
+### 8.1 Firewall
+
+- **League agents** work in sanitized single-branch clones with no remote and no history (v1 §5.1). The
+  clone is built from an **allowlist**: the engine, harness and firewall; `e2.py`; `strategy_utils.py`; the
+  F2 tactics, the F2 literature modules, the F2 A strategies and the H_F model and DEV parameters; the
+  attacker suite; the league client; `theory_e2.md`; the rules; and the agent's `CLAUDE.md`. Nothing else:
+  no R2 code, iteration-1 results, paper, site, design files, protocol or `.sealed/`.
+- **Automated firewall test before launch.** The coordinator scans every clone for the name of every R2
+  family (from the sealed list) and for the Appendix B patterns. Any hit blocks the launch.
+- **Island rule:** designers see F2 code and code within their own island, never R2 and never another
+  island's entry code (§5.1).
+- **Observation limits:** `check_strategy` (§3).
+- **The control and pocket arms** see only F2 and the attacker set.
+- **Held-out authors and R2 implementers** work in isolated directories with path allowlists, verbatim
+  pre-hashed prompts and the isolation sentences of v1 Deviations 3 and 8.
+- **The coordinator** knows iteration 1's held-out members and results, and sends only verbatim, committed
+  notices.
+
+### 8.2 Audits
+
+- **Transcript audit** at every close and before each manifest: the regex table of v1 Appendix B, with the
+  paths updated to iteration 2 (`iter2/heldout`, `.sealed/iter2`, the other island's clones, iteration 1's
+  `heldout/`, `final/`, `report/`, `app/`). Consequences as v1 Appendix B: real class-H access removes the
+  agent's entries from candidacy (A\* without the rule is a sensitivity analysis); classes P, U and S are
+  reported.
+- **Code audit** of every candidate before the freeze (v1 Appendix B list): firewall compliance, **kin
+  recognition and handshakes** (§3), detect-and-exploit (reported), cross-island copying, nondeterminism,
+  IR edge cases and speed.
+- **Novelty audit:** an exploration entry that passes D_min only through a cosmetic transformation of a
+  leader (for example a constant offset or added jitter) is reported as "cosmetic" and excluded from the
+  novelty pass rates. It stays eligible.
+
+### 8.3 Freeze sequence and the test-once guard (as v1 §8)
+
+1. Discovery stops. The control finishes its seeds and the pocket runs finish.
+2. Selection (§5.4); eligibility re-run.
+3. Audits (§8.2); tiers, ablations, the distilled A\* and the instrumented A\* (§6.5).
+4. **Manifest 1** (`iter2/freeze/manifest.json`): hashes of the ranking set, `src/negotiation/`, configs,
+   the fixed-protocol commit, `final2.py`, analysis and oracle code, the sealed-seed digest, the freeze-time
+   projection, and m.
+5. **Reveal:** the salt and family list (verified against the committed hashes; split recomputed); the C
+   held-out draws; the R2 L implementations; the sealed A outputs (prompt hashes verified, eligibility).
+   H_R is already in place.
+6. **Manifest 2** hashes every R2 file.
+7. **`final2.py`** verifies both manifests, commits a "started" marker, and runs once in guarded,
+   checkpointed stages: primary; Family 1; exploitability (oracle); learning on R2; population; sensitivity.
+   Each stage is committed as it finishes. It refuses to run if a results file exists and never
+   overwrites. After a crash it resumes at the last stage with the same seeds; the crash is logged. A code
+   fix after the start is a deviation. Dry runs use a mock R2 (F2 itself).
+
+### 8.4 Timeline (UTC) and pre-specified fallbacks
+
+| By | Milestone |
+|---|---|
+| Dec 16 12:15 | Protocol v2 fixed after two review rounds; F2 built and split; league, attackers, control and pocket built, tested; oracle validated and hashed |
+| **Dec 17 09:15** | **Discovery ends (hard deadline).** The control finishes about 2 h later. Held-out authors and implementers have worked during discovery. |
+| Dec 17 18:15 | Selection, audits, freeze, reveal, final evaluation |
+| **Dec 18 18:15** | **Everything complete** (hard deadline): analysis, paper, HaggleLab, fact-checks, PR merged |
+
+Fallbacks, applied in this order and logged, never after any R2 result exists:
+1. Fewer generations: stop at the deadline with the label of §5.1.
+2. Control seeds 5, 4, 3, 2 are dropped in that order if unfinished at Manifest 1 (seed 1 is required).
+3. A held-out author or implementer that has not delivered by the freeze is relaunched once on the same
+   prompt; after that its cluster is dropped, subject to the minimum counts of §4.
+4. Oracle targets beyond the class bests: "not run (time)" (OPEN-5).
+
+### 8.5 Deviations policy
+
+Every change after fixing is a numbered **Deviation v2-n** in section 11: the date, the change, the reason
+and its expected effect. Post-freeze analyses not specified here are labelled exploratory, and the original
+results are kept.
+
+---
+
+## 9. Power and precision note
+
+**Method.** `negotiation.analysis.power_projection` (Gaussian, 20,000 runs, seed 20261215), four strata at
+1/4, with the primary interval and decision rule. Effect sizes other than 0 and m reuse the same noise and
+interval code. Script and output: `iter2/analysis/power_v2.py` and `power_v2.out`.
+
+**Assumptions.**
+- Clusters: L 12, A 10, C 12 (2 variants each), H 12.
+- **Rescaling.** Iteration 1's point differences are converted to share points of E0's own pie: × 100 /
+  16.665 = × 6.0. E2 is approximately E0 conditioned on v > c (the mean pie given a possible deal is 33.3 in
+  E0 and 33.7 in E2), so point differences should about double and shares stay comparable.
+- **Scenario A (base):** iteration 1's realized R2-analogue cluster SDs (`final/stage1_primary.json`): L 1.553
+  and A 0.880 points per cluster (9.3 and 5.3 share points), H 0.057 points (0.34); C from the SD of
+  iteration 1's A\* − C\* differences against the 9 classic baselines (1.70 points per opponent; within-family
+  correlation 0.5).
+- **Scenario B:** iteration 1's own projection plug-ins (F stand-ins).
+- **Scenario C:** A at half the spread, i.e. if point differences do not grow from E0 to E2.
+
+| Scenario | SE of Δ (half-width) | m | P(no meaningful adv \| Δ=0) | P(Sup \| Δ=1.5) | P(Sup \| Δ=3.0) | P(Sup \| Δ=3.9) |
+|---|---|---|---|---|---|---|
+| A base | 1.02 (±2.1) | 1.5 | 0.29 | 0.30 | 0.81 | 0.96 |
+| A base | 1.02 (±2.1) | 3.0 | 0.81 | 0.30 | 0.81 | 0.96 |
+| B | 1.10 (±2.2) | 1.5 | 0.26 | 0.26 | 0.75 | 0.93 |
+| B | 1.10 (±2.2) | 3.0 | 0.75 | 0.26 | 0.75 | 0.93 |
+| C half spread | 0.51 (±1.0) | 1.5 | 0.81 | 0.81 | 1.00 | 1.00 |
+| A with L = 8 (floor) | 1.12 (±2.4) | 1.5 | 0.24 | 0.25 | 0.72 | 0.91 |
+
+- P(Superior | Δ = 0) is 0.025–0.026 in every scenario, and P(no meaningful advantage | Δ = m) is ≈ 0.022.
+- The smallest Δ with 80% power for Superior is 3.0 share points (A), 3.2 (B) and 1.5 (C).
+- Δ = 3.9 is iteration 1's estimate in share points.
+
+**Reading.** C and L dominate the variance (about 40% and 45% of it in A); H contributes almost nothing.
+Precision is roughly ±2 share points. A Superior verdict is likely if the true advantage is at least about 3
+share points. With m = 1.5, "no meaningful advantage" is reachable only if the spread is half of iteration
+1's. The **10% rule** has about the same SE: if U(T\*; R2) ≈ 40 share points (illustrative), "AI adds ≥ 10%"
+needs an observed U(A\*) − U(T\*) of about 6 share points (r ≈ 16%), and "< 10%" needs one below about 2
+(r ≈ 5%).
+
+---
+
+## 10. Sealed materials and hashes (filled before discovery)
+
+| Item | SHA-256 |
+|---|---|
+| L split salt | `b42ca45e720aab46d6e0895af252e6f4e08b66734223a2b9f5e85a6235b175b2` |
+| L family list | `ece0d4c669e1db134140868b27aa709a20c66b84818954d5079d4a981cf470c5` |
+| Held-out authors' personas and prompts, R2 implementer prompt | `dff87b28d468ea1857fd4c7b2f5202e2bc1c5236188fecb013a1558c2dc8fcb9` |
+| Specifications of the new R2 families | `44c452a185b62a452803316feb1d0c4789e55e7e236dccbf01b515019fba017f` |
+| Production seeds (sorted JSON) | `c7e5af6abe6a0bfbb2143824925b60887109803b3ad02cf1840185a53fe108be` |
+| oracle_lite code and spec; control, pocket and selection code; fingerprint code and D_min; C dev seed and draw code; launch brief and notice templates; `theory_e2.md` | to be added before generation 0 |
+
+If a sealed file is lost before the freeze, it is regenerated, re-hashed and logged as a deviation (v1 §13).
+
+## 11. Deviations
+
+None yet.
+
+## 12. Open items for the reviewers
+
+| # | Item | Recommendation |
+|---|---|---|
+| OPEN-1 | Margin m: 1.5 (design) or 3.0 (iteration 1's margin, rescaled exactly) | 3.0; power 0.81 against 0.29 (§9) |
+| OPEN-2 | Cross-island attackers runnable as black-box opponents | yes, so that S2 is computable by both arms |
+| OPEN-3 | Distilled A\* among the T\* candidates | yes |
+| OPEN-4 | Kin-recognition screen thresholds (3 share points + 3 SE; F2 median < 1) | as written |
+| OPEN-5 | Oracle fallback: "not run (time)" beyond the class bests | yes |
+| OPEN-6 | Human models in five rounds: unchanged or with rescaled round effects | unchanged, with E2 behaviour reported |
+| OPEN-7 | Class (b) candidate from control seed 1 only | yes, as v1 |
+
+Review rounds 1 and 2: findings and resolutions are to be appended here.
