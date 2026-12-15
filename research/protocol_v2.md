@@ -647,7 +647,7 @@ changes"). All changes applied in v0.3:**
 
 ## 13. Fixing and parameters
 
-- **Fixed at commit:** to be recorded here by the commit after "Protocol v2 FIXED".
+- **Fixed at commit:** `59bcfc23b9f68fb26abce40c2ecde07a7c0447bb` (2026-12-15, before generation 0).
 
 | Parameter | Value |
 |---|---|
