@@ -356,3 +356,15 @@ of the range per game), not a field-wide standard.
 - **Flagged to the owner.** With no cost of waiting, E2 has a deadline effect: theory puts most of the action
   in the last round, and the strongest strategies are likely to hold firm and decide at the end. This is the
   owner's chosen game and stays; the paper and the site must state the caveat.
+
+## D-017: E2 adaptations of published agents (2026-12-15)
+
+- **Rescaled constants.** Constants calibrated per turn for T = 20 (aspiration adaptation's steps and
+  Gahboninho's rho0) are rescaled by 19/(T − 1), only when values are ordered. E0 behaviour is unchanged;
+  action-log hashes are tested.
+- **Held-out families.** The same rule applies to any held-out family with per-turn constants. It is applied
+  when the R2 members are prepared.
+- **Reconstructed agents.** AgentGG, Nice Tit-for-Tat, OMAC and TheFawkes are reconstructions from the
+  published descriptions. TheFawkes is known only at chapter level, so its constants are ours.
+- **A dependence between pools.** OMAC's acceptance rule follows IAMhaggler2011, a family outside F2. This is
+  a mild dependence between pools, reported as a limitation.
