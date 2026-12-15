@@ -33,6 +33,22 @@ Newest entries first.
   4. Launch the league: 2 islands × 3 agents; discovery ends 2026-12-17 05:00 UTC.
   5. Run the held-out authors and implementers during discovery (sealed).
   6. Build final2 during discovery.
+- **PAUSED at the owner's request (2026-12-15 ~19:25 UTC, for about 2 h, to save usage).** All ten builder
+  agents were stopped mid-task. Their worktrees under `.claude/worktrees/agent-*` keep their partial work. On
+  resume, send each one (SendMessage to its agent id) "you were paused; check git status in your worktree and
+  continue where you left off":
+  - a6869f25b532f776f: theory_e2;
+  - abc7d31b821fd67c7: tactics and pocket;
+  - a8553f089c7f32caa: L dev half;
+  - ab42afab5aa30ba64: league engine;
+  - a540919db7b2521c4: F2 pool and clones (it must exclude iteration 1's discovery strategies from F2);
+  - a39bf0d0ab43cff7d: score2, attackers and oracle_lite;
+  - a6841fb02660373dc: control2 and pocket search;
+  - a2e93cf4723d735da: HaggleLab;
+  - a30adbb2f083c349b: protocol v2 draft;
+  - a02ae9c470f7aae59: final2.
+  
+  If an agent cannot be resumed, relaunch a fresh builder pointed at the same worktree. Re-arm the keep-alive.
 - **Keep-alive:** a background task wakes the coordinator at least every 40 minutes. Never leave an
   approval-gated tool pending while a long run works.
 
