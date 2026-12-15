@@ -6,7 +6,7 @@ is written from it. If the two disagree, the fixed protocol wins, and this file 
 Iteration 1 stays reproducible at commit `bdb3f24`; nothing here may change its files in `final/`, `freeze/`,
 `heldout/`, `selection/` or `control/`.
 
-**Spirit:** a simple game, studied in depth, finished by **2026-12-18 16:00 UTC**.
+**Spirit:** a simple game, studied in depth, finished by **2026-12-18 18:15 UTC**.
 
 ## 1. The game, E2 (`src/negotiation/e2.py`; done)
 
@@ -130,7 +130,7 @@ given its parameters, its value and the history.
   - simplicity and robustness;
   - exploitation of rivals.
 - **Generations:** generation 0 plus at least 6 more, about 2.25 h each, until the pre-specified deadline
-  (**2026-12-17 05:00 UTC**) or 8 completed generations. Usage-limit pauses extend the open generation.
+  (**2026-12-17 09:15 UTC**) or 8 completed generations. Usage-limit pauses extend the open generation.
 - **Submissions per agent per generation:**
   - **Main entries:** up to 2.
   - **Exploration entry:** 1. It must pass the **novelty rule**: a fingerprint distance ≥ D_min from every
@@ -283,10 +283,10 @@ given its parameters, its value and the history.
 
 | By | Milestone |
 |---|---|
-| Dec 16 10:00 | Protocol v2 fixed after two review rounds; F2 built and split; league, attackers, control and pocket family built, tested and validated |
-| Dec 17 07:00 | Discovery ends; the control finishes about 2 h later. Held-out authors and implementers have worked during discovery. |
-| Dec 17 16:00 | Selection, audits, freeze, reveal, final evaluation |
-| Dec 18 16:00 | Analysis, paper, HaggleLab, fact-checks, PR merged |
+| Dec 16 12:15 | Protocol v2 fixed after two review rounds; F2 built and split; league, attackers, control and pocket family built, tested and validated |
+| Dec 17 09:15 | Discovery ends; the control finishes about 2 h later. Held-out authors and implementers have worked during discovery. |
+| Dec 17 18:15 | Selection, audits, freeze, reveal, final evaluation |
+| Dec 18 18:15 | Analysis, paper, HaggleLab, fact-checks, PR merged |
 
 - **Keep-alive:** a background task wakes the coordinator at least every 40 minutes for the whole project.
 - **Long runs:** they never wait on an approval.

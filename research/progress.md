@@ -2,7 +2,7 @@
 
 Newest entries first.
 
-## CURRENT STATE (2026-12-15 20:30 UTC): ITERATION 2, setting up (deadline 2026-12-18 16:00 UTC; owner moved it from 14:00)
+## CURRENT STATE (2026-12-15 20:30 UTC): ITERATION 2, setting up (deadline 2026-12-18 18:15 UTC; owner moved it from 14:00 for the pause)
 
 - **Owner's brief:** `research/brief_iteration2.md`. **Design (the builders' contract):**
   `research/iteration2_design.md`. **Decisions:** D-010 to D-015.
@@ -30,10 +30,10 @@ Newest entries first.
   1. Merge the builders, then test and validate (oracle_lite positive controls).
   2. Two review rounds of protocol v2, then fix it at a commit.
   3. Compute the held-out C draws with the salt (sealed).
-  4. Launch the league: 2 islands × 3 agents; discovery ends 2026-12-17 07:00 UTC.
+  4. Launch the league: 2 islands × 3 agents; discovery ends 2026-12-17 09:15 UTC.
   5. Run the held-out authors and implementers during discovery (sealed).
   6. Build final2 during discovery.
-- **PAUSED at the owner's request (2026-12-15 ~19:25 UTC, for about 2 h, to save usage).** All ten builder
+- **PAUSED at the owner's request (2026-12-15 19:14 UTC until 23:30 UTC = 6:30 pm EST, to save usage; a scheduled message resumes the work).** All ten builder
   agents were stopped mid-task. Their worktrees under `.claude/worktrees/agent-*` keep their partial work. On
   resume, send each one (SendMessage to its agent id) "you were paused; check git status in your worktree and
   continue where you left off":
