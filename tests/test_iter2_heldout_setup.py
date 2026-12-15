@@ -60,7 +60,7 @@ def P(M, tmp_path):
     (sealed / "heldout_authors_iter2.md").write_text(AUTHORS)
     (sealed / "SPECS_R2_new.md").write_text(SPECS)
     (sealed / "d017_rescale.json").write_text(json.dumps(D017))
-    return M.Paths(ROOT, sealed, tmp_path / "out", None, strict=False)
+    return M.Paths(ROOT, sealed, tmp_path / "out", tmp_path / "work", strict=False)
 
 
 def ok_checker(target, level):
@@ -114,7 +114,7 @@ def test_pipeline(M, P, tmp_path):
     assert len(st["agents"]) == 11
     a = Path(st["agents"]["author_q03"]["path"])
     top = sorted(p.name for p in a.iterdir())
-    assert top == sorted(["CLAUDE.md", "PROMPT.md", "RULES.md", "baselines.py", "core.py", "harness_config.json",
+    assert top == sorted(["PROMPT.md", "RULES.md", "baselines.py", "core.py", "harness_config.json",
                           "negotiation", "src", "strategy_utils.py", "submit", "tmp"])
     assert sorted(p.name for p in (a / "src" / "negotiation").iterdir()) == sorted(
         ["__init__.py", "baselines.py", "core.py", "e2.py", "engine.py", "firewall.py", "firewall_e2.py",

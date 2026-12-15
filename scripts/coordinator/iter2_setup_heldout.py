@@ -22,8 +22,9 @@ Outputs (``OUT`` = ``.sealed/iter2/heldout``):
   ``eligibility_r2.json``.
 - ``OUT/L_existing.json``: the iteration-1 L families in R2, their D-017 checks and their E2 eligibility.
 - ``OUT/implementer_L/`` and ``OUT/author_qNN/``: the isolated sandboxes, and ``OUT/sandboxes.json`` (file hashes,
-  prompt hashes). ``--work DIR`` builds the sandboxes elsewhere (recommended: outside the repository, so that the
-  agents inherit neither the repository's CLAUDE.md nor its git history).
+  prompt hashes). The sandboxes are built under ``--work`` (default ``/home/user/iter2_heldout_work``), outside the
+  repository, so that the agents inherit neither a CLAUDE.md nor git history; ``assemble`` finds them there via
+  ``sandboxes.json``.
 
 Nothing here commits, pushes or launches agents.
 """
@@ -50,6 +51,7 @@ sys.path.insert(0, str(HERE))
 import setup_heldout as S1                      # noqa: E402  (iteration 1's kit builder: firewall edits, scans)
 
 KIT_ID = "author-kit/e2-v1"
+DEFAULT_WORK = Path("/home/user/iter2_heldout_work")      # outside the repository: no git history, no CLAUDE.md
 AUTHOR_BUDGET = 5_000_000
 N_AUTHORS = 10
 N_PER_AUTHOR = 4
@@ -145,6 +147,12 @@ def protocol_hashes(root: Path) -> dict:
                "seeds" if "seeds" in low else None)
         if key:
             out[key] = h
+    # The authors file was re-sealed before the protocol was fixed; its current hash is in iter2/heldout_public.json.
+    for base in (root, default_sealed().parents[1]):
+        pub = base / "iter2" / "heldout_public.json"
+        if pub.is_file():
+            out["authors"] = json.loads(pub.read_text())["heldout_authors_iter2_md_sha256"]
+            break
     return out
 
 
@@ -521,19 +529,6 @@ HARNESS_EDITS = (     # (iteration-1 kit text, E2 kit text); no E0 or old budget
     ("E0 (default), S1_q0, S2_q10 or S3_double_scale", "E2 (the only game)"),
     ("with ``PYTHONPATH=src``", "with ``PYTHONPATH=src`` (see RULES.md)"),
 )
-CLAUDE_MD = """# CLAUDE.md ({role})
-
-You are a {ROLE} in a study of haggling strategies. Your only guidance is `PROMPT.md` and `RULES.md` in this
-directory. Any other CLAUDE.md instructions you may have been given (for example a read-first list of
-research files, or a checkpoint, commit or merge workflow) do NOT apply to you.
-
-- Work only inside this directory, and read nothing outside it. Keep every file you create, including
-  temporary scripts and outputs, here (for example in `tmp/`); do not use a shared scratch directory.
-- {TOOLS}
-- Never run `pip install`. Run Python from this directory with `PYTHONPATH=src`.
-{EXTRA}"""
-
-
 def _rules_core(root: Path) -> list:
     """Sections 1, 2 and 5 of docs/RULES_E2.md (the game, the observations, writing a strategy)."""
     text = (root / "docs" / "RULES_E2.md").read_text()
@@ -705,6 +700,8 @@ def build_sandbox(P: Paths, dest: Path, kind: str, prompt: str, spec_text: str |
     from negotiation.core import EnvConfig
     if dest.exists():
         raise SetupError(f"{dest} exists; a sandbox is never overwritten (remove it by hand to rebuild)")
+    if any((d / ".git").exists() for d in (dest.parent, *dest.parent.parents)):
+        raise SetupError(f"{dest} is inside a git checkout; sandboxes must have no git history")
     if dataclasses.asdict(EnvConfig(**E2_KW)) != dataclasses.asdict(E2mod.E2):
         raise SetupError("the kit's E2 differs from negotiation.e2.E2")
     tmp = dest.with_name(f".{dest.name}.building")
@@ -721,12 +718,6 @@ def build_sandbox(P: Paths, dest: Path, kind: str, prompt: str, spec_text: str |
            "src/negotiation/__init__.py": KIT_INIT.replace("{KIT_ID}", KIT_ID).replace(
                "{HARNESS}", " and the development harness (``harness.py``)" if kind == "author" else ""),
            "RULES.md": rules_md(P.root, kind, family_ids)}
-    role = "strategy author" if kind == "author" else "strategy implementer"
-    tools = ("Do not use web fetch or web search, `gh`, `git clone`, `git fetch`, `git pull` or any other git "
-             "command that contacts a remote, or any GitHub tool.")
-    extra = ("- Run every simulated game through your harness (`python -m negotiation.harness`); never call the "
-             "engine directly.\n" if kind == "author" else "")
-    gen["CLAUDE.md"] = CLAUDE_MD.format(role=role, ROLE=role.upper(), TOOLS=tools, EXTRA=extra)
     if kind == "author":
         gen["src/negotiation/harness.py"] = kit_harness_source()
         gen["harness_config.json"] = json.dumps(
@@ -983,7 +974,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="iter2_setup_heldout.py", description=__doc__.split("\n")[0])
     ap.add_argument("--sealed", default=None, help="default: .sealed/iter2 (of the main checkout from a worktree)")
     ap.add_argument("--out", default=None, help="default: <sealed>/heldout")
-    ap.add_argument("--work", default=None, help="where sandboxes are built (default: --out)")
+    ap.add_argument("--work", default=str(DEFAULT_WORK), help=f"where sandboxes are built (default {DEFAULT_WORK})")
     ap.add_argument("--no-hash-check", action="store_true", help="skip the protocol-hash checks (tests only)")
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("c_draws")
