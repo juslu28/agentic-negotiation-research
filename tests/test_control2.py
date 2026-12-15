@@ -57,10 +57,12 @@ def test_seed_keys_and_schedule_formats(tmp_path):
     p = tmp_path / "s.json"
     p.write_text(json.dumps({"generations": rows}))
     s = c2.read_schedule(p)
-    assert s == [{"max_single": 300, "total": 400}, {"max_single": 50, "total": 1000}]
+    assert s == [{"max_single": 300, "total": 400, "close_games": 0}, {"max_single": 50, "total": 1000, "close_games": 0}]
     assert c2.lineage_budgets(s) == [300, 250]                    # max(max_single, ceil(total / 4))
     assert c2.lineage_budgets(c2.read_schedule({"schedule": [7]})) == [7]
     assert c2.lineage_budgets([{"max_single": 1, "total": 9}]) == [3]   # ceil: 4 lineages cover the total
+    assert c2.lineage_budgets([{"max_single": 10, "total": 9, "close_games": 5}]) == [12]   # + ceil(close / 4)
+    assert c2.read_schedule([{"max_single": 1, "total": 2, "close_games": 3}])[0]["close_games"] == 3
 
 
 # ---------------------------------------------------------------------------
@@ -88,10 +90,10 @@ def _logs(params, opps, cfg=E2, n=60):
 
 
 INERT_E2 = {"claim_kind": 3, "claim_time": 0.0, "claim_shade": 40.0, "claim_credence": 1.0, "adapt_up": 10.0,
-            "adapt_down": 10.0, "obst_window": 2, "obst_threshold": 10.0, "obst_hazard": 10.0}
+            "adapt_down": 10.0}
 
 
-def test_inert_parameters_in_e2_and_positive_control():
+def test_inert_parameters_in_e2():
     opps = [hardliner_spec(), linear_spec(), boulware_spec()]
     rng = np.random.default_rng(5)
     bases = [pm.decode(rng.random(pm.DIM)) for _ in range(6)] + [pm.THEORY_PARAMS["theory_AGD"]]
@@ -99,9 +101,43 @@ def test_inert_parameters_in_e2_and_positive_control():
         ref = _logs(b, opps)
         for k, v in INERT_E2.items():
             assert _logs(dataclasses.replace(b, **{k: v}), opps) == ref, k
-    # positive control: with breakdown risk (q > 0) the obstinacy module changes AGD's play
-    agd, q5 = pm.THEORY_PARAMS["theory_AGD"], make_e2(q=0.05)
-    assert _logs(agd, opps, q5) != _logs(dataclasses.replace(agd, obst_hazard=10.0), opps, q5)
+
+
+def test_e2_obstinacy_module_is_live_and_yields_to_a_stubborn_opponent():
+    hard = hardliner_spec()
+    base = pm.ParametricParams(psi=0.2, shade=20.0, final_margin=20.0, obst_window=4, obst_threshold=1.0)   # shaded: misses deals
+    deals = {}
+    for y in (0.0, 3.0, 10.0):
+        p = dataclasses.replace(base, obst_hazard=y)
+        s = pm.parametric_spec(p, name="x")
+        rs, rb = play_matches(s, hard, E2, 400, 8), play_matches(hard, s, E2, 400, 8)
+        assert rs.invalid_seller == rs.ir_violations_seller == rb.invalid_buyer == rb.ir_violations_buyer == 0
+        deals[y] = (rs.deal.mean(), rb.deal.mean())
+    assert deals[10.0][0] > deals[0.0][0] and deals[10.0][1] > deals[0.0][1]
+    assert _logs(dataclasses.replace(base, obst_hazard=3.0), [hard]) != _logs(base, [hard])
+
+
+E0_S1_GOLDEN = "798569a0c5b0166452a923b5f65d8ca4df8b3e2d3ebfeda71763c0dbde6fc633"
+
+
+def test_obstinacy_change_leaves_e0_and_s1_byte_identical():
+    """Pinned with the pre-change parametric.py (both loaded side by side): the E2 path never fires in
+    iteration 1's E0 or its q = 0 sensitivity environment S1 (independent values)."""
+    import hashlib
+    from negotiation import discovery_config as dc
+    cfgs = [dc.e0_config(), dc.sensitivity_configs()["S1"]]
+    opps = [hardliner_spec(), linear_spec(), boulware_spec(), d_spec()]
+    rng = np.random.default_rng(2026)
+    pts = [rng.random(26) for _ in range(12)]
+    h = hashlib.sha256()
+    for u in pts:
+        u[25] = 0.3 + 0.7 * u[25]
+        s = pm.parametric_spec(pm.decode(u), name="x")
+        for cfg in cfgs:
+            for o in opps:
+                h.update((action_log_hash(play_matches(s, o, cfg, 50, 7, record=True), "seller")
+                          + action_log_hash(play_matches(o, s, cfg, 50, 7, record=True), "buyer")).encode())
+    assert h.hexdigest() == E0_S1_GOLDEN
 
 
 def test_time_thresholds_are_steps_at_k_over_9():
@@ -173,10 +209,10 @@ def test_control_tiny_end_to_end_200k(tmp_path, fast):
               score_fn=c2.proxy_selection_score, n=50)
     out = c2.run(["c1"], 1, sc, processes=1, **kw)
     assert [s["generation"] for s in out] == [0, 1]
-    assert [len(s["attackers"]["league"]) for s in out] == [1, 2]       # league attackers of gens <= g
+    assert [len(s["attackers"]["league"]) for s in out] == [0, 1]       # as of league close g - 1
     total = 0
     for g, s in enumerate(out):
-        cost = c2.s2_cost(4, 2 + 1 + g, 50)
+        cost = c2.s2_cost(4, 2 + g, 50)
         assert s["cost_per_eval"] == cost
         for lid in c2.LINEAGES:
             rec = json.loads((tmp_path / "a" / "matched" / "c1" / f"gen_{g:02d}" / f"{lid}.json").read_text())

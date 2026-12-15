@@ -4,13 +4,16 @@
 uniform random draws (``cmaes.run_search``, as in iteration 1) over the 26-parameter family
 (``parametric.py``), maximizing S2 = selection_score(...)["S2"] (``negotiation.score2``) in E2 against the pool
 (default ``pools2.load_pool("F2")``) and the attacker set (``attackers.fixed_suite()`` plus the league attackers
-listed in a JSON file, those submitted in league generations <= g). It runs pipelined: control generation g
-starts when league generation g closes. Per generation each lineage may spend
+listed in a JSON file). It runs pipelined: control generation g starts when league generation g closes, and
+it optimizes against the attacker set as of league close g - 1 (league attackers of generations <= g - 1), the
+set the league agents saw when they submitted generation g; generation 0 uses the fixed suite only. Per
+generation each lineage may spend
 
-    budget[g] = max(max_single[g], ceil(total[g] / 4))            (amendment A3)
+    budget[g] = max(max_single[g], ceil(total[g] / 4)) + ceil(close_games[g] / 4)
 
-read from the league's ``iter2/league/schedule.json`` (fields per generation: ``per_agent``, ``max_single``,
-``total``), so every control seed spends at least the whole league's games. A lineage first re-evaluates its
+(amendment A3 plus the protocol review) read from the league's ``iter2/league/schedule.json`` (fields per
+generation: ``per_agent``, ``max_single``, ``total``, ``close_games`` = games the league close itself played),
+so every control seed spends at least the whole league's games, its close included. A lineage first re-evaluates its
 previous submissions under the generation's new CRN seed, then continues its CMA-ES state, for exactly
 ``budget[g] // cost`` evaluations, ``cost = 2 * n * K * (|pool| + |attackers|)``. It submits its top
 ``MAX_SUBMIT`` behaviorally distinct points (behavior hash probed in E2).
@@ -32,17 +35,17 @@ the base seed (dotted paths reach nested entries). Sub-seeds: ``seeds.derive(bas
 The 26-parameter family in E2 (T = 10, q = 0, K = 1, claims off); see ``tests/test_control2.py``
 -------------------------------------------------------------------------------------------------------
 Every point plays validly and individually rationally in E2 (tested on random points). Clock = t / 9: seller
-offers at clocks 0, 2/9, ..., 8/9, buyer at 1/9, ..., 1. **Inert (degenerate) in E2, 9 of 26:**
-claim_kind, claim_time, claim_shade, claim_credence (claims off, as in E0); adapt_up, adapt_down (K = 1, as in
-E0); obst_window, obst_threshold, obst_hazard (new: q = 0 gives the Abreu-Gul rate -ln(1 - q) = 0, so the
-hazard never accumulates; besides, windows 5-6 exceed the 4-5 offers an opponent makes). The effective
-dimension is 17. **Coarsened time thresholds:** walk_time and tioli_time are step functions with 5-6 classes per
-role (boundaries at k/9) instead of 10-11 in E0; tioli_time in (8/9, 1] means a seller never makes its TIOLI
-offer (11% of the range, 5% in E0). psi and accept_lookahead stay continuous (one own-turn step is 2/9 of the
-clock, so a lookahead of 2/9 now means "the next own offer"). final_margin and final_commit act only in the
-seller role (as in E0). optimal_posted_price stays exactly optimal under the ordered prior (the conditional
-acceptance probability is proportional to the iid one on the IR range); the C-S constants of shade_slope /
-shade_offset are no longer an equilibrium (not degenerate).
+offers at clocks 0, 2/9, ..., 8/9, buyer at 1/9, ..., 1. **Inert in E2, 6 of 26:** claim_kind, claim_time,
+claim_shade, claim_credence (claims off) and adapt_up, adapt_down (K = 1), as in E0. The obstinacy parameters
+(obst_window, obst_threshold, obst_hazard) would be inert too (q = 0 makes the Abreu-Gul rate 0), so
+``parametric.py`` gives them an E2 reading, active only when q = 0 with ordered values (a yield fraction
+against a stubborn opponent at the own last offer / last decision; see its docstring); E0 and S1 play
+byte-identically. The effective dimension is 20. **Coarsened time thresholds:** walk_time and tioli_time are
+step functions with 5-6 classes per role (boundaries at k/9) instead of 10-11 in E0; tioli_time in (8/9, 1]
+means a seller never makes its TIOLI offer (11% of the range, 5% in E0). psi and accept_lookahead stay
+continuous (one own-turn step is 2/9 of the clock). final_margin and final_commit act only in the seller role
+(as in E0). optimal_posted_price stays exactly optimal under the ordered prior; the C-S constants of
+shade_slope / shade_offset are no longer an equilibrium (not degenerate).
 """
 from __future__ import annotations
 
@@ -158,7 +161,7 @@ def _gen_fields(row) -> dict:
     tot = row.get("total")
     if tot is None:
         tot = sum(per.values()) if per else mx
-    return {"max_single": int(mx), "total": int(tot)}
+    return {"max_single": int(mx), "total": int(tot), "close_games": int(row.get("close_games") or 0)}
 
 
 def read_schedule(source) -> list:
@@ -166,7 +169,7 @@ def read_schedule(source) -> list:
 
     Accepted: ``{"generations": [row, ...]}``, a list of rows, ``{"<g>": row}``, or ``{"schedule": [ints]}``
     / a list of ints (then max_single = total / 4 = the int). A row has ``per_agent`` ({agent: games}),
-    ``max_single`` and ``total``; missing totals are computed from ``per_agent``."""
+    ``max_single``, ``total`` and ``close_games`` (default 0); missing totals are computed from ``per_agent``."""
     d = json.loads(Path(source).read_text()) if isinstance(source, (str, Path)) else source
     if isinstance(d, dict) and "schedule" in d:
         d = d["schedule"]
@@ -181,13 +184,15 @@ def read_schedule(source) -> list:
                 raise ValueError(f"schedule row {g} is labeled generation {row['generation']}")
             out.append(_gen_fields(row))
         else:
-            out.append({"max_single": int(row), "total": 4 * int(row)})
+            out.append({"max_single": int(row), "total": 4 * int(row), "close_games": 0})
     return out
 
 
 def lineage_budgets(schedule) -> list:
-    """A3: games per lineage per generation = max(max_single, ceil(total / 4))."""
-    return [max(int(r["max_single"]), -(-int(r["total"]) // len(LINEAGES))) for r in schedule]
+    """Games per lineage per generation: max(max_single, ceil(total / 4)) + ceil(close_games / 4)."""
+    L = len(LINEAGES)
+    return [max(int(r["max_single"]), -(-int(r["total"]) // L)) + -(-int(r.get("close_games", 0)) // L)
+            for r in schedule]
 
 
 def _check_budgets(kdir: Path, budgets) -> list:
@@ -203,7 +208,7 @@ def _check_budgets(kdir: Path, budgets) -> list:
     if stored[:k] != budgets[:k]:
         raise ValueError(f"budget schedule differs from the stored one in {p}")
     if len(budgets) > len(stored):
-        _write_json(p, {"budgets": budgets, "rule": "max(max_single, ceil(total/4)) (A3)", "written_utc": _now()})
+        _write_json(p, {"budgets": budgets, "rule": "max(max_single, ceil(total/4)) + ceil(close_games/4)", "written_utc": _now()})
         return budgets
     return stored
 
@@ -587,7 +592,8 @@ def run_generation(key: str, g: int, schedule=None, *, root=DEFAULT_ROOT, pool=N
         raise RuntimeError(f"generation {g - 1} of {key} is not complete")
     pool = load_pool() if pool is None else check_pool(pool)
     pinfo = pool_rows(pool)
-    attackers, ainfo = attacker_set(config, league_file, g, fixed)
+    # attackers as of league close g - 1 (what the league agents saw); generation 0: the fixed suite only
+    attackers, ainfo = attacker_set(config, league_file if g > 0 else None, g - 1, fixed)
     if g > 0:
         prev = json.loads((_gdir(root, key, g - 1) / "summary.json").read_text())
         if prev["pool_sha256"] != _sha_rows(pinfo):
@@ -597,7 +603,7 @@ def run_generation(key: str, g: int, schedule=None, *, root=DEFAULT_ROOT, pool=N
         now = {r["name"]: r["fingerprint"] for r in ainfo["league"]}
         lost = [r["name"] for r in prev["attackers"]["league"] if now.get(r["name"]) != r["fingerprint"]]
         if lost:
-            raise RuntimeError(f"league attackers removed or changed since generation {g - 1}: {lost}")
+            raise RuntimeError(f"league attackers removed or changed since control generation {g - 1}: {lost}")
     t0 = time.time()
     ctx = dict(key=str(key), g=int(g), root=str(root), family=family or parametric_family(), base=base,
                budgets=budgets, pool=pool, pool_info=pinfo, attackers=attackers, attacker_rows=ainfo["rows"],
