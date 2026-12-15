@@ -8,6 +8,11 @@ success if the opponent's latest offer conceded at least eps in own utility
 iff u(b) >= A (satisficing) and otherwise offers P(A). Final response: any IR
 offer. Instance 1: eps = 0.01, up = 0.02, down = 0.10; instance 2: up = 0,
 down = 0.05.
+
+Iteration 2 (E2, ``value_mode == "ordered"``): eps, up and down are per-own-turn constants calibrated for
+E0's 10 own turns (T = 20). In ordered-value configs they are rescaled to the same rate per unit of the
+clock tau, i.e. multiplied by 19/(T - 1) (2.11 in E2), so the aspiration can still fall to the reservation
+by the deadline. E0 and every independent-value config are unchanged.
 """
 from __future__ import annotations
 
@@ -44,6 +49,11 @@ class AspirationAdaptation(Strategy):
         self.lo = np.clip(np.minimum(self.r, self.e), cfg.price_min, cfg.price_max)
         self.hi = np.clip(np.maximum(self.r, self.e), cfg.price_min, cfg.price_max)
         self.A = np.ones(self.n)
+        if cfg.value_mode == "ordered":           # iteration-2 rescaling (see module docstring)
+            k = 19.0 / (cfg.T - 1)
+            self.eps_g, self.up_g, self.down_g = self.eps * k, self.up * k, self.down * k
+        else:
+            self.eps_g, self.up_g, self.down_g = self.eps, self.up, self.down
 
     def util(self, p):
         p = np.asarray(p, dtype=np.float64)
@@ -75,9 +85,9 @@ class AspirationAdaptation(Strategy):
         opp = offers_by(opponent_role(self.role), obs.offers, obs.t)
         if opp.shape[1] >= 2:
             u = self.util(opp[:, -2:])
-            success = (u[:, 1] - u[:, 0]) >= self.eps
+            success = (u[:, 1] - u[:, 0]) >= self.eps_g
         else:
             success = np.zeros(self.n, bool)
         ub = self.util(obs.standing)
-        self.A = np.where(success, np.minimum(1.0, self.A + self.up), np.maximum(ub, self.A - self.down))
+        self.A = np.where(success, np.minimum(1.0, self.A + self.up_g), np.maximum(ub, self.A - self.down_g))
         return self.reply(obs, self.price(self.A), ub >= self.A)
