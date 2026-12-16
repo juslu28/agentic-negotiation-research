@@ -128,6 +128,41 @@ def test_findings_come_from_the_result_files():
         assert s["code_name"] == Q[k]["code"] and round(s["U_R2"], 1) == Q[k]["U"]
     assert by_id[Q["pick"]["id"]]["coach"] and by_id[Q["pocket"]["id"]]["tier"] == 1
     assert by_id[Q["best"]["id"]]["exploitability"]["S_adv_whitebox"] is not None
+    # Family 1, the pre-specified 10% rule and the held-out island leaders (stage files)
+    assert [(f["code"], f["delta"], f["ci"]) for f in F["family1"]] == [
+        (x["name"], round(x["estimate"], 1), [round(c, 1) for c in x["ci"]]) for x in res["family1"]]
+    tp = res["ten_percent_rule"]
+    assert F["prespec_rule10"]["ratio"] == round(100 * tp["ratio"], 1) and F["prespec_rule10"]["T_code"] == tp["T_star"]
+    s4 = json.loads((ROOT / "iter2" / "final2" / "stage4_learning.json").read_text())["islands"]
+    assert F["league"]["heldout_leaders"] == {k: [round(g["U_R2"], 1) for g in sorted(v, key=lambda g: g["generation"])]
+                                              for k, v in s4.items()}
+    # the code-reading attacker (stage 3) and the population view (final_report.json + stage 6)
+    s3 = json.loads((ROOT / "iter2" / "final2" / "stage3_exploitability.json").read_text())["per_target"]
+    rs = {m["name"]: m["class"] for m in json.loads((ROOT / "iter2" / "freeze" / "ranking_set.json").read_text())["members"]}
+    wb = {k: v["S_adv_whitebox"] for k, v in s3.items() if v.get("S_adv_whitebox") is not None}
+    W = F["whitebox"]
+    assert W["A"] == round(wb[res["A_star"]], 1) and W["C"] == round(wb[res["C_star"]], 1)
+    assert W["ai_min"] == round(min(v for k, v in wb.items() if rs[k] == "ai"), 1)
+    assert W["control_max"] == round(max(v for k, v in wb.items() if rs[k] == "control"), 1)
+    pop = fr["population"]
+    s6 = json.loads((ROOT / "iter2" / "final2" / "stage6_sensitivity.json").read_text())["method_level"]
+    PO = F["population"]
+    assert PO["med_U"] == [round(pop["median_U"]["agents"], 1), round(pop["median_U"]["controls"], 1)]
+    assert PO["ctrl_Sadv"] == [round(x, 1) for x in pop["other_four_controls_S_adv_range"]]
+    assert PO["method_mean"] == round(s6["centre"], 1) and PO["method_ci"] == [round(x, 1) for x in s6["ci"]]
+    # the after-the-fact sense check (EXPLORATORY)
+    sc = json.loads((ROOT / "iter2" / "analysis" / "sense_check.json").read_text())
+    FS = F["fair_shot"]
+    assert "EXPLORATORY" in FS["label"]
+    assert FS["control_evals"] == sc["A1_budget"]["totals"]["control_evals_total"]
+    assert FS["agent_candidates"] == sum(g["distinct_candidates"] for a in sc["A2_agent_search"]["per_agent"].values()
+                                         for g in a["generations"])
+    assert FS["games_ratio"] == round(sc["A1_budget"]["totals"]["control_over_agents"], 1)
+    assert FS["control_seeds"] == len(sc["A5_ai_vs_control_winners"]["control_winners"])
+    assert FS["gen_minutes"] == bh.GEN_OPEN_MINUTES and len(FS["gen_minutes"]) == F["league"]["generations"]
+    sm = (ROOT / "iter2" / "analysis" / "sense_check.md").read_text()
+    assert "about 12 minutes" in sm and "about 7 minutes" in sm and "about 15 minutes" in sm and "2 minutes after" in sm
+    assert FS["A_sadv_final"] == round(res["S_adv"][res["A_star"]], 1)
 
 
 def test_static_pages_hold_no_result_numbers():

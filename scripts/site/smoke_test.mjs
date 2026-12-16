@@ -107,6 +107,13 @@ async function run(browser, size) {
   }
   await shot(page, `plan-max-${size}`);
 
+  // --- a walk-away price outside the range on the wrong side: no plan, an error card ---
+  for (const q of ["role=buy&walk=100&low=8000&high=11000", "role=sell&walk=300&low=140&high=260"]) {
+    await page.goto(`${base}/plan.html?${q}&opp=all&prio=50&pick=rule`);
+    await ready();
+    if (await page.isHidden("#plan-error") || !(await page.isHidden("#plan"))) errors.push(tag(`${q}: expected the error card and no plan`));
+  }
+
   // --- home: the tool ---
   await page.goto(`${base}/index.html`);
   await ready();

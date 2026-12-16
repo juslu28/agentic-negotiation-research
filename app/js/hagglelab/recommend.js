@@ -6,7 +6,8 @@
    advantage of").
 
    The rule (mode "rule", the default): a strategy qualifies when it is within 10% of the best on surplus
-   (U >= 0.9 x the best U) AND within 10% of the best on the slider's mix (score >= 0.9 x the best score), so a
+   (U >= best U / 1.10: the best earns at most 10% more, as in the research's U ratio - 1) AND within 10% of the
+   best on the slider's mix (score >= best score / 1.10), so a
    simpler strategy is only preferred when it gives up little surplus and is not much easier to exploit.
    The pick is the SIMPLEST qualifying strategy (lowest tier) that a person can play (coach !== false); ties go to
    the higher score. Strategies outside the simulator (coach === false, e.g. a 26-number search result or a
@@ -50,7 +51,7 @@
   /** The 10% rule on `pool` (sorted by score). Marks r.within and returns {pick, best, bestU, fallback}. */
   function rule(pool) {
     var best = pool[0], bestU = pool.reduce(function (m, r) { return r.U > m.U ? r : m; }, pool[0]);
-    var uMin = (1 - RULE) * bestU.U, sMin = best.score - RULE * Math.abs(best.score);
+    var uMin = bestU.U / (1 + RULE), sMin = best.score / (1 + RULE);
     pool.forEach(function (r) { r.within = r.U >= uMin - 1e-9 && r.score >= sMin - 1e-9; });
     var cands = pool.filter(function (r) { return r.within && playable(r.strategy); });
     cands.sort(function (a, b) { return a.strategy.tier - b.strategy.tier || b.score - a.score; });
@@ -58,7 +59,7 @@
     // nothing playable comes within 10% of the best: apply the rule among the playable strategies alone
     var own = pool.filter(function (r) { return playable(r.strategy); });
     var oBest = own[0], oBestU = own.reduce(function (m, r) { return r.U > m.U ? r : m; }, own[0]);
-    var ouMin = (1 - RULE) * oBestU.U, osMin = oBest.score - RULE * Math.abs(oBest.score);
+    var ouMin = oBestU.U / (1 + RULE), osMin = oBest.score / (1 + RULE);
     var oc = own.filter(function (r) { return r.U >= ouMin - 1e-9 && r.score >= osMin - 1e-9; });
     oc.sort(function (a, b) { return a.strategy.tier - b.strategy.tier || b.score - a.score; });
     oc.forEach(function (r) { r.withinPlayable = true; });

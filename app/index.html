@@ -93,7 +93,7 @@
       <fieldset>
         <legend>Who is on the other side?</legend>
         <div class="chips">
-          <input type="radio" name="opp" id="opp-people" value="people"><label for="opp-people"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#i-person"/></svg>A typical person</label>
+          <input type="radio" name="opp" id="opp-people" value="people"><label for="opp-people"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#i-person"/></svg>An everyday haggler</label>
           <input type="radio" name="opp" id="opp-pro" value="pro"><label for="opp-pro"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#i-briefcase"/></svg>A pro or software agent</label>
           <input type="radio" name="opp" id="opp-ai" value="ai"><label for="opp-ai"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#i-robot"/></svg>An AI negotiator</label>
           <input type="radio" name="opp" id="opp-all" value="all" checked><label for="opp-all"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#i-question"/></svg>Not sure</label>
@@ -188,7 +188,7 @@
     </div>
     <div class="grid three steps3">
       <div class="card"><span class="num">1</span><h3>AI agents invent strategies</h3><p class="muted">AI agents write haggling strategies as code, learn from each other's results and try to beat the leaders. In parallel, an automated search tunes a flexible rule.</p></div>
-      <div class="card"><span class="num">2</span><h3>A fair final test</h3><p class="muted">The picks from both sides then play once against opponents they never met: common tactics, published negotiation agents, AI-written strategies and synthetic models of human hagglers (not people).</p></div>
+      <div class="card"><span class="num">2</span><h3>The same final test for both</h3><p class="muted">The picks from both sides then play once against opponents they never met: common tactics, published negotiation agents, AI-written strategies and synthetic models of human hagglers (not people).</p></div>
       <div class="card"><span class="num">3</span><h3>Stress-tested</h3><p class="muted">For every plan, an automated attacker searches for the opponent that takes the most from it. A plan that keeps a good share even then is hard to take advantage of.</p></div>
     </div>
   </section>
@@ -204,8 +204,9 @@
       <h3><svg class="icon" aria-hidden="true"><use href="img/icons.svg#i-flag"/></svg>The limits</h3>
       <ul>
         <li><b>It is a simulation.</b> Every opponent is a computer program; nothing here was tested on real haggles.</li>
-        <li><b>The "typical person" opponents are models, not people.</b> They are synthetic models fitted to online bargaining chats.</li>
-        <li><b>One run.</b> The AI league and the automated search each ran once, so we cannot say how much a second run would differ.</li>
+        <li><b>The "everyday haggler" opponents are programs, not people.</b> They are common tactics and synthetic models fitted to online bargaining chats.</li>
+        <li><b>One run.</b> The AI league ran once; the automated search ran once from several starting points, and its pick is the best of them. We cannot say how much a second run would differ.</li>
+        <li id="limit-fair" hidden></li>
         <li><b>A simple game.</b> One price, five rounds, no cost of waiting.</li>
       </ul>
       <p><a class="btn ghost" href="study.html">Read the research <svg class="icon" aria-hidden="true"><use href="img/icons.svg#i-arrow"/></svg></a></p>

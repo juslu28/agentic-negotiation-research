@@ -11,10 +11,12 @@
   var STRATA = [["C_R", "Common haggling tactics"], ["L_R", "Published negotiation agents"], ["A_R", "AI-written opponents"],
     ["H_R", "Models of human hagglers (synthetic, not people)"]];
   var GROUP_STRATA = { people: ["C_R", "H_R"], pro: ["L_R"], ai: ["A_R"], all: ["C_R", "L_R", "A_R", "H_R"] };
-  var GROUP_PHRASE = { all: "all the held-out opponents", people: "typical people (common tactics and synthetic models of human hagglers)",
+  var GROUP_PHRASE = { all: "all the held-out opponents", people: "everyday hagglers (common tactics and synthetic models of human hagglers, not people)",
     pro: "published negotiation agents", ai: "AI-written opponents" };
   var CLASS_PHRASE = { ai: "written by an AI agent", control: "found by automated search", pocket: "a pocket rule found by search",
     theory: "from bargaining theory", published: "a published negotiation agent", tactics: "a common haggling tactic", derived: "a version of the AI league's pick" };
+  var HARD_PHRASE = { control: "it is a rule with many tuned numbers", published: "it is a published negotiation agent with its own timetable",
+    theory: "it keeps a running estimate of how stubborn the other side is" };
 
   // ---------- helpers ----------
   function $(id) { return document.getElementById(id); }
@@ -138,8 +140,11 @@
     form.addEventListener("submit", function (ev) {
       ev.preventDefault();
       var f = form.elements, walk = num(f.walk.value), low = num(f.low.value), high = num(f.high.value), bad = false;
-      if (!isFinite(walk) || walk < 0) { showErr("walk-err", [f.walk], "Enter your walk-away price as a number."); bad = true; } else showErr("walk-err", [f.walk], "");
-      if (!isFinite(low) || !isFinite(high) || low < 0) { showErr("range-err", [f.low, f.high], "Enter the low and the high end of the likely range."); bad = true; }
+      if (!isFinite(walk)) { showErr("walk-err", [f.walk], "Enter your walk-away price as a number."); bad = true; }
+      else if (walk < 0) { showErr("walk-err", [f.walk], "Your walk-away price cannot be negative."); bad = true; }
+      else showErr("walk-err", [f.walk], "");
+      if (!isFinite(low) || !isFinite(high)) { showErr("range-err", [f.low, f.high], "Enter the low and the high end of the likely range."); bad = true; }
+      else if (low < 0) { showErr("range-err", [f.low, f.high], "The range cannot start below zero."); bad = true; }
       else if (high <= low) { showErr("range-err", [f.low, f.high], "The high end must be above the low end."); bad = true; }
       else showErr("range-err", [f.low, f.high], "");
       if (bad) { (form.querySelector('[aria-invalid="true"]') || f.walk).focus(); return; }
@@ -153,7 +158,7 @@
   function foundCards(data) {
     var F = (data.research || {}).findings, out = [];
     if (data.status !== "final" || !F) return null;
-    var P = F.primary, Q = F.rule10, L = F.league, H = F.hardest || [];
+    var P = F.primary, Q = F.rule10, L = F.league, H = F.hardest || [], WB = F.whitebox;
     if (P) out.push({ id: "primary", icon: "target", cls: "", title: "The AI agents' pick did not beat automated search",
       value: pc(P.U_A) + " vs " + pc(P.U_C),
       text: "Against " + P.opponents + " opponents it had never met, " + P.A + " (the AI league's pick) kept " + pc(P.U_A) +
@@ -161,7 +166,8 @@
         " points (95% confidence interval " + f1(P.ci[0]) + " to " + f1(P.ci[1]) + "): the AI pick did worse, not better." });
     if (Q && Q.best && Q.pick) out.push({ id: "rule10", icon: "trophy", cls: "sun", title: "The search pick needs a computer; an AI-written cheat sheet comes within about 10%",
       value: Q.pick.name,
-      text: Q.best.name + " kept the most of the pie (" + pc(Q.best.U) + ") and was the hardest to take advantage of (" + pc(Q.best.S_adv) +
+      text: Q.best.name + " kept the most of the pie (" + pc(Q.best.U) + ") and was the hardest to take advantage of by a searched attacker (" + pc(Q.best.S_adv) +
+        (WB ? "; an attacker that reads its code holds it to " + pc(WB.C) + ", below every AI-written plan, " + pc(WB.ai_min) + " to " + pc(WB.ai_max) : "") +
         "), but it is a rule with many tuned numbers that you cannot follow by hand. " + Q.pick.name + ", a cheat sheet " +
         (CLASS_PHRASE[Q.pick.strategy_class] || "") + ", kept " + pc(Q.pick.U) + " (" + pc(Q.pick.S_adv) + " against its toughest attacker). " +
         Q.best.name + " earns " + pc(Q.ratio) + " more surplus (95% CI " + pc(Q.ci[0]) + " to " + pc(Q.ci[1]) +
@@ -169,7 +175,8 @@
     if (L && L.robust_median && L.robust_median.length) out.push({ id: "learning", icon: "spark", cls: "plum", title: "More rounds of discovery did not make the agents more robust",
       value: L.robust_median.map(f1).join(" → "),
       text: "The agents' robust score (half surplus, half the share kept against the toughest attacker, freshly searched ones included) stayed flat over " + L.generations +
-        " rounds of discovery: the median went " + L.robust_median.map(f1).join(", ") + " and the best " + L.robust_best.map(f1).join(", ") + "." });
+        " rounds of discovery: the median went " + L.robust_median.map(f1).join(", ") + " and the best " + L.robust_best.map(f1).join(", ") +
+        (L.heldout_leaders ? ", and each island leader's score on the held-out opponents fell in the last round" : "") + "." });
     if (H.length) out.push({ id: "hardest", icon: "shield", cls: "coral", title: "A few opponents beat almost everyone",
       value: H.slice(0, 2).map(function (h) { return h.name.replace(/ \(published agent\)$/, ""); }).join(" and "),
       text: "Lowest median share across the ranked strategies: " + H.map(function (h) { return h.name + " (" + pc(h.median_share) + ")"; }).join("; ") +
@@ -186,7 +193,14 @@
       });
       return;
     }
-    var P = F.primary || {}, Q = F.rule10 || {};
+    var P = F.primary || {}, Q = F.rule10 || {}, FS = F.fair_shot, lf = $("limit-fair");
+    if (FS && lf) {
+      lf.hidden = false;
+      lf.appendChild(el("b", { text: "A short AI league against a large search." }));
+      lf.appendChild(document.createTextNode(" The AI agents' " + FS.gen_minutes.length + " rounds of discovery lasted about " + FS.gen_minutes.slice(0, -1).join(", ") + " and " +
+        FS.gen_minutes[FS.gen_minutes.length - 1] + " minutes. They tried " + FS.agent_candidates.toLocaleString("en-US") + " candidate strategies in all, never used the search tool in their workspace and never saw the search's strategies or scores. The search's pick is the best of " +
+        FS.control_seeds + " searches that together evaluated " + FS.control_evals.toLocaleString("en-US") + " candidates. So the result is about AI design instead of search at this budget; it does not show that AI agents cannot beat search. (Checked after the test; exploratory.)"));
+    }
     $("found-summary").textContent = "In short: " + P.A + ", the AI agents' own pick, did worse than " + P.C + ", the automated search's pick. " +
       (Q.pick ? "But " + Q.pick.name + ", a cheat sheet " + (CLASS_PHRASE[Q.pick.strategy_class] || "") + ", has the best balance of surplus and safety among the plans a person can follow by hand (worked out after the test, exploratory)." : "");
     cards.forEach(function (c) {
@@ -207,6 +221,13 @@
       box.appendChild(el("p", {}, [el("a", { class: "btn", href: "./#tool" }, ["Go to the tool", icon("arrow")])]));
       return;
     }
+    if ((sit.role === M.BUYER && sit.walk < sit.low) || (sit.role === M.SELLER && sit.walk > sit.high)) {
+      var eb = $("plan-error"); eb.hidden = false;
+      eb.appendChild(el("h1", { class: "h3", text: "Check your numbers" }));
+      eb.appendChild(el("p", { class: "muted", text: "Your walk-away price is outside the likely range on the wrong side, so a deal in that range would leave you worse off than walking away. Check your numbers, or widen the range to include your walk-away price." }));
+      eb.appendChild(el("p", {}, [el("a", { class: "btn", href: "./?" + qs({ role: q.role, walk: q.walk, low: q.low, high: q.high, cur: q.cur, opp: q.opp, prio: q.prio, pick: sit.pick }) + "#tool" }, ["Change my numbers", icon("arrow")])]));
+      return;
+    }
     var fmt = formatter(sit);
     var rec = R.recommend(data.strategies, { group: sit.opp, role: sit.role, w: 1 - sit.prio / 100, mode: sit.pick });
     var shown = rec && rec.pick.strategy, exec = rec && (rec.hand ? rec.hand.strategy : rec.pick.strategy), forced = false;
@@ -223,12 +244,8 @@
       "Other side: " + (group ? group.name.toLowerCase() : sit.opp), prioWords(sit.prio),
       { rule: "Best balance (10% rule)", simple: "Easiest to remember", max: "Maximum performance" }[sit.pick]];
     chips.forEach(function (c) { $("situation").appendChild(el("li", { text: c })); });
-    if (sit.walk < sit.low || sit.walk > sit.high) {
-      var warn = (sit.role === M.SELLER) === (sit.walk > sit.high)
-        ? "Your walk-away price is outside the likely range on the wrong side: a deal may not be possible. The plan treats it as the edge of the range."
-        : "Your walk-away price is outside the likely range, so any price in the range works for you. The plan treats it as the edge of the range.";
-      $("situation").appendChild(el("li", { text: warn }));
-    }
+    if (sit.walk < sit.low || sit.walk > sit.high)      // only the side in the user's favour gets here (see above)
+      $("situation").appendChild(el("li", { text: "Your walk-away price is outside the likely range, so any price in the range works for you. The plan treats it as the edge of the range." }));
     document.title = shown.name + " · Your haggling plan · HaggleLab";
     renderStrategy(data, sit, shown, rec, forced);
     renderGroups(data, sit, shown, rec);
@@ -249,7 +266,7 @@
     var top = rec.ranked[0], topU = rec.ranked.reduce(function (m, r) { return r.U > m.U ? r : m; }, rec.ranked[0]);
     if (forced) return "You picked this strategy from the guide. " + mine + " For your settings we would recommend " + rec.pick.strategy.name +
       (rec.hand ? " as the yardstick, and " + rec.hand.strategy.name + " to follow by hand." : ".");
-    if (rec.yardstick) return mine + " No strategy scores higher for your settings. But it is a rule with many tuned numbers (" + ti.name.toLowerCase() +
+    if (rec.yardstick) return mine + " No strategy scores higher for your settings. But " + (HARD_PHRASE[s.strategy_class] || "it needs a computer") + " (" + ti.name.toLowerCase() +
       "), so you cannot follow it by hand in the middle of a haggle. Use it as the yardstick: the plan to follow by hand is " + rec.hand.strategy.name +
       ", which kept " + pc(rec.hand.U) + " and " + pc(rec.hand.S_adv) + " (the best earns " + f1(100 * (topU.U / rec.hand.U - 1)) + "% more surplus).";
     if (rec.mode === "max") return mine + " It has the top score for your settings. You asked for maximum performance, so we skipped the 10% rule.";
@@ -257,8 +274,8 @@
       (top.strategy.id !== s.id ? " For comparison, the strongest strategy overall, " + top.strategy.name + ", kept " + pc(top.U) + " and " + pc(top.S_adv) +
         "; it " + playableTxt(top.strategy) + "." : "");
     var rule = "Our rule: if a simpler plan comes within 10% of the best, both on surplus and on your mix of surplus and safety, use the simpler one.";
-    if (rec.fallback) return "The strongest strategy here, " + rec.best.strategy.name + " (" + pc(rec.best.U) + "), " + playableTxt(rec.best.strategy) +
-      ", and no plan you can follow by hand comes within 10% of it against " + gp + ". So we applied the rule among the plans you can follow. " + mine;
+    if (rec.fallback) return "The strongest strategy on surplus here, " + rec.bestU.strategy.name + " (" + pc(rec.bestU.U) + "), " + playableTxt(rec.bestU.strategy) +
+      ", and no plan you can follow by hand comes within 10% of its surplus against " + gp + ". So we applied the rule among the plans you can follow. " + mine;
     if (rec.best.strategy.id === s.id) return mine + " It is the strongest strategy for your settings, and nothing simpler comes within 10% of it.";
     var b = rec.bestU;
     return "The strongest strategy here is " + b.strategy.name + ": it kept " + pc(b.U) + " of the pie and " + pc(b.S_adv) + " against its toughest attacker, but it " +
@@ -272,6 +289,7 @@
     $("s-tier").appendChild(tierBadge(data, s.tier));
     $("s-code").textContent = "code name: " + s.code_name;
     $("s-why").textContent = s.why;
+    if (s.after_test) $("s-why").parentNode.appendChild(el("p", { class: "muted", text: s.after_test }));
     $("s-eyebrow").textContent = forced ? "The strategy you picked from the guide" : rec.yardstick ? "Top performer for your settings: the yardstick"
       : rec.mode === "simple" ? "Your easiest-to-remember plan" : rec.mode === "max" ? "Top performer for your settings" : "Your recommended strategy";
     var pick = $("s-pick");
@@ -400,7 +418,8 @@
       ". If that's the best on offer at the end, walk away: no deal beats a bad deal.");
     if ((tpl.reactions || []).length) rule("chat", "sun", "If-then reactions", "Things to watch for:", tpl.reactions);
     else rule("clock", "sun", "Pace yourself", "Waiting costs nothing in this game, so don't rush. Most deals close in the last round.");
-    $("prac-intro").textContent = "Pick an opponent. Its walk-away price is hidden and drawn at random, as in the research game. The coach plays " + s.name + " and shows its move on each turn.";
+    $("prac-intro").textContent = "Pick an opponent. Its walk-away price is hidden and drawn at random, as in the research game. The coach plays " + s.name + " and shows its move on each turn." +
+      " Prices move in steps of 1% of your range, so a typed price may be rounded slightly.";
   }
 
   // ---------- practice simulator ----------
@@ -506,6 +525,7 @@
         el("div", { class: "score" }, [el("b", { text: pct(d.userShare) }), el("span", { text: "Your share of the pie" })]),
         el("div", { class: "score" }, [el("b", { text: d.coachShare == null ? "n/a" : pct(d.coachShare) }), el("span", { text: "What your plan would have got" })]),
         el("div", { class: "score" }, [el("b", { text: "50%" }), el("span", { text: "An even split" })])]));
+      box.appendChild(el("p", { class: "muted small", text: "Shares use the exact prices before rounding." }));
       var rp = d.replay, note;
       if (d.userShare < 0) note = "You agreed past your walk-away price, so you lost on this deal. The walk-away rule exists for exactly this.";
       else if (rp) note = "Same bot, same hidden prices, with " + strategy.name + " in your seat: " + (rp.deal ? "deal at " + fmt.price(rp.price) + " in round " + Math.min(5, Math.floor(rp.endTurn / 2) + 1) + "." : "no deal.");
@@ -541,6 +561,7 @@
         kids.push(el("p", { class: "muted small", text: "Selling: " + cs.seller.join(" ") }));
         kids.push(el("p", { class: "muted small", text: "Buying: " + cs.buyer.join(" ") }));
       }
+      if (s.after_test) kids.push(el("p", { class: "muted small", text: s.after_test }));
       if (s.coach === false) kids.push(el("p", { class: "muted small", text: "Not in the practice simulator: " + (s.not_in_simulator || "not ported.") }));
       if ((s.weaknesses || []).length) {
         kids.push(el("div", { class: "sub", text: "Weak against" }));
@@ -581,7 +602,7 @@
       ["AI agents invent", D.agents + " AI agents on " + D.islands + " islands wrote strategies as code over " + D.generations +
         " rounds of discovery, learning from each other's results and attacking each other's strategies."],
       ["Automated search", "In parallel, a plain automated search tuned a flexible rule with many numbers, from " + D.control_seeds + " different starting points."],
-      ["One fair final test", D.ranking_set + " strategies, including each side's pick, played once against " + D.opponents +
+      ["One final test, the same for both", D.ranking_set + " strategies, including each side's pick, played once against " + D.opponents +
         " opponents no strategy had met: common tactics, published agents, AI-written strategies and synthetic models of human hagglers."],
       ["A stress test", "For every strategy, an automated attacker searched for the opponent that takes the most from it."]];
     steps.forEach(function (x, i) { $("r-steps").appendChild(el("div", { class: "card" }, [el("span", { class: "num", text: String(i + 1) }), el("h3", { text: x[0] }), el("p", { class: "muted", text: x[1] })])); });
@@ -591,11 +612,25 @@
       el("div", {}, [el("span", { class: "muted small", text: "Automated search's pick" }), el("b", { text: P.C }), el("span", { class: "big", text: pc(P.U_C) })])]));
     box.appendChild(el("p", { text: "Share of the pie kept against the " + P.opponents + " held-out opponents. The pre-specified test compared the two picks: difference " +
       f1(P.delta) + " points (95% CI " + f1(P.ci[0]) + " to " + f1(P.ci[1]) + "), labelled “" + P.label + "”. The search pick was also harder to take advantage of (" +
-      pc(P.S_adv_C) + " against its toughest attacker, against " + pc(P.S_adv_A) + ")." }));
+      pc(P.S_adv_C) + " against its toughest attacker, against " + pc(P.S_adv_A) + ")." +
+      (F.whitebox ? " Against an attacker that has read its code the order reverses: " + P.C + " keeps " + pc(F.whitebox.C) + " and " + P.A + " " + pc(F.whitebox.A) +
+        "; every AI-written strategy (" + pc(F.whitebox.ai_min) + " to " + pc(F.whitebox.ai_max) + ") keeps more than every search winner (" +
+        pc(F.whitebox.control_min) + " to " + pc(F.whitebox.control_max) + ")." : "") }));
     if (W) box.appendChild(el("p", { class: "muted", text: "Leaving out the synthetic models of human hagglers, the gap is smaller but still there: " + f1(W.delta) +
       " points (95% CI " + f1(W.ci[0]) + " to " + f1(W.ci[1]) + ")." }));
-    var Q = F.rule10, rb = $("r-rule");
+    if ((F.family1 || []).length) {
+      var sg = function (x) { return (x > 0 ? "+" : "") + f1(x); };
+      box.appendChild(el("p", { class: "muted", text: "The AI pick against simpler yardsticks (pre-specified, corrected for " + F.family1.length + " comparisons): " +
+        F.family1.map(function (x) {
+          return (x.label === "no clear difference" ? "no clear difference from " : x.label === "AI pick lower" ? "below " : "above ") + x.name + " (" +
+            (x.name.indexOf("(") < 0 && CLASS_PHRASE[x.strategy_class] ? CLASS_PHRASE[x.strategy_class] + "; " : "") + sg(x.delta) + " points, 95% CI " + f1(x.ci[0]) + " to " + f1(x.ci[1]) + ")";
+        }).join("; ") + "." }));
+    }
+    var Q = F.rule10, rb = $("r-rule"), T = F.prespec_rule10;
+    if (T) rb.appendChild(el("p", { text: "Pre-specified: the AI pick, " + T.A + ", is itself a cheat sheet, so the rule was not needed for it; it earns " +
+      pc(T.ratio) + " more than its own simplified version, " + T.T + (T.ci ? " (95% CI " + pc(T.ci[0]) + " to " + pc(T.ci[1]) + ")" : "") + "." }));
     if (Q && Q.best && Q.pick) {
+      rb.appendChild(el("p", { class: "sub", text: "Across all strategies (exploratory):" }));
       rb.appendChild(el("p", { text: "The owner's rule: if a simpler strategy comes within 10% of the best, use the simpler one. The best on held-out surplus is " + Q.best.name +
         " (" + pc(Q.best.U) + "; " + pc(Q.best.S_adv) + " against its toughest attacker), a rule found by automated search that needs a computer." }));
       rb.appendChild(el("p", { text: Q.pick.name + ", a cheat sheet " + (CLASS_PHRASE[Q.pick.strategy_class] || "") + ", kept " + pc(Q.pick.U) + " and " + pc(Q.pick.S_adv) +
@@ -607,9 +642,39 @@
     }
     var L = F.league, lb = $("r-learn");
     if (L) {
-      lb.appendChild(el("p", { text: "On the measure that does not reward gaming the attackers the agents could see (the robust score: half surplus, half the share kept against fresh attackers), the league barely moved over " +
+      lb.appendChild(el("p", { text: "On the measure that does not reward gaming the attackers the agents could see (the robust score: half surplus, half the share kept against the toughest attacker, freshly searched ones included), the league barely moved over " +
         L.generations + " rounds: median " + L.robust_median.map(f1).join(" → ") + ", best " + L.robust_best.map(f1).join(" → ") + "." }));
+      var HL2 = L.heldout_leaders;
+      if (HL2 && HL2.I && HL2.II) lb.appendChild(el("p", { text: "On the held-out opponents, each island's leader improved from the first round to the second (island I " +
+        pc(HL2.I[0]) + " to " + pc(HL2.I[1]) + ", island II " + pc(HL2.II[0]) + " to " + pc(HL2.II[1]) + ") and then fell back (" + pc(HL2.I[2]) + ", " + pc(HL2.II[2]) +
+        "), mostly against AI-written opponents. After the second round the agents switched to firm, readable floors that resist attackers but close fewer deals with unseen opponents (checked after the test; exploratory)." }));
       lb.appendChild(el("p", { class: "muted", text: "So more rounds of AI discovery did not make the strategies more robust, at least over this short run." }));
+    }
+    var FS = F.fair_shot, fb = $("r-fair");
+    if (FS && fb) {
+      var mins = FS.gen_minutes.slice(0, -1).join(", ") + " and " + FS.gen_minutes[FS.gen_minutes.length - 1];
+      var bs = FS.ai_beat_all_but_one_S2 || [];
+      [["Fair in the protocol's sense.", " Same game, same development opponents, same scoring and selection rule, and the search's budget was matched to the league's games, per search."],
+       ["But the AI agents were handicapped.", " They never saw the search's strategies or scores, did not know a search was the comparator, and never ran the search tool that was in their workspace. They tried " +
+         FS.agent_candidates.toLocaleString("en-US") + " candidates in rounds lasting about " + mins + " minutes; the " + FS.control_seeds + " searches together evaluated " +
+         FS.control_evals.toLocaleString("en-US") + " and played " + f1(FS.games_ratio) + " times as many games. The short rounds were a departure from the plan (Deviation 8)."],
+       ["The search's lead comes from one of its " + FS.control_seeds + " starting points.", bs.length ? " " + bs.length + " of the " + FS.ai_entries + " AI-written entries, " + bs.slice(0, 2).join(" and ") +
+         " among them, beat " + (FS.control_seeds - 1) + " of the " + FS.control_seeds + " search winners on the balanced held-out score (half surplus, half safety)." : ""],
+       ["The AI pick was overrated when it was chosen.", " A small attacker search at selection time overstated how hard " + P.A + " is to take advantage of (" + pc(FS.A_sadv_selection) +
+         ", against " + pc(FS.A_sadv_final) + " in the final test)."],
+       ["What it means.", " This is a result about AI design instead of search, at this budget, in one short run. It does not show that AI agents cannot beat search."]
+      ].forEach(function (x) { fb.appendChild(el("p", {}, [el("b", { text: x[0] }), x[1]])); });
+      fb.appendChild(el("p", { class: "muted small", text: "Checked after the test (exploratory)." }));
+    }
+    var PO = F.population, pb = $("r-pop");
+    if (PO && pb) {
+      pb.appendChild(el("p", { text: "The search ran from " + PO.n_controls + " starting points; its pick is the best of the " + PO.n_controls + " winners. Against the other " + (PO.n_controls - 1) +
+        " (" + pc(PO.ctrl_U[0]) + " to " + pc(PO.ctrl_U[1]) + " of the pie; " + pc(PO.ctrl_Sadv[0]) + " to " + pc(PO.ctrl_Sadv[1]) + " against the toughest attacker), the best entries of the " +
+        PO.n_agents + " AI agents (" + pc(PO.ai_U[0]) + " to " + pc(PO.ai_U[1]) + "; " + pc(PO.ai_Sadv[0]) + " to " + pc(PO.ai_Sadv[1]) + ") gave up about " +
+        f1(PO.med_U[1] - PO.med_U[0]) + " points of surplus (medians " + pc(PO.med_U[0]) + " against " + pc(PO.med_U[1]) + " for all " + PO.n_controls +
+        " search winners) and were harder to take advantage of (" + pc(PO.med_Sadv[0]) + " against " + pc(PO.med_Sadv[1]) + "). Only the search's pick beat them on both." }));
+      if (PO.method_mean != null) pb.appendChild(el("p", { text: P.A + " was below " + (PO.A_below_all ? "every" : "the average") + " search winner (average gap " + f1(PO.method_mean) +
+        " points, 95% CI " + f1(PO.method_ci[0]) + " to " + f1(PO.method_ci[1]) + "; pre-specified). The ranges and medians are descriptive." }));
     }
     var tb = $("r-table"), hd = ["Strategy", "Made by", "How hard", "Common tactics", "Published agents", "AI-written", "Human models (synthetic)", "All", "Toughest attacker", "Code-reading attacker"];
     tb.appendChild(el("thead", {}, [el("tr", {}, hd.map(function (h, i) { return el("th", { text: h, class: i >= 3 ? "num" : "" }); }))]));
