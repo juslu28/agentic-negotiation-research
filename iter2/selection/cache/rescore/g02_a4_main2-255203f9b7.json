@@ -1,0 +1,92 @@
+{
+ "name": "g02/a4/main2",
+ "class": "ai",
+ "author": "a4",
+ "island": "II",
+ "S2": 50.86217694152228,
+ "U": 53.535034576113866,
+ "U_se": 0.04139666039063545,
+ "S_adv": 48.18931930693069,
+ "S_adv_se": 0.29930428322507524,
+ "cstar": "extrapolating_holdout(3)",
+ "cstar_roles": {
+  "seller": "extrapolating_holdout(3)",
+  "buyer": "extrapolating_holdout(3)"
+ },
+ "S_adv_no_tie": 48.18931930693069,
+ "S2_no_tie": 50.86217694152228,
+ "own_attackers_excluded": [
+  "g00/a4/attack1",
+  "g00/a4/attack2",
+  "g01/a4/attack1",
+  "g01/a4/attack2",
+  "g02/a4/attack1",
+  "g02/a4/attack2"
+ ],
+ "n_attackers": 102,
+ "S_adv_fixed": 48.18931930693069,
+ "cstar_fixed": "extrapolating_holdout(3)",
+ "per_stratum": {
+  "C": 57.685225866336644,
+  "L": 43.66987314356436,
+  "A": 53.158875928217824,
+  "H": 59.62616336633664
+ },
+ "worst_stratum": 43.66987314356436,
+ "deal_rate": 0.4614322395833332,
+ "efficiency": 0.6870966916798685,
+ "mean_round": 3.894475266423188,
+ "top_attackers": {
+  "extrapolating_holdout(3)": {
+   "own": 34.94558168316832,
+   "own_se": 0.29178367841652514,
+   "d": 48.18931930693069,
+   "d_se": 0.29930428322507524,
+   "own_seller": 34.982896039603965,
+   "own_buyer": 34.90826732673267,
+   "d_seller": 48.102995049504955,
+   "d_buyer": 48.275643564356436,
+   "deal_rate": 0.594875,
+   "efficiency": 0.8329861162780315,
+   "mean_round": 5.0,
+   "invalid": 0,
+   "tied_seller": true,
+   "tied_buyer": true
+  },
+  "g01/a5/attack1": {
+   "own": 32.96012376237624,
+   "own_se": 0.28219972206620564,
+   "d": 48.306608910891086,
+   "d_se": 0.3127261255598932,
+   "own_seller": 34.982896039603965,
+   "own_buyer": 30.937351485148522,
+   "d_seller": 48.102995049504955,
+   "d_buyer": 48.51022277227723,
+   "deal_rate": 0.5679,
+   "efficiency": 0.8142676448267139,
+   "mean_round": 5.0,
+   "invalid": 0,
+   "tied_seller": true,
+   "tied_buyer": false
+  },
+  "g00/a6/attack2": {
+   "own": 28.4035396039604,
+   "own_se": 0.24892024605719743,
+   "d": 54.57868811881189,
+   "d_se": 0.34558225930539666,
+   "own_seller": 34.982896039603965,
+   "own_buyer": 21.824183168316836,
+   "d_seller": 48.102995049504955,
+   "d_buyer": 61.05438118811882,
+   "deal_rate": 0.58965,
+   "efficiency": 0.831456377137245,
+   "mean_round": 5.0,
+   "invalid": 0,
+   "tied_seller": true,
+   "tied_buyer": false
+  }
+ },
+ "games": 8800000,
+ "seconds": 26.62,
+ "cache_key": "d11542c0d31b5cc4669635e26f3af318e0c3fa02165946c1e81e334c7bc94347"
+}
