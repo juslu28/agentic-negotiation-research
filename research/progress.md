@@ -4,13 +4,13 @@ Newest entries first.
 
 ## CURRENT STATE (2026-12-16 17:40 UTC): THE PROJECT IS COMPLETE AND MERGED TO MAIN (PR #4, merge commit ce37d60)
 
-- **In progress (started 17:50 UTC on Dec 16): the owner's final run-through.** Workflow `final-run-through`
-  (run id `wf_f9f4c41b-7b5`; four read-only auditors, then a documents fixer and a site fixer, then a
-  verifier; all on the cheaper model). If it was interrupted: resume it with the Workflow tool
-  (`scriptPath` under the session's `workflows/scripts/`, `resumeFromRunId`), or re-run the audit by hand.
-  When it is done: read its verdict, open a small PR to `main` with `gh api` REST (merge method `merge`),
-  fast-forward the branch, disable trigger `trig_01X4ys51GVPA2dFVtPzxUwGR`, and report to the owner.
-- **Otherwise nothing is running.** The resume-check task `trig_01X4ys51GVPA2dFVtPzxUwGR` is
+- **Final run-through done (18:30 UTC on Dec 16):** four independent audits, fixes and a verification
+  (`research/audits/iter2_factcheck.md`, sections "Final run-through" and "Final verification"). No error
+  changed a result. It added Deviations 9 and 10 and the tie-rule note in the paper's section 5.9.
+  Left for the owner: AI model names remain in the fixed protocol and in two historical research notes;
+  CLAUDE.md's "Read first" list does not name the iteration-2 files (this section does).
+- **Nothing is running and nothing is scheduled** (the resume-check task is disabled).
+The resume-check task `trig_01X4ys51GVPA2dFVtPzxUwGR` is
   disabled. Never re-run the guarded final evaluation (`iter2/final2/`).
 - **Result:** Delta = U(A\*) - U(C\*) = -6.81 share points (95% CI -8.35 to -5.26; margin 3.0):
   "no meaningful advantage (worse)". U: A\* 46.7, C\* 53.5. S_adv: A\* 44.9, C\* 51.2; white-box (reported
@@ -21,7 +21,7 @@ Newest entries first.
   (`bash report/build_v2.sh`); strategy guide `report/strategies_v2.md`; analysis in `iter2/analysis/`
   (`final_report.md`, `league_report.md`, `sense_check.md`; scripts in `scripts/iter2/`); site in `app/`
   (data: `PYTHONPATH=src python scripts/site/build_hagglelab.py`); audits in `research/audits/`; protocol v2
-  section 11 holds Deviations 1 to 8; seeds published (`iter2/freeze/seeds_revealed.json`).
+  section 11 holds Deviations 1 to 10; seeds published (`iter2/freeze/seeds_revealed.json`).
 - **Where a follow-up project would start** (the owner decided on 2026-12-16 not to run these now):
   1. "AI design on top of search": show the agents the search winners and their development scores, tell
      them to use `cmaes.py` and `parametric.py`, give each generation real working time (not minutes) and

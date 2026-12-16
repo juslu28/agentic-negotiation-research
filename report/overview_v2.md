@@ -78,4 +78,4 @@ Descriptions of all 26 strategies, with cheat sheets for the 17 that a person ca
 
 ## Where to read more
 
-The full paper (`report/report_v2.pdf`) has the exact rules, all eight departures from the plan, and every number with the file it came from. The first iteration of this project (`report/report.md`) also found no clear advantage for the AI-designed strategy over the automated search once all five search runs were considered.
+The full paper (`report/report_v2.pdf`) has the exact rules, all ten departures from the plan, and every number with the file it came from. The first iteration of this project (`report/report.md`) also found no clear advantage for the AI-designed strategy over the automated search once all five search runs were considered.

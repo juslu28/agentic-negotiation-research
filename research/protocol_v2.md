@@ -695,6 +695,26 @@ allowance overall. The control's game budget was still computed from the league'
 specified. Expected effect: against the AI arm. The agents explored far fewer candidates (1,054 in all)
 than the search evaluated (24,200), and the result is a statement about one short league run. Correction (2026-12-16, final run-through): the commit that first recorded this deviation is 783dd26 at 16:14 UTC.
 
+**Deviation 9 (recorded 2026-12-16 18:40 UTC, after the final evaluation; found by the final run-through):
+the control-lag fallback of section 8.4 was not applied.** Fallback 2 says that a control generation lagging
+more than one league generation behind drops seeds 5, 4, … at once. The league's three generations closed
+at 03:52, 04:06 and 04:17 UTC (Deviation 8), while control generation 0 finished between 04:05 (seed 1) and
+09:06 UTC (seed 5), and generations 1 and 2 at 12:21 to 14:11 UTC. The control therefore lagged by two
+generations, no seed was dropped, and nothing was logged at the time; all five seeds completed all three
+generations against the attacker sets the protocol specifies, before Manifest 1. C\* comes from seed 5, the
+first seed the rule would have dropped. Expected effect: in favour of the non-AI arm (a comparator chosen
+from five seeds instead of one). Counterfactual, in hindsight: with seeds 2 to 5 dropped, the C\* rule picks
+the published agent AgentGG, against which A\* is 6.19 points lower (95% CI 7.76 to 4.62 lower, Family 1);
+against seed 1's winner A\* is 5.20 lower (stage 6). The verdict "worse" does not depend on this deviation.
+
+**Deviation 10 (recorded 2026-12-16 18:40 UTC, after the final evaluation; found by the final run-through):
+O_dev ran with half the evaluations the text states.** Section 5.3 says the fresh development attacker
+(O_dev) uses 1,000 evaluations per role at n = 2,000. The league code, hashed before discovery
+(`league.ODEV_BUDGET` = 2,000,000 games), gives 500 evaluations per role, and every O_dev search of the
+league closes and of the selection used that budget, the same for every candidate of both arms. Expected
+effect: a weaker selection-time attacker for all candidates alike; it probably contributed to the
+selection step overstating A\*'s robustness (53.8 at selection against the oracle's 44.9).
+
 ## 12. Drafter's open items: settled by the coordinator (2026-12-15)
 
 | # | Item | Decision |
