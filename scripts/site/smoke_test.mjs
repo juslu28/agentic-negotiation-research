@@ -10,7 +10,7 @@
 //    (debrief shown, user's share equals the plan's), then plays a second game and walks away;
 //  - home with status "final" (data rewritten in flight): the headline numbers render;
 //  - guide: every strategy and bot card, the tier filter;
-//  - research.html (iteration 2): the numbers, the strategy table and the three figures render;
+//  - study.html (iteration 2): the numbers, the strategy table and the three figures render;
 //  - research page (iteration 1, at /research/): data loads, replay plays, charts and the final panel render.
 // Fails on any console error or warning, page error or failed request, and writes JPEG screenshots of every
 // page to DIR (default report/hagglelab/screenshots).
@@ -169,8 +169,8 @@ async function run(browser, size) {
   const vis = await page.locator("#guide .guide-card:visible").count();
   if (!(vis > 0 && vis < n)) errors.push(tag("tier filter did not filter"));
 
-  // --- research.html (iteration 2) ---
-  await page.goto(`${base}/research.html`);
+  // --- study.html (iteration 2) ---
+  await page.goto(`${base}/study.html`);
   await ready();
   if (hl.status === "final" && F) {
     if ((await page.locator("#r-table tbody tr").count()) !== hl.strategies.length) errors.push(tag("research: strategy table incomplete"));

@@ -99,7 +99,7 @@ exit 2, while `results.json` is missing). Extra fields beyond the table above:
   stage hashes), `sources`.
 - groups: `people` = mean of C_R and H_R (H_R are synthetic human-calibrated models, not people), `pro` = L_R,
   `ai` = A_R, `all` = U(d; R2).
-- `research.findings`: the numbers of the home page's "What we found" and of `research.html`, copied (rounded)
+- `research.findings`: the numbers of the home page's "What we found" and of `study.html`, copied (rounded)
   from `iter2/final2/results.json` and the exploratory analyses `iter2/analysis/final_report.json` and
   `league_report.json`: `primary`, `without_H`, `rule10` (EXPLORATORY), `hardest`, `league`, `design`. The static
   HTML holds no result numbers (`tests/test_hagglelab_data.py`).

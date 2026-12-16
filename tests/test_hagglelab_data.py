@@ -97,7 +97,7 @@ def test_guide_lists_every_ranking_set_member():
 
 
 def test_findings_come_from_the_result_files():
-    """The home page's and research.html's numbers (research.findings) equal the result files, rounded."""
+    """The home page's and study.html's numbers (research.findings) equal the result files, rounded."""
     F = DATA["research"].get("findings")
     if DATA["status"] != "final":
         return
@@ -125,11 +125,11 @@ def test_findings_come_from_the_result_files():
 
 
 def test_static_pages_hold_no_result_numbers():
-    """index.html and research.html carry no result numbers of their own: every number shown is rendered from
+    """index.html and study.html carry no result numbers of their own: every number shown is rendered from
     hagglelab.json by ui.js. Allowed in the static text: the rule's 10%, the even split's 50%, the game's 5 rounds, step badges 1-3
     and 0 to 100 scale, and the example situations' money amounts."""
     import re
-    for page in ("index.html", "research.html"):
+    for page in ("index.html", "study.html"):
         html = (ROOT / "app" / page).read_text()
         text = re.sub(r"<(script|svg)[\s\S]*?</\1>", " ", html)
         text = re.sub(r"<[^>]+>", " ", text)

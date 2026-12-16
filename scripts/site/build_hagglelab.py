@@ -621,7 +621,7 @@ def headline(results: dict, s1: dict, s5: dict, strategies: list, rs_by: dict, n
 
 def findings(results: dict, s1: dict, strategies: list, names_by_member: dict, opps: dict,
              final_report: Path = FINAL_REPORT, league_report: Path = LEAGUE_REPORT) -> dict:
-    """The numbers of the home page's 'What we found' and of research.html, copied from the result files:
+    """The numbers of the home page's 'What we found' and of study.html, copied from the result files:
     results.json (pre-specified) and the exploratory analyses in iter2/analysis/ (labelled EXPLORATORY there and
     here). Nothing is computed beyond rounding and picking entries."""
     nm = lambda x: (names_by_member.get(x) or {}).get("name") or x  # noqa: E731

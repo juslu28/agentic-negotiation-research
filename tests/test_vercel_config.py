@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 APP = ROOT / "app"
-PAGES = ["index.html", "plan.html", "guide.html", "research.html", "research/index.html"]
+PAGES = ["index.html", "plan.html", "guide.html", "study.html", "research/index.html"]
 REPO = "https://github.com/juslu28/agentic-negotiation-research/"
 
 

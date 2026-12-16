@@ -1,5 +1,5 @@
 /* HaggleLab pages: home (the tool and the plain-language summary), plan (recommendation, reasoning, weaknesses,
-   five-round plan, practice simulator), guide and research (research.html).
+   five-round plan, practice simulator), guide and research (study.html).
    Data: data/hagglelab.json (docs/hagglelab_data.md). Every result number shown is read from that file at render
    time. Everything runs in the browser; nothing is sent anywhere. */
 (function () {
@@ -35,7 +35,7 @@
   }
   function clear(e) { while (e.firstChild) e.removeChild(e.firstChild); return e; }
   function getData() {
-    // research.html uses root-absolute paths: with clean URLs it may be served at /research or /research/
+    // study.html uses root-absolute paths: with clean URLs it may be served at /research or /research/
     var url = document.body.getAttribute("data-page") === "research2" ? "/data/hagglelab.json" : "data/hagglelab.json";
     return fetch(url).then(function (r) { if (!r.ok) throw new Error(url + ": " + r.status); return r.json(); });
   }
@@ -607,7 +607,7 @@
   }
 
   // =====================================================================
-  // Research (research.html): every number from data.research.findings and data.strategies
+  // Research (study.html): every number from data.research.findings and data.strategies
   // =====================================================================
   function initResearch(data) {
     var F = (data.research || {}).findings, D = (F || {}).design || {};
