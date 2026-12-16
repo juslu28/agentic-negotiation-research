@@ -1,0 +1,302 @@
+{
+ "g02/a1/main1": {
+  "tier": 2,
+  "why": "Gate2: per-round offer and acceptance tables (>3 numbers) plus at most 2 reactions per role (ask never below best bid / bid never above lowest ask; seller 'far' or readable last ask)"
+ },
+ "g02/a1/main2": {
+  "tier": 2,
+  "why": "Gate2: per-round offer and acceptance tables (>3 numbers) plus at most 2 reactions per role (ask never below best bid / bid never above lowest ask; seller 'far' or readable last ask)"
+ },
+ "g02/a2/main1": {
+  "tier": 2,
+  "why": "Gate2: per-round offer and acceptance tables (>3 numbers) plus at most 2 reactions per role (ask never below best bid / bid never above lowest ask; seller 'far' or readable last ask)"
+ },
+ "g02/a2/main2": {
+  "tier": 2,
+  "why": "Gate2: per-round offer and acceptance tables (>3 numbers) plus at most 2 reactions per role (ask never below best bid / bid never above lowest ask; seller 'far' or readable last ask)"
+ },
+ "g02/a3/main1": {
+  "tier": 2,
+  "why": "Gate2: per-round offer and acceptance tables (>3 numbers) plus at most 2 reactions per role (ask never below best bid / bid never above lowest ask; seller 'far' or readable last ask)"
+ },
+ "g02/a3/main2": {
+  "tier": 2,
+  "why": "Gate2: per-round offer and acceptance tables (>3 numbers) plus at most 2 reactions per role (ask never below best bid / bid never above lowest ask; seller 'far' or readable last ask)"
+ },
+ "g02/a4/main1": {
+  "tier": 2,
+  "why": "SignalFloor: open-loop offer ladder and per-round acceptance thresholds, no reactions, but >3 numbers (hold, floor, step rule, 5+4 thresholds)"
+ },
+ "g02/a4/main2": {
+  "tier": 2,
+  "why": "SignalFloor: open-loop offer ladder and per-round acceptance thresholds, no reactions, >3 numbers"
+ },
+ "g02/a5/main1": {
+  "tier": 2,
+  "why": "OpenFloor: open-loop and no reactions, but 4 numbers in all (seller floor .37 and +30; buyer .25v and .60v); tier 1 if counted per role"
+ },
+ "g02/a5/main2": {
+  "tier": 2,
+  "why": "OpenFloor with a higher opening ask for 3 rounds: open-loop, no reactions, 6 numbers"
+ },
+ "g02/a6/main1": {
+  "tier": 2,
+  "why": "Ratchet: open-loop power-curve offer table + acceptance (8 numbers) and 1 reaction (buyer's last bid capped at the standing ask)"
+ },
+ "g02/a6/main2": {
+  "tier": 2,
+  "why": "Ratchet: open-loop power-curve offer table + acceptance (8 numbers) and 1 reaction (buyer's last bid capped at the standing ask)"
+ },
+ "PP_E2": {
+  "tier": 1,
+  "why": "posted price: seller asks (100+c)/2, buyer bids v/2 every round; accepts only at least as good; no free parameters"
+ },
+ "D_E2": {
+  "tier": 1,
+  "why": "open-loop: seller posts (100+c)/2 and at the end accepts bids >= c+20; buyer bids 0 then v/2 last; 1 number (20)"
+ },
+ "CSB_E2": {
+  "tier": 2,
+  "why": "open-loop Boulware schedule to the C-S target + committed final threshold, no reactions, but 4 numbers (psi .2, slope 2/3, offsets 25 and 25/3)"
+ },
+ "AGD_E2": {
+  "tier": 3,
+  "why": "Abreu-Gul obstinacy detector: accumulates a hazard over the opponent's recent concessions each turn; needs a computer"
+ },
+ "l2-agentgg-1": {
+  "tier": 3,
+  "why": "AgentGG: Nash-point estimate from the opponent's bids, 7-knot piecewise threshold, random bids in a band"
+ },
+ "l2-agentgg-2": {
+  "tier": 3,
+  "why": "AgentGG: Nash-point estimate from the opponent's bids, 7-knot piecewise threshold, random bids in a band"
+ },
+ "l2-aspiration_adaptation-1": {
+  "tier": 3,
+  "why": "aspiration updated every turn from the opponent's concession (success/failure state); no offer table"
+ },
+ "l2-aspiration_adaptation-2": {
+  "tier": 3,
+  "why": "aspiration updated every turn from the opponent's concession (success/failure state); no offer table"
+ },
+ "l2-bayesian-reservation-learner-1": {
+  "tier": 3,
+  "why": "Bayesian posterior over the opponent's reservation updated from every offer"
+ },
+ "l2-bayesian-reservation-learner-2": {
+  "tier": 3,
+  "why": "Bayesian posterior over the opponent's reservation updated from every offer"
+ },
+ "l2-cuhkagent-1": {
+  "tier": 3,
+  "why": "adaptive non-exploitation time and concession toward the opponent's best offer, recomputed each turn"
+ },
+ "l2-cuhkagent-2": {
+  "tier": 3,
+  "why": "adaptive non-exploitation time and concession toward the opponent's best offer, recomputed each turn"
+ },
+ "l2-gahboninho-1": {
+  "tier": 3,
+  "why": "probe phase, then a mode chosen from the opponent's concession rate; targets track the opponent's best offer"
+ },
+ "l2-gahboninho-2": {
+  "tier": 3,
+  "why": "probe phase, then a mode chosen from the opponent's concession rate; targets track the opponent's best offer"
+ },
+ "l2-nash_seeker-1": {
+  "tier": 3,
+  "why": "offers recomputed each turn from an estimate of the opponent's reservation (grid mean consistent with its offers); no offer table"
+ },
+ "l2-nash_seeker-2": {
+  "tier": 3,
+  "why": "offers recomputed each turn from an estimate of the opponent's reservation (grid mean consistent with its offers); no offer table"
+ },
+ "l2-nice_tit_for_tat-1": {
+  "tier": 3,
+  "why": "reciprocates the opponent's concession relative to an estimated Nash point, with time bonuses"
+ },
+ "l2-nice_tit_for_tat-2": {
+  "tier": 3,
+  "why": "reciprocates the opponent's concession relative to an estimated Nash point, with time bonuses"
+ },
+ "l2-omac-1": {
+  "tier": 3,
+  "why": "least-squares trend forecast of the opponent's best offers drives the target"
+ },
+ "l2-omac-2": {
+  "tier": 3,
+  "why": "least-squares trend forecast of the opponent's best offers drives the target"
+ },
+ "l2-ponpoko-1": {
+  "tier": 3,
+  "why": "one of 5 random patterns per game with |sin| bounds and random offers in the band; needs a computer"
+ },
+ "l2-ponpoko-2": {
+  "tier": 3,
+  "why": "one of 5 random patterns per game with |sin| bounds and random offers in the band; needs a computer"
+ },
+ "l2-the_fawkes-1": {
+  "tier": 3,
+  "why": "trend forecast of the opponent's bids plus an opponent-model floor on a Boulware path"
+ },
+ "l2-the_fawkes-2": {
+  "tier": 3,
+  "why": "trend forecast of the opponent's bids plus an opponent-model floor on a Boulware path"
+ },
+ "l2-schelling_focal-1": {
+  "tier": 2,
+  "why": "offer table (extreme, then the focal price F) + 1 reaction (F = the multiple of G nearest the midpoint of the two openings); accept >= F"
+ },
+ "l2-zero-intelligence-constrained-trader-1": {
+  "tier": 1,
+  "why": "open-loop: a random IR price each turn (instance 1 never retreats), accept if the standing offer crosses it; 0 numbers but needs a random-number source"
+ },
+ "l2-schelling_focal-2": {
+  "tier": 2,
+  "why": "offer table (extreme, then the focal price F) + 1 reaction (F = the multiple of G nearest the midpoint of the two openings); accept >= F"
+ },
+ "l2-zero-intelligence-constrained-trader-2": {
+  "tier": 1,
+  "why": "open-loop: a random IR price each turn (instance 1 never retreats), accept if the standing offer crosses it; 0 numbers but needs a random-number source"
+ },
+ "holdout_dev1": {
+  "tier": 2,
+  "why": "offer table (extreme price every round) + 1 reaction: last offer = opponent's latest price -/+ delta"
+ },
+ "anchor_split_dev1": {
+  "tier": 3,
+  "why": "no offer table: every offer is the midpoint of own last and opponent's latest offer (borderline: tier 2 if a closed-loop midpoint rule counts as one reaction)"
+ },
+ "split_dev1": {
+  "tier": 3,
+  "why": "no offer table: every offer is the midpoint of own last and opponent's latest offer (borderline: tier 2 if a closed-loop midpoint rule counts as one reaction)"
+ },
+ "steady_dev1": {
+  "tier": 1,
+  "why": "open-loop equal steps from the opening to limit+margin (2 numbers), AC_next"
+ },
+ "boulware_dev1": {
+  "tier": 1,
+  "why": "open-loop Boulware schedule (psi, margin: 2 numbers), AC_next"
+ },
+ "conceder_dev1": {
+  "tier": 1,
+  "why": "open-loop fast-concession schedule (psi, margin: 2 numbers), AC_next"
+ },
+ "nibbler_dev1": {
+  "tier": 3,
+  "why": "midpoint offers plus a nibble reaction when close plus accept-only-own-last-price: no offer table, >2 reactions"
+ },
+ "hardliner_dev1": {
+  "tier": 1,
+  "why": "one fixed price (limit +/- margin) every round, accept only at least as good: 1 number"
+ },
+ "fair_dev1": {
+  "tier": 1,
+  "why": "open-loop: fair price (own value and prior mean of the other's) moved by a fixed step per round (1 number), AC_next"
+ },
+ "rusher_dev1": {
+  "tier": 1,
+  "why": "open-loop: hold price, half the concession in the 4th round, all of it in the 5th (2 numbers), AC_next"
+ },
+ "pushover_dev1": {
+  "tier": 1,
+  "why": "open-loop fast-concession schedule (psi: 1 number), accepts any profitable offer"
+ },
+ "holdout_dev2": {
+  "tier": 2,
+  "why": "offer table (extreme price every round) + 1 reaction: last offer = opponent's latest price -/+ delta"
+ },
+ "anchor_split_dev2": {
+  "tier": 3,
+  "why": "no offer table: every offer is the midpoint of own last and opponent's latest offer (borderline: tier 2 if a closed-loop midpoint rule counts as one reaction)"
+ },
+ "split_dev2": {
+  "tier": 3,
+  "why": "no offer table: every offer is the midpoint of own last and opponent's latest offer (borderline: tier 2 if a closed-loop midpoint rule counts as one reaction)"
+ },
+ "steady_dev2": {
+  "tier": 1,
+  "why": "open-loop equal steps from the opening to limit+margin (2 numbers), AC_next"
+ },
+ "boulware_dev2": {
+  "tier": 1,
+  "why": "open-loop Boulware schedule (psi, margin: 2 numbers), AC_next"
+ },
+ "conceder_dev2": {
+  "tier": 1,
+  "why": "open-loop fast-concession schedule (psi, margin: 2 numbers), AC_next"
+ },
+ "nibbler_dev2": {
+  "tier": 3,
+  "why": "midpoint offers plus a nibble reaction when close plus accept-only-own-last-price: no offer table, >2 reactions"
+ },
+ "hardliner_dev2": {
+  "tier": 1,
+  "why": "one fixed price (limit +/- margin) every round, accept only at least as good: 1 number"
+ },
+ "fair_dev2": {
+  "tier": 1,
+  "why": "open-loop: fair price (own value and prior mean of the other's) moved by a fixed step per round (1 number), AC_next"
+ },
+ "rusher_dev2": {
+  "tier": 1,
+  "why": "open-loop: hold price, half the concession in the 4th round, all of it in the 5th (2 numbers), AC_next"
+ },
+ "pushover_dev2": {
+  "tier": 1,
+  "why": "open-loop fast-concession schedule (psi: 1 number), accepts any profitable offer"
+ },
+ "tft_dev1": {
+  "tier": 3,
+  "why": "Tit-for-Tat (relative): every offer mirrors the opponent's last concession as a share of the gap; no offer table"
+ },
+ "tft_dev2": {
+  "tier": 3,
+  "why": "Tit-for-Tat (absolute): every offer mirrors the opponent's last concession in points; no offer table"
+ },
+ "holdout(0)": {
+  "tier": 2,
+  "why": "offer table (extreme price every round) + 1 reaction: last offer = opponent's latest price -/+ 0"
+ },
+ "holdout(2)": {
+  "tier": 2,
+  "why": "offer table (extreme price every round) + 1 reaction: last offer = opponent's latest price -/+ 2"
+ },
+ "holdout(4)": {
+  "tier": 2,
+  "why": "offer table (extreme price every round) + 1 reaction: last offer = opponent's latest price -/+ 4"
+ },
+ "holdout(6)": {
+  "tier": 2,
+  "why": "offer table (extreme price every round) + 1 reaction: last offer = opponent's latest price -/+ 6"
+ },
+ "holdout(8)": {
+  "tier": 2,
+  "why": "offer table (extreme price every round) + 1 reaction: last offer = opponent's latest price -/+ 8"
+ },
+ "holdout(10)": {
+  "tier": 2,
+  "why": "offer table (extreme price every round) + 1 reaction: last offer = opponent's latest price -/+ 10"
+ },
+ "holdout(15)": {
+  "tier": 2,
+  "why": "offer table (extreme price every round) + 1 reaction: last offer = opponent's latest price -/+ 15"
+ },
+ "holdout(20)": {
+  "tier": 2,
+  "why": "offer table (extreme price every round) + 1 reaction: last offer = opponent's latest price -/+ 20"
+ },
+ "never_trade": {
+  "tier": 1,
+  "why": "walks away at its first turn: no numbers"
+ },
+ "__control_parametric__": {
+  "tier": 3,
+  "why": "26-parameter BOA family with reciprocity, split-pull, obstinacy and other opponent-response modules; needs a computer"
+ },
+ "__pocket__": {
+  "tier": 1,
+  "why": "pocket rule: 3 numbers (opening fraction, per-round concession fraction, margin), open-loop schedule, AC_next"
+ }
+}
