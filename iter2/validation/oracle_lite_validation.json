@@ -2,6 +2,8 @@
  "config": "E2",
  "pie_points": 33.666666666666664,
  "quick": false,
+ "whitebox": true,
+ "suite": 52,
  "controls": {
   "a_steady_conceder": {
    "target": "linear",
@@ -21,14 +23,23 @@
      "S_adv_no_tie_se": 0.0019685561551675175,
      "cstar_no_tie": "pp_br(last)|whitebox"
     },
+    "nonleague": {
+     "S_adv": 1.6268613861386139,
+     "S_adv_se": 0.0019685561551675175,
+     "attacker": 98.36682178217822,
+     "cstar": "pp_br(last)|whitebox",
+     "S_adv_no_tie": 1.6268613861386139,
+     "S_adv_no_tie_se": 0.0019685561551675175,
+     "cstar_no_tie": "pp_br(last)|whitebox"
+    },
     "common": {
-     "S_adv": 7.024797029702971,
-     "S_adv_se": 0.016300114436923176,
-     "attacker": 91.89634158415842,
-     "cstar": "pp_br(last)|holdout(4)",
-     "S_adv_no_tie": 7.024797029702971,
-     "S_adv_no_tie_se": 0.016300114436923176,
-     "cstar_no_tie": "pp_br(last)|holdout(4)"
+     "S_adv": 2.4266435643564357,
+     "S_adv_se": 0.0031995539795904118,
+     "attacker": 97.5700693069307,
+     "cstar": "pp_br(last)|extrapolating_holdout(0.5)",
+     "S_adv_no_tie": 2.4266435643564357,
+     "S_adv_no_tie_se": 0.0031995539795904118,
+     "cstar_no_tie": "pp_br(last)|extrapolating_holdout(0.5)"
     },
     "whitebox": {
      "S_adv": 1.6268613861386139,
@@ -43,12 +54,12 @@
    },
    "S_adv_no_tie": 1.6268613861386139,
    "timings": {
-    "screening": 1.2732462930000565,
-    "family_search": 63.21852486600005,
-    "whitebox_tables": 12.147547441999905,
-    "selection": 55.1866298760001,
-    "final": 105.92917176399988,
-    "total": 237.75582732299995
+    "screening": 0.29220263800016255,
+    "family_search": 14.217369959998905,
+    "whitebox_tables": 3.5786556429993652,
+    "selection": 7.437053425997874,
+    "final": 13.921604254999693,
+    "total": 39.44769322099819
    },
    "cap": {
     "cap_seconds": 2700,
@@ -65,7 +76,7 @@
      "seller": true,
      "buyer": true
     },
-    "roots": 47,
+    "roots": 53,
     "posterior_stats": {
      "updates": 180000,
      "offmodel": 0,
@@ -102,7 +113,7 @@
     }
    },
    "passed": true,
-   "seconds": 255.4619964420001
+   "seconds": 42.35051277599996
   },
   "b_posted_price": {
    "target": "theory_PP",
@@ -114,6 +125,15 @@
    "S_adv_se": 0.2310182364521924,
    "groups": {
     "all": {
+     "S_adv": 49.9794801980198,
+     "S_adv_se": 0.2310182364521924,
+     "attacker": 24.97810396039604,
+     "cstar": "holdout(0)|holdout(0)",
+     "S_adv_no_tie": 49.9794801980198,
+     "S_adv_no_tie_se": 0.2310182364521924,
+     "cstar_no_tie": "holdout(0)|holdout(0)"
+    },
+    "nonleague": {
      "S_adv": 49.9794801980198,
      "S_adv_se": 0.2310182364521924,
      "attacker": 24.97810396039604,
@@ -144,12 +164,12 @@
    },
    "S_adv_no_tie": 49.9794801980198,
    "timings": {
-    "screening": 0.9720417510000061,
-    "family_search": 105.15630744600003,
-    "whitebox_tables": 12.502811808999923,
-    "selection": 57.449071366,
-    "final": 78.14916348500014,
-    "total": 254.23021301699987
+    "screening": 0.36567138000100385,
+    "family_search": 18.871170414997323,
+    "whitebox_tables": 3.429262279001705,
+    "selection": 5.220705978998012,
+    "final": 9.486098109999148,
+    "total": 37.37362797199967
    },
    "cap": {
     "cap_seconds": 2700,
@@ -166,7 +186,7 @@
      "seller": true,
      "buyer": true
     },
-    "roots": 47,
+    "roots": 53,
     "posterior_stats": {
      "updates": 109659,
      "offmodel": 0,
@@ -213,31 +233,40 @@
     }
    },
    "passed": true,
-   "seconds": 260.7566131399999
+   "seconds": 39.00474822999968
   },
   "c_hardliner": {
    "target": "hardliner",
    "cstar": {
     "seller": "holdout(0)",
-    "buyer": "mimic(conceder,k=4,d=4)"
+    "buyer": "holdout(0)"
    },
-   "S_adv": 40.48895049504951,
-   "S_adv_se": 0.1643806928711037,
+   "S_adv": 42.50521782178218,
+   "S_adv_se": 0.1680945764088694,
    "groups": {
     "all": {
-     "S_adv": 40.48895049504951,
-     "S_adv_se": 0.1643806928711037,
-     "attacker": 41.14921782178218,
-     "cstar": "holdout(0)|mimic(conceder,k=4,d=4)",
+     "S_adv": 42.50521782178218,
+     "S_adv_se": 0.1680945764088694,
+     "attacker": 41.300881188118815,
+     "cstar": "holdout(0)|holdout(0)",
+     "S_adv_no_tie": 42.50521782178218,
+     "S_adv_no_tie_se": 0.1680945764088694,
+     "cstar_no_tie": "holdout(0)|holdout(0)"
+    },
+    "nonleague": {
+     "S_adv": 42.50521782178218,
+     "S_adv_se": 0.1680945764088694,
+     "attacker": 41.300881188118815,
+     "cstar": "holdout(0)|holdout(0)",
      "S_adv_no_tie": 42.50521782178218,
      "S_adv_no_tie_se": 0.1680945764088694,
      "cstar_no_tie": "holdout(0)|holdout(0)"
     },
     "common": {
-     "S_adv": 40.48895049504951,
-     "S_adv_se": 0.1643806928711037,
-     "attacker": 41.14921782178218,
-     "cstar": "holdout(0)|mimic(conceder,k=4,d=4)",
+     "S_adv": 42.50521782178218,
+     "S_adv_se": 0.1680945764088694,
+     "attacker": 41.300881188118815,
+     "cstar": "holdout(0)|holdout(0)",
      "S_adv_no_tie": 42.50521782178218,
      "S_adv_no_tie_se": 0.1680945764088694,
      "cstar_no_tie": "holdout(0)|holdout(0)"
@@ -255,12 +284,12 @@
    },
    "S_adv_no_tie": 42.50521782178218,
    "timings": {
-    "screening": 0.8374382959998456,
-    "family_search": 87.55587136000008,
-    "whitebox_tables": 10.234664868999971,
-    "selection": 67.94465553000009,
-    "final": 74.5565431770001,
-    "total": 241.129912849
+    "screening": 0.3142140499985544,
+    "family_search": 19.53814550399693,
+    "whitebox_tables": 3.587024050000764,
+    "selection": 7.108240175999526,
+    "final": 13.950527159999183,
+    "total": 44.49891483199826
    },
    "cap": {
     "cap_seconds": 2700,
@@ -277,7 +306,7 @@
      "seller": true,
      "buyer": true
     },
-    "roots": 47,
+    "roots": 53,
     "posterior_stats": {
      "updates": 102153,
      "offmodel": 0,
@@ -302,15 +331,15 @@
     "buyer": {
      "exact_attacker": 41.35163516351635,
      "exact_d": 42.46174617461747,
-     "oracle_attacker": 40.997554455445545,
-     "oracle_attacker_se": 0.23979446895972945,
-     "oracle_d": 38.472683168316834,
-     "oracle_d_se": 0.16934588212393914,
-     "gap": 0.3540807080708035,
+     "oracle_attacker": 41.300881188118815,
+     "oracle_attacker_se": 0.23885307238715783,
+     "oracle_d": 42.50521782178218,
+     "oracle_d_se": 0.1680945764088694,
+     "gap": 0.05075397539753368,
      "within_2se": true,
-     "cstar": "mimic(conceder,k=4,d=4)",
-     "cstar_exact_attacker": 41.04680468046804,
-     "cstar_exact_d": 38.45274527452745
+     "cstar": "holdout(0)",
+     "cstar_exact_attacker": 41.35163516351635,
+     "cstar_exact_d": 42.46174617461747
     }
    },
    "closed_form": {
@@ -324,7 +353,7 @@
     }
    },
    "passed": true,
-   "seconds": 248.02086182999983
+   "seconds": 46.08823629100152
   },
   "d_yielder": {
    "target": "yielder(15)",
@@ -336,6 +365,15 @@
    "S_adv_se": 0.0036005208755642867,
    "groups": {
     "all": {
+     "S_adv": 1.8130841584158415,
+     "S_adv_se": 0.0036005208755642867,
+     "attacker": 97.94181683168317,
+     "cstar": "whitebox|holdout(15)",
+     "S_adv_no_tie": 1.8661188118811884,
+     "S_adv_no_tie_se": 0.004227879482920502,
+     "cstar_no_tie": "whitebox|whitebox"
+    },
+    "nonleague": {
      "S_adv": 1.8130841584158415,
      "S_adv_se": 0.0036005208755642867,
      "attacker": 97.94181683168317,
@@ -366,12 +404,12 @@
    },
    "S_adv_no_tie": 1.8661188118811884,
    "timings": {
-    "screening": 0.34647441500010245,
-    "family_search": 22.497384810999847,
-    "whitebox_tables": 5.134872401999928,
-    "selection": 33.85057228000005,
-    "final": 52.31706469200026,
-    "total": 114.14720564499976
+    "screening": 0.31951234200096224,
+    "family_search": 13.520961506997992,
+    "whitebox_tables": 3.7486645950011734,
+    "selection": 7.084451409999019,
+    "final": 14.983059763999336,
+    "total": 39.657644760998664
    },
    "cap": {
     "cap_seconds": 2700,
@@ -388,7 +426,7 @@
      "seller": true,
      "buyer": true
     },
-    "roots": 47,
+    "roots": 53,
     "posterior_stats": {
      "updates": 180000,
      "offmodel": 0,
@@ -425,33 +463,33 @@
     }
    },
    "passed": true,
-   "seconds": 120.32597964600018
+   "seconds": 42.20986056699985
   }
  },
  "timings": {
   "linear": {
-   "seconds": 0.3022958110000218,
-   "attackers": 46,
-   "S_adv": 11.534405940594059,
-   "cstar": "pp_br(last)"
+   "seconds": 0.39210741100032465,
+   "attackers": 52,
+   "S_adv": 2.3910891089108914,
+   "cstar": "pp_br(last)|extrapolating_holdout(0.5)"
   },
   "boulware": {
-   "seconds": 0.32292468300011024,
-   "attackers": 46,
-   "S_adv": 24.79938118811882,
-   "cstar": "pp_br(last)"
+   "seconds": 0.340418381998461,
+   "attackers": 52,
+   "S_adv": 4.354455445544555,
+   "cstar": "pp_br(last)|extrapolating_holdout(1)"
   },
   "pp": {
-   "seconds": 0.46968035800000507,
-   "attackers": 46,
-   "S_adv": 45.85061881188119,
-   "cstar": "mimic(conceder,k=4,d=4)"
+   "seconds": 0.3986906899990572,
+   "attackers": 52,
+   "S_adv": 48.75259900990099,
+   "cstar": "anchor_ultimatum(0.15,hold,10)|extrapolating_holdout(0.25)"
   },
   "hardliner": {
-   "seconds": 0.37558768300004886,
-   "attackers": 46,
-   "S_adv": 39.215717821782185,
-   "cstar": "mimic(conceder,k=4,d=4)"
+   "seconds": 0.3338419840001734,
+   "attackers": 52,
+   "S_adv": 41.24183168316832,
+   "cstar": "anchor_ultimatum(0.15,hold,10)|extrapolating_holdout(0.25)"
   }
  }
 }
