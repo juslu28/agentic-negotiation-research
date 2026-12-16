@@ -60,7 +60,7 @@
   function situation(q) {
     var s = { role: q.role === "sell" ? M.SELLER : M.BUYER, walk: num(q.walk), low: num(q.low), high: num(q.high),
       cur: q.cur == null ? "$" : q.cur, opp: ["people", "pro", "ai", "all"].indexOf(q.opp) >= 0 ? q.opp : "all",
-      prio: isFinite(num(q.prio)) ? M.clip(num(q.prio), 0, 100) : 50, simple: q.simple === "1" };
+      prio: isFinite(num(q.prio)) ? M.clip(num(q.prio), 0, 100) : 50, simple: q.simple === "1", max: q.max === "1" };
     s.ok = isFinite(s.walk) && isFinite(s.low) && isFinite(s.high) && s.high > s.low;
     if (s.ok) { s.scale = M.makeScale(s.low, s.high); s.value = s.scale.valueOf(s.walk); }
     return s;
@@ -101,6 +101,7 @@
       if (o.opp) form.elements.opp.value = o.opp;
       if (o.prio != null) { form.elements.prio.value = o.prio; $("prio-say").textContent = prioWords(o.prio); }
       if (o.simple != null) form.elements.simple.checked = String(o.simple) === "1" || o.simple === true;
+      if (o.max != null && form.elements.max) form.elements.max.checked = String(o.max) === "1" || o.max === true;
     }
     Array.prototype.forEach.call(form.elements.role, function (r) { r.addEventListener("change", function () { setRole(r.value); }); });
     form.elements.cur.addEventListener("change", function () { setCur(form.elements.cur.value); });
@@ -126,7 +127,7 @@
       else if (high <= low) { showErr("range-err", [f.low, f.high], "The high end must be above the low end."); bad = true; }
       else showErr("range-err", [f.low, f.high], "");
       if (bad) { (form.querySelector('[aria-invalid="true"]') || f.walk).focus(); return; }
-      var o = { role: f.role.value, walk: walk, low: low, high: high, cur: f.cur.value, opp: f.opp.value, prio: f.prio.value, simple: f.simple.checked ? "1" : "0", s: q.s };
+      var o = { role: f.role.value, walk: walk, low: low, high: high, cur: f.cur.value, opp: f.opp.value, prio: f.prio.value, simple: f.simple.checked ? "1" : "0", max: f.max && f.max.checked ? "1" : "0", s: q.s };
       remember(o);
       location.href = "plan.html?" + qs(o);
     });
@@ -158,20 +159,21 @@
       return;
     }
     var fmt = formatter(sit);
-    var rec = R.recommend(data.strategies, { group: sit.opp, role: sit.role, w: 1 - sit.prio / 100, keepSimple: sit.simple });
+    var rec = R.recommend(data.strategies, { group: sit.opp, role: sit.role, w: 1 - sit.prio / 100, keepSimple: sit.simple, maxPerformance: sit.max });
     var chosen = rec && rec.pick.strategy, forced = false;
     if (q.s) {
-      var f = data.strategies.filter(function (x) { return x.id === q.s; })[0];
+      var f = data.strategies.filter(function (x) { return x.id === q.s && x.coach !== false; })[0];
       if (f) { chosen = f; forced = true; }
     }
     if (!chosen) { $("plan-error").hidden = false; $("plan-error").textContent = "No strategy matches these settings."; return; }
     $("plan").hidden = false;
-    $("change").href = "./?" + qs({ role: q.role, walk: q.walk, low: q.low, high: q.high, cur: q.cur, opp: q.opp, prio: q.prio, simple: q.simple }) + "#tool";
+    $("change").href = "./?" + qs({ role: q.role, walk: q.walk, low: q.low, high: q.high, cur: q.cur, opp: q.opp, prio: q.prio, simple: q.simple, max: q.max }) + "#tool";
     statusBanner($("plan-status"), data, "these recommendations");
     var group = (data.groups || []).filter(function (g) { return g.id === sit.opp; })[0];
     var chips = [(sit.role === M.SELLER ? "Selling" : "Buying"), "Walk-away " + fmt.raw(sit.walk), "Range " + fmt.raw(sit.low) + " to " + fmt.raw(sit.high),
       "Other side: " + (group ? group.name.toLowerCase() : sit.opp), prioWords(sit.prio)];
     if (sit.simple) chips.push("Keep it simple");
+    if (sit.max) chips.push("Maximum performance");
     chips.forEach(function (c) { $("situation").appendChild(el("li", { text: c })); });
     if (sit.walk < sit.low || sit.walk > sit.high) {
       var warn = (sit.role === M.SELLER) === (sit.walk > sit.high)
@@ -201,10 +203,14 @@
     var reason = $("s-reason");
     if (rec) {
       var bestTxt = rec.best.strategy.name + " (" + rec.best.score.toFixed(1) + ")";
+      var bestNote = rec.best.strategy.coach === false ? " (not in the simulator, so we use it only as the yardstick)" : "";
       reason.textContent = forced
         ? "You chose this strategy from the guide. For your settings we would recommend " + rec.pick.strategy.name + "."
         : "We score every strategy by how much of the pie it keeps and how hard it is to take advantage of, weighted by your slider, against " +
-          "the opponents you picked. The top score is " + bestTxt + ". We then pick the simplest strategy within 10% of the top" +
+          "the opponents you picked. The top score is " + bestTxt + bestNote + ". " +
+          (rec.maxPerformance ? "You asked for maximum performance, so we pick the top-scoring plan you can practise here"
+            : rec.fallback ? "No plan you can practise here is within 10% of the top, so we pick the best one that is"
+            : "We then pick the simplest strategy within 10% of the top") +
           (sit.simple ? ", among the simple and moderate ones" : "") + (mine ? ": this one scores " + mine.score.toFixed(1) + "." : ".");
       if (data.status !== "final") reason.textContent += " (Placeholder scores for now.)";
       var tb = el("table", { class: "alt-table" }), head = el("tr", {}, ["Strategy", "How hard", "Score", ""].map(function (h, i) { return el("th", { text: h, class: i === 2 ? "num" : "" }); }));
@@ -213,7 +219,8 @@
       rec.ranked.forEach(function (r) {
         body.appendChild(el("tr", { class: r.strategy.id === s.id ? "pick" : (r.within ? "" : "out") }, [
           el("td", { text: r.strategy.name }), el("td", { text: tierInfo(data, r.strategy.tier).name }),
-          el("td", { class: "num", text: r.score.toFixed(1) }), el("td", { text: r.strategy.id === s.id ? "Your plan" : (r.within ? "Within 10%" : "") })]));
+          el("td", { class: "num", text: r.score.toFixed(1) }), el("td", { text: r.strategy.id === s.id ? "Your plan" :
+            (r.strategy.coach === false ? "Not in the simulator" : (r.within ? "Within 10%" : "")) })]));
       });
       tb.appendChild(body);
       $("alts").appendChild(tb);
@@ -228,12 +235,29 @@
     if (k === 0) return "They name a price first. Answer with " + price + ".";
     return last ? "Your final offer: " + price + ". They can only accept it or walk away." : "If no deal yet, offer " + price + ".";
   }
+  /** The strategy's own prices in rounds 1-5 if the other side never moves from its end of the range: the coach
+      (js_impl) itself where there is one, so the table and the coach agree; the template otherwise. */
+  function scheduleOf(s, sit, tpl, c) {
+    var out = [0, 1, 2, 3, 4].map(function (k) { return B.planOffer(tpl, c, k); });
+    if (!s.js_impl) return out;
+    var fn = B.make(s.js_impl.family, s.js_impl.params || {}), stub = sit.role === M.SELLER ? M.PRICE_MIN : M.PRICE_MAX, hist = [];
+    if (sit.role === M.BUYER) hist.push(stub);
+    for (var k = 0; k < M.ROUNDS; k++) {
+      var a = fn(M.makeState(sit.role, sit.value, hist), hist.slice());
+      if (!a || a.kind !== "offer") break;
+      out[k] = a.price; hist.push(a.price);
+      if (hist.length >= M.T) break;
+      hist.push(stub);
+    }
+    return out;
+  }
   function renderRounds(sit, fmt, s) {
     var tpl = s.plan_template[sit.role], c = B.ctx(M.makeState(sit.role, sit.value, [])), ol = $("rounds");
+    var sched = scheduleOf(s, sit, tpl, c);
     $("rounds-intro").textContent = (sit.role === M.SELLER ? "As the seller you name a price first in each round." : "As the buyer you answer the seller's price in each round, and you name the last price.") +
       (s.js_impl || (tpl.reactions || []).length ? " These are your prices if the other side doesn't budge; the coach below adjusts them live." : " Stick to the table: it does not depend on what they do.");
     for (var k = 0; k < M.ROUNDS; k++) {
-      var x = B.planOffer(tpl, c, k), last = k === M.ROUNDS - 1;
+      var x = sched[k], last = k === M.ROUNDS - 1;
       var bar = el("div", { class: "bar", "aria-hidden": "true" }, [el("i")]);
       bar.firstChild.style.width = Math.round(x) + "%";
       ol.appendChild(el("li", { class: "round" + (last ? " last" : "") }, [
@@ -246,7 +270,8 @@
     if (acc.at_least != null) accTxt.push("whenever they offer " + fmt.price(M.roundSelf(sit.role, B.planPrice(tpl, c, acc.at_least))) + " or better");
     var accept = accTxt.length ? "Accept " + accTxt.join(", or ") + "." : "Don't accept early: let them come to your price.";
     if (sit.role === M.SELLER) {
-      var fin = tpl.final && tpl.final.at_least != null ? M.roundSelf(sit.role, B.planPrice(tpl, c, tpl.final.at_least)) : floor;
+      var fin = tpl.final && tpl.final.plus != null ? M.roundSelf(sit.role, sit.value + c.s * tpl.final.plus)
+        : tpl.final && tpl.final.at_least != null ? M.roundSelf(sit.role, B.planPrice(tpl, c, tpl.final.at_least)) : floor;
       accept += " Final answer after their last offer: yes to " + fmt.price(fin) + " or more, otherwise no.";
     }
     var rules = $("rules");
@@ -404,11 +429,18 @@
       var kids = [el("div", { class: "kind-tag", text: "Strategy" }), el("h3", { text: s.name }),
         el("div", { class: "meta" }, [tierBadge(data, s.tier), el("span", { class: "code", text: s.code_name })]),
         el("p", { text: s.description }), el("div", { class: "sub", text: "Strengths" }), el("p", { class: "muted", text: s.why })];
+      var cs = s.cheat_sheet;
+      if (cs && cs.seller && cs.buyer) {
+        kids.push(el("div", { class: "sub", text: "Cheat sheet" }));
+        kids.push(el("p", { class: "muted small", text: "Selling: " + cs.seller.join(" ") }));
+        kids.push(el("p", { class: "muted small", text: "Buying: " + cs.buyer.join(" ") }));
+      }
+      if (s.coach === false) kids.push(el("p", { class: "muted small", text: "Not in the practice simulator: " + (s.not_in_simulator || "not ported.") }));
       if ((s.weaknesses || []).length) {
         kids.push(el("div", { class: "sub", text: "Weak against" }));
         kids.push(el("ul", {}, s.weaknesses.map(function (w) { return el("li", {}, [el("b", { text: w.opponent_name + ": " }), w.counter]); })));
       }
-      var acts = [el("a", { class: "btn", href: "./?" + qs({ s: s.id }) + "#tool" }, ["Use this strategy", icon("arrow")])];
+      var acts = s.coach === false ? [] : [el("a", { class: "btn", href: "./?" + qs({ s: s.id }) + "#tool" }, ["Use this strategy", icon("arrow")])];
       if (b) acts.push(el("a", { class: "btn ghost", href: practiceHref(b) }, ["Practise against it"]));
       kids.push(el("div", { class: "actions" }, acts));
       var card = el("article", { class: "card guide-card", id: "s-" + s.id }, kids);

@@ -38,8 +38,8 @@ def test_all_common_tactics_are_ported_and_named():
     common = {"holdout", "anchor_split", "split", "steady", "boulware", "conceder", "tft", "nibbler", "hardliner",
               "fair", "rusher", "pushover"}
     assert common <= fams and {"commit", "mimic_holdout", "plan"} <= fams
-    codes = {s["code_name"] for s in DATA["strategies"]}
-    assert common <= codes                                  # every tactic is in the strategy guide
+    codes = {s["code_name"] for s in DATA["strategies"]} | {g["code_name"] for g in DATA.get("opponent_glossary", [])}
+    assert common <= codes                                  # every tactic is in the strategy guide or the glossary
 
 
 def test_validator_catches_errors():
@@ -49,3 +49,48 @@ def test_validator_catches_errors():
     bad["bots"][0]["js_impl"] = {"family": "nope"}
     errs = validate(bad)
     assert len(errs) >= 3
+
+
+MOCK = ROOT / "tmp" / "final2_dry" / "out"
+
+
+def test_real_build_refuses_without_results(tmp_path):
+    out = tmp_path / "h.json"
+    assert bh.main(["--final-dir", str(tmp_path), "--out", str(out)]) == 2
+    assert not out.exists()
+
+
+def test_mock_build_follows_the_contract(tmp_path):
+    import pytest
+    if not (MOCK / "results.json").exists():
+        pytest.skip("no dry-run mock outputs")
+    out = tmp_path / "h.json"
+    assert bh.main(["--mock", str(MOCK), "--out", str(out)]) == 0
+    d = json.loads(out.read_text())
+    assert validate(d) == [] and d["status"] == "placeholder" and "MOCK" in d["note"]
+    s1 = json.loads((MOCK / "stage1_primary.json").read_text())
+    started = json.loads((MOCK / "started.json").read_text())
+    opps = bh.opponents_of(json.loads((ROOT / started["inputs"]["manifest_r2"]["path"]).read_text()))
+    for s in d["strategies"]:
+        m = s1["members"][s["member"]]
+        assert abs(s["scores"]["all"]["U"] - m["U_R2"]) < 0.01
+        # the by-role strata average back to the evaluation's own stratum values
+        st, _ = bh._strata_values(s1["table"], s["member"], "u", opps)
+        for k, v in m["U_stratum"].items():
+            assert abs(st[k] - v) < 1e-9
+        for w in s["weaknesses"]:
+            assert "person" not in w["opponent_name"] or "not a person" in w["opponent_name"]
+
+
+def test_guide_lists_every_ranking_set_member():
+    rs = json.loads((ROOT / "iter2" / "freeze" / "ranking_set.json").read_text())
+    names = json.loads((ROOT / "app" / "data" / "strategy_names_v2.json").read_text())["strategies"]
+    by = {n["code_name"]: n for n in names}
+    assert {m["name"] for m in rs["members"]} == set(by)
+    for m in rs["members"]:
+        n = by[m["name"]]
+        assert n["tier"] == m["tier"] and n["class"] == m["class"]
+        if n["tier"] <= 2:
+            assert n["cheat_sheet"] and n["cheat_sheet"]["seller"] and n["cheat_sheet"]["buyer"]
+        assert n.get("js_impl") or n.get("not_in_simulator")
+    assert (ROOT / "report" / "strategies_v2.md").read_text() == bh.guide_md()

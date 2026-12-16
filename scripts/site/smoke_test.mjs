@@ -1,5 +1,6 @@
 // Playwright smoke test of the site (a script, not part of pytest).
-//   node scripts/site/smoke_test.mjs [--shots DIR] [--dark] [--only desktop|mobile] [--port N] [--final PATH]
+//   node scripts/site/smoke_test.mjs [--shots DIR] [--dark] [--only desktop|mobile] [--port N] [--final PATH] [--data PATH]
+// --data PATH serves PATH as data/hagglelab.json (e.g. a mock-built file in a temp directory; nothing is copied).
 // Serves app/ over `python -m http.server`, then, at desktop and mobile sizes:
 //  - HaggleLab home: fills the tool, checks the "how this game works" note, submits "Get my plan";
 //  - plan page: checks the strategy and the five rounds, plays a practice game by following the coach to the end
@@ -25,6 +26,10 @@ const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? proces
 const shots = arg("--shots", path.join(root, "report/hagglelab/screenshots"));
 const port = +arg("--port", "8765");
 const finalJson = arg("--final", null);   // serve this file as data/final.json (research page's formal panel)
+const dataJson = arg("--data", null);     // serve this file as data/hagglelab.json
+const hl = JSON.parse(fs.readFileSync(dataJson || path.join(root, "app/data/hagglelab.json"), "utf8"));
+const mergedBots = hl.bots.filter((b) => hl.strategies.some((s) => s.code_name === b.code_name)).length;
+const guideCards = hl.strategies.length + hl.bots.length - mergedBots;
 const dark = process.argv.includes("--dark");
 const only = arg("--only", null);
 fs.mkdirSync(shots, { recursive: true });
@@ -48,6 +53,7 @@ async function run(browser, size) {
   page.on("requestfailed", r => errors.push(tag(`request failed: ${r.url()}`)));
   page.on("response", r => { if (r.status() >= 400) errors.push(tag(`HTTP ${r.status()}: ${r.url()}`)); });
   const ready = () => page.waitForSelector("body[data-ready='1']", { timeout: 10000 });
+  if (dataJson) await page.route("**/data/hagglelab.json", r => r.fulfill({ path: dataJson, contentType: "application/json" }));
 
   // --- home: the tool ---
   await page.goto(`${base}/index.html`);
@@ -101,7 +107,7 @@ async function run(browser, size) {
 
   // --- home with final results (data rewritten in flight; no file is changed) ---
   await page.route("**/data/hagglelab.json", async (route) => {
-    const resp = await route.fetch(); const d = await resp.json();
+    const resp = await route.fetch(); const d = dataJson ? JSON.parse(fs.readFileSync(dataJson, "utf8")) : await resp.json();
     d.status = "final"; d.headline.items.forEach((it, i) => { it.value = 10 + i; it.detail = "fixture"; });
     await route.fulfill({ response: resp, json: d });
   });
@@ -109,12 +115,13 @@ async function run(browser, size) {
   await ready();
   if ((await page.locator("#found-cards .value").count()) !== 4) errors.push(tag("final headline numbers did not render"));
   await page.unroute("**/data/hagglelab.json");
+  if (dataJson) await page.route("**/data/hagglelab.json", r => r.fulfill({ path: dataJson, contentType: "application/json" }));
 
   // --- guide ---
   await page.goto(`${base}/guide.html`);
   await ready();
   const n = await page.locator("#guide .guide-card").count();
-  if (n < 14) errors.push(tag(`guide shows ${n} cards`));
+  if (n !== guideCards || n < 12) errors.push(tag(`guide shows ${n} cards, expected ${guideCards}`));
   await shot(page, `guide-${size}`);
   await page.click(".filter[data-f=t2]");
   const vis = await page.locator("#guide .guide-card:visible").count();

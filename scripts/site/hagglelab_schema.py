@@ -43,6 +43,11 @@ def _template(tpl, where, err):
     fin = tpl.get("final", {})
     if not isinstance(fin, dict) or ("at_least" in fin and fin["at_least"] is not None and not _num(fin["at_least"], 0, 1)):
         err.append(f"{where}: final must be {{at_least}}")
+    elif fin.get("plus") is not None and not _num(fin["plus"], 0, 100):
+        err.append(f"{where}: final.plus must be whole points in 0..100")
+    off = tpl.get("offsets")
+    if off is not None and not (isinstance(off, list) and len(off) == 5 and all(_num(x, -100, 100) and int(x) == x for x in off)):
+        err.append(f"{where}: offsets must be 5 whole numbers of points")
     wa = tpl.get("walk_away", {})
     if not isinstance(wa, dict) or not _num(wa.get("room", 0), 0, 1):
         err.append(f"{where}: walk_away.room must be a fraction")
@@ -81,13 +86,20 @@ def validate(data: dict) -> list:
         if s.get("tier") not in (1, 2, 3):
             err.append(f"{w}: tier must be 1, 2 or 3")
         pt = s.get("plan_template", {})
-        for role in ROLES:
-            _template(pt.get(role), f"{w} plan_template.{role}", err)
+        if pt is None and s.get("coach") is False:
+            pass                                    # not in the simulator: no plan table, no coach
+        else:
+            for role in ROLES:
+                _template((pt or {}).get(role), f"{w} plan_template.{role}", err)
+        if s.get("coach") is False and s.get("js_impl"):
+            err.append(f"{w}: a strategy outside the simulator (coach false) has no js_impl")
         sc = s.get("scores", {})
         for g in GROUPS:
             x = sc.get(g)
-            if not (isinstance(x, dict) and _num(x.get("U")) and _num(x.get("S_adv")) and _num(x.get("deal_rate"), 0, 1)):
-                err.append(f"{w}: scores.{g} needs U, S_adv and deal_rate")
+            sadv_ok = isinstance(x, dict) and "S_adv" in x and x["S_adv"] is None   # exploitability not run
+            if not (isinstance(x, dict) and _num(x.get("U")) and (_num(x.get("S_adv")) or sadv_ok)
+                    and _num(x.get("deal_rate"), 0, 1)):
+                err.append(f"{w}: scores.{g} needs U, S_adv (null if not run) and deal_rate")
         for k, x in enumerate(s.get("weaknesses", [])):
             if not all(isinstance(x.get(f), str) and x[f] for f in ("opponent_id", "opponent_name", "why", "counter")):
                 err.append(f"{w}: weakness {k} needs opponent_id, opponent_name, why and counter")

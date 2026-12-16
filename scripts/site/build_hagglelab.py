@@ -2,12 +2,29 @@
 
 Run from the repository root::
 
-    python scripts/site/build_hagglelab.py --placeholder      # the placeholder file (status "placeholder")
+    PYTHONPATH=src python scripts/site/build_hagglelab.py                 # REAL data from iter2/final2/
+    PYTHONPATH=src python scripts/site/build_hagglelab.py --placeholder   # the placeholder file
+    PYTHONPATH=src python scripts/site/build_hagglelab.py --mock tmp/final2_dry/out --out /tmp/h.json
+    PYTHONPATH=src python scripts/site/build_hagglelab.py --guide         # report/strategies_v2.md only
 
-Only the placeholder mode exists so far. Its scores are FAKE (repeated-digit numbers such as 44.44), there only
-so the pages and the recommender can be built and tested; the site says so on every page that uses them. The
-real build (status "preliminary" or "final") will fill ``scores``, ``weaknesses`` and ``headline`` from the
-iteration-2 results and keep the texts, templates and bots below. The file is validated before it is written.
+**Real build** (the default): reads the frozen ranking set and the R2 manifest named in
+``iter2/final2/started.json``, the final evaluation's stage files (``stage1_primary.json``,
+``stage3_exploitability.json``, ``stage5_population.json``, ``results.json``), ``iter2/selection/selection.json``
+and the plain names, descriptions, cheat sheets, plan templates and JS ports of ``app/data/strategy_names_v2.json``,
+and writes status ``"final"``. It refuses (exit 2, nothing written) while ``iter2/final2/results.json`` is
+missing. Every number it writes comes from those files: per strategy the share of the pie against each opponent
+group (C_R common tactics, L_R published agents, A_R AI-written opponents, H_R synthetic human-calibrated
+models), per role, the deal rate, the exploitability S_adv (version (i), common attackers, with the tie rule; the
+white-box value and version (ii) beside it when present), the weaknesses (its lowest-share held-out opponents,
+from stage 5) and the attackers that beat it (stage 3). ``--mock DIR`` builds the same structure from a dry-run
+output directory (mock members mapped to the real names by their roles) and labels the file PLACEHOLDER (MOCK):
+it is for tests only and must never be written to ``app/data/hagglelab.json``.
+
+**Placeholder** (``--placeholder``): FAKE scores (repeated-digit numbers such as 44.44), there only so the pages
+and the recommender can be built and tested; the site says so on every page that uses them.
+
+The file is validated (``hagglelab_schema.validate``) before it is written. ``--guide`` (also done by every real or
+mock build) writes ``report/strategies_v2.md`` from ``strategy_names_v2.json``.
 """
 from __future__ import annotations
 
@@ -16,8 +33,12 @@ import json
 import sys
 from pathlib import Path
 
+import numpy as np
+
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+if str(ROOT / "src") not in sys.path:
+    sys.path.insert(0, str(ROOT / "src"))
 from hagglelab_schema import validate  # noqa: E402
 
 OUT = ROOT / "app" / "data" / "hagglelab.json"
@@ -188,21 +209,571 @@ def placeholder() -> dict:
     )
 
 
-def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--placeholder", action="store_true", help="write the placeholder file")
-    ap.add_argument("--out", type=Path, default=OUT)
-    a = ap.parse_args(argv)
-    if not a.placeholder:
-        ap.error("only --placeholder exists so far; the real build comes with the final results")
-    data = placeholder()
+
+
+# =====================================================================================================================
+# Real build
+# =====================================================================================================================
+FINAL_DIR = ROOT / "iter2" / "final2"
+NAMES = ROOT / "app" / "data" / "strategy_names_v2.json"
+RANKING = ROOT / "iter2" / "freeze" / "ranking_set.json"
+MANIFEST_R2 = ROOT / "iter2" / "heldout" / "manifest_r2.json"
+SELECTION = ROOT / "iter2" / "selection" / "selection.json"
+LEAGUE = ROOT / "iter2" / "league"
+GUIDE_MD = ROOT / "report" / "strategies_v2.md"
+STRATA = ("C_R", "L_R", "A_R", "H_R")
+GROUP_STRATA = {"people": ("C_R", "H_R"), "pro": ("L_R",), "ai": ("A_R",)}
+
+# The practice bots of the real build. ``python`` names the canonical Python strategy for the cross-language
+# test (scripts/site/hagglelab_equivalence.py): {"tactic": family, "params"}, {"member": ranking-set name} or
+# {"mimic": family, "params", "k", "delta"}.
+REAL_BOTS = [
+    dict(id="bot_pushover", name="Pushover", code_name="pushover", difficulty="easy", kind="common",
+         description="Takes the first offer that works for them; otherwise caves fast.",
+         tip="Ask high and do not rush: they will come to you.",
+         js_impl=dict(family="pushover", params=dict(psi=5.0)), python=dict(tactic="pushover", params=dict(psi=5.0))),
+    dict(id="bot_split", name="Split the Difference", code_name="split", difficulty="easy", kind="common",
+         description="Opens moderately, then always meets you halfway.",
+         tip="Every step you take gets halved. Make your steps small.",
+         js_impl=dict(family="split", params=dict(open_frac=0.5, accept_gap=2)),
+         python=dict(tactic="split", params=dict(open_frac=0.5, accept_gap=2))),
+    dict(id="bot_anchor", name="Lowballer / Highballer", code_name="anchor_split", difficulty="medium", kind="common",
+         description="Opens with an extreme price, then meets you halfway.",
+         tip="Ignore the opening number: it is a tactic, not information.",
+         js_impl=dict(family="anchor_split", params=dict(anchor=0.05, accept_gap=2)),
+         python=dict(tactic="anchor_split", params=dict(anchor=0.05, accept_gap=2))),
+    dict(id="bot_boulware", name="Slow Conceder", code_name="boulware", difficulty="medium", kind="common",
+         description="Barely moves for three rounds, then concedes late.",
+         tip="Be patient: the real moves come in rounds 4 and 5.",
+         js_impl=dict(family="boulware", params=dict(psi=0.3, margin=4)),
+         python=dict(tactic="boulware", params=dict(psi=0.3, margin=4))),
+    dict(id="bot_tft", name="Tit-for-Tat", code_name="tft_dev2", difficulty="medium", kind="common",
+         description="Copies your last move: give ground and so will they.",
+         tip="Small, steady concessions are mirrored; standing still freezes them too.",
+         js_impl=dict(family="tft", params=dict(mode="absolute", initial_frac=0.141)), python=dict(member="tft_dev2")),
+    dict(id="bot_hardliner", name="Hardliner", code_name="hardliner", difficulty="hard", kind="common",
+         description="One demand, never moves.",
+         tip="Check early whether their demand beats your walk-away; if so, take it before the end.",
+         js_impl=dict(family="hardliner", params=dict(margin=20)), python=dict(tactic="hardliner", params=dict(margin=20))),
+    dict(id="bot_holdout", name="Last-Minute Ultimatum", code_name="holdout(20)", difficulty="hard", kind="advanced",
+         description="Never moves until its last price, then makes one take-it-or-leave-it offer 20 points from yours.",
+         tip="Do not concede into silence. Hold your price; their final offer depends on your last one.",
+         js_impl=dict(family="holdout", params=dict(delta=20)), python=dict(member="holdout(20)")),
+    dict(id="bot_mimic", name="Copycat, then Ultimatum", code_name="mimic_holdout", difficulty="hard", kind="advanced",
+         description="Plays nicely for two rounds, then switches to a last-minute ultimatum.",
+         tip="Friendly early rounds do not mean a friendly ending. Keep room for round 5.",
+         js_impl=dict(family="mimic_holdout", params=dict(mimic="split", mimic_params=dict(open_frac=0.5, accept_gap=2), k=2, delta=4)),
+         python=dict(mimic="split", params=dict(open_frac=0.5, accept_gap=2), k=2, delta=4)),
+    dict(id="bot_ai", name="Open Floor (the AI champion)", code_name="g02/a5/main1", difficulty="hard", kind="advanced",
+         description="The AI league's pick: one fixed price with a hidden floor, whatever you do.",
+         tip="Its price never moves. If its ask (or bid) works for you, take it; waiting only matters in the last round.",
+         js_impl=dict(family="open_floor", params=dict(floor_s=0.37, plus=30, bid=0.75, floor_b=0.4)),
+         python=dict(member="g02/a5/main1")),
+    dict(id="bot_theory", name="Last Word (game theory)", code_name="D_E2", difficulty="medium", kind="advanced",
+         description="As a buyer it bids nothing until its last bid; as a seller it posts one price and wants 20 points of profit at the end.",
+         tip="Against a last-word buyer, your final ask is the one that counts; as a buyer, its posted price is all you will get.",
+         js_impl=dict(family="last_offer", params=dict(margin=20)), python=dict(member="D_E2")),
+]
+
+TACTIC_TEXT = {   # cluster texts for weaknesses: (how it plays, how to handle it)
+    "holdout": ("It never moves, waits until your concessions are used up, then offers just enough to make saying no painful.",
+                "Keep your last-round price firm. An ultimatum only works on someone who has already given ground."),
+    "anchor_split": ("It opens at an extreme price and then meets you halfway, so the extreme opening pulls the midpoints its way.",
+                     "Ignore the opening number and make small steps of your own."),
+    "split": ("It always offers the midpoint of the two last prices.", "Every step you take gets halved: make your steps small."),
+    "steady": ("It concedes by equal steps to just above its limit.", "Be patient: its best price comes in the last round."),
+    "boulware": ("It barely moves until the last rounds, then concedes.", "Do not give ground early; the real moves come in rounds 4 and 5."),
+    "conceder": ("It gives most of its ground early.", "Do not accept its first concessions: more is coming."),
+    "tft": ("It copies your concessions point for point.", "Small, steady steps are mirrored; standing still freezes it too."),
+    "nibbler": ("When a deal is close it asks for a little more instead of accepting.", "Do not reward the nibble: hold your price at the end."),
+    "hardliner": ("One demand, never moves. A plan that waits for it to move ends with no deal.",
+                  "Decide early whether its demand beats your walk-away price. If it does, accept by the last round."),
+    "fair": ("It names a fair estimate and barely moves.", "If its price beats your walk-away, it will not get much better."),
+    "rusher": ("It holds firm, then concedes most of its ground in the last two rounds.", "Wait for rounds 4 and 5 before you move much."),
+    "pushover": ("It takes the first offer that makes it any profit.", "Ask high and do not rush."),
+}
+LIT_NAMES = {
+    "hardheaded": "HardHeaded", "bram": "BRAM", "caduceus": "Caduceus", "gjerstad_dickhaut": "Gjerstad-Dickhaut trader",
+    "agentk": "AgentK", "micro": "MiCRO", "rubinstein-stahl-spe-offerer": "Rubinstein-Stahl equilibrium offerer",
+    "win_stay_lose_shift": "Win-Stay Lose-Shift", "iamhaggler2011": "IAMhaggler2011", "atlas3": "Atlas3",
+    "optimal_stopping": "Optimal-stopping trader", "zeuthen": "Zeuthen concession rule", "agentgg": "AgentGG",
+    "aspiration_adaptation": "Aspiration adaptation", "bayesian-reservation-learner": "Bayesian reservation learner",
+    "cuhkagent": "CUHKAgent", "gahboninho": "Gahboninho", "nash_seeker": "Nash seeker", "nice_tit_for_tat": "Nice Tit-for-Tat",
+    "omac": "OMAC", "ponpoko": "PonPoko", "schelling_focal": "Schelling focal point", "the_fawkes": "The Fawkes",
+    "zero-intelligence-constrained-trader": "Zero-intelligence trader",
+}
+ITEMS = {"bike": "bike", "car": "car", "electronics": "electronics", "furniture": "furniture", "housing": "housing", "phone": "phone"}
+
+
+def python_spec(desc: dict, rs_members: dict, root=ROOT):
+    """The canonical Python StrategySpec of a bot (see REAL_BOTS)."""
+    from negotiation import tactics
+    if "tactic" in desc:
+        return tactics.tactic_spec(desc["tactic"], **desc["params"])
+    if "mimic" in desc:
+        from negotiation.attackers import mimic_holdout_spec
+        return mimic_holdout_spec(tactics.tactic_spec(desc["mimic"], **desc["params"]), desc["k"], desc["delta"])
+    from negotiation.final import build_spec
+    e = rs_members[desc["member"]]
+    return build_spec(desc["member"], e["entry"], e.get("author") or "x", root)
+
+
+def _load(p: Path):
+    return json.loads(Path(p).read_text())
+
+
+def _rel(p, root=ROOT) -> Path:
+    p = Path(p)
+    return p if p.is_absolute() else root / p
+
+
+def role_keys(rs: dict) -> dict:
+    """{role key: member name} of a ranking set: A_star, distilled, island_I/II, C_star, best_<class>, best_holdout.
+    Class bests missing from ``roles`` (mock files) are the highest-S2 member of the class."""
+    roles = rs.get("roles", {})
+    out = {}
+    for k in ("A_star", "distilled", "C_star", "best_holdout"):
+        if roles.get(k):
+            out[k] = roles[k]
+    for isl, nm in (roles.get("island_champions") or {}).items():
+        out["island_" + isl] = nm
+    cb = dict(roles.get("class_best") or {})
+    for m in rs["members"]:
+        c = m.get("class")
+        if c and c not in cb:
+            best = max((x for x in rs["members"] if x.get("class") == c), key=lambda x: x.get("S2") or 0.0)
+            cb[c] = best["name"]
+    for c, nm in cb.items():
+        out["best_" + c] = nm
+    return out
+
+
+def member_map(names: list, real_rs: dict, rs: dict, mock: bool) -> dict:
+    """{names entry code_name: member name in ``rs``}. Real: identity. Mock: through the role keys."""
+    present = {m["name"] for m in rs["members"]}
+    if not mock:
+        return {n["code_name"]: n["code_name"] for n in names if n["code_name"] in present}
+    real_keys, mock_keys = role_keys(real_rs), role_keys(rs)
+    by_member = {}
+    for k, nm in real_keys.items():
+        by_member.setdefault(nm, []).append(k)
+    order = ("A_star", "distilled", "island_I", "island_II", "C_star", "best_holdout")
+    out, used = {}, set()
+    for n in names:
+        keys = sorted(by_member.get(n["code_name"], []), key=lambda k: (order.index(k) if k in order else 99, k))
+        for k in keys:
+            if k in mock_keys and mock_keys[k] not in used:
+                out[n["code_name"]] = mock_keys[k]
+                used.add(mock_keys[k])
+                break
+    return out
+
+
+def opponents_of(manifest: dict) -> dict:
+    """{R2 member name: {stratum, cluster, variant, stem}} from an R2 manifest."""
+    out = {}
+    for m in manifest["members"]:
+        e = m.get("entry") or {}
+        stem = Path(e["path"]).stem if e.get("path") else ""
+        out[m["name"]] = dict(stratum=m["stratum"], cluster=str(m["cluster"]), variant=str(m.get("variant", "")), stem=stem)
+    return out
+
+
+def opponent_plain(o: dict) -> str:
+    """Plain name of an R2 opponent cluster (H_R: synthetic models, not people)."""
+    s, c = o["stratum"], o["cluster"]
+    if s == "C_R":
+        from negotiation import tactics
+        return f"{tactics.PLAIN_NAMES.get(c, c)} (common tactic)"
+    if s == "L_R":
+        return f"{LIT_NAMES.get(c, c.replace('_', ' ').replace('-', ' ').title())} (published agent)"
+    if s == "A_R":
+        return f"AI-written opponent, author {c}"
+    item, _, band = c.partition("-")
+    band_txt = {"lo": "buyers who open low", "hi": "buyers who open close to the ask"}.get(band, band)
+    return f"Synthetic {ITEMS.get(item, item)} haggler model ({band_txt}; a model, not a person)"
+
+
+def opponent_texts(o: dict) -> tuple:
+    """(how it plays, how to handle it) for a weakness entry."""
+    s, c = o["stratum"], o["cluster"]
+    if s == "C_R":
+        return TACTIC_TEXT.get(c, ("A common haggling tactic.", "Stick to your walk-away rule."))
+    if s == "L_R":
+        return ("A published negotiation agent with its own concession timetable and acceptance rule.",
+                "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you.")
+    if s == "A_R":
+        return ("A strategy written by an AI author that none of the strategies met before the final test.",
+                "Judge it by its offers, not its opening, and keep your walk-away rule.")
+    return ("A synthetic model calibrated to real bargaining chats (it imitates typical human haggling; it is not a person).",
+            "Expect human-like haggling: small steps and an occasional walk-out. Keep your plan and your walk-away rule.")
+
+
+ATTACKER_PLAIN = [
+    ("whitebox", "a code-reading attacker (it was given the strategy's program)"),
+    ("extrapolating_holdout", "a path-reading ultimatum: it holds firm, then extends your own concession path in its favour"),
+    ("holdout", "the Last-Minute Ultimatum"), ("commit", "a Posted Price that never moves"),
+    ("anchor_ultimatum", "an extreme anchor followed by an ultimatum"), ("mimic", "a copycat that switches to an ultimatum"),
+    ("pp_br", "a waiter that sits at the extreme price and takes your price at the last moment"),
+    ("family_run", "an attacker found by automated search"), ("league:", "an AI-written attacker from the league"),
+]
+
+
+def attacker_plain(name) -> str:
+    if not name:
+        return ""
+    for key, txt in ATTACKER_PLAIN:
+        if str(name).startswith(key):
+            return txt
+    return str(name)
+
+
+class _Opp:
+    __slots__ = ("name", "stratum", "cluster", "variant")
+
+    def __init__(self, name, o):
+        self.name, self.stratum, self.cluster, self.variant = name, o["stratum"], o["cluster"], o["variant"]
+
+
+def _strata_values(table: dict, member: str, key: str, opps: dict) -> dict:
+    """{stratum: value} of ``member`` for table column ``key`` with the evaluation's own cluster weighting
+    (negotiation.analysis2.cluster_values, leave-self-out exclusions applied)."""
+    from negotiation import analysis2 as an2
+    i = table["members"].index(member)
+    u = {o: float(row[i]) for o, row in zip(table["opponents"], table[key])}
+    objs = [_Opp(o, opps[o]) for o in table["opponents"]]
+    excl = tuple((table.get("leave_self_out") or {}).get(member, ()))
+    cv = an2.cluster_values(u, objs, exclude=excl)
+    return {s: float(np.mean(list(v.values()))) for s, v in cv.items()}, u
+
+
+def _r(x, d=2):
+    return None if x is None else round(float(x), d)
+
+
+def _group(strata: dict, g: str):
+    vals = [strata[s] for s in GROUP_STRATA[g] if s in strata]
+    return float(np.mean(vals)) if vals else None
+
+
+def strategy_scores(s1: dict, pt: dict, member: str, opps: dict) -> dict:
+    """scores[group] = {U, S_adv, deal_rate, by_role} for one member."""
+    t, m = s1["table"], s1["members"][member]
+    U = dict(m["U_stratum"])
+    us, _ = _strata_values(t, member, "u_seller", opps)
+    ub, _ = _strata_values(t, member, "u_buyer", opps)
+    ds, _ = _strata_values(t, member, "deal_seller", opps)
+    db, _ = _strata_values(t, member, "deal_buyer", opps)
+    sadv = pt.get("S_adv") if pt and not pt.get("failed") else None
+    sadv_r = {"seller": pt.get("S_adv_seller"), "buyer": pt.get("S_adv_buyer")} if sadv is not None else {"seller": None, "buyer": None}
+    out = {}
+    for g in ("people", "pro", "ai", "all"):
+        if g == "all":
+            u, us_g, ub_g = m["U_R2"], m["u_seller"], m["u_buyer"]
+            d_s, d_b = m["deal_seller"], m["deal_buyer"]
+        else:
+            u, us_g, ub_g, d_s, d_b = (_group(U, g), _group(us, g), _group(ub, g), _group(ds, g), _group(db, g))
+        if u is None:
+            continue
+        out[g] = dict(U=_r(u), S_adv=_r(sadv), deal_rate=_r(0.5 * (d_s + d_b), 4),
+                      by_role={"seller": dict(U=_r(us_g), S_adv=_r(sadv_r["seller"]), deal_rate=_r(d_s, 4)),
+                               "buyer": dict(U=_r(ub_g), S_adv=_r(sadv_r["buyer"]), deal_rate=_r(d_b, 4))})
+    return out, {s: _r(v) for s, v in U.items()}
+
+
+def exploitability(pt: dict, raw: dict) -> dict:
+    if not pt:
+        return dict(status="not run", S_adv=None)
+    if pt.get("failed"):
+        return dict(status="failed", S_adv=None)
+    groups = ((raw or {}).get("result") or {}).get("groups") or {}
+    wb = groups.get("whitebox") or {}
+    cs = pt.get("cstar") or {}
+    return dict(status="ok", S_adv=_r(pt.get("S_adv")), S_adv_se=_r(pt.get("S_adv_se"), 3),
+                S_adv_seller=_r(pt.get("S_adv_seller")), S_adv_buyer=_r(pt.get("S_adv_buyer")),
+                S_adv_no_tie=_r(pt.get("S_adv_no_tie")), S_adv_with_league=_r(pt.get("S_adv_with_league")),
+                S_adv_whitebox=_r(wb.get("S_adv")), X=_r(pt.get("X")), capped=pt.get("capped"),
+                attackers={"vs_seller": cs.get("vs_d_seller"), "vs_buyer": cs.get("vs_d_buyer")})
+
+
+def weaknesses(s1: dict, s5: dict, member: str, opps: dict, keep: int = 3) -> list:
+    """Its lowest-share held-out opponents (stage 5's five lowest), one entry per cluster."""
+    low = (s5.get("lowest5_per_member") or {}).get(member) or []
+    i = s1["table"]["members"].index(member)
+    u = {o: float(row[i]) for o, row in zip(s1["table"]["opponents"], s1["table"]["u"])}
+    avg = s1["members"][member]["U_R2"]
+    out, seen = [], set()
+    for name in low:
+        o = opps.get(name)
+        if not o:
+            continue
+        key = (o["stratum"], o["cluster"])
+        if key in seen:
+            continue
+        seen.add(key)
+        how, counter = opponent_texts(o)
+        out.append(dict(opponent_id=name, opponent_name=opponent_plain(o), stratum=o["stratum"], share=_r(u.get(name)),
+                        why=f"{how} Against it this strategy kept {u.get(name, float('nan')):.1f}% of the pie "
+                            f"(its average over all held-out opponents: {avg:.1f}%).",
+                        counter=counter))
+        if len(out) >= keep:
+            break
+    return out
+
+
+def counters(ex: dict) -> list:
+    out = []
+    for role, key in (("seller", "vs_seller"), ("buyer", "vs_buyer")):
+        nm = (ex.get("attackers") or {}).get(key)
+        if nm:
+            out.append(dict(when_you_are=role, attacker=nm, attacker_name=attacker_plain(nm),
+                            your_share=ex.get(f"S_adv_{role}")))
+    return out
+
+
+def _site_strategy(n: dict, member: str, rs_m: dict, s1, s3, s5, opps) -> dict:
+    pt = (s3.get("per_target") or {}).get(member)
+    raw = (s3.get("raw") or {}).get(member)
+    scores, strata = strategy_scores(s1, pt, member, opps)
+    ex = exploitability(pt, raw)
+    m = s1["members"][member]
+    measured = f" In the final test it kept {m['U_R2']:.1f}% of the pie on average against the held-out opponents"
+    measured += (f", and {ex['S_adv']:.1f}% against its toughest attacker." if ex.get("S_adv") is not None else ".")
+    coach = bool(n.get("js_impl")) and bool(n.get("plan_template"))
+    d = dict(id=n["id"], name=n["name"], code_name=n["code_name"], tier=int(rs_m["tier"]), strategy_class=rs_m.get("class"),
+             roles=n.get("roles", []), description=n["description"], why=(n.get("why") or n["description"]) + measured,
+             plan_template=n.get("plan_template"), cheat_sheet=n.get("cheat_sheet"), scores=scores,
+             U_strata=strata, U_R2=_r(m["U_R2"]), deal_rate=_r(0.5 * (m["deal_seller"] + m["deal_buyer"]), 4),
+             mean_agreement_round=_r(m.get("mean_agreement_round")), exploitability=ex, counters=counters(ex),
+             weaknesses=weaknesses(s1, s5, member, opps), js_impl=n.get("js_impl") if coach else None, coach=coach,
+             member=member)
+    if not coach:
+        d["not_in_simulator"] = n.get("not_in_simulator") or "Not ported to the simulator."
+    if int(rs_m["tier"]) != int(n["tier"]):
+        raise ValueError(f"{n['code_name']}: tier {n['tier']} in strategy_names_v2.json, {rs_m['tier']} in the ranking set")
+    return d
+
+
+def _pct(x, d=1):
+    return None if x is None else round(100 * float(x), d)
+
+
+def headline(results: dict, s1: dict, s5: dict, strategies: list, rs_by: dict, names_by_member: dict, opps: dict) -> dict:
+    A, C = results["A_star"], results["C_star"]
+    nm = lambda x: names_by_member.get(x, {}).get("name") or (rs_by.get(x) or {}).get("plain_name") or x  # noqa: E731
+    v = results.get("verdict") or {}
+    verdict = v.get("verdict", "")
+    plain = {"superior": "the AI-designed plan did meaningfully better than the plan found by automated search",
+             "no meaningful advantage": "the AI-designed plan did not do meaningfully better than the plan found by automated search",
+             "worse": "the AI-designed plan did worse than the plan found by automated search",
+             "inconclusive": "the test could not tell the AI-designed plan and the automated-search plan apart"}.get(verdict, v.get("label", ""))
+    nopp = (s1.get("design") or {}).get("opponents")
+    summary = (f"In the final test against {nopp} held-out opponents, {nm(A)} (the AI league's pick) kept "
+               f"{results['U_A_star']:.1f}% of the pie and {nm(C)} (automated search) {results['U_C_star']:.1f}%: {plain} "
+               f"(difference {results['primary']['estimate']:+.2f} points, 95% CI {results['primary']['ci'][0]:.2f} to "
+               f"{results['primary']['ci'][1]:.2f}; label: {v.get('label', '')}).")
+    tp = results.get("ten_percent_rule") or {}
+    items = []
+    if tp.get("ratio") is not None:
+        ci = tp.get("ci") or [None, None]
+        ci_txt = f"95% CI {ci[0] * 100:.1f}% to {ci[1] * 100:.1f}%" if None not in ci else "interval not available"
+        items.append(dict(id="ten_percent", title="Does the AI's best plan beat the best simple plan by 10% or more?",
+                          value=_pct(tp["ratio"]), unit="%",
+                          detail=f"{nm(A)} gets {tp['ratio'] * 100:+.1f}% more surplus than {nm(tp.get('T_star'))} "
+                                 f"({ci_txt}); the 10% rule: {tp.get('label', '')}."))
+    else:
+        items.append(dict(id="ten_percent", title="Does the AI's best plan beat the best simple plan by 10% or more?",
+                          value=None, unit="%", detail=f"Not needed: {tp.get('label', 'A* is itself simple')}."))
+    simple = [m for m in rs_by.values() if m.get("tier") == 1 and m["name"] in s1["members"] and m["name"] != "never_trade"]
+    if simple:
+        b = max(simple, key=lambda m: s1["members"][m["name"]]["U_R2"])
+        items.append(dict(id="best_simple", title="Which simple plan does best?", value=nm(b["name"]), unit="",
+                          detail=f"The best pocket-rule-level (tier 1) plan kept {s1['members'][b['name']]['U_R2']:.1f}% of "
+                                 f"the pie on average."))
+    sadv = results.get("S_adv") or {}
+    if sadv.get(A) is not None:
+        rob = [s for s in strategies if (s["exploitability"] or {}).get("S_adv") is not None]
+        best_rob = max(rob, key=lambda s: s["exploitability"]["S_adv"]) if rob else None
+        det = f"Against its toughest attacker, {nm(A)} keeps {sadv[A]:.1f}% of the pie"
+        if sadv.get(C) is not None:
+            det += f" and {nm(C)} {sadv[C]:.1f}%"
+        if best_rob:
+            det += f"; the hardest to take advantage of among the site's plans is {best_rob['name']} ({best_rob['exploitability']['S_adv']:.1f}%)"
+        items.append(dict(id="exploit", title="How easily can each plan be taken advantage of?", value=_r(sadv[A], 1), unit="%",
+                          detail=det + "."))
+    low = s5.get("lowest_median_R2_opponents") or []
+    seen, names_low = set(), []
+    for x in low:
+        o = opps.get(x["opponent"])
+        if o and (o["stratum"], o["cluster"]) not in seen:
+            seen.add((o["stratum"], o["cluster"]))
+            names_low.append((opponent_plain(o), x["median_share"]))
+    if names_low:
+        items.append(dict(id="hardest", title="Which opponents give most strategies trouble?", value=names_low[0][0], unit="",
+                          detail="Lowest median share across the ranked strategies: " +
+                                 "; ".join(f"{a} ({b:.1f}%)" for a, b in names_low[:3]) + "."))
+    return dict(summary=summary, items=items)
+
+
+def glossary() -> list:
+    from negotiation import tactics
+    return [dict(code_name=f, name=tactics.PLAIN_NAMES[f],
+                 description=(tactics.CLASSES[f].__doc__ or "").strip().split("\n")[0]) for f in tactics.FAMILIES]
+
+
+def real(final_dir: Path = FINAL_DIR, mock: bool = False, names_path: Path = NAMES) -> dict:
+    """The real (or mock) data file from a final2 output directory."""
+    final_dir = Path(final_dir)
+    results = _load(final_dir / "results.json")
+    s1, s3, s5 = (_load(final_dir / f) for f in ("stage1_primary.json", "stage3_exploitability.json", "stage5_population.json"))
+    started = _load(final_dir / "started.json") if (final_dir / "started.json").exists() else {}
+    inp = started.get("inputs") or {}
+    rs = _load(_rel(inp["ranking_set"]["path"]) if "ranking_set" in inp else RANKING)
+    manifest = _load(_rel(inp["manifest_r2"]["path"]) if "manifest_r2" in inp else MANIFEST_R2)
+    real_rs = _load(RANKING)
+    names = _load(names_path)["strategies"]
+    rs_by = {m["name"]: m for m in rs["members"]}
+    opps = opponents_of(manifest)
+    missing = [o for o in s1["table"]["opponents"] if o not in opps]
+    if missing:
+        raise ValueError(f"{len(missing)} R2 opponents of stage 1 are not in the R2 manifest (e.g. {missing[0]})")
+    mapping = member_map(names, real_rs, rs, mock)
+    strategies, names_by_member = [], {}
+    for n in names:
+        member = mapping.get(n["code_name"])
+        if member is None or member not in s1["members"]:
+            continue
+        names_by_member[member] = n
+        if not n.get("site"):
+            continue
+        rs_m = dict(rs_by[member])
+        if mock:
+            rs_m["tier"] = n["tier"]
+        strategies.append(_site_strategy(n, member, rs_m, s1, s3, s5, opps))
+    for s in strategies:
+        if mock:
+            s["placeholder"] = True
+    sel = _load(SELECTION) if SELECTION.exists() else {}
+    league = sorted(p.parent.name for p in LEAGUE.glob("gen_*/close/results.json"))
+    status = "placeholder" if mock or results.get("mode") != "production" else "final"
+    note = (f"PLACEHOLDER (MOCK): built from the dry-run mock outputs in {final_dir}; the members are mock strategies "
+            "mapped to real names by role. NOT results; for tests only." if status == "placeholder" else
+            f"Final results: iteration 2's guarded final evaluation ({results.get('finished_utc', '')}), "
+            "held-out opponents R2; shares of the pie in percent.")
+    data = dict(
+        schema="hagglelab/1", status=status, note=note,
+        game=dict(rounds=5, unit="share of the pie (%)", expected_pie_points=round(101 / 3, 4)),
+        tiers=placeholder()["tiers"],
+        groups=[dict(id="people", name="A typical person", pools=["C", "H"],
+                     description="Everyday haggling styles: the 12 common tactics, and synthetic models calibrated to "
+                                 "real bargaining chats (models of human haggling, not real people)."),
+                dict(id="pro", name="A pro or software agent", pools=["L"],
+                     description="Negotiation agents re-implemented from the research literature (families held out of development)."),
+                dict(id="ai", name="An AI negotiator", pools=["A"],
+                     description="Strategies written by AI authors that no strategy met before the final test."),
+                dict(id="all", name="Not sure", pools=["C", "L", "A", "H"], description="All four groups, weighted equally.")],
+        strategies=strategies,
+        bots=[{k: b[k] for k in ("id", "name", "code_name", "difficulty", "kind", "description", "tip", "js_impl")} for b in REAL_BOTS],
+        headline=headline(results, s1, s5, strategies, rs_by, names_by_member, opps),
+        opponent_glossary=glossary(),
+        research=dict(verdict=results.get("verdict"), primary={k: results["primary"].get(k) for k in ("estimate", "se", "df", "ci")},
+                      ten_percent_rule=results.get("ten_percent_rule"), delta_without_H=results.get("delta_without_H"),
+                      frontier=results.get("frontier"), flags=results.get("flags"), oracle_source=results.get("oracle_source"),
+                      stage_files=results.get("stage_files"), A_star=results.get("A_star"), C_star=results.get("C_star"),
+                      selection_winner=((sel.get("pools") or {}).get("A_star") or {}).get("winner"),
+                      league_closes=league),
+        sources=dict(final_dir=str(final_dir.relative_to(ROOT)) if final_dir.is_relative_to(ROOT) else str(final_dir),
+                     ranking_set=inp.get("ranking_set", {}).get("path", "iter2/freeze/ranking_set.json"),
+                     manifest_r2=inp.get("manifest_r2", {}).get("path", "iter2/heldout/manifest_r2.json"),
+                     names="app/data/strategy_names_v2.json"),
+    )
+    return data
+
+
+# =====================================================================================================================
+# Strategy guide (report/strategies_v2.md)
+# =====================================================================================================================
+TIER_TXT = {1: "1, pocket rule", 2: "2, cheat sheet", 3: "3, needs a computer"}
+
+
+def guide_md(names_path: Path = NAMES) -> str:
+    d = _load(names_path)
+    rs = {m["name"]: m for m in _load(RANKING)["members"]}
+    L = ["# Strategy guide, iteration 2 (the frozen ranking set)", "",
+         "Generated by `scripts/site/build_hagglelab.py --guide` from `app/data/strategy_names_v2.json`; do not edit "
+         "by hand. Every member of `iter2/freeze/ranking_set.json` is here, with its plain name, code name, class, "
+         "tier (the auditors' tiers: 1 pocket rule, 2 cheat sheet, 3 needs a computer), how it plays as seller and as "
+         "buyer, and, for tiers 1 and 2, a cheat sheet you can follow by hand. Prices are on the game's 0-100 scale; "
+         "your **room** is the distance from your walk-away price (cost c or value v) to your end of the range (100 "
+         "for a seller, 0 for a buyer). No result is stated here: the final numbers are in `iter2/final2/` and on the "
+         "HaggleLab site.", "",
+         "| Plain name | Code name | Class | Tier | Roles | In the simulator |", "|---|---|---|---|---|---|"]
+    for n in d["strategies"]:
+        sim = "yes (`" + n["js_impl"]["family"] + "`)" if n.get("js_impl") else "no"
+        L.append(f"| {n['name']} | `{n['code_name']}` | {n['class']} | {n['tier']} | {', '.join(n.get('roles', []))} | {sim} |")
+    missing = sorted(set(rs) - {n["code_name"] for n in d["strategies"]})
+    if missing:
+        raise ValueError(f"ranking-set members without a name: {missing}")
+    for n in d["strategies"]:
+        m = rs[n["code_name"]]
+        L += ["", f"## {n['name']} (`{n['code_name']}`)", "",
+              f"Class {n['class']}; tier {TIER_TXT[n['tier']]}; plain name in the ranking set: \"{m.get('plain_name', '')}\".", "",
+              n["description"], "", f"- **As seller:** {n['seller']}", f"- **As buyer:** {n['buyer']}"]
+        if n.get("cheat_sheet"):
+            L += ["", "Cheat sheet:", ""]
+            for role in ("seller", "buyer"):
+                L.append(f"- *{role.capitalize()}:* " + " ".join(f"({i + 1}) {x}" for i, x in enumerate(n["cheat_sheet"][role])))
+        if n.get("js_impl"):
+            L += ["", f"Simulator: JS family `{n['js_impl']['family']}`, checked action for action against the Python "
+                      "(`scripts/site/hagglelab_equivalence.py`)."]
+        else:
+            L += ["", f"Not in the simulator: {n.get('not_in_simulator', '')}"]
+    L += ["", "## Not in the simulator, and why", ""]
+    for n in d["strategies"]:
+        if not n.get("js_impl"):
+            L.append(f"- {n['name']} (`{n['code_name']}`): {n.get('not_in_simulator', '')}")
+    return "\n".join(L) + "\n"
+
+
+def write_validated(data: dict, out: Path) -> int:
     errors = validate(data)
     if errors:
         print("\n".join(errors), file=sys.stderr)
         return 1
-    a.out.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n")
-    print("wrote", a.out)
+    out = Path(out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n")
+    print("wrote", out)
     return 0
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--placeholder", action="store_true", help="write the placeholder file")
+    ap.add_argument("--mock", type=Path, help="build from a dry-run output directory (tests only; needs --out)")
+    ap.add_argument("--final-dir", type=Path, default=FINAL_DIR, help="the final evaluation's output directory")
+    ap.add_argument("--guide", action="store_true", help="only write report/strategies_v2.md")
+    ap.add_argument("--out", type=Path, default=OUT)
+    a = ap.parse_args(argv)
+    if a.guide:
+        GUIDE_MD.write_text(guide_md())
+        print("wrote", GUIDE_MD)
+        return 0
+    if a.placeholder:
+        return write_validated(placeholder(), a.out)
+    if a.mock:
+        if a.out.resolve() == OUT.resolve():
+            ap.error("--mock data must not be written to app/data/hagglelab.json: give --out")
+        return write_validated(real(_rel(a.mock), mock=True), a.out)
+    if not (Path(a.final_dir) / "results.json").exists():
+        print(f"{a.final_dir}/results.json is missing: the final evaluation has not finished. Nothing written "
+              f"({a.out} is unchanged).", file=sys.stderr)
+        return 2
+    rc = write_validated(real(_rel(a.final_dir)), a.out)
+    if rc == 0 and a.out.resolve() == OUT.resolve():
+        GUIDE_MD.write_text(guide_md())
+        print("wrote", GUIDE_MD)
+    return rc
 
 
 if __name__ == "__main__":
