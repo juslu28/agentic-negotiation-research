@@ -2387,5 +2387,26 @@
     }
    }
   }
+ },
+ "close_vs_selection": {
+  "name": "g02/a1/main1",
+  "close_rank": 2,
+  "close_S2": 52.12174597772278,
+  "close_S_adv": 47.28170792079208,
+  "rescore_rank_of_mains": 12,
+  "n_mains": 12,
+  "rescore_S2": 48.183120784344055,
+  "rescore_S_adv": 39.392376237623765,
+  "rescore_S_adv_no_tie": 47.836782178217824,
+  "rescore_S_adv_fixed": 41.85022277227723,
+  "rescore_U": 56.97386533106435,
+  "buyer_cstar": "g00/a4/attack2",
+  "buyer_d_share": 30.68175742574258,
+  "rescore_S2_no_tie": 52.40532375464109,
+  "rank_no_tie": 2,
+  "A_star": "g02/a5/main1",
+  "A_star_rank": 5,
+  "A_star_S2": 50.88931195853961,
+  "has_S2_sel": false
  }
 }

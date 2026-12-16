@@ -3,7 +3,8 @@ counterintuitive results have explanations?
 
 Reads committed files only (league, control, selection, freeze, final2 stage files, agents' clones and ledgers)
 and runs small behaviour simulations on public seeds (n <= 2,000 per role per pairing, one process). It never
-touches the guarded final evaluation. Writes iter2/analysis/sense_check.json and sense_check.md.
+touches the guarded final evaluation. Writes iter2/analysis/sense_check.json; iter2/analysis/sense_check.md
+is written by hand from that JSON and the cited files.
 
     PYTHONPATH=src python scripts/iter2/sense_check.py
 """

@@ -14,7 +14,7 @@ Newest entries first.
   disabled. Never re-run the guarded final evaluation (`iter2/final2/`).
 - **Result:** Delta = U(A\*) - U(C\*) = -6.81 share points (95% CI -8.35 to -5.26; margin 3.0):
   "no meaningful advantage (worse)". U: A\* 46.7, C\* 53.5. S_adv: A\* 44.9, C\* 51.2; white-box (reported
-  separately): C\* 35.3. Recommendation for a person under the 10% rule (exploratory): Signal Floor
+  separately, descriptive): A\* 47.1, C\* 35.3 (the ordering reverses). Recommendation for a person under the 10% rule (exploratory): Signal Floor
   (`g02/a4/main2`, tier 2). Reading of the result and the fair-shot limits: D-021, the paper's section 9,
   `iter2/analysis/sense_check.md`.
 - **Deliverables:** paper `report/report_v2.md` / `.pdf`; overview `report/overview_v2.md` / `.pdf`
@@ -37,7 +37,13 @@ Newest entries first.
   slow (its white-box firewall test runs for more than 20 minutes).
 - **Known stale test:** `tests/test_final2.py::test_verify_checks_stage_files` (fixture assumes an unfixed
   protocol).
-- (History) League generation 0 was launched at 23:20 UTC on Dec 15, stopped by the usage limit at about 23:35, and
+
+### Earlier state (2026-12-15 22:00 to 2026-12-16 04:20 UTC): iteration-2 discovery (history, superseded)
+
+Superseded: discovery ended after generation 2 (Deviation 4), the protocol was fixed at 59bcfc2, and the final
+evaluation ran once. None of the instructions below is current.
+
+- League generation 0 was launched at 23:20 UTC on Dec 15, stopped by the usage limit at about 23:35, and
   resumed at 03:50 UTC on Dec 16. Agents submit by 06:00 UTC.
   - Clones: `workspace2/a1..a6` (island I = a1, a2, a3; island II = a4, a5, a6).
   - Agent ids: a1 ae2356689ea142732, a2 a148bb45396ab785f, a3 a970e64c51afc0adf, a4 a4a1c130ee0c153be,
@@ -58,7 +64,7 @@ Newest entries first.
   after discovery.
 - **Held-out side:** the authors and the implementer were launched at about 23:05 (see below). The assemble
   command is below. The R2 implementer is done; authors q01, q02, q03, q05 and q08 are done.
-- **Status at 2026-12-15 22:00 UTC** (resumed 21:20 on Claude Fable 5.2; usage is limited, be token-efficient):
+- **Status at 2026-12-15 22:00 UTC** (resumed 21:20 on a new model tier; usage is limited, be token-efficient):
   - **Merged into the integration branch:** tactics and pocket, control2 with the parametric E2 path, the
     league engine with a TEMPORARY score2, and protocol v2 v1.0.
   - **Protocol v2:** it passed two review rounds but is NOT yet fixed. Before generation 0:
@@ -78,10 +84,10 @@ Newest entries first.
     1. merge everything, set the league's pool, probes and suite references, and run one mock close on the
        real F2;
     2. compute the held-out C draws with the salt (sealed);
-    3. launch generation 0: 6 Fable agents in two islands, with the brief in `docs/league_agent_brief.md`;
+    3. launch generation 0: 6 league agents in two islands, with the brief in `docs/league_agent_brief.md`;
     4. during discovery, run the held-out authors and implementers (sealed prompts in `.sealed/iter2/`).
   - **Held-out side, launched 2026-12-15 about 23:05 UTC:**
-    - Ten held-out authors (Fable) and the literature implementer (Opus) work in
+    - Ten held-out authors and the literature implementer work in
       `/home/user/iter2_heldout_work/author_q01..q10` and `implementer_L`.
     - Launch text: read PROMPT.md in the sandbox and follow it; the project CLAUDE.md does not apply.
     - Author agent ids, q01 to q10: a6db963f85700e642, ac852efe7eb3cb909, a52b1c2c1474f56fa,

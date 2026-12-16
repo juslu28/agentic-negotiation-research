@@ -26,7 +26,23 @@ The human-calibrated opponents are synthetic models, not people.
 - Final summary: `iter2/final2/summary.md` (results commit 7e0c316; freeze commit da068bc; seeds published in
   `iter2/freeze/seeds_revealed.json`). Check with
   `python scripts/final2.py verify --seeds iter2/freeze/seeds_revealed.json`.
-- Analysis: `iter2/analysis/final_report.md` and `league_report.md`; strategies: `report/strategies_v2.md`.
+- Analysis: `iter2/analysis/final_report.md`, `league_report.md` and `sense_check.md` (did the AI agents get a
+  fair shot? exploratory); strategies: `report/strategies_v2.md`.
+
+Regenerate iteration 2's outputs (committed files only):
+
+```bash
+python scripts/final2.py verify --seeds iter2/freeze/seeds_revealed.json   # both manifests and the stage files
+PYTHONPATH=src python scripts/iter2/final_analysis.py   # iter2/analysis/final_report.* and report/figures/v2/final_*
+PYTHONPATH=src python scripts/iter2/league_report.py    # iter2/analysis/league_report.* and report/figures/v2/league_*
+PYTHONPATH=src python scripts/iter2/sense_check.py      # iter2/analysis/sense_check.json (small simulations, public
+                                                        # seed); sense_check.md is written by hand
+PYTHONPATH=src python scripts/site/build_hagglelab.py   # app/data/hagglelab.json and report/strategies_v2.md
+bash report/build_v2.sh                                 # report_v2.pdf and overview_v2.pdf
+```
+
+The scripts in `scripts/iter2/` take no options and rewrite their outputs. Never run `scripts/final2.py run`
+(it refuses when results exist). Procedure and formats: `docs/final2_evaluation.md`.
 
 ## Iteration 1
 
@@ -38,6 +54,13 @@ PATH` checks them. Headline: Δ = 0.647 price points (95% CI 0.192 to 1.101), "S
 pre-specified protocol and its deviations (section 13), `research/decisions.md` for the decisions and
 `research/final_audit.md` for the audit of the final evaluation. The paper is `report/report.pdf`, the
 plain-language overview `report/overview.pdf`.
+
+Iteration 2 extended eight source files hashed in Manifest 1 (`core.py`, `engine.py`, `exact.py`, `harness.py`,
+`oracle.py`, `parametric.py`, `literature/aspiration_adaptation.py`, `literature/gahboninho.py`; iteration 1's
+behaviour is unchanged, D-011), so verify iteration 1 from its own commit:
+`git worktree add ../iter1 bdb3f24 && cd ../iter1 && PYTHONPATH=src python scripts/verify_final.py`
+(65 Manifest 1 files with the final.py amendment, 77 Manifest 2 files, 6 stage files). At HEAD,
+`verify_final.py` reports a mismatch for `core.py`.
 
 ## Setup
 
@@ -56,7 +79,7 @@ also works but installs newer versions (for example numpy 2.5.5).
 ## Commands
 
 ```bash
-python -m pytest -q -m "not slow"        # about 700 tests; slow: well over 20 min on one core
+python -m pytest -q -m "not slow"        # about 930 tests; run file by file (tests/test_oracle.py alone takes over 20 min)
 python -m pytest -q                      # also the 13 slow Monte Carlo regression tests (4 processes)
 python -m negotiation.tournament --demo  # baseline meta-game on E0 (q=0.05); --help for options
 python scripts/bench_engine.py           # engine speed (seconds per pairing)
@@ -86,8 +109,8 @@ meta-game tools).
 
 **Manifests after Deviation 10.** `src/negotiation/final.py` was amended during the final evaluation
 (protocol section 13, Deviation 10). Its new hash is recorded in `final/amendments.json`, so check
-Manifest 1 with that amendment applied: every other Manifest 1 hash and all 77 Manifest 2 hashes match the
-committed files as they stand. `scripts/final.py verify` predates the amendment record and reports the
+Manifest 1 with that amendment applied: at commit bdb3f24, every other Manifest 1 hash and all 77 Manifest 2
+hashes match. `scripts/final.py verify` predates the amendment record and reports the
 amended file as a mismatch; the hashed `final.py` cannot change after the run, so use
 `python scripts/verify_final.py`, which applies the amendment chain (`run --resume --deviation LABEL` applies
 it too).
@@ -199,13 +222,14 @@ documented in the script's docstring. Tests use fake sealed inputs
 
 Static site in `app/` (vanilla JS, no build step, same-origin only, self-hosted font; Vercel serves it via
 `vercel.json`). HaggleLab is the tool-first public site: `index.html` (the tool), `plan.html` (the plan in the
-user's numbers, what beats it, and a practice simulator) and `guide.html` (every strategy). The game logic is in
+user's numbers, what beats it, and a practice simulator), `guide.html` (every strategy) and `study.html` (the
+study: question, result, limits and links to the paper and data). The game logic is in
 `app/js/hagglelab/` (`model.js` E2 rules, `bots.js` JS ports of the common tactics, `recommend.js`, `simulate.js`).
 Its data contract is `docs/hagglelab_data.md`. Iteration 1's research site lives at `app/research/` and reads
 `app/data/*.json`.
 
 ```bash
-python scripts/site/build_hagglelab.py --placeholder    # app/data/hagglelab.json (placeholder, fake scores)
+PYTHONPATH=src python scripts/site/build_hagglelab.py   # app/data/hagglelab.json (status final, from iter2/final2/) and report/strategies_v2.md
 PYTHONPATH=src python scripts/site/build_data.py        # rebuild the research page's app/data/*.json
 python -m http.server -d app 8000                       # view it
 node scripts/site/hagglelab_selftest.mjs                # game-logic self-test (also run by pytest)

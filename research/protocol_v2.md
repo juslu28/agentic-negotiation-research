@@ -615,6 +615,7 @@ entry, published to all agents.**
   feedback (its objective is unchanged), which favours the AI arm on S_adv. So the S_adv comparison of A\*
   and C\* must be read with this in mind. The primary Δ (surplus on R2) is affected only through which
   entry the league selects.
+Correction (2026-12-16, final run-through): the commit that first recorded this deviation is 155e94f at 04:06 UTC; the time in the heading is approximate.
 
 **Deviation 2 (2026-12-16 11:50 UTC): control generations 1 and 2 redone with the league attackers.**
 - **What happened.** `iter2/league/attackers.json`, the file from which the control reads the league
@@ -627,6 +628,7 @@ entry, published to all agents.**
   generations were recomputed from the generation-0 state with the same seeds and budgets.
 - **Why.** Leaving the error would have weakened the comparator. No held-out result existed.
 - **Expected effect.** None on the estimands; the comparator is as specified.
+Correction (2026-12-16, final run-through): the commit that first recorded this deviation is 0baffd6 at 11:49 UTC.
 
 **Deviation 3 (2026-12-16 11:50 UTC): a pre-freeze fix in `final2.py`.** `_norm_pool` read the member name
 where the strategy should be (pools2 rows have four fields), which would have broken the leave-self-out
@@ -641,7 +643,7 @@ stratum names (C, L, A, H) were not mapped to final2's (C_R, …); the oracle's 
 as a list; and the two S_adv versions were taken from oracle groups that include the white-box attacker,
 against sections 6.4 and 7. Version (i) is now rebuilt from the oracle's "common" group (fixed suite plus
 search, no white-box), version (ii) adds its "league" group, and the white-box result is reported
-separately (`final2._protocol_versions`). `oracle_lite.py` is unchanged.
+separately (`final2._protocol_versions`). `oracle_lite.py` is unchanged. Correction (2026-12-16, final run-through): the heading's 11:50 UTC is the first recording (commit 0baffd6, 11:49 UTC); the paragraph on the dry run was added later, with the fixes of 14:15 to 14:22 UTC (commit 5309423), still before the freeze.
 
 **Deviation 4 (2026-12-16 12:00 UTC): discovery ends after generation 2 (three completed generations).**
 - **What changed.** Section 5.1 stops the league after 8 completed generations or at 2026-12-17 09:15 UTC.
@@ -655,6 +657,7 @@ separately (`final2._protocol_versions`). `oracle_lite.py` is unchanged.
   curves have three points. The control stops at generation 2 too, with budgets matched as specified. The
   best robust S2 was flat over the three generations (50.4, 51.2, 51.0), so the lost gain is probably small,
   but this is a judgement and not a measurement.
+Correction (2026-12-16, final run-through): the commit that first recorded this deviation is 0baffd6 at 11:49 UTC; the heading's 12:00 UTC (changed from 12:05 in commit a2a17df at 11:50 UTC) is later than the recording.
 
 **Deviation 5 (2026-12-16 12:20 UTC): the kin-recognition screen ran once, before the freeze.** Section 3
 asks for the automated screen at every close. The closes ran only the league's identical-copy check. The
@@ -662,7 +665,7 @@ full screen (n = 2,000 per role, all same-island entries of generations 0 to 2, 
 run once for the 12 final candidates by the code auditor (`research/audits/iter2_kin_screen_full.json`).
 It flagged two entries of one agent against that agent's own attacker; the auditor's verdict is "not a
 handshake" (the entry never reads the opponent's offers, and the jitter makes the attacker miss the entry's
-floor by one point), so both stay eligible. Expected effect: none; no entry was removed late.
+floor by one point), so both stay eligible. Expected effect: none; no entry was removed late. Correction (2026-12-16, final run-through): the commit that first recorded this deviation is 4fd988b at 12:09 UTC.
 
 **Deviation 6 (2026-12-16 15:20 UTC, after the final evaluation): four section-6.6 items were missing
 from the guarded run.** Stage 6 of the final evaluation did not compute Δ_unseen, the Δ between the arms'
@@ -674,14 +677,14 @@ computed afterwards from the stage-1 table with the protocol's interval code
 results were known, although their definitions were pre-specified. Selection regret is reported in
 hindsight for ranking-set members only (the other final-generation candidates were never played against
 R2). The own-island re-selection was not computed. "A\* chosen without any audit violator" does not apply
-(no violator). Expected effect: none on the primary result or on Family 1; all four items are descriptive.
+(no violator). Expected effect: none on the primary result or on Family 1; all four items are descriptive. Correction (2026-12-16, final run-through): the commit that first recorded this deviation is b43a52c at 15:04 UTC.
 
 **Deviation 7 (2026-12-16 15:50 UTC, after the final evaluation): the power projection was not recorded at
 the freeze.** The projection that labels the verdict (P(no meaningful advantage | Δ = 0) = 0.885) was
 computed inside stage 1 of the guarded run, from the development pool's stand-in cluster differences and
 the sealed seed, and not written to a file at the freeze as the protocol asks. Its inputs do not use any
 held-out outcome, so the value is the one the freeze would have recorded; there is no freeze-time file to
-prove it. Expected effect: none on the estimate, the interval or the verdict; the projection is a label.
+prove it. Expected effect: none on the estimate, the interval or the verdict; the projection is a label. Correction (2026-12-16, final run-through): the commit that first recorded this deviation is 9ca17da at 15:12 UTC.
 
 **Deviation 8 (recorded 2026-12-16 16:30 UTC, after the final evaluation; found by the sense check): the
 league's generations were much shorter than announced.** The rules told the agents "about 2.25 h" per
@@ -690,7 +693,7 @@ had submitted, which was after about 17, 12 and 7 minutes of open time for gener
 (`iter2/analysis/sense_check.md`); each agent worked one session per generation and used 67% of its game
 allowance overall. The control's game budget was still computed from the league's actual spend, as
 specified. Expected effect: against the AI arm. The agents explored far fewer candidates (1,054 in all)
-than the search evaluated (24,200), and the result is a statement about one short league run.
+than the search evaluated (24,200), and the result is a statement about one short league run. Correction (2026-12-16, final run-through): the commit that first recorded this deviation is 783dd26 at 16:14 UTC.
 
 ## 12. Drafter's open items: settled by the coordinator (2026-12-15)
 

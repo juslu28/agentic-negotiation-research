@@ -389,7 +389,8 @@ The owner reported 24% of the weekly usage allowance left. One league generation
 allowance, so five more generations plus the remaining work do not fit. Discovery stops at three completed
 generations (Deviation 4). The owner was asked at 08:50 UTC whether to use a usage reset for more
 generations; with no answer by 12:00 UTC the lean path was taken. The freeze is the point of no return: if
-the owner answers before it, generations can still be added.
+the owner answers before it, generations can still be added. Correction (2026-12-16, final run-through): this decision was committed at 11:49 UTC
+(commit 0baffd6), so the lean path was taken with no answer by 11:49 UTC, not 12:00 UTC.
 
 ## D-021: final result of iteration 2 and the professor's review (2026-12-16)
 

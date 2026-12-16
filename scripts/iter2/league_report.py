@@ -361,6 +361,32 @@ plt.close(fig)
 # ---------------------------------------------------------------------------
 # JSON
 # ---------------------------------------------------------------------------
+# Close rank vs selection-rescore rank of g02/a1/main1 (the one main whose rank moves from near the top to last):
+# the per-role 0.5-point tie rule picks a different buyer-role c* at the selection's n = 20,000.
+_SEL = ROOT / "iter2" / "selection"
+_lb = load(LG / "gen_02/close/leaderboard.json")
+_lb = _lb if isinstance(_lb, list) else _lb["rows"]
+_close = next(r for r in _lb if r["name"] == "g02/a1/main1")
+_resc_rows = [r for r in load(_SEL / "rescore.json")["rows"] if str(r["name"]).startswith("g02/")]
+_resc_rows.sort(key=lambda r: -r["S2"])
+_resc = next(r for r in _resc_rows if r["name"] == "g02/a1/main1")
+_buy = _resc["cstar_roles"]["buyer"]
+_sel_recs = load(_SEL / "selection.json")["records"]
+_sel_recs = _sel_recs if isinstance(_sel_recs, list) else list(_sel_recs.values())
+_s2sel = {r["name"]: r["S2_sel"] for r in _sel_recs}
+_winners = load(_SEL / "selection.json")["winners"]
+close_vs_selection = dict(
+    name="g02/a1/main1", close_rank=_close["rank"], close_S2=_close["S2"], close_S_adv=_close["S_adv"],
+    rescore_rank_of_mains=1 + _resc_rows.index(_resc), n_mains=len(_resc_rows), rescore_S2=_resc["S2"],
+    rescore_S_adv=_resc["S_adv"], rescore_S_adv_no_tie=_resc["S_adv_no_tie"], rescore_S_adv_fixed=_resc["S_adv_fixed"],
+    rescore_U=_resc["U"], buyer_cstar=_buy, buyer_d_share=_resc["top_attackers"][_buy]["d_buyer"],
+    rescore_S2_no_tie=_resc["S2_no_tie"],
+    rank_no_tie=1 + sorted(_resc_rows, key=lambda r: -r["S2_no_tie"]).index(_resc),
+    A_star=_winners["A_star"], A_star_rank=1 + _resc_rows.index(next(r for r in _resc_rows if r["name"] == _winners["A_star"])),
+    A_star_S2=next(r for r in _resc_rows if r["name"] == _winners["A_star"])["S2"],
+    has_S2_sel=_resc["name"] in _s2sel)
+_cvs = close_vs_selection
+
 OUT.mkdir(parents=True, exist_ok=True)
 report = dict(format="iter2-league-report/v1", unit="share of the pie (%)", D_min=DMIN,
               learning_curves={str(g): v for g, v in curves.items()}, leaders=leader_rows,
@@ -374,7 +400,8 @@ report = dict(format="iter2-league-report/v1", unit="share of the pie (%)", D_mi
               novelty={str(g): v for g, v in novelty.items()},
               hall_of_fame={"names": names, "share_row_vs_col": [[None if np.isnan(x) else float(x) for x in row] for row in H],
                             "new_minus_past": hof_new_wins},
-              search_effort={"league": SCHED["generations"], "control": {k: {str(g): x for g, x in v.items()} for k, v in control.items()}})
+              search_effort={"league": SCHED["generations"], "control": {k: {str(g): x for g, x in v.items()} for k, v in control.items()}},
+              close_vs_selection=close_vs_selection)
 (OUT / "league_report.json").write_text(json.dumps(report, indent=1))
 
 # ---------------------------------------------------------------------------
@@ -434,6 +461,15 @@ A(f"\n**Verdict.** On the measure that does not reward gaming the visible attack
   "fresh search: any learning here is small and uncertain. (Mains only; `learning.json` also counts the one "
   "exploration entry that passed in generation 1. Generation 0's `odev_all.json` was computed after the generation-1 "
   "close, so generation-0 agents never saw it.)\n")
+A(f"**Close rank and selection rank differ for {_cvs['name']} (EXPLORATORY).** At the generation-2 close it ranked "
+  f"{_cvs['close_rank']} (S2 {r1(_cvs['close_S2'])}, S_adv {r1(_cvs['close_S_adv'])}); in the selection rescore "
+  f"(`iter2/selection/rescore.json`, n = 20,000) it ranked {_cvs['rescore_rank_of_mains']} of the {_cvs['n_mains']} "
+  f"mains (S2 {r1(_cvs['rescore_S2'])}, S_adv {r1(_cvs['rescore_S_adv'])}). At that n a second attacker, "
+  f"`{_cvs['buyer_cstar']}`, falls within the 0.5-point tie band as buyer, and the pre-specified tie rule takes the "
+  f"tied attacker that leaves the target least: {r1(_cvs['buyer_d_share'])} as buyer. Without the tie rule its S2 "
+  f"would be {r1(_cvs['rescore_S2_no_tie'])}, rank {_cvs['rank_no_tie']}, inside the top-5 gate, where it would have "
+  f"displaced A\\* (`{_cvs['A_star']}`, rank {_cvs['A_star_rank']} with S2 {r1(_cvs['A_star_S2'])}); its S2_sel was "
+  "not computed, so whether it would have been selected is unknown. The selection followed the protocol.\n")
 
 A("## 2. Repeat-loss check\n")
 A("S_adv recomputed from each close's stored screen (n = 2,000 per role, c* per role with the 0.5-point tie rule, own "
