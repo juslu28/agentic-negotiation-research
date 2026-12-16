@@ -1,0 +1,42 @@
+{
+ "format": "iter2-d017-rescale/v1",
+ "rule": "D-017: per-turn constants calibrated for T = 20 are multiplied by 19/(T-1), only when value_mode == 'ordered'",
+ "families": {
+  "win_stay_lose_shift": {
+   "reason": "delta (concession per own turn) and eps (opponent concession per turn) are per-own-turn steps calibrated for E0's 10 own turns, as aspiration adaptation's eps/up/down",
+   "patches": {
+    "src/negotiation/literature/win_stay_lose_shift.py": [
+     [
+      "        self.y = np.ones(self.n)\n",
+      "        self.y = np.ones(self.n)\n        k = (19.0 / (cfg.T - 1) if cfg.value_mode == \"ordered\" else 1.0)   # D-017 rescaling (iteration 2)\n        self.delta_g, self.eps_g = self.delta * k, self.eps * k\n"
+     ],
+     [
+      ">= self.eps\n",
+      ">= self.eps_g\n"
+     ],
+     [
+      "self.y - self.delta)",
+      "self.y - self.delta_g)"
+     ]
+    ]
+   }
+  },
+  "caduceus": {
+   "reason": "the TFT expert's default step (5 price points per turn, used before the opponent has made two offers) is a per-turn constant set for T = 20 (judgment call)",
+   "patches": {
+    "heldout/L_R/caduceus/caduceus_1.py": [
+     [
+      "step = np.full(n, _DEFAULT_TFT_STEP)",
+      "step = np.full(n, _DEFAULT_TFT_STEP * (19.0 / (cfg.T - 1) if cfg.value_mode == \"ordered\" else 1.0))  # D-017 rescaling"
+     ]
+    ],
+    "heldout/L_R/caduceus/caduceus_2.py": [
+     [
+      "step = np.full(n, _DEFAULT_TFT_STEP)",
+      "step = np.full(n, _DEFAULT_TFT_STEP * (19.0 / (cfg.T - 1) if cfg.value_mode == \"ordered\" else 1.0))  # D-017 rescaling"
+     ]
+    ]
+   }
+  }
+ }
+}

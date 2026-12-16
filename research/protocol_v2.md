@@ -635,7 +635,7 @@ result; `final2.py` is hashed again in Manifest 1. Found by the same independent
 A second wiring error stopped the pocket search from starting: `control2.pocket_family()` looked for the
 spec builder in the wrong module. `scripts/coordinator/iter2_pocket_run.py` supplies the right lookup and
 leaves the hashed `control2.py` and the pocket rule unchanged.
-A dry run of `final2.py` on mock inputs with the real pool loader and the real oracle (14:20 to 14:40 UTC,
+A dry run of `final2.py` on mock inputs with the real pool loader and the real oracle (about 14:15 to 14:22 UTC,
 before the freeze) found three more wiring errors in `final2.py`, all fixed before Manifest 1: the pool's
 stratum names (C, L, A, H) were not mapped to final2's (C_R, …); the oracle's `search_runs` count was read
 as a list; and the two S_adv versions were taken from oracle groups that include the white-box attacker,

@@ -1,0 +1,28 @@
+{
+ "families": [
+  "agentgg",
+  "agentk",
+  "aspiration_adaptation",
+  "atlas3",
+  "bayesian-reservation-learner",
+  "bram",
+  "caduceus",
+  "cuhkagent",
+  "gahboninho",
+  "gjerstad_dickhaut",
+  "hardheaded",
+  "iamhaggler2011",
+  "micro",
+  "nash_seeker",
+  "nice_tit_for_tat",
+  "omac",
+  "optimal_stopping",
+  "ponpoko",
+  "rubinstein-stahl-spe-offerer",
+  "schelling_focal",
+  "the_fawkes",
+  "win_stay_lose_shift",
+  "zero-intelligence-constrained-trader",
+  "zeuthen"
+ ]
+}

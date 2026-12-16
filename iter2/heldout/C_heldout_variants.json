@@ -1,0 +1,312 @@
+{
+ "format": "iter2-C-heldout/v1",
+ "created_utc": "2026-12-15T22:26:50+00:00",
+ "rule": "tactics.variants(family, 'heldout', salt); a draw behaviourally identical (pools.behavior_hash, E2 probe battery) to an F2 dev variant is replaced by the same variant of the stream of salt + ':C:' + family + ':k', k = 2, 3, ... (protocol v2 section 4)",
+ "source": "src/negotiation/tactics/families.py",
+ "source_sha256": "0ea7606131039807815336b03381146239747b3a8f99777f15e9ac4209373c8b",
+ "families": {
+  "holdout": {
+   "plain_name": "Last-Minute Ultimatum",
+   "variants": [
+    {
+     "name": "holdout_heldout1",
+     "params": {
+      "delta": 6
+     },
+     "stream_suffix": "",
+     "behavior_hash_E2": "36e28db8f2083909faadc9ba82eaf2c8776d6ee15625df1a06c6a7e396db05d1",
+     "redrawn": []
+    },
+    {
+     "name": "holdout_heldout2",
+     "params": {
+      "delta": 19
+     },
+     "stream_suffix": "",
+     "behavior_hash_E2": "be620d1ded27bb9dfda5fd3d007a3f2a843239f409c8405202daf74950ae9ff4",
+     "redrawn": []
+    }
+   ]
+  },
+  "anchor_split": {
+   "plain_name": "Lowballer / Highballer",
+   "variants": [
+    {
+     "name": "anchor_split_heldout1",
+     "params": {
+      "anchor": 0.255,
+      "accept_gap": 4
+     },
+     "stream_suffix": "",
+     "behavior_hash_E2": "ef519b1704ca72a6b8d70e2047b9cc80a331b46924ec2f6316eb636cec7b2943",
+     "redrawn": []
+    },
+    {
+     "name": "anchor_split_heldout2",
+     "params": {
+      "anchor": 0.006,
+      "accept_gap": 5
+     },
+     "stream_suffix": "",
+     "behavior_hash_E2": "0a5c396a6133d9aa74fc8e3da798818eb261fa35b6517a5db4f45e6378dd4b77",
+     "redrawn": []
+    }
+   ]
+  },
+  "split": {
+   "plain_name": "Split the Difference",
+   "variants": [
+    {
+     "name": "split_heldout1",
+     "params": {
+      "open_frac": 0.445,
+      "accept_gap": 2
+     },
+     "stream_suffix": "",
+     "behavior_hash_E2": "8205169f312b6f48b9aa2c27989dec7b9fc8586641e719e287ac425620d79d39",
+     "redrawn": []
+    },
+    {
+     "name": "split_heldout2",
+     "params": {
+      "open_frac": 0.434,
+      "accept_gap": 0
+     },
+     "stream_suffix": "",
+     "behavior_hash_E2": "34deacb11c2ce660f74c04f1e224e8b1db6633ba05be76fa535bdf231d452cdc",
+     "redrawn": []
+    }
+   ]
+  },
+  "steady": {
+   "plain_name": "Steady Conceder",
+   "variants": [
+    {
+     "name": "steady_heldout1",
+     "params": {
+      "open_frac": 0.874,
+      "margin": 11
+     },
+     "stream_suffix": "",
+     "behavior_hash_E2": "de2428ebc722b08e2e9f797ba93a64d3523342d2ee6c70e1883adb43551fed46",
+     "redrawn": []
+    },
+    {
+     "name": "steady_heldout2",
+     "params": {
+      "open_frac": 0.712,
+      "margin": 3
+     },
+     "stream_suffix": "",
+     "behavior_hash_E2": "1440f0e6ccda843e6e5b98792d07b20226ee93425170384f3572a1d99cf28864",
+     "redrawn": []
+    }
+   ]
+  },
+  "boulware": {
+   "plain_name": "Slow Conceder",
+   "variants": [
+    {
+     "name": "boulware_heldout1",
+     "params": {
+      "psi": 0.153,
+      "margin": 15
+     },
+     "stream_suffix": "",
+     "behavior_hash_E2": "e664f50a45e5ca3822547583e7b93178da07375c0d095abe8102349aa5003ba9",
+     "redrawn": []
+    },
+    {
+     "name": "boulware_heldout2",
+     "params": {
+      "psi": 0.383,
+      "margin": 6
+     },
+     "stream_suffix": "",
+     "behavior_hash_E2": "f6824f543ad7e70b6fe2d770908523ff5fb1a6fe77fbbb60d577ddd7314820c8",
+     "redrawn": []
+    }
+   ]
+  },
+  "conceder": {
+   "plain_name": "Quick Conceder",
+   "variants": [
+    {
+     "name": "conceder_heldout1",
+     "params": {
+      "psi": 5.233,
+      "margin": 1
+     },
+     "stream_suffix": "",
+     "behavior_hash_E2": "fcb676b51a875117e99abdc7a5d1d5105a91fa7e6ae9806907a68c4b15486f06",
+     "redrawn": []
+    },
+    {
+     "name": "conceder_heldout2",
+     "params": {
+      "psi": 3.973,
+      "margin": 4
+     },
+     "stream_suffix": "",
+     "behavior_hash_E2": "c3132b7e2fc848dfdcf3b8b312ed0ed9788b033bcdd7417dad82e93f7aa6d821",
+     "redrawn": []
+    }
+   ]
+  },
+  "tft": {
+   "plain_name": "Tit-for-Tat",
+   "variants": [
+    {
+     "name": "tft_heldout1",
+     "params": {
+      "mode": "absolute",
+      "initial_frac": 0.248
+     },
+     "stream_suffix": "",
+     "behavior_hash_E2": "5e57ba5a509b0f2ca224e05cf38d0df79694206008ca75b766d8ec828425c066",
+     "redrawn": []
+    },
+    {
+     "name": "tft_heldout2",
+     "params": {
+      "mode": "absolute",
+      "initial_frac": 0.189
+     },
+     "stream_suffix": "",
+     "behavior_hash_E2": "1b5a688f01060d7a0e8a24e9e8513c9f0bcd92a148679e635ce280ed51be1d72",
+     "redrawn": []
+    }
+   ]
+  },
+  "nibbler": {
+   "plain_name": "Nibbler",
+   "variants": [
+    {
+     "name": "nibbler_heldout1",
+     "params": {
+      "open_frac": 0.36,
+      "nibble": 5,
+      "accept_gap": 5
+     },
+     "stream_suffix": "",
+     "behavior_hash_E2": "13bc38c3f9a451af6f0ad5895178d193a98eaaac61e730a06c50b0b819d8da65",
+     "redrawn": []
+    },
+    {
+     "name": "nibbler_heldout2",
+     "params": {
+      "open_frac": 0.672,
+      "nibble": 1,
+      "accept_gap": 4
+     },
+     "stream_suffix": "",
+     "behavior_hash_E2": "03a76ee02af0773906cc9efb9f38151caf63a76ed3f5bab5e2d8c48971f1a177",
+     "redrawn": []
+    }
+   ]
+  },
+  "hardliner": {
+   "plain_name": "Hardliner",
+   "variants": [
+    {
+     "name": "hardliner_heldout1",
+     "params": {
+      "margin": 31
+     },
+     "stream_suffix": "",
+     "behavior_hash_E2": "4188b51471f6f16d8948bdbc1d5d5b036f447aa66030820074a4a1bee1f10485",
+     "redrawn": []
+    },
+    {
+     "name": "hardliner_heldout2",
+     "params": {
+      "margin": 19
+     },
+     "stream_suffix": "",
+     "behavior_hash_E2": "b3154dd18592f5a4d504a20ee0c76d74dc09a91b05956388b2d78433362a25ba",
+     "redrawn": []
+    }
+   ]
+  },
+  "fair": {
+   "plain_name": "Straight Shooter",
+   "variants": [
+    {
+     "name": "fair_heldout1",
+     "params": {
+      "step": 0
+     },
+     "stream_suffix": ":2",
+     "behavior_hash_E2": "a7741812fe4d4d7c4cd4a7fd73dd1c5b68c8dac39ad1cfdc9edd3f01d9523fa5",
+     "redrawn": [
+      {
+       "suffix": "",
+       "params": {
+        "step": 1
+       },
+       "identical_to": "fair_dev1"
+      }
+     ]
+    },
+    {
+     "name": "fair_heldout2",
+     "params": {
+      "step": 2
+     },
+     "stream_suffix": "",
+     "behavior_hash_E2": "8c35c1c439311860788e6aac3bf6cc1595f8e80597d55a94e34486c4d1c3661f",
+     "redrawn": []
+    }
+   ]
+  },
+  "rusher": {
+   "plain_name": "Deadline Rusher",
+   "variants": [
+    {
+     "name": "rusher_heldout1",
+     "params": {
+      "hold_frac": 0.913,
+      "final_frac": 0.84
+     },
+     "stream_suffix": "",
+     "behavior_hash_E2": "b3f23136346871d8d9e5e6642518fc660bc569a5933b9863531ab3d710cf2768",
+     "redrawn": []
+    },
+    {
+     "name": "rusher_heldout2",
+     "params": {
+      "hold_frac": 0.719,
+      "final_frac": 0.747
+     },
+     "stream_suffix": "",
+     "behavior_hash_E2": "d3a971a6bbcf5896dc32b71a091c290d34d00d99b124b593eccbe6c2e5afe65c",
+     "redrawn": []
+    }
+   ]
+  },
+  "pushover": {
+   "plain_name": "Pushover",
+   "variants": [
+    {
+     "name": "pushover_heldout1",
+     "params": {
+      "psi": 3.296
+     },
+     "stream_suffix": "",
+     "behavior_hash_E2": "273d72c0f8c847a68aa5ffdb4dbf9dba9fe493122355d160b00fb5bf45a3b272",
+     "redrawn": []
+    },
+    {
+     "name": "pushover_heldout2",
+     "params": {
+      "psi": 7.338
+     },
+     "stream_suffix": "",
+     "behavior_hash_E2": "b84eedbdf6bd1c0e72ffd914164c74968f60686dd2d99a1789b9776ee3f09f15",
+     "redrawn": []
+    }
+   ]
+  }
+ },
+ "n_redrawn": 1
+}
