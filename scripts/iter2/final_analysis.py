@@ -308,8 +308,9 @@ def main():
     dc = s6["delta_clean"]
     w(f"| Δ_clean (L ∪ K, ½ each) | {dc['estimate']:.2f} | {ci_s(dc['ci'])} | Unseen designs only: larger gap. |")
     ml = s6["method_level"]
-    w(f"| Method level: A\\* − each control seed's winner (5 seeds) | median {ml['median']:.2f} (range {ml['min']:.2f} to "
-      f"{ml['max']:.2f}) | {ci_s(ml['ci'])} | A\\* is below every seed's winner; league run-to-run variance not estimable. |")
+    w(f"| Method level: A\\* − each control seed's winner (5 seeds) | mean {ml['centre']:.2f} (median {ml['median']:.2f}, "
+      f"range {ml['min']:.2f} to {ml['max']:.2f}) | {ci_s(ml['ci'])} (for the mean) | A\\* is below every seed's winner; "
+      "league run-to-run variance not estimable. |")
     isl = s6["islands"]
     w(f"| Island champions A\\*_I − A\\*_II | {isl['estimate']:.2f} | {ci_s(isl['ci'])} | The other island's champion "
       "(Decoy Gate) did better than A\\*. |")
@@ -381,10 +382,12 @@ def main():
     w(f"**Plainly.** On surplus alone the rule points to a tier-2 cheat-sheet strategy rather than C\\* (tier 3): C\\* "
       f"earns {100 * rc['ratio']:.1f}% more than the best non-ablation tier-2 strategy by U, {NAMES[t2u]} (95% CI "
       f"{100 * rc['ci'][0]:.1f}% to {100 * rc['ci'][1]:.1f}%), and {100 * rs2['ratio']:.1f}% more than {NAMES[t2]} "
-      f"({100 * rs2['ci'][0]:.1f}% to {100 * rs2['ci'][1]:.1f}%), both below 10%. 'All else equal' does not hold for "
+      f"({100 * rs2['ci'][0]:.1f}% to {100 * rs2['ci'][1]:.1f}%), both point estimates below 10%"
+      + (f" (the {NAMES[t2]} interval reaches {100 * rs2['ci'][1]:.1f}%, so a gap slightly above 10% is not excluded)"
+         if rs2['ci'][1] >= 0.10 else "") + ". 'All else equal' does not hold for "
       f"{NAMES[t2u]}: its S_adv is {f1(SADV(t2u))} against C\\*'s {f1(SADV(C))}. The tier-2 strategy with the best "
       f"held-out balance is {plain(t2)} (U {f1(U(t2))}, S_adv {f1(SADV(t2))}), so a person following the rule would use "
-      f"{NAMES[t2]}; the cost against C\\* is about {U(C) - U(t2):.1f} points of U and {SADV(C) - SADV(t2):.1f} of S_adv. "
+      f"{NAMES[t2]} (with that caveat); the cost against C\\* is about {U(C) - U(t2):.1f} points of U and {SADV(C) - SADV(t2):.1f} of S_adv. "
       f"The tier-2 ablation 'Open Floor, Lenient Final Answer' has U {f1(U(ROLES['ablations']['Htheory']))} but S_adv "
       f"{f1(SADV(ROLES['ablations']['Htheory']))}. Against the best tier-1 pocket rule ({NAMES[t1]}) C\\* earns "
       f"{100 * r1_['ratio']:.1f}% more (CI {100 * r1_['ci'][0]:.1f}% to {100 * r1_['ci'][1]:.1f}%): the point estimate is "
@@ -536,9 +539,16 @@ def main():
           f"{r['A_star']:.1f} | {r['C_star']:.1f} |")
     w("")
     st5 = [x["opponent"] for x in s5["lowest_median_R2_opponents"]]
-    w(f"Stage 5's pre-specified list (median over all 26 members) has the same top 5 in the same order: "
-      f"{', '.join(st5[:5])}. Eight of the ten hardest are published agents; the ones nearly everybody struggles "
-      "against are AgentK (median below 1%) and HardHeaded. Per-stratum mean U by class (unweighted over class members):")
+    mine5 = [r["opponent"] for r in hard[:5]]
+    same5 = ("the same top 5 in the same order" if st5[:5] == mine5 else
+             "the same top 5 in a different order" if set(st5[:5]) == set(mine5) else "a different top 5")
+    n_pub = sum(R2MEM[o]["stratum"] == "L_R" for o in st5[:10])
+    n_pub_mine = sum(r["stratum"] == "L_R" for r in hard[:10])
+    num = {6: "Six", 7: "Seven", 8: "Eight", 9: "Nine", 10: "Ten"}
+    w(f"Stage 5's pre-specified list (median over all 26 members) has {same5}: {', '.join(st5[:5])}. "
+      f"{num.get(n_pub, n_pub)} of its ten hardest are published agents ({n_pub_mine} of the ten above); the ones nearly "
+      "everybody struggles against are AgentK (median below 1%) and HardHeaded. Per-stratum mean U by class (unweighted "
+      "over class members):")
     w("")
     w("| Class | members | C_R | L_R | A_R | H_R |")
     w("|---|---|---|---|---|---|")
@@ -748,7 +758,7 @@ def main():
         f"10% rule: not needed (A\\* is tier 2); A\\* earns {100 * tp['ratio']['ratio']:.1f}% more than its cheat sheet "
         f"(CI {100 * tp['ratio']['ci'][0]:.1f}% to {100 * tp['ratio']['ci'][1]:.1f}%) (`stage2_family1.json`).",
         f"S_adv(i): A\\* {SADV(A):.1f}, C\\* {SADV(C):.1f}; C\\* alone is on the (U, S_adv) frontier (`stage3_exploitability.json`).",
-        f"A\\* is below every control seed's winner: method-level Δ median {ml['median']:.2f}, range {ml['min']:.2f} to {ml['max']:.2f} (`stage6_sensitivity.json`).",
+        f"A\\* is below every control seed's winner: method-level Δ mean {ml['centre']:.2f} (95% CI {ci_s(ml['ci'])}), median {ml['median']:.2f}, range {ml['min']:.2f} to {ml['max']:.2f} (`stage6_sensitivity.json`).",
         f"The island-I champion beat A\\* on R2 by {s6['islands']['estimate']:.2f} (CI {ci_s(s6['islands']['ci'])}) (`stage6_sensitivity.json`).",
         "No learning on R2 over three generations: last − generation 0 = "
         f"{s4['summary']['I']['last_minus_generation0']['estimate']:+.2f} (I) and {s4['summary']['II']['last_minus_generation0']['estimate']:+.2f} (II), "
@@ -760,7 +770,8 @@ def main():
         "(`stage1_primary.json`, `results.json`).",
         f"Under the 10% rule applied across the ranking set, the best tier-3 strategy (C\\*) earns {100 * rc['ratio']:.1f}% more than "
         f"the best non-ablation tier-2 strategy ({NAMES[t2u]}), CI {100 * rc['ci'][0]:.1f}% to {100 * rc['ci'][1]:.1f}%, and "
-        f"{100 * rs2['ratio']:.1f}% more than {NAMES[t2]} (EXPLORATORY, `final_report.json`).",
+        f"{100 * rs2['ratio']:.1f}% more than {NAMES[t2]}, CI {100 * rs2['ci'][0]:.1f}% to {100 * rs2['ci'][1]:.1f}% "
+        "(EXPLORATORY, `final_report.json`).",
     ]
     rep["facts"] = facts
     for x in facts:

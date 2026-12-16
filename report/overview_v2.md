@@ -5,7 +5,7 @@ date: "2026-12-16"
 ---
 
 ::: {.callout}
-**In one paragraph.** We asked whether AI agents, competing with each other to design haggling strategies, would find a better strategy than an ordinary automated search finds with the same amount of practice. **They did not.** Against 124 test opponents that no designer had seen, the AI agents' chosen strategy kept 46.7% of the available gains from trade, and the automated search's chosen strategy kept 53.5%. The gap, 6.8 points, has a plausible range of 5.3 to 8.4 points, so it is not a fluke of the test. The search's strategy was also harder to take advantage of by a tailored attacker built from trial and error. The AI agents' strategies were easier to follow by hand, though, and one of them, **Signal Floor**, is the best strategy here that a person can carry out with a cheat sheet.
+**In one paragraph.** We asked whether AI agents, competing with each other to design haggling strategies, would find a better strategy than an ordinary automated search finds with the same amount of practice. **They did not.** Against 124 test opponents that no designer had seen, the AI agents' chosen strategy kept 46.7% of the available gains from trade, and the automated search's chosen strategy kept 53.5%. The gap, 6.8 points, has a plausible range of 5.3 to 8.4 points, so it is not a fluke of the test. The search's strategy was also harder to take advantage of by a tailored attacker built from trial and error. The AI agents' strategies were easier to follow by hand, though, and one of them, **Signal Floor**, has the best balance of gains and robustness among the strategies here that a person can carry out with a cheat sheet (an after-the-fact finding).
 :::
 
 ## What we asked
@@ -46,21 +46,21 @@ Your **room** is the distance from your own limit to the end of the price range:
 
 **Signal Floor as a seller** (example: your cost is 40, so your room is 60):
 
-1. Your floor is your cost plus 40% of your room (40 + 24 = 64). Never sell below it.
+1. Your floor is your cost plus 40% of your room (40 + 24 = 64). Never sell below it. (Round every price you work out in your favour: up when selling, down when buying.)
 2. Rounds 1 to 3: ask your cost plus 90% of your room (94). Accept only a bid that high.
 3. Round 4: come down a little (92); accept a bid of at least cost plus half your room (70).
 4. Round 5: come down a little more (85); accept a bid at or above your floor (64).
 5. After the buyer's last bid: accept if it is at or above your floor, otherwise walk away.
 
-(The two step-downs are each a quarter of the gap between your high ask and your floor, rounded down: here 7 points. A careful opponent can work out your floor from them; that is deliberate, because the floor is what protects you.)
+(A step is a quarter of the gap between your high ask and your floor, rounded down: here 7 points. Your round-4 ask is your floor plus four steps (64 + 28 = 92) and your round-5 ask your floor plus three steps (85). A careful opponent can work out your floor from them; that is deliberate, because the floor is what protects you.)
 
 **Signal Floor as a buyer** (example: your value is 60):
 
 1. Your cap is 60% of your value (36). Never pay more.
-2. Rounds 1 to 3: bid low (8); round 4: bid a little more (15); round 5: bid your cap (36).
+2. Rounds 1 to 3: bid low (8); round 4: bid a little more (15); round 5: bid your cap (36). (A step is a quarter of the gap between your cap and 10% of your value, rounded down: (36 − 6) / 4, so 7. Your low bid is your cap minus four steps, your round-4 bid your cap minus three steps.)
 3. Accept an ask at or below half your value (30) in rounds 1 to 3, 55% (33) in round 4, and your cap in round 5.
 
-**If you want something even simpler: the Pocket Rule** (three numbers, almost as good: 48.1% of the pie, 49.0% against its best attacker). Set your limit one point better than your walk-away price. Open just inside your end of the range (3% of the way toward your limit). Each round, move 18% of the remaining distance toward your limit. Accept any offer at least as good as the one you were about to make.
+**If you want something even simpler: the Pocket Rule** (three numbers, almost as good: 48.1% of the pie, 49.0% against its best attacker). Your walk-away price is your cost rounded up (seller) or your value rounded down (buyer); your floor is one point better. Open just inside your end of the range: 3% of the way from it toward your walk-away price. Each round, move 18% of the remaining distance toward your floor, measured from your exact previous figure rather than the rounded price you said, and round each price you say in your favour. Accept any offer at least as good as the one you were about to make (after the buyer's last bid, a seller compares it with the ask it would make next).
 
 Full cheat sheets for all 26 strategies are in `report/strategies_v2.md` and on the HaggleLab guide page.
 
@@ -68,10 +68,10 @@ Full cheat sheets for all 26 strategies are in `report/strategies_v2.md` and on 
 
 - **How people would do.** The human-calibrated opponents are models of online chats without a five-round limit, not people.
 - **Whether a second competition would come out differently.** There was one AI competition and one search run. We cannot tell how much the AI result would vary if repeated.
-- **Whether more time would help.** The AI agents had three generations, not the eight planned.
+- **Whether more time would help.** The AI agents had three generations, out of up to eight allowed.
 - **The worst-case attacker.** Our attackers are searches of fixed effort; a stronger attacker could do more damage, and the code-reading attacker already changed the ranking.
 - **Other haggling situations.** With a risk that talks collapse, with deals that are sometimes impossible, or with conversation instead of numbers, the answers could differ.
 
 ## Where to read more
 
-The full paper (`report/report_v2.pdf`) has the exact rules, all six departures from the plan, and every number with the file it came from. The first iteration of this project (`report/report.md`) also found no clear advantage for the AI-designed strategy over the automated search once all five search runs were considered.
+The full paper (`report/report_v2.pdf`) has the exact rules, all seven departures from the plan, and every number with the file it came from. The first iteration of this project (`report/report.md`) also found no clear advantage for the AI-designed strategy over the automated search once all five search runs were considered.

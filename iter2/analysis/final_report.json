@@ -10421,12 +10421,12 @@
   "Family 1: A\\* lower than AgentGG (-6.19), higher than Tit-for-Tat (+8.42); no conclusion against the pocket rule or Last Word (`stage2_family1.json`).",
   "10% rule: not needed (A\\* is tier 2); A\\* earns 2.1% more than its cheat sheet (CI 1.8% to 2.4%) (`stage2_family1.json`).",
   "S_adv(i): A\\* 44.9, C\\* 51.2; C\\* alone is on the (U, S_adv) frontier (`stage3_exploitability.json`).",
-  "A\\* is below every control seed's winner: method-level \u0394 median -5.10, range -6.81 to -0.48 (`stage6_sensitivity.json`).",
+  "A\\* is below every control seed's winner: method-level \u0394 mean -4.31 (95% CI -7.19 to -1.43), median -5.10, range -6.81 to -0.48 (`stage6_sensitivity.json`).",
   "The island-I champion beat A\\* on R2 by 3.86 (CI 2.47 to 5.25) (`stage6_sensitivity.json`).",
   "No learning on R2 over three generations: last \u2212 generation 0 = +0.51 (I) and +0.57 (II), both intervals include 0 (`stage4_learning.json`).",
   "Accepting any profitable final bid (ablation Htheory) raises A\\*'s U by 6.0 points and lowers its S_adv to 39.0 (`stage6_sensitivity.json`, `stage3_exploitability.json`).",
   "The opponents most strategies struggle against are AgentK and HardHeaded (median shares 0.5 and 4.4%) (`stage5_population.json`).",
   "A\\* has the lowest held-out U and S2 of the 8 AI ranking-set members; every AI member is below C\\* on both (`stage1_primary.json`, `results.json`).",
-  "Under the 10% rule applied across the ranking set, the best tier-3 strategy (C\\*) earns 4.6% more than the best non-ablation tier-2 strategy (Shaded Slow Conceder), CI 1.6% to 7.9%, and 7.5% more than Signal Floor (EXPLORATORY, `final_report.json`)."
+  "Under the 10% rule applied across the ranking set, the best tier-3 strategy (C\\*) earns 4.6% more than the best non-ablation tier-2 strategy (Shaded Slow Conceder), CI 1.6% to 7.9%, and 7.5% more than Signal Floor, CI 4.4% to 10.9% (EXPLORATORY, `final_report.json`)."
  ]
 }

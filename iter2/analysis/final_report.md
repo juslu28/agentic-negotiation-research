@@ -69,7 +69,7 @@ Stage 6 (descriptive, unadjusted, no verdicts):
 | Δ in H_R, variant B | -15.60 | -16.39 to -14.81 | In-model refit. |
 | Δ in H_R, variant K | -18.12 | -18.65 to -17.60 | Out-of-model variant: largest gap. |
 | Δ_clean (L ∪ K, ½ each) | -11.27 | -12.82 to -9.71 | Unseen designs only: larger gap. |
-| Method level: A\* − each control seed's winner (5 seeds) | median -5.10 (range -6.81 to -0.48) | -7.19 to -1.43 | A\* is below every seed's winner; league run-to-run variance not estimable. |
+| Method level: A\* − each control seed's winner (5 seeds) | mean -4.31 (median -5.10, range -6.81 to -0.48) | -7.19 to -1.43 (for the mean) | A\* is below every seed's winner; league run-to-run variance not estimable. |
 | Island champions A\*_I − A\*_II | 3.86 | 2.47 to 5.25 | The other island's champion (Decoy Gate) did better than A\*. |
 | A\* − Open Floor without the Shade (ablation H1) | 4.16 | 1.89 to 6.44 | ratio 9.8% (4.4% to 15.5%) |
 | A\* − Open Floor with a Soft Ending (ablation H2) | 2.30 | -1.25 to 5.84 | ratio 5.2% (-2.6% to 14.3%) |
@@ -96,7 +96,7 @@ Overall best by U: Search Champion (`c2_control_seed_5_s2_g02_1`) (U 53.5); by h
 | Search Champion | Signal Floor (2) | 7.5% | 4.4% to 10.9% | unclear |
 | Search Champion | Shaded Slow Conceder (2) | 4.6% | 1.6% to 7.9% | yes, whole interval |
 
-**Plainly.** On surplus alone the rule points to a tier-2 cheat-sheet strategy rather than C\* (tier 3): C\* earns 4.6% more than the best non-ablation tier-2 strategy by U, Shaded Slow Conceder (95% CI 1.6% to 7.9%), and 7.5% more than Signal Floor (4.4% to 10.9%), both below 10%. 'All else equal' does not hold for Shaded Slow Conceder: its S_adv is 35.3 against C\*'s 51.2. The tier-2 strategy with the best held-out balance is Signal Floor (`g02/a4/main2`) (U 49.8, S_adv 48.1), so a person following the rule would use Signal Floor; the cost against C\* is about 3.7 points of U and 3.1 of S_adv. The tier-2 ablation 'Open Floor, Lenient Final Answer' has U 52.7 but S_adv 39.0. Against the best tier-1 pocket rule (Pocket Rule) C\* earns 11.1% more (CI 4.7% to 18.1%): the point estimate is above 10% but the interval includes 10%. This ranks strategies in hindsight on R2 and is descriptive.
+**Plainly.** On surplus alone the rule points to a tier-2 cheat-sheet strategy rather than C\* (tier 3): C\* earns 4.6% more than the best non-ablation tier-2 strategy by U, Shaded Slow Conceder (95% CI 1.6% to 7.9%), and 7.5% more than Signal Floor (4.4% to 10.9%), both point estimates below 10% (the Signal Floor interval reaches 10.9%, so a gap slightly above 10% is not excluded). 'All else equal' does not hold for Shaded Slow Conceder: its S_adv is 35.3 against C\*'s 51.2. The tier-2 strategy with the best held-out balance is Signal Floor (`g02/a4/main2`) (U 49.8, S_adv 48.1), so a person following the rule would use Signal Floor (with that caveat); the cost against C\* is about 3.7 points of U and 3.1 of S_adv. The tier-2 ablation 'Open Floor, Lenient Final Answer' has U 52.7 but S_adv 39.0. Against the best tier-1 pocket rule (Pocket Rule) C\* earns 11.1% more (CI 4.7% to 18.1%): the point estimate is above 10% but the interval includes 10%. This ranks strategies in hindsight on R2 and is descriptive.
 
 ## 4. Why A\* lost, by opponent group (EXPLORATORY)
 
@@ -163,7 +163,7 @@ Across the 22 ranking-set members other than Never Trade and the three ablations
 | 9 | MiCRO (concedes only when the other side does), instance 1 (`lr2-micro-1`) | 24.2 | 26.3 (AgentGG (published agent)) | 24.2 | 26.1 |
 | 10 | Tit-for-Tat (common tactic, variant 2) (`cr-tft-2`) | 24.2 | 42.6 (Tit-for-Tat) | 24.2 | 31.2 |
 
-Stage 5's pre-specified list (median over all 26 members) has the same top 5 in the same order: lr2-agentk-1, lr2-agentk-2, lr2-hardheaded-1, lr2-zeuthen-2, lr2-hardheaded-2. Eight of the ten hardest are published agents; the ones nearly everybody struggles against are AgentK (median below 1%) and HardHeaded. Per-stratum mean U by class (unweighted over class members):
+Stage 5's pre-specified list (median over all 26 members) has the same top 5 in a different order: lr2-agentk-1, lr2-agentk-2, lr2-hardheaded-1, lr2-zeuthen-2, lr2-hardheaded-2. Seven of its ten hardest are published agents (7 of the ten above); the ones nearly everybody struggles against are AgentK (median below 1%) and HardHeaded. Per-stratum mean U by class (unweighted over class members):
 
 | Class | members | C_R | L_R | A_R | H_R |
 |---|---|---|---|---|---|
@@ -284,13 +284,13 @@ Reading: removing the shade (H1) or the firm ending (H2) lowers U a little and S
 - Family 1: A\* lower than AgentGG (-6.19), higher than Tit-for-Tat (+8.42); no conclusion against the pocket rule or Last Word (`stage2_family1.json`).
 - 10% rule: not needed (A\* is tier 2); A\* earns 2.1% more than its cheat sheet (CI 1.8% to 2.4%) (`stage2_family1.json`).
 - S_adv(i): A\* 44.9, C\* 51.2; C\* alone is on the (U, S_adv) frontier (`stage3_exploitability.json`).
-- A\* is below every control seed's winner: method-level Δ median -5.10, range -6.81 to -0.48 (`stage6_sensitivity.json`).
+- A\* is below every control seed's winner: method-level Δ mean -4.31 (95% CI -7.19 to -1.43), median -5.10, range -6.81 to -0.48 (`stage6_sensitivity.json`).
 - The island-I champion beat A\* on R2 by 3.86 (CI 2.47 to 5.25) (`stage6_sensitivity.json`).
 - No learning on R2 over three generations: last − generation 0 = +0.51 (I) and +0.57 (II), both intervals include 0 (`stage4_learning.json`).
 - Accepting any profitable final bid (ablation Htheory) raises A\*'s U by 6.0 points and lowers its S_adv to 39.0 (`stage6_sensitivity.json`, `stage3_exploitability.json`).
 - The opponents most strategies struggle against are AgentK and HardHeaded (median shares 0.5 and 4.4%) (`stage5_population.json`).
 - A\* has the lowest held-out U and S2 of the 8 AI ranking-set members; every AI member is below C\* on both (`stage1_primary.json`, `results.json`).
-- Under the 10% rule applied across the ranking set, the best tier-3 strategy (C\*) earns 4.6% more than the best non-ablation tier-2 strategy (Shaded Slow Conceder), CI 1.6% to 7.9%, and 7.5% more than Signal Floor (EXPLORATORY, `final_report.json`).
+- Under the 10% rule applied across the ranking set, the best tier-3 strategy (C\*) earns 4.6% more than the best non-ablation tier-2 strategy (Shaded Slow Conceder), CI 1.6% to 7.9%, and 7.5% more than Signal Floor, CI 4.4% to 10.9% (EXPLORATORY, `final_report.json`).
 
 ## Caveats
 
