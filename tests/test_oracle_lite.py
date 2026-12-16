@@ -235,5 +235,9 @@ def test_run_target_matches_final2_contract():
     assert np.isfinite(n["common"]["S_adv"]) and np.isfinite(n["with_league"]["S_adv"])
     assert set(n["common"]["cstar"]) == {"vs_d_seller", "vs_d_buyer"}
     assert n["common"]["S_adv"] == pytest.approx(0.5 * (n["common"]["S_adv_seller"] + n["common"]["S_adv_buyer"]))
-    assert all(not a["name"].startswith("league:") for a in n["common"]["attackers"])
+    # final2._protocol_versions (protocol v2, Deviation 3) rebuilds version (i) from the common group only and
+    # keeps oracle_lite's own versions under "with_whitebox"
+    assert all(not str(c.get("name", c) if isinstance(c, dict) else c).startswith("league:")
+               for c in n["common"]["cstar"].values())
+    assert set(n["with_whitebox"]) == {"common", "with_league"}
     assert run_target(td.pp_spec(), budget=budget, select_seed=11, reeval_seed=12)["with_league"] is None
