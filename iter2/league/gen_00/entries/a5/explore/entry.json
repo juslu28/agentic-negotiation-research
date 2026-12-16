@@ -1,0 +1,15 @@
+{
+ "agent": "a5",
+ "island": "II",
+ "slot": "explore",
+ "generation": 0,
+ "entry_id": "explore",
+ "file": "floor2.py",
+ "class": "Floor2",
+ "params": {
+  "fs": 0.35,
+  "fb": 0.4,
+  "d": 0.3
+ },
+ "source_sha256": "bd46d3333663cf4947ae6e2a147aab6caad0c891123328f387f08f620ff4ff74"
+}
