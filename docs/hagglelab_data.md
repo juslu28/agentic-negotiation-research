@@ -1,10 +1,11 @@
 # HaggleLab data contract (`app/data/hagglelab.json`)
 
-The HaggleLab pages (`app/index.html`, `plan.html`, `guide.html`) read one file, `app/data/hagglelab.json`.
-`scripts/site/build_hagglelab.py` writes it and `scripts/site/hagglelab_schema.py` validates it (also run by
-`tests/test_hagglelab_data.py`). The current file is a **placeholder**: its scores are fake repeated-digit
-numbers (44.44, 22.22, ...). The texts, plan templates and bots are real. Every page that uses scores shows a
-banner until `status` is `"final"`.
+The HaggleLab pages (`app/index.html`, `plan.html`, `guide.html`, `study.html`) read one file,
+`app/data/hagglelab.json`. `scripts/site/build_hagglelab.py` writes it and `scripts/site/hagglelab_schema.py`
+validates it (also run by `tests/test_hagglelab_data.py`). The committed file is the final build (`status`
+`"final"`), made by `PYTHONPATH=src python scripts/site/build_hagglelab.py` from `iter2/final2/` (section "Real
+build" below). `--placeholder` still writes a placeholder file with fake repeated-digit scores (44.44, 22.22,
+...) for tests and previews; every page that uses scores shows a banner whenever `status` is not `"final"`.
 
 All scores are a **share of the pie** in percent, role-averaged unless `by_role` is given (design §1).
 

@@ -9,17 +9,12 @@ iteration 1's machinery in `src/negotiation/final.py`:
 - the per-target checkpoints and fork-per-target map of Deviation 10;
 - the output lock, the crash log and amendments.
 
-Iteration 1's result files (final/, freeze/, heldout/, selection/, control/) and its behaviour (value_mode
-"independent") are unchanged; eight of its hashed source files were extended, so verify iteration 1 at commit
-bdb3f24.
+Iteration 1's files and behaviour are unchanged.
 
 All payoffs are **shares of the pie** (%): 100 × U / E[v − c], with E[v − c] = 101/3 points in E2.
 Human-calibrated opponents are synthetic models, not people.
 
 ## 1. Commands
-
-Status: the production run finished once on 2026-12-16 (14:26 to 14:51 UTC; results commit 7e0c316). The seeds
-are published: `python scripts/final2.py verify --seeds iter2/freeze/seeds_revealed.json`.
 
 ```bash
 # coordinator, at the freeze and after the reveal
@@ -34,7 +29,7 @@ python scripts/final2.py amend --file src/negotiation/X.py --deviation "Deviatio
 python scripts/final2.py run --seeds ... --resume --deviation "Deviation N: ..." --reason "..."
 
 # dry run: MOCK inputs, mock R2 from F2, TEST seeds; never commits, refuses production paths and .sealed/
-python scripts/final2.py dry-run [--work DIR] [--seeds PATH] [--scale full|tiny] [--n 200] [--processes 2] [--oracle auto|mock|lite] [--f2 auto|pools2|iter1] [--resume]
+python scripts/final2.py dry-run [--scale full|tiny] [--n 200] [--processes 2] [--oracle auto|mock|lite] [--f2 auto|pools2|iter1]
 ```
 
 ## 2. Statistics: `analysis2` (v2's values, fixed)

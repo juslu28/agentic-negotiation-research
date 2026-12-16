@@ -239,3 +239,45 @@ handled by the site fixer. No result file, frozen file or experiment was changed
 After the fixes: `scripts/iter2/final_analysis.py`, `league_report.py` and `sense_check.py` were re-run (only
 `final_transfer.png`, `league_report.md` and `league_report.json` changed) and the PDFs were rebuilt with
 `bash report/build_v2.sh`.
+
+## Final verification (2026-12-16, after both fixers)
+
+An independent check of the two fixers' commits (7934db9 site, 5bc40cf documents) against the stage files, the
+selection and freeze files and the analysis JSON.
+
+**Integrity.** `git diff --stat bdb3f24 HEAD -- final freeze heldout selection control` is empty; nothing under
+`src/`, `iter2/final2/`, `iter2/freeze/`, `iter2/heldout/`, `iter2/league/`, `iter2/control/` or
+`iter2/selection/` changed since ce37d60.
+
+**Checked against the sources (all agree).** Deviation commit times (155e94f 04:06, 0baffd6 11:49, a2a17df 11:50,
+4fd988b 12:09, 5309423 14:22, b43a52c 15:04, 9ca17da 15:12, 783dd26 16:14 UTC; headings later by 1 to 38
+minutes); version (ii) S_adv rises (D_E2 40.8 → 50.6, l2-agentgg-1 44.9 → 48.8, g02/a3/main2 43.0 → 48.4;
+stage 3); island leaders' R2 drops 3.863 and 4.355 (stage 4); per-seed control spend 113.2 / 119.1 / 105.0 M
+against 115.1 / 119.3 / 94.9 M (`sense_check.json` A1); the tie-rule paragraph for g02/a1/main1 (rescore.json:
+S2 48.18, rank 12 of 12; S2_no_tie 52.41, rank 2; A\* fifth at 50.89, sixth without the tie rule); Decoy Gate
+ninth of 12 (50.37); Nash averaging PP 0.5 / never trade 0.5, not unique; basins 0.995 / 0.005 (Tit-for-Tat);
+per-class stratum means (final_report.md §5); control seed growth 0.0 to 5.5 (league_report.md §5); audit
+results in §4.6 (transcript, code and builder audits); A7 acceptance buckets (C\* 82% at 10–15, all from 15;
+A\* 29% at 25–30, 82% at 30–40); Table caption of §5.5 (`ranking_set.json` roles.agent_best). Site data:
+`family1`, `prespec_rule10` (2.1%, CI 1.8 to 2.4), `whitebox`, `population` (medians 49.8/51.8 and 45.2/40.0,
+method-level −4.3, CI −7.2 to −1.4), `fair_shot` and `heldout_leaders`, and the A\*/C\* `after_test` notes.
+
+**Fixed in this verification.**
+
+| Item | Problem | Fix |
+|---|---|---|
+| V-1 | The documents fixer's D-12 edit changed `docs/final2_evaluation.md`, a file hashed in Manifest 1, so `scripts/final2.py verify` reported a mismatch. | Restored the file to its hashed version (ce37d60); `verify` passes again (Manifest 1: 181 files, Manifest 2: 72, 6 stage files). The status line and the iteration-1 note it carried are in the README. |
+| V-2 | Paper §9 and `sense_check.md` (A5 table, A5 text, summary) said "the two best AI entries ... beat four of five control winners on held-out S2"; in fact 5 of the 8 do (`sense_check.json` `beats_on_S2`), as the site says. | Reworded to "five of the eight AI entries, led by Signal Floor and Ratchet". |
+| V-3 | `sense_check.md` A7 still said the attacker family does not "bid just above cost + 12" after the fixers changed the threshold to 10.5 elsewhere. | "cost + 10.5". |
+| V-4 | Paper §5.3 named the three members whose version (ii) S_adv rises, implying all others are unchanged; Ratchet's is 0.5 lower (47.6 → 47.1). | Added that clause. |
+| V-5 | D-03 (escalated): `docs/hagglelab_data.md` still called the committed data file a placeholder. | Intro replaced: the committed file is the final build; `--placeholder` writes fake scores for tests. |
+
+**Rebuild and tests.** `build_hagglelab.py` leaves the tree unchanged; PDFs rebuilt; the named test files pass
+(89 passed, 1 deselected); browser smoke test passes; `final2.py verify` passes after V-1.
+
+**Still open (owner's decisions; none changes the primary result).** D-05 (model names in the fixed protocol,
+the design record and D-016), D-08 (`CLAUDE.md` read-first list), D-17 (stale test fixture), and three items from
+the original audit that no fixer took: A-01 (the control-lag fallback of protocol §8.4 was not applied when
+league generation 2 closed while control seeds 2–5 were still in generation 0; not recorded as a deviation),
+B-17 (protocol text says O_dev 1,000 evaluations per role; the hashed code used 500) and B-18 (model name in
+protocol §5.1).
