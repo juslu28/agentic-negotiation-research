@@ -1,7 +1,9 @@
 {
  "budgets": [
-  28769166
+  28769166,
+  29830604,
+  26316391
  ],
  "rule": "max(max_single, ceil(total/4)) + ceil(close_games/4)",
- "written_utc": "2026-12-16T04:05:49+00:00"
+ "written_utc": "2026-12-16T09:19:06+00:00"
 }
