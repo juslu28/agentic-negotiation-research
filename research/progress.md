@@ -2,28 +2,33 @@
 
 Newest entries first.
 
-## CURRENT STATE (2026-12-16 15:45 UTC): ITERATION 2 IS COMPLETE (final merge to main: see the last line)
+## CURRENT STATE (2026-12-16 17:40 UTC): THE PROJECT IS COMPLETE AND MERGED TO MAIN (PR #4, merge commit ce37d60)
 
-- **The project is complete.** Nothing is running. Do not start new experiments; never re-run the guarded
-  final evaluation (`iter2/final2/`).
+- **Nothing is running and nothing is scheduled.** The resume-check task `trig_01X4ys51GVPA2dFVtPzxUwGR` is
+  disabled. Never re-run the guarded final evaluation (`iter2/final2/`).
 - **Result:** Delta = U(A\*) - U(C\*) = -6.81 share points (95% CI -8.35 to -5.26; margin 3.0):
   "no meaningful advantage (worse)". U: A\* 46.7, C\* 53.5. S_adv: A\* 44.9, C\* 51.2; white-box (reported
-  separately): C\* 35.3. 10% rule across the ranking set (exploratory): Signal Floor (`g02/a4/main2`,
-  tier 2) is the recommendation for a person. See D-021.
-- **Deliverables:**
-  - paper `report/report_v2.md` / `.pdf`; plain overview `report/overview_v2.md` / `.pdf`
-    (`bash report/build_v2.sh`); strategy guide `report/strategies_v2.md`;
-  - analysis: `iter2/analysis/final_report.md` (`scripts/iter2/final_analysis.py`),
-    `iter2/analysis/league_report.md` (`scripts/iter2/league_report.py`), figures `report/figures/v2/`;
-  - site HaggleLab in `app/` (home, plan, guide, `study.html`; the iteration-1 explorer stays at
-    `/research/`); data built by `PYTHONPATH=src python scripts/site/build_hagglelab.py`; cheat sheets
-    tested against the code (`tests/test_cheat_sheets.py`);
-  - audits: `research/audits/iter2_factcheck.md` (with follow-up), `iter2_code_audit.md`,
-    `iter2_transcript_audit.md`; protocol v2 section 11 holds Deviations 1 to 8; seeds published
-    (`iter2/freeze/seeds_revealed.json`).
-- **If anything remains after a reset:** check that the PR from `claude/magical-galileo-ju4w8p` to `main`
-  is merged (`gh api repos/juslu28/agentic-negotiation-research/pulls?state=all`), fast-forward the branch
-  to `origin/main`, and disable trigger `trig_01X4ys51GVPA2dFVtPzxUwGR`.
+  separately): C\* 35.3. Recommendation for a person under the 10% rule (exploratory): Signal Floor
+  (`g02/a4/main2`, tier 2). Reading of the result and the fair-shot limits: D-021, the paper's section 9,
+  `iter2/analysis/sense_check.md`.
+- **Deliverables:** paper `report/report_v2.md` / `.pdf`; overview `report/overview_v2.md` / `.pdf`
+  (`bash report/build_v2.sh`); strategy guide `report/strategies_v2.md`; analysis in `iter2/analysis/`
+  (`final_report.md`, `league_report.md`, `sense_check.md`; scripts in `scripts/iter2/`); site in `app/`
+  (data: `PYTHONPATH=src python scripts/site/build_hagglelab.py`); audits in `research/audits/`; protocol v2
+  section 11 holds Deviations 1 to 8; seeds published (`iter2/freeze/seeds_revealed.json`).
+- **Where a follow-up project would start** (the owner decided on 2026-12-16 not to run these now):
+  1. "AI design on top of search": show the agents the search winners and their development scores, tell
+     them to use `cmaes.py` and `parametric.py`, give each generation real working time (not minutes) and
+     more generations, and extend the control by the same number of generations. Score on R2 only as an
+     exploratory result (R2 is revealed), or build a fresh held-out pool with
+     `scripts/coordinator/iter2_*` for a confirmatory one.
+  2. Several league runs, so that run-to-run variance can be estimated.
+  3. Selection: the small selection-time attacker search overstated A\*'s robustness (53.8 against the
+     oracle's 44.9); use the oracle's budget at selection.
+  4. The owner's future directions: breakdown risk and risk resilience, code-reading attackers, detecting
+     when no deal is possible, human participants.
+- **Tests:** run file by file (the full run exceeds the background time limit). `tests/test_oracle.py` is
+  slow (its white-box firewall test runs for more than 20 minutes).
 - **Known stale test:** `tests/test_final2.py::test_verify_checks_stage_files` (fixture assumes an unfixed
   protocol).
 - (History) League generation 0 was launched at 23:20 UTC on Dec 15, stopped by the usage limit at about 23:35, and
