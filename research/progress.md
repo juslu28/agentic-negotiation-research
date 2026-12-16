@@ -2,37 +2,33 @@
 
 Newest entries first.
 
-## CURRENT STATE (2026-12-16 14:30 UTC): ITERATION 2, FROZEN AND REVEALED; THE FINAL EVALUATION IS RUNNING (deadline 2026-12-18 18:15 UTC)
+## CURRENT STATE (2026-12-16 15:00 UTC): ITERATION 2, FINAL EVALUATION DONE; ANALYSIS, PAPER AND SITE REMAIN (deadline 2026-12-18 18:15 UTC)
 
 - **Read first:** `research/brief_iteration2.md`, `research/protocol_v2.md` (FIXED at 59bcfc2; section 11
   holds Deviations 1 to 5) and decisions D-010 to D-020.
 - **Usage is the binding constraint** (the owner reported 24% of the weekly allowance left at 08:50 UTC on
   Dec 16). Few, batched turns; `model: "opus"` subagents for mechanical work; no workflows. The resume-check
   trigger fires every 2 hours.
-- **Done:** discovery (league generations 0 to 2; Deviation 4), control generations 0 to 2 for 5 seeds
-  (generations 1 and 2 redone, Deviation 2), pocket search, audits and tiers, selection
-  (`iter2/selection/selection.md`), ranking set, Manifest 1 (commit da068bc = the freeze), reveal
-  (`iter2/heldout/`, all hash checks true), Manifest 2, oracle validation re-run (4 of 4 pass).
-  - A\* = `g02/a5/main1` ("open floor", tier 2); island champions I `g02/a2/main1`, II = A\*;
-    C\* = `c2_control_seed_5_s2_g02_1`; class bests: pocket `pocket_pocket_seed_3`, theory `D_E2`,
-    published `l2-agentgg-1`, tactics `tft_dev2`; T\* = `derived/a_star_distilled`; best holdout
-    `holdout(20)`.
-- **RUNNING: the guarded final evaluation** (started 14:26 UTC on Dec 16; projected 10 to 14 h; log
-  `.coordinator/final2.log`; stage files in `iter2/final2/`; each stage commits itself).
-  - **After a container reset or a crash, resume ONLY with:**
-    `setsid nohup bash .coordinator/final2_run.sh "container reset" &` (it calls `final2.py run --resume`;
-    it does nothing if the run is alive or complete). NEVER delete `iter2/final2/` and never start from
-    scratch. Do not edit anything under `src/` while it runs.
-  - The auto-commit loop is stopped on purpose (`.coordinator/autocommit.stop` exists); leave it stopped.
-- **Next, when `iter2/final2/results.json` exists:**
-  1. read `iter2/final2/summary.md`; publish the sealed seeds file as `iter2/freeze/seeds_revealed.json`;
-  2. analysis and paper for iteration 2 (learning curves from `iter2/league/gen_GG/close/odev_all.json`
-     and `leaderboard.json`; per-stratum explanations; hardest opponents; the 10% rule; strategy names;
-     deadline-effect caveat; future directions), in few turns;
-  3. HaggleLab real data: `python scripts/site/build_hagglelab.py` (see `docs/hagglelab_data.md`), JS ports
-     of A\* and the other simulator strategies with the cross-language test (Opus agent);
-  4. fact-checks (Opus, batched), README, final audit, PR to main with `gh api` (merge method `merge`),
-     then disable trigger `trig_01X4ys51GVPA2dFVtPzxUwGR`.
+- **Done:** discovery (league generations 0 to 2), control, pocket search, audits, selection, freeze
+  (commit da068bc), reveal, and **the guarded final evaluation** (14:26 to 14:51 UTC on Dec 16; commit
+  7e0c316; `iter2/final2/summary.md`). NEVER re-run it; never delete `iter2/final2/`.
+  - **Result:** Delta = U(A\*) - U(C\*) = -6.81 share points (95% CI -8.35 to -5.26; margin 3.0):
+    "no meaningful advantage (worse)". U: A\* 46.7, C\* 53.5. By stratum: C_R -1.4, L_R -4.4, A_R -5.0,
+    H_R -16.4. S_adv: A\* 44.9, C\* 51.2 (C\* alone on the frontier). 10% rule: A\* over the distilled
+    T\* = 2.1%.
+  - Seeds published (`iter2/freeze/seeds_revealed.json`); HaggleLab data built from the real results
+    (`PYTHONPATH=src python scripts/site/build_hagglelab.py`; commit after 9899a46).
+  - League discovery report: `iter2/analysis/league_report.md` (script `scripts/iter2/league_report.py`).
+- **Running (Opus agent):** the final results analysis: `scripts/iter2/final_analysis.py`,
+  `iter2/analysis/final_report.md`, figures in `report/figures/v2/`.
+- **Next:**
+  1. professor's review of the analysis; then the paper `report/report_v2.md` and the plain overview
+     (Opus agent; inputs: `final_report.md`, `league_report.md`, protocol section 11, `strategies_v2.md`);
+  2. site text under the tool (plain summary, use cases, motivation, results, link to the research),
+     checked against the real numbers; smoke test;
+  3. fact-checks (Opus, batched), README, final audit, PR to main with `gh api` REST (merge method
+     `merge`; check status first), fast-forward the branch, disable trigger
+     `trig_01X4ys51GVPA2dFVtPzxUwGR`, and mark the project complete here.
 - **Known stale test:** `tests/test_final2.py::test_verify_checks_stage_files` (fixture assumes an unfixed
   protocol).
 - (History) League generation 0 was launched at 23:20 UTC on Dec 15, stopped by the usage limit at about 23:35, and
