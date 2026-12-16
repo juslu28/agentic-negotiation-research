@@ -2,47 +2,39 @@
 
 Newest entries first.
 
-## CURRENT STATE (2026-12-16 12:10 UTC): ITERATION 2, DISCOVERY ENDED AFTER GENERATION 2; SELECTION AND FREEZE NEXT (deadline 2026-12-18 18:15 UTC)
+## CURRENT STATE (2026-12-16 14:30 UTC): ITERATION 2, FROZEN AND REVEALED; THE FINAL EVALUATION IS RUNNING (deadline 2026-12-18 18:15 UTC)
 
-- **Read first:** `research/brief_iteration2.md`, `research/iteration2_design.md` (section 11 is binding),
-  `research/protocol_v2.md` (FIXED at 59bcfc2; section 11 holds Deviations 1 to 4) and decisions D-010 to
-  D-020.
-- **Usage is the binding constraint.** The owner reported 24% of the weekly allowance left at 08:50 UTC.
-  Do the remaining work in few, batched turns; use `model: "opus"` subagents for mechanical work; no
-  workflows. The resume-check trigger fires every 2 hours (at :46 of even hours).
-- **Discovery is over (Deviation 4):** league generations 0 to 2 are closed. Generation 3 has no entries
-  and does not count. Do NOT resume the six league agents unless the owner asks for more generations
-  (possible only before the freeze).
-- **Compute running (detached; restart after a container reset):**
-  - control generations 1 and 2, redone with league attackers (Deviation 2):
-    `setsid nohup bash .coordinator/control_loop.sh &` (logs `.coordinator/control2_logs/genG.log`, each
-    ends with "exit N"; about 1 h per generation on 3 processes; it stops by itself after generation 2
-    because the league schedule has no generation 3);
-  - pocket search, 3 seeds: `setsid nohup bash .coordinator/pocket_run.sh &` (log `pocket.log`);
-  - `setsid nohup bash .coordinator/autocommit.sh &` commits `iter2/league` every 20 s;
-  - commit the control with `bash .coordinator/control_commit.sh "note"`.
-- **Subagents running (Opus):** auditor 1 (code audit, transcript audit, tiers →
-  `research/audits/iter2_code_audit.md`, `iter2_transcript_audit.md`, `iter2/freeze/tiers_auditor1.json`)
-  and auditor 2 (`iter2/freeze/tiers_auditor2.json`). Merge tiers: a disagreement takes the larger number.
-- **Next steps, in order** (tool: `PYTHONPATH=src python scripts/coordinator/iter2_selection.py`, with
-  `--processes 3` and `SF=.sealed/iter2/seeds.json`):
-  1. when control generation 2 and the pocket search have exited 0: `check-close --gen 2 --seeds-file $SF`
-     (must print `all_match: true`), `candidates --last-gen 2`, `rescore --seeds-file $SF` (10 to 25 min),
-     `select --seeds-file $SF` (5 to 10 min);
-  2. an Opus auditor writes A\*'s ablations (H1 to H3; H4 if the code audit says so), the distilled
-     cheat-sheet A\* (tier 2) and the instrumented A\* (protocol 6.5), as entries under `iter2/freeze/`;
-  3. `ranking-set --seeds-file $SF --tiers T.json --derived D.json` → `iter2/freeze/ranking_set.json`;
-  4. `python scripts/final2.py manifest1 --seeds $SF`; reveal (copy `.sealed/iter2/heldout/r2/` to
-     `iter2/heldout/`, publish the salt and family list); `manifest2`; `verify`;
-  5. ONCE: `python scripts/final2.py run --seeds $SF --processes 3 --oracle-deadline 2026-12-17T16:15:00Z`
-     (after a crash: `--resume --reason "..."` only);
-  6. analysis, paper, HaggleLab data (`docs/hagglelab_data.md`), fact-checks (Opus), README, PR to main.
-- **Known stale test:** `tests/test_final2.py::test_verify_checks_stage_files` fails on its fixture (it
-  assumes an unfixed protocol); production `protocol_fixed_commit` works.
-- **Held-out pool R2 is assembled and sealed** (`.sealed/iter2/heldout/r2/manifest_r2.json`): C 12, L 12,
-  A 10 and H 12 clusters.
-- Fresh-attacker tables for every main entry of generations 0 to 2: `iter2/league/gen_GG/close/odev_all.md`
-  (best robust S2: 50.4, 51.2, 51.0).
+- **Read first:** `research/brief_iteration2.md`, `research/protocol_v2.md` (FIXED at 59bcfc2; section 11
+  holds Deviations 1 to 5) and decisions D-010 to D-020.
+- **Usage is the binding constraint** (the owner reported 24% of the weekly allowance left at 08:50 UTC on
+  Dec 16). Few, batched turns; `model: "opus"` subagents for mechanical work; no workflows. The resume-check
+  trigger fires every 2 hours.
+- **Done:** discovery (league generations 0 to 2; Deviation 4), control generations 0 to 2 for 5 seeds
+  (generations 1 and 2 redone, Deviation 2), pocket search, audits and tiers, selection
+  (`iter2/selection/selection.md`), ranking set, Manifest 1 (commit da068bc = the freeze), reveal
+  (`iter2/heldout/`, all hash checks true), Manifest 2, oracle validation re-run (4 of 4 pass).
+  - A\* = `g02/a5/main1` ("open floor", tier 2); island champions I `g02/a2/main1`, II = A\*;
+    C\* = `c2_control_seed_5_s2_g02_1`; class bests: pocket `pocket_pocket_seed_3`, theory `D_E2`,
+    published `l2-agentgg-1`, tactics `tft_dev2`; T\* = `derived/a_star_distilled`; best holdout
+    `holdout(20)`.
+- **RUNNING: the guarded final evaluation** (started 14:26 UTC on Dec 16; projected 10 to 14 h; log
+  `.coordinator/final2.log`; stage files in `iter2/final2/`; each stage commits itself).
+  - **After a container reset or a crash, resume ONLY with:**
+    `setsid nohup bash .coordinator/final2_run.sh "container reset" &` (it calls `final2.py run --resume`;
+    it does nothing if the run is alive or complete). NEVER delete `iter2/final2/` and never start from
+    scratch. Do not edit anything under `src/` while it runs.
+  - The auto-commit loop is stopped on purpose (`.coordinator/autocommit.stop` exists); leave it stopped.
+- **Next, when `iter2/final2/results.json` exists:**
+  1. read `iter2/final2/summary.md`; publish the sealed seeds file as `iter2/freeze/seeds_revealed.json`;
+  2. analysis and paper for iteration 2 (learning curves from `iter2/league/gen_GG/close/odev_all.json`
+     and `leaderboard.json`; per-stratum explanations; hardest opponents; the 10% rule; strategy names;
+     deadline-effect caveat; future directions), in few turns;
+  3. HaggleLab real data: `python scripts/site/build_hagglelab.py` (see `docs/hagglelab_data.md`), JS ports
+     of A\* and the other simulator strategies with the cross-language test (Opus agent);
+  4. fact-checks (Opus, batched), README, final audit, PR to main with `gh api` (merge method `merge`),
+     then disable trigger `trig_01X4ys51GVPA2dFVtPzxUwGR`.
+- **Known stale test:** `tests/test_final2.py::test_verify_checks_stage_files` (fixture assumes an unfixed
+  protocol).
 - (History) League generation 0 was launched at 23:20 UTC on Dec 15, stopped by the usage limit at about 23:35, and
   resumed at 03:50 UTC on Dec 16. Agents submit by 06:00 UTC.
   - Clones: `workspace2/a1..a6` (island I = a1, a2, a3; island II = a4, a5, a6).
