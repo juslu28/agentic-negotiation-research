@@ -1,7 +1,7 @@
 {
  "schema": "hagglelab/1",
- "status": "placeholder",
- "note": "PLACEHOLDER: every score in this file is fake (repeated-digit numbers), for layout and testing only. The texts, plan templates and bots are real; the numbers are not results.",
+ "status": "final",
+ "note": "Final results: iteration 2's guarded final evaluation (2026-12-16T14:51:29+00:00), held-out opponents R2; shares of the pie in percent.",
  "game": {
   "rounds": 5,
   "unit": "share of the pie (%)",
@@ -32,7 +32,7 @@
     "C",
     "H"
    ],
-   "description": "Everyday hagglers: common tactics and models fitted to real bargaining chats."
+   "description": "Everyday haggling styles: the 12 common tactics, and synthetic models calibrated to real bargaining chats (models of human haggling, not real people)."
   },
   {
    "id": "pro",
@@ -40,7 +40,7 @@
    "pools": [
     "L"
    ],
-   "description": "Negotiation agents from the research literature."
+   "description": "Negotiation agents re-implemented from the research literature (families held out of development)."
   },
   {
    "id": "ai",
@@ -48,7 +48,7 @@
    "pools": [
     "A"
    ],
-   "description": "Strategies written by AI agents."
+   "description": "Strategies written by AI authors that no strategy met before the final test."
   },
   {
    "id": "all",
@@ -65,51 +65,59 @@
  "strategies": [
   {
    "id": "ai_champion",
-   "name": "The AI Champion",
-   "code_name": "A*",
-   "tier": 3,
-   "description": "The strategy the AI agents' league picked. It will be described here after the final evaluation.",
-   "why": "Placeholder: the reasons will come from the final results.",
+   "name": "Open Floor",
+   "code_name": "g02/a5/main1",
+   "tier": 2,
+   "strategy_class": "ai",
+   "roles": [
+    "A*",
+    "island II champion"
+   ],
+   "description": "The AI league's pick (A*): fixed prices with a hidden floor. As a seller it asks its floor plus 30 points every round and never sells below the floor; as a buyer it bids a quarter of its value, then 60% in the last round.",
+   "why": "Its prices never react to the other side, so stalling, bluffing or anchoring gets an opponent nothing below the floor. In the final test it kept 46.7% of the pie on average against the held-out opponents, and 44.9% against its toughest attacker.",
    "plan_template": {
     "seller": {
      "basis": "room",
-     "open": 0.95,
+     "open": 0.37,
      "targets": [
-      0.95,
-      0.85,
-      0.7,
-      0.55,
-      0.4
+      0.37,
+      0.37,
+      0.37,
+      0.37,
+      0.37
+     ],
+     "offsets": [
+      30,
+      30,
+      30,
+      30,
+      30
      ],
      "accept": {
       "next": true,
       "at_least": null
      },
      "final": {
-      "at_least": 0.0
+      "at_least": 0.37
      },
      "walk_away": {
-      "room": 0.0
+      "room": 0.37
      },
      "reactions": [
       {
-       "if": "they hold firm for two rounds",
-       "then": "slow down your concessions"
-      },
-      {
-       "if": "they jump toward you",
-       "then": "match half of their jump"
+       "if": "their bid reaches your ask",
+       "then": "accept at once"
       }
      ]
     },
     "buyer": {
      "basis": "room",
-     "open": 0.95,
+     "open": 0.75,
      "targets": [
-      0.95,
-      0.85,
-      0.7,
-      0.55,
+      0.75,
+      0.75,
+      0.75,
+      0.75,
       0.4
      ],
      "accept": {
@@ -117,268 +125,856 @@
       "at_least": null
      },
      "final": {
-      "at_least": 0.0
+      "at_least": null
      },
      "walk_away": {
-      "room": 0.0
+      "room": 0.4
      },
      "reactions": [
       {
-       "if": "they hold firm for two rounds",
-       "then": "slow down your concessions"
-      },
-      {
-       "if": "they jump toward you",
-       "then": "match half of their jump"
+       "if": "their ask is no higher than the bid you are about to make",
+       "then": "accept it"
       }
      ]
     }
    },
+   "cheat_sheet": {
+    "seller": [
+     "Floor = cost + 37% of (100 - cost), rounded up. Never sell below it.",
+     "Every round, ask floor + 30 (at most 100). Don't move.",
+     "If a bid is at least your ask, accept.",
+     "After the buyer's last bid: accept if it is at or above your floor, otherwise walk away."
+    ],
+    "buyer": [
+     "Rounds 1-4: bid a quarter of your value (rounded down). Don't move.",
+     "Round 5 (your last bid): bid 60% of your value. Never pay more.",
+     "If the seller asks no more than the bid you are about to make, accept."
+    ]
+   },
    "scores": {
     "people": {
-     "U": 56.66,
-     "S_adv": 22.77,
-     "deal_rate": 0.88
+     "U": 56.26,
+     "S_adv": 44.9,
+     "deal_rate": 0.4401,
+     "by_role": {
+      "seller": {
+       "U": 52.65,
+       "S_adv": 41.62,
+       "deal_rate": 0.4063
+      },
+      "buyer": {
+       "U": 59.87,
+       "S_adv": 48.17,
+       "deal_rate": 0.4739
+      }
+     }
     },
     "pro": {
-     "U": 53.33,
-     "S_adv": 21.11,
-     "deal_rate": 0.88
+     "U": 36.87,
+     "S_adv": 44.9,
+     "deal_rate": 0.3412,
+     "by_role": {
+      "seller": {
+       "U": 32.84,
+       "S_adv": 41.62,
+       "deal_rate": 0.2621
+      },
+      "buyer": {
+       "U": 40.9,
+       "S_adv": 48.17,
+       "deal_rate": 0.4204
+      }
+     }
     },
     "ai": {
-     "U": 54.44,
-     "S_adv": 21.66,
-     "deal_rate": 0.88
+     "U": 37.43,
+     "S_adv": 44.9,
+     "deal_rate": 0.3664,
+     "by_role": {
+      "seller": {
+       "U": 25.75,
+       "S_adv": 41.62,
+       "deal_rate": 0.1575
+      },
+      "buyer": {
+       "U": 49.1,
+       "S_adv": 48.17,
+       "deal_rate": 0.5752
+      }
+     }
     },
     "all": {
-     "U": 55.55,
-     "S_adv": 22.22,
-     "deal_rate": 0.88
+     "U": 46.71,
+     "S_adv": 44.9,
+     "deal_rate": 0.397,
+     "by_role": {
+      "seller": {
+       "U": 40.98,
+       "S_adv": 41.62,
+       "deal_rate": 0.308
+      },
+      "buyer": {
+       "U": 52.44,
+       "S_adv": 48.17,
+       "deal_rate": 0.4859
+      }
+     }
     }
    },
-   "weaknesses": [
+   "U_strata": {
+    "C_R": 60.87,
+    "L_R": 36.87,
+    "A_R": 37.43,
+    "H_R": 51.65
+   },
+   "U_R2": 46.71,
+   "deal_rate": 0.397,
+   "mean_agreement_round": 4.56,
+   "exploitability": {
+    "status": "ok",
+    "S_adv": 44.9,
+    "S_adv_se": 0.142,
+    "S_adv_seller": 41.62,
+    "S_adv_buyer": 48.17,
+    "S_adv_no_tie": 44.9,
+    "S_adv_with_league": 44.9,
+    "S_adv_whitebox": 47.06,
+    "X": 1.81,
+    "capped": false,
+    "attackers": {
+     "vs_seller": "family_run0",
+     "vs_buyer": "pp_br(last)"
+    }
+   },
+   "counters": [
     {
-     "opponent_id": "holdout",
-     "opponent_name": "Last-Minute Ultimatum",
-     "why": "It never moves, waits until your concessions are used up, then offers just enough to make saying no painful.",
-     "counter": "Keep your last-round price firm. If they have not moved by round 4, stop conceding: an ultimatum only works on someone who has already given ground."
+     "when_you_are": "seller",
+     "attacker": "family_run0",
+     "attacker_name": "an attacker found by automated search",
+     "your_share": 41.62
+    },
+    {
+     "when_you_are": "buyer",
+     "attacker": "pp_br(last)",
+     "attacker_name": "a waiter that sits at the extreme price and takes your price at the last moment",
+     "your_share": 48.17
     }
    ],
-   "js_impl": null,
-   "placeholder": true
+   "weaknesses": [
+    {
+     "opponent_id": "lr2-agentk-1",
+     "opponent_name": "AgentK (published agent)",
+     "stratum": "L_R",
+     "share": 0.0,
+     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 0.0% of the pie (its average over all held-out opponents: 46.7%).",
+     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+    },
+    {
+     "opponent_id": "lr2-zeuthen-2",
+     "opponent_name": "Zeuthen concession rule (published agent)",
+     "stratum": "L_R",
+     "share": 0.0,
+     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 0.0% of the pie (its average over all held-out opponents: 46.7%).",
+     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+    },
+    {
+     "opponent_id": "lr2-hardheaded-1",
+     "opponent_name": "HardHeaded (published agent)",
+     "stratum": "L_R",
+     "share": 0.49,
+     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 0.5% of the pie (its average over all held-out opponents: 46.7%).",
+     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+    }
+   ],
+   "js_impl": {
+    "family": "open_floor",
+    "params": {
+     "floor_s": 0.37,
+     "plus": 30,
+     "bid": 0.75,
+     "floor_b": 0.4
+    }
+   },
+   "coach": true,
+   "member": "g02/a5/main1"
   },
   {
    "id": "ai_cheatsheet",
-   "name": "The AI Cheat Sheet",
-   "code_name": "A*-distilled",
+   "name": "Open Floor, Cheat-Sheet Version",
+   "code_name": "derived/a_star_distilled",
    "tier": 2,
-   "description": "A two-rule cheat-sheet version of the AI Champion, written by an auditor. Placeholder until the freeze.",
-   "why": "Placeholder: it keeps the champion's offer table and its two most important reactions.",
+   "strategy_class": "derived",
+   "roles": [
+    "distilled A*",
+    "T* (best tier-1/2 strategy at selection)"
+   ],
+   "description": "The AI champion with round numbers you can remember: as a seller the floor is 40% of the way from your cost to 100 (A*: 37%); everything else is the same.",
+   "why": "It keeps the champion's fixed-price logic, with one easier number. In the final test it kept 45.8% of the pie on average against the held-out opponents, and 45.1% against its toughest attacker.",
    "plan_template": {
     "seller": {
      "basis": "room",
-     "open": 0.95,
+     "open": 0.4,
      "targets": [
-      0.95,
-      0.85,
-      0.7,
-      0.55,
-      0.45
+      0.4,
+      0.4,
+      0.4,
+      0.4,
+      0.4
+     ],
+     "offsets": [
+      30,
+      30,
+      30,
+      30,
+      30
      ],
      "accept": {
       "next": true,
       "at_least": null
      },
      "final": {
-      "at_least": 0.0
+      "at_least": 0.4
      },
      "walk_away": {
-      "room": 0.0
+      "room": 0.4
      },
      "reactions": [
       {
-       "if": "they hold firm for two rounds",
-       "then": "repeat your last price once"
+       "if": "their bid reaches your ask",
+       "then": "accept at once"
       }
      ]
     },
     "buyer": {
      "basis": "room",
-     "open": 0.95,
+     "open": 0.75,
      "targets": [
-      0.95,
-      0.85,
-      0.7,
-      0.55,
-      0.45
+      0.75,
+      0.75,
+      0.75,
+      0.75,
+      0.4
      ],
      "accept": {
       "next": true,
       "at_least": null
      },
      "final": {
-      "at_least": 0.0
+      "at_least": null
      },
      "walk_away": {
-      "room": 0.0
+      "room": 0.4
      },
      "reactions": [
       {
-       "if": "they hold firm for two rounds",
-       "then": "repeat your last price once"
+       "if": "their ask is no higher than the bid you are about to make",
+       "then": "accept it"
       }
      ]
     }
    },
+   "cheat_sheet": {
+    "seller": [
+     "Floor = cost + 40% of (100 - cost), rounded up. Never sell below it.",
+     "Every round, ask floor + 30 (at most 100). Don't move.",
+     "If a bid is at least your ask, accept.",
+     "After the buyer's last bid: accept if it is at or above your floor, otherwise walk away."
+    ],
+    "buyer": [
+     "Rounds 1-4: bid a quarter of your value (rounded down).",
+     "Round 5: bid 60% of your value. Never pay more.",
+     "If the seller asks no more than the bid you are about to make, accept."
+    ]
+   },
    "scores": {
     "people": {
-     "U": 52.22,
-     "S_adv": 25.0,
-     "deal_rate": 0.88
+     "U": 55.47,
+     "S_adv": 45.11,
+     "deal_rate": 0.4272,
+     "by_role": {
+      "seller": {
+       "U": 51.07,
+       "S_adv": 42.05,
+       "deal_rate": 0.3805
+      },
+      "buyer": {
+       "U": 59.87,
+       "S_adv": 48.17,
+       "deal_rate": 0.4739
+      }
+     }
     },
     "pro": {
-     "U": 48.89,
-     "S_adv": 23.33,
-     "deal_rate": 0.88
+     "U": 36.18,
+     "S_adv": 45.11,
+     "deal_rate": 0.331,
+     "by_role": {
+      "seller": {
+       "U": 31.46,
+       "S_adv": 42.05,
+       "deal_rate": 0.2417
+      },
+      "buyer": {
+       "U": 40.9,
+       "S_adv": 48.17,
+       "deal_rate": 0.4204
+      }
+     }
     },
     "ai": {
-     "U": 50.0,
-     "S_adv": 23.89,
-     "deal_rate": 0.88
+     "U": 35.9,
+     "S_adv": 45.11,
+     "deal_rate": 0.3541,
+     "by_role": {
+      "seller": {
+       "U": 22.69,
+       "S_adv": 42.05,
+       "deal_rate": 0.1329
+      },
+      "buyer": {
+       "U": 49.1,
+       "S_adv": 48.17,
+       "deal_rate": 0.5752
+      }
+     }
     },
     "all": {
-     "U": 51.11,
-     "S_adv": 24.44,
-     "deal_rate": 0.88
+     "U": 45.75,
+     "S_adv": 45.11,
+     "deal_rate": 0.3849,
+     "by_role": {
+      "seller": {
+       "U": 39.07,
+       "S_adv": 42.05,
+       "deal_rate": 0.2839
+      },
+      "buyer": {
+       "U": 52.44,
+       "S_adv": 48.17,
+       "deal_rate": 0.4859
+      }
+     }
     }
    },
-   "weaknesses": [
+   "U_strata": {
+    "C_R": 60.16,
+    "L_R": 36.18,
+    "A_R": 35.9,
+    "H_R": 50.78
+   },
+   "U_R2": 45.75,
+   "deal_rate": 0.3849,
+   "mean_agreement_round": 4.57,
+   "exploitability": {
+    "status": "ok",
+    "S_adv": 45.11,
+    "S_adv_se": 0.147,
+    "S_adv_seller": 42.05,
+    "S_adv_buyer": 48.17,
+    "S_adv_no_tie": 45.11,
+    "S_adv_with_league": 45.11,
+    "S_adv_whitebox": 47.41,
+    "X": 0.64,
+    "capped": false,
+    "attackers": {
+     "vs_seller": "family_run0",
+     "vs_buyer": "pp_br(last)"
+    }
+   },
+   "counters": [
     {
-     "opponent_id": "holdout",
-     "opponent_name": "Last-Minute Ultimatum",
-     "why": "It never moves, waits until your concessions are used up, then offers just enough to make saying no painful.",
-     "counter": "Keep your last-round price firm. If they have not moved by round 4, stop conceding: an ultimatum only works on someone who has already given ground."
+     "when_you_are": "seller",
+     "attacker": "family_run0",
+     "attacker_name": "an attacker found by automated search",
+     "your_share": 42.05
+    },
+    {
+     "when_you_are": "buyer",
+     "attacker": "pp_br(last)",
+     "attacker_name": "a waiter that sits at the extreme price and takes your price at the last moment",
+     "your_share": 48.17
     }
    ],
-   "js_impl": null,
-   "placeholder": true
+   "weaknesses": [
+    {
+     "opponent_id": "lr2-agentk-1",
+     "opponent_name": "AgentK (published agent)",
+     "stratum": "L_R",
+     "share": 0.0,
+     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 0.0% of the pie (its average over all held-out opponents: 45.8%).",
+     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+    },
+    {
+     "opponent_id": "lr2-zeuthen-2",
+     "opponent_name": "Zeuthen concession rule (published agent)",
+     "stratum": "L_R",
+     "share": 0.0,
+     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 0.0% of the pie (its average over all held-out opponents: 45.8%).",
+     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+    },
+    {
+     "opponent_id": "lr2-hardheaded-1",
+     "opponent_name": "HardHeaded (published agent)",
+     "stratum": "L_R",
+     "share": 0.1,
+     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 0.1% of the pie (its average over all held-out opponents: 45.8%).",
+     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+    }
+   ],
+   "js_impl": {
+    "family": "open_floor_distilled",
+    "params": {
+     "floor_s": 0.4,
+     "plus": 30,
+     "bid_share": 0.25,
+     "last_share": 0.6
+    }
+   },
+   "coach": true,
+   "member": "derived/a_star_distilled"
+  },
+  {
+   "id": "island_one",
+   "name": "Decoy Gate",
+   "code_name": "g02/a2/main1",
+   "tier": 2,
+   "strategy_class": "ai",
+   "roles": [
+    "island I champion"
+   ],
+   "description": "The other island's champion: it asks the top price as a decoy, keeps a hidden floor, and accepts at round-by-round thresholds; as a buyer it lowballs, then makes one firm last bid.",
+   "why": "The decoy asks hide the floor until the last round, and the floor never moves. In the final test it kept 50.6% of the pie on average against the held-out opponents, and 44.7% against its toughest attacker.",
+   "plan_template": {
+    "seller": {
+     "basis": "room",
+     "open": 1.0,
+     "targets": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      0.35
+     ],
+     "offsets": [
+      0,
+      0,
+      0,
+      0,
+      30
+     ],
+     "accept": {
+      "next": true,
+      "at_least": null
+     },
+     "final": {
+      "at_least": 0.35
+     },
+     "walk_away": {
+      "room": 0.35
+     },
+     "reactions": [
+      {
+       "if": "it is round 2, 3 or 4",
+       "then": "accept a bid that leaves you at least 75%, 45% or 55% of your room"
+      }
+     ]
+    },
+    "buyer": {
+     "basis": "room",
+     "open": 1.0,
+     "targets": [
+      1.0,
+      0.9,
+      0.85,
+      0.8,
+      0.4
+     ],
+     "accept": {
+      "next": true,
+      "at_least": null
+     },
+     "final": {
+      "at_least": null
+     },
+     "walk_away": {
+      "room": 0.4
+     },
+     "reactions": [
+      {
+       "if": "it is round 1, 2, 3 or 4",
+       "then": "accept an ask at or below 30%, 40%, 60% or 30% of your value"
+      }
+     ]
+    }
+   },
+   "cheat_sheet": {
+    "seller": [
+     "Floor = cost + 35% of (100 - cost). Never sell below it.",
+     "Rounds 1-4: ask 100. Round 5: ask floor + 30 (at most 100).",
+     "Accept a bid that leaves you at least 75% of your room in round 2, 45% in round 3, 55% in round 4.",
+     "After the buyer's last bid: accept if it is at or above your floor."
+    ],
+    "buyer": [
+     "Bid 0, then 10%, 15%, 20% of your value; in round 5 bid 60% of your value.",
+     "Accept an ask at or below 30% of your value (round 1), 40% (round 2), 60% (round 3), 30% (round 4).",
+     "Round 5: accept an ask no higher than your last bid."
+    ]
+   },
+   "scores": {
+    "people": {
+     "U": 62.94,
+     "S_adv": 44.69,
+     "deal_rate": 0.5126,
+     "by_role": {
+      "seller": {
+       "U": 61.05,
+       "S_adv": 41.21,
+       "deal_rate": 0.4975
+      },
+      "buyer": {
+       "U": 64.83,
+       "S_adv": 48.17,
+       "deal_rate": 0.5278
+      }
+     }
+    },
+    "pro": {
+     "U": 39.71,
+     "S_adv": 44.69,
+     "deal_rate": 0.3667,
+     "by_role": {
+      "seller": {
+       "U": 35.3,
+       "S_adv": 41.21,
+       "deal_rate": 0.2858
+      },
+      "buyer": {
+       "U": 44.11,
+       "S_adv": 48.17,
+       "deal_rate": 0.4476
+      }
+     }
+    },
+    "ai": {
+     "U": 36.67,
+     "S_adv": 44.69,
+     "deal_rate": 0.3866,
+     "by_role": {
+      "seller": {
+       "U": 23.67,
+       "S_adv": 41.21,
+       "deal_rate": 0.198
+      },
+      "buyer": {
+       "U": 49.67,
+       "S_adv": 48.17,
+       "deal_rate": 0.5752
+      }
+     }
+    },
+    "all": {
+     "U": 50.56,
+     "S_adv": 44.69,
+     "deal_rate": 0.4446,
+     "by_role": {
+      "seller": {
+       "U": 45.27,
+       "S_adv": 41.21,
+       "deal_rate": 0.3697
+      },
+      "buyer": {
+       "U": 55.86,
+       "S_adv": 48.17,
+       "deal_rate": 0.5196
+      }
+     }
+    }
+   },
+   "U_strata": {
+    "C_R": 58.63,
+    "L_R": 39.71,
+    "A_R": 36.67,
+    "H_R": 67.25
+   },
+   "U_R2": 50.56,
+   "deal_rate": 0.4446,
+   "mean_agreement_round": 4.01,
+   "exploitability": {
+    "status": "ok",
+    "S_adv": 44.69,
+    "S_adv_se": 0.138,
+    "S_adv_seller": 41.21,
+    "S_adv_buyer": 48.17,
+    "S_adv_no_tie": 44.69,
+    "S_adv_with_league": 44.69,
+    "S_adv_whitebox": 46.51,
+    "X": 5.87,
+    "capped": false,
+    "attackers": {
+     "vs_seller": "family_run0",
+     "vs_buyer": "pp_br(last)"
+    }
+   },
+   "counters": [
+    {
+     "when_you_are": "seller",
+     "attacker": "family_run0",
+     "attacker_name": "an attacker found by automated search",
+     "your_share": 41.21
+    },
+    {
+     "when_you_are": "buyer",
+     "attacker": "pp_br(last)",
+     "attacker_name": "a waiter that sits at the extreme price and takes your price at the last moment",
+     "your_share": 48.17
+    }
+   ],
+   "weaknesses": [
+    {
+     "opponent_id": "lr2-hardheaded-1",
+     "opponent_name": "HardHeaded (published agent)",
+     "stratum": "L_R",
+     "share": 1.0,
+     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 1.0% of the pie (its average over all held-out opponents: 50.6%).",
+     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+    },
+    {
+     "opponent_id": "lr2-agentk-1",
+     "opponent_name": "AgentK (published agent)",
+     "stratum": "L_R",
+     "share": 1.85,
+     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 1.9% of the pie (its average over all held-out opponents: 50.6%).",
+     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+    },
+    {
+     "opponent_id": "lr2-bram-1",
+     "opponent_name": "BRAM (published agent)",
+     "stratum": "L_R",
+     "share": 14.48,
+     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 14.5% of the pie (its average over all held-out opponents: 50.6%).",
+     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+    }
+   ],
+   "js_impl": {
+    "family": "gate2",
+    "params": {
+     "g": 0.35,
+     "sq": [
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "sa": [
+      2,
+      0.75,
+      0.45,
+      0.55,
+      0.9
+     ],
+     "h": 0.4,
+     "bq": [
+      1.0,
+      0.9,
+      0.85,
+      0.8
+     ],
+     "ba": [
+      0.7,
+      0.6,
+      0.4,
+      0.7
+     ],
+     "sl": 30
+    }
+   },
+   "coach": true,
+   "member": "g02/a2/main1"
   },
   {
    "id": "search_champion",
-   "name": "The Search Champion",
-   "code_name": "C*",
+   "name": "Search Champion",
+   "code_name": "c2_control_seed_5_s2_g02_1",
    "tier": 3,
-   "description": "The best strategy found by automated search without AI designers. Placeholder until the final results.",
-   "why": "Placeholder: the reasons will come from the final results.",
-   "plan_template": {
-    "seller": {
-     "basis": "room",
-     "open": 1.0,
-     "targets": [
-      1.0,
-      0.8,
-      0.65,
-      0.5,
-      0.35
-     ],
-     "accept": {
-      "next": true,
-      "at_least": null
-     },
-     "final": {
-      "at_least": 0.0
-     },
-     "walk_away": {
-      "room": 0.0
-     },
-     "reactions": []
-    },
-    "buyer": {
-     "basis": "room",
-     "open": 1.0,
-     "targets": [
-      1.0,
-      0.8,
-      0.65,
-      0.5,
-      0.35
-     ],
-     "accept": {
-      "next": true,
-      "at_least": null
-     },
-     "final": {
-      "at_least": 0.0
-     },
-     "walk_away": {
-      "room": 0.0
-     },
-     "reactions": []
-    }
-   },
+   "strategy_class": "control",
+   "roles": [
+    "C*",
+    "class best (control)",
+    "control winner, seed 5"
+   ],
+   "description": "The best strategy found by automated search without AI designers (C*): a 26-number rule that holds out until late, partly mirrors the other side and accepts offers close to its own.",
+   "why": "Search tuned its 26 numbers against the development opponents, so it is strong but cannot be carried out by hand. In the final test it kept 53.5% of the pie on average against the held-out opponents, and 51.2% against its toughest attacker.",
+   "plan_template": null,
+   "cheat_sheet": null,
    "scores": {
     "people": {
-     "U": 51.1,
-     "S_adv": 28.32,
-     "deal_rate": 0.88
+     "U": 65.18,
+     "S_adv": 51.2,
+     "deal_rate": 0.6014,
+     "by_role": {
+      "seller": {
+       "U": 65.33,
+       "S_adv": 42.98,
+       "deal_rate": 0.6362
+      },
+      "buyer": {
+       "U": 65.03,
+       "S_adv": 59.42,
+       "deal_rate": 0.5665
+      }
+     }
     },
     "pro": {
-     "U": 47.77,
-     "S_adv": 26.66,
-     "deal_rate": 0.88
+     "U": 41.28,
+     "S_adv": 51.2,
+     "deal_rate": 0.4196,
+     "by_role": {
+      "seller": {
+       "U": 43.92,
+       "S_adv": 42.98,
+       "deal_rate": 0.477
+      },
+      "buyer": {
+       "U": 38.65,
+       "S_adv": 59.42,
+       "deal_rate": 0.3622
+      }
+     }
     },
     "ai": {
-     "U": 48.88,
-     "S_adv": 27.21,
-     "deal_rate": 0.88
+     "U": 42.41,
+     "S_adv": 51.2,
+     "deal_rate": 0.417,
+     "by_role": {
+      "seller": {
+       "U": 42.39,
+       "S_adv": 42.98,
+       "deal_rate": 0.4365
+      },
+      "buyer": {
+       "U": 42.44,
+       "S_adv": 59.42,
+       "deal_rate": 0.3974
+      }
+     }
     },
     "all": {
-     "U": 49.99,
-     "S_adv": 27.77,
-     "deal_rate": 0.88
+     "U": 53.51,
+     "S_adv": 51.2,
+     "deal_rate": 0.5098,
+     "by_role": {
+      "seller": {
+       "U": 54.24,
+       "S_adv": 42.98,
+       "deal_rate": 0.5465
+      },
+      "buyer": {
+       "U": 52.79,
+       "S_adv": 59.42,
+       "deal_rate": 0.4731
+      }
+     }
     }
    },
-   "weaknesses": [
+   "U_strata": {
+    "C_R": 62.28,
+    "L_R": 41.28,
+    "A_R": 42.41,
+    "H_R": 68.07
+   },
+   "U_R2": 53.51,
+   "deal_rate": 0.5098,
+   "mean_agreement_round": 4.14,
+   "exploitability": {
+    "status": "ok",
+    "S_adv": 51.2,
+    "S_adv_se": 0.138,
+    "S_adv_seller": 42.98,
+    "S_adv_buyer": 59.42,
+    "S_adv_no_tie": 51.2,
+    "S_adv_with_league": 51.2,
+    "S_adv_whitebox": 35.28,
+    "X": 2.31,
+    "capped": false,
+    "attackers": {
+     "vs_seller": "family_run0",
+     "vs_buyer": "family_run0"
+    }
+   },
+   "counters": [
     {
-     "opponent_id": "holdout",
-     "opponent_name": "Last-Minute Ultimatum",
-     "why": "It never moves, waits until your concessions are used up, then offers just enough to make saying no painful.",
-     "counter": "Keep your last-round price firm. If they have not moved by round 4, stop conceding: an ultimatum only works on someone who has already given ground."
+     "when_you_are": "seller",
+     "attacker": "family_run0",
+     "attacker_name": "an attacker found by automated search",
+     "your_share": 42.98
     },
     {
-     "opponent_id": "commit_half",
-     "opponent_name": "Posted Price",
-     "why": "A fixed price that never moves: if your plan never reaches it, there is no deal.",
-     "counter": "If their price is the same every round and is acceptable to you, take it in the last round rather than end with nothing."
+     "when_you_are": "buyer",
+     "attacker": "family_run0",
+     "attacker_name": "an attacker found by automated search",
+     "your_share": 59.42
+    }
+   ],
+   "weaknesses": [
+    {
+     "opponent_id": "lr2-agentk-1",
+     "opponent_name": "AgentK (published agent)",
+     "stratum": "L_R",
+     "share": 4.33,
+     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 4.3% of the pie (its average over all held-out opponents: 53.5%).",
+     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+    },
+    {
+     "opponent_id": "lr2-zeuthen-2",
+     "opponent_name": "Zeuthen concession rule (published agent)",
+     "stratum": "L_R",
+     "share": 4.57,
+     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 4.6% of the pie (its average over all held-out opponents: 53.5%).",
+     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+    },
+    {
+     "opponent_id": "lr2-hardheaded-1",
+     "opponent_name": "HardHeaded (published agent)",
+     "stratum": "L_R",
+     "share": 11.66,
+     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 11.7% of the pie (its average over all held-out opponents: 53.5%).",
+     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
     }
    ],
    "js_impl": null,
-   "placeholder": true
+   "coach": false,
+   "member": "c2_control_seed_5_s2_g02_1",
+   "not_in_simulator": "26 interacting parameters (the ParametricDelegate family, including an obstinacy detector); no faithful hand port was attempted."
   },
   {
    "id": "pocket_rule",
-   "name": "The Pocket Rule",
-   "code_name": "pocket",
+   "name": "Pocket Rule",
+   "code_name": "pocket_pocket_seed_3",
    "tier": 1,
-   "description": "Open high, give up a set share of your room each round, and accept anything at least as good as your next price.",
-   "why": "Steady, predictable steps leave you room to move without signalling panic.",
+   "strategy_class": "pocket",
+   "roles": [
+    "class best (pocket)"
+   ],
+   "description": "Three numbers: open just inside your end of the range, give up 18% of the remaining gap to your floor every round, and keep 1 point beyond your walk-away price.",
+   "why": "Small, shrinking concessions keep most of the room without stalling the deal. In the final test it kept 48.1% of the pie on average against the held-out opponents, and 49.0% against its toughest attacker.",
    "plan_template": {
     "seller": {
      "basis": "room",
-     "open": 0.9,
+     "open": 0.97,
      "targets": [
-      0.9,
-      0.7,
-      0.55,
-      0.45,
-      0.35
+      0.97,
+      0.8,
+      0.65,
+      0.53,
+      0.44
      ],
      "accept": {
       "next": true,
       "at_least": null
      },
      "final": {
-      "at_least": 0.0
+      "at_least": 0.36
      },
      "walk_away": {
       "room": 0.0
@@ -387,20 +983,20 @@
     },
     "buyer": {
      "basis": "room",
-     "open": 0.9,
+     "open": 0.97,
      "targets": [
-      0.9,
-      0.7,
-      0.55,
-      0.45,
-      0.35
+      0.97,
+      0.8,
+      0.65,
+      0.53,
+      0.44
      ],
      "accept": {
       "next": true,
       "at_least": null
      },
      "final": {
-      "at_least": 0.0
+      "at_least": null
      },
      "walk_away": {
       "room": 0.0
@@ -408,46 +1004,396 @@
      "reactions": []
     }
    },
+   "cheat_sheet": {
+    "seller": [
+     "Floor = your cost (rounded up) + 1.",
+     "Open 3% of the way down from 100 toward your floor.",
+     "Each round, lower your ask by 18% of the gap that is left to your floor.",
+     "Accept any bid at least as good as the ask you would make next (also at the very end)."
+    ],
+    "buyer": [
+     "Floor = your value (rounded down) - 1.",
+     "Open 3% of the way up from 0 toward your floor.",
+     "Each round, raise your bid by 18% of the gap that is left to your floor.",
+     "Accept any ask at least as good as the bid you would make next."
+    ]
+   },
    "scores": {
     "people": {
-     "U": 47.77,
-     "S_adv": 33.88,
-     "deal_rate": 0.88
+     "U": 57.83,
+     "S_adv": 48.97,
+     "deal_rate": 0.4621,
+     "by_role": {
+      "seller": {
+       "U": 56.37,
+       "S_adv": 48.31,
+       "deal_rate": 0.4641
+      },
+      "buyer": {
+       "U": 59.3,
+       "S_adv": 49.63,
+       "deal_rate": 0.46
+      }
+     }
     },
     "pro": {
-     "U": 44.44,
-     "S_adv": 32.22,
-     "deal_rate": 0.88
+     "U": 34.58,
+     "S_adv": 48.97,
+     "deal_rate": 0.3282,
+     "by_role": {
+      "seller": {
+       "U": 29.75,
+       "S_adv": 48.31,
+       "deal_rate": 0.2774
+      },
+      "buyer": {
+       "U": 39.41,
+       "S_adv": 49.63,
+       "deal_rate": 0.3791
+      }
+     }
     },
     "ai": {
-     "U": 45.55,
-     "S_adv": 32.77,
-     "deal_rate": 0.88
+     "U": 42.34,
+     "S_adv": 48.97,
+     "deal_rate": 0.4569,
+     "by_role": {
+      "seller": {
+       "U": 36.66,
+       "S_adv": 48.31,
+       "deal_rate": 0.3942
+      },
+      "buyer": {
+       "U": 48.02,
+       "S_adv": 49.63,
+       "deal_rate": 0.5195
+      }
+     }
     },
     "all": {
-     "U": 46.66,
-     "S_adv": 33.33,
-     "deal_rate": 0.88
+     "U": 48.15,
+     "S_adv": 48.97,
+     "deal_rate": 0.4273,
+     "by_role": {
+      "seller": {
+       "U": 44.79,
+       "S_adv": 48.31,
+       "deal_rate": 0.4
+      },
+      "buyer": {
+       "U": 51.51,
+       "S_adv": 49.63,
+       "deal_rate": 0.4547
+      }
+     }
     }
    },
-   "weaknesses": [
+   "U_strata": {
+    "C_R": 52.37,
+    "L_R": 34.58,
+    "A_R": 42.34,
+    "H_R": 63.29
+   },
+   "U_R2": 48.15,
+   "deal_rate": 0.4273,
+   "mean_agreement_round": 4.23,
+   "exploitability": {
+    "status": "ok",
+    "S_adv": 48.97,
+    "S_adv_se": 0.149,
+    "S_adv_seller": 48.31,
+    "S_adv_buyer": 49.63,
+    "S_adv_no_tie": 48.97,
+    "S_adv_with_league": 48.97,
+    "S_adv_whitebox": 48.34,
+    "X": -0.83,
+    "capped": false,
+    "attackers": {
+     "vs_seller": "extrapolating_holdout(0.75)",
+     "vs_buyer": "holdout(10)"
+    }
+   },
+   "counters": [
     {
-     "opponent_id": "holdout",
-     "opponent_name": "Last-Minute Ultimatum",
-     "why": "It never moves, waits until your concessions are used up, then offers just enough to make saying no painful.",
-     "counter": "Keep your last-round price firm. If they have not moved by round 4, stop conceding: an ultimatum only works on someone who has already given ground."
+     "when_you_are": "seller",
+     "attacker": "extrapolating_holdout(0.75)",
+     "attacker_name": "a path-reading ultimatum: it holds firm, then extends your own concession path in its favour",
+     "your_share": 48.31
+    },
+    {
+     "when_you_are": "buyer",
+     "attacker": "holdout(10)",
+     "attacker_name": "the Last-Minute Ultimatum",
+     "your_share": 49.63
     }
    ],
-   "js_impl": null,
-   "placeholder": true
+   "weaknesses": [
+    {
+     "opponent_id": "lr2-agentk-1",
+     "opponent_name": "AgentK (published agent)",
+     "stratum": "L_R",
+     "share": 0.0,
+     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 0.0% of the pie (its average over all held-out opponents: 48.1%).",
+     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+    },
+    {
+     "opponent_id": "lr2-hardheaded-1",
+     "opponent_name": "HardHeaded (published agent)",
+     "stratum": "L_R",
+     "share": 0.44,
+     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 0.4% of the pie (its average over all held-out opponents: 48.1%).",
+     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+    },
+    {
+     "opponent_id": "lr2-atlas3-1",
+     "opponent_name": "Atlas3 (published agent)",
+     "stratum": "L_R",
+     "share": 10.0,
+     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 10.0% of the pie (its average over all held-out opponents: 48.1%).",
+     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+    }
+   ],
+   "js_impl": {
+    "family": "pocket",
+    "params": {
+     "open_frac": 0.03,
+     "concede_frac": 0.18,
+     "margin": 1
+    }
+   },
+   "coach": true,
+   "member": "pocket_pocket_seed_3"
   },
   {
-   "id": "commit_half",
+   "id": "last_offer",
+   "name": "Last Word",
+   "code_name": "D_E2",
+   "tier": 1,
+   "strategy_class": "theory",
+   "roles": [
+    "class best (theory)"
+   ],
+   "description": "Game theory's answer: as a buyer, bid nothing until your last bid, then offer half your value; as a seller, post the theory-optimal price every round and insist on at least 20 points of profit at the end.",
+   "why": "With no cost to waiting, the last offer decides the deal, so it saves its one real offer for the end. In the final test it kept 47.2% of the pie on average against the held-out opponents, and 40.8% against its toughest attacker.",
+   "plan_template": {
+    "seller": {
+     "basis": "room",
+     "open": 0.5,
+     "targets": [
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5
+     ],
+     "accept": {
+      "next": true,
+      "at_least": null
+     },
+     "final": {
+      "at_least": null,
+      "plus": 20
+     },
+     "walk_away": {
+      "room": 0.0
+     },
+     "reactions": [
+      {
+       "if": "it is the buyer's last bid",
+       "then": "accept only if it is at least 20 points above your cost"
+      }
+     ]
+    },
+    "buyer": {
+     "basis": "room",
+     "open": 1.0,
+     "targets": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      0.5
+     ],
+     "accept": {
+      "next": true,
+      "at_least": 0.5
+     },
+     "final": {
+      "at_least": null
+     },
+     "walk_away": {
+      "room": 0.5
+     },
+     "reactions": []
+    }
+   },
+   "cheat_sheet": {
+    "seller": [
+     "Every round ask halfway between your cost and 100 (rounded).",
+     "Accept only bids at least that high.",
+     "After the buyer's last bid: accept only if it is at least 20 points above your cost."
+    ],
+    "buyer": [
+     "Rounds 1-4: bid 0.",
+     "Round 5: bid half your value (rounded).",
+     "Any time: accept an ask at or below half your value."
+    ]
+   },
+   "scores": {
+    "people": {
+     "U": 53.22,
+     "S_adv": 40.81,
+     "deal_rate": 0.4713,
+     "by_role": {
+      "seller": {
+       "U": 48.41,
+       "S_adv": 31.78,
+       "deal_rate": 0.4901
+      },
+      "buyer": {
+       "U": 58.02,
+       "S_adv": 49.83,
+       "deal_rate": 0.4525
+      }
+     }
+    },
+    "pro": {
+     "U": 35.64,
+     "S_adv": 40.81,
+     "deal_rate": 0.3378,
+     "by_role": {
+      "seller": {
+       "U": 32.0,
+       "S_adv": 31.78,
+       "deal_rate": 0.3242
+      },
+      "buyer": {
+       "U": 39.28,
+       "S_adv": 49.83,
+       "deal_rate": 0.3514
+      }
+     }
+    },
+    "ai": {
+     "U": 46.75,
+     "S_adv": 40.81,
+     "deal_rate": 0.4591,
+     "by_role": {
+      "seller": {
+       "U": 44.39,
+       "S_adv": 31.78,
+       "deal_rate": 0.4345
+      },
+      "buyer": {
+       "U": 49.11,
+       "S_adv": 49.83,
+       "deal_rate": 0.4838
+      }
+     }
+    },
+    "all": {
+     "U": 47.2,
+     "S_adv": 40.81,
+     "deal_rate": 0.4349,
+     "by_role": {
+      "seller": {
+       "U": 43.3,
+       "S_adv": 31.78,
+       "deal_rate": 0.4347
+      },
+      "buyer": {
+       "U": 51.11,
+       "S_adv": 49.83,
+       "deal_rate": 0.435
+      }
+     }
+    }
+   },
+   "U_strata": {
+    "C_R": 51.12,
+    "L_R": 35.64,
+    "A_R": 46.75,
+    "H_R": 55.31
+   },
+   "U_R2": 47.2,
+   "deal_rate": 0.4349,
+   "mean_agreement_round": 3.9,
+   "exploitability": {
+    "status": "ok",
+    "S_adv": 40.81,
+    "S_adv_se": 0.153,
+    "S_adv_seller": 31.78,
+    "S_adv_buyer": 49.83,
+    "S_adv_no_tie": 40.81,
+    "S_adv_with_league": 50.57,
+    "S_adv_whitebox": 44.96,
+    "X": 6.4,
+    "capped": false,
+    "attackers": {
+     "vs_seller": "holdout(15)",
+     "vs_buyer": "pp_br(now)"
+    }
+   },
+   "counters": [
+    {
+     "when_you_are": "seller",
+     "attacker": "holdout(15)",
+     "attacker_name": "the Last-Minute Ultimatum",
+     "your_share": 31.78
+    },
+    {
+     "when_you_are": "buyer",
+     "attacker": "pp_br(now)",
+     "attacker_name": "a waiter that sits at the extreme price and takes your price at the last moment",
+     "your_share": 49.83
+    }
+   ],
+   "weaknesses": [
+    {
+     "opponent_id": "lr2-agentk-1",
+     "opponent_name": "AgentK (published agent)",
+     "stratum": "L_R",
+     "share": 0.0,
+     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 0.0% of the pie (its average over all held-out opponents: 47.2%).",
+     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+    },
+    {
+     "opponent_id": "lr2-hardheaded-1",
+     "opponent_name": "HardHeaded (published agent)",
+     "stratum": "L_R",
+     "share": 4.58,
+     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 4.6% of the pie (its average over all held-out opponents: 47.2%).",
+     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+    },
+    {
+     "opponent_id": "lr2-zeuthen-2",
+     "opponent_name": "Zeuthen concession rule (published agent)",
+     "stratum": "L_R",
+     "share": 5.76,
+     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 5.8% of the pie (its average over all held-out opponents: 47.2%).",
+     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+    }
+   ],
+   "js_impl": {
+    "family": "last_offer",
+    "params": {
+     "margin": 20
+    }
+   },
+   "coach": true,
+   "member": "D_E2"
+  },
+  {
+   "id": "posted_price",
    "name": "Posted Price",
-   "code_name": "commit(0.5) / PP",
+   "code_name": "PP_E2",
    "tier": 1,
-   "description": "Name one fair-but-firm price, halfway between your walk-away and your end of the range, and never move.",
-   "why": "A price that never moves is hard to push around: nobody gains by waiting you out.",
+   "strategy_class": "theory",
+   "roles": [
+    "theory"
+   ],
+   "description": "Name the theory-optimal price (about halfway between your walk-away price and your end of the range) every round and never move.",
+   "why": "A price that never moves cannot be bargained down; it gives up the deals the other side will not take. In the final test it kept 39.0% of the pie on average against the held-out opponents, and 49.8% against its toughest attacker.",
    "plan_template": {
     "seller": {
      "basis": "room",
@@ -461,7 +1407,7 @@
      ],
      "accept": {
       "next": true,
-      "at_least": 0.5
+      "at_least": null
      },
      "final": {
       "at_least": 0.5
@@ -483,10 +1429,10 @@
      ],
      "accept": {
       "next": true,
-      "at_least": 0.5
+      "at_least": null
      },
      "final": {
-      "at_least": 0.5
+      "at_least": null
      },
      "walk_away": {
       "room": 0.0
@@ -494,742 +1440,640 @@
      "reactions": []
     }
    },
+   "cheat_sheet": {
+    "seller": [
+     "Ask halfway between your cost and 100 (rounded), every round.",
+     "Accept only bids at least that high, also at the end."
+    ],
+    "buyer": [
+     "Bid half your value (rounded), every round.",
+     "Accept only asks at or below it."
+    ]
+   },
    "scores": {
     "people": {
-     "U": 45.55,
-     "S_adv": 44.99,
-     "deal_rate": 0.88
+     "U": 42.74,
+     "S_adv": 49.79,
+     "deal_rate": 0.3877,
+     "by_role": {
+      "seller": {
+       "U": 33.58,
+       "S_adv": 49.74,
+       "deal_rate": 0.3273
+      },
+      "buyer": {
+       "U": 51.9,
+       "S_adv": 49.83,
+       "deal_rate": 0.4482
+      }
+     }
     },
     "pro": {
-     "U": 42.22,
-     "S_adv": 43.33,
-     "deal_rate": 0.88
+     "U": 25.78,
+     "S_adv": 49.79,
+     "deal_rate": 0.2451,
+     "by_role": {
+      "seller": {
+       "U": 17.38,
+       "S_adv": 49.74,
+       "deal_rate": 0.16
+      },
+      "buyer": {
+       "U": 34.18,
+       "S_adv": 49.83,
+       "deal_rate": 0.3301
+      }
+     }
     },
     "ai": {
-     "U": 43.33,
-     "S_adv": 43.88,
-     "deal_rate": 0.88
+     "U": 44.66,
+     "S_adv": 49.79,
+     "deal_rate": 0.4388,
+     "by_role": {
+      "seller": {
+       "U": 41.15,
+       "S_adv": 49.74,
+       "deal_rate": 0.3938
+      },
+      "buyer": {
+       "U": 48.17,
+       "S_adv": 49.83,
+       "deal_rate": 0.4838
+      }
+     }
     },
     "all": {
-     "U": 44.44,
-     "S_adv": 44.44,
-     "deal_rate": 0.88
+     "U": 38.98,
+     "S_adv": 49.79,
+     "deal_rate": 0.3648,
+     "by_role": {
+      "seller": {
+       "U": 31.42,
+       "S_adv": 49.74,
+       "deal_rate": 0.3021
+      },
+      "buyer": {
+       "U": 46.54,
+       "S_adv": 49.83,
+       "deal_rate": 0.4276
+      }
+     }
     }
    },
+   "U_strata": {
+    "C_R": 36.27,
+    "L_R": 25.78,
+    "A_R": 44.66,
+    "H_R": 49.21
+   },
+   "U_R2": 38.98,
+   "deal_rate": 0.3648,
+   "mean_agreement_round": 3.6,
+   "exploitability": {
+    "status": "ok",
+    "S_adv": 49.79,
+    "S_adv_se": 0.175,
+    "S_adv_seller": 49.74,
+    "S_adv_buyer": 49.83,
+    "S_adv_no_tie": 49.79,
+    "S_adv_with_league": 49.79,
+    "S_adv_whitebox": 49.79,
+    "X": -10.81,
+    "capped": false,
+    "attackers": {
+     "vs_seller": "holdout(0)",
+     "vs_buyer": "holdout(0)"
+    }
+   },
+   "counters": [
+    {
+     "when_you_are": "seller",
+     "attacker": "holdout(0)",
+     "attacker_name": "the Last-Minute Ultimatum",
+     "your_share": 49.74
+    },
+    {
+     "when_you_are": "buyer",
+     "attacker": "holdout(0)",
+     "attacker_name": "the Last-Minute Ultimatum",
+     "your_share": 49.83
+    }
+   ],
    "weaknesses": [
     {
-     "opponent_id": "hardliner",
-     "opponent_name": "Hardliner",
-     "why": "One demand, never moves. A plan that waits for them to move ends with no deal.",
-     "counter": "Decide early whether their demand beats your walk-away price. If it does, accept by the last round."
+     "opponent_id": "lr2-hardheaded-1",
+     "opponent_name": "HardHeaded (published agent)",
+     "stratum": "L_R",
+     "share": 0.0,
+     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 0.0% of the pie (its average over all held-out opponents: 39.0%).",
+     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+    },
+    {
+     "opponent_id": "lr2-agentk-1",
+     "opponent_name": "AgentK (published agent)",
+     "stratum": "L_R",
+     "share": 0.0,
+     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 0.0% of the pie (its average over all held-out opponents: 39.0%).",
+     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+    },
+    {
+     "opponent_id": "lr2-atlas3-2",
+     "opponent_name": "Atlas3 (published agent)",
+     "stratum": "L_R",
+     "share": 1.4,
+     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 1.4% of the pie (its average over all held-out opponents: 39.0%).",
+     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
     }
    ],
    "js_impl": {
-    "family": "commit",
-    "params": {
-     "f": 0.5
-    }
+    "family": "posted_price",
+    "params": {}
    },
-   "placeholder": true
+   "coach": true,
+   "member": "PP_E2"
   },
   {
-   "id": "last_word",
-   "name": "The Last Word",
-   "code_name": "theory D",
-   "tier": 1,
-   "description": "Hold your opening price until the last round, then make one take-it-or-leave-it offer halfway into your room.",
-   "why": "With no cost to waiting, the final offer is the one that matters, so save your concessions for it.",
-   "plan_template": {
-    "seller": {
-     "basis": "room",
-     "open": 1.0,
-     "targets": [
-      1.0,
-      1.0,
-      1.0,
-      1.0,
-      0.5
-     ],
-     "accept": {
-      "next": true,
-      "at_least": null
-     },
-     "final": {
-      "at_least": 0.0
-     },
-     "walk_away": {
-      "room": 0.0
-     },
-     "reactions": []
-    },
-    "buyer": {
-     "basis": "room",
-     "open": 1.0,
-     "targets": [
-      1.0,
-      1.0,
-      1.0,
-      1.0,
-      0.5
-     ],
-     "accept": {
-      "next": true,
-      "at_least": null
-     },
-     "final": {
-      "at_least": 0.0
-     },
-     "walk_away": {
-      "room": 0.0
-     },
-     "reactions": []
-    }
+   "id": "shaded_slow",
+   "name": "Shaded Slow Conceder",
+   "code_name": "CSB_E2",
+   "tier": 2,
+   "strategy_class": "theory",
+   "roles": [
+    "theory"
+   ],
+   "description": "Hold at the extreme price, then concede late to a theory-based target (two-thirds of your walk-away price plus a fixed shade), and never accept less than the target at the end.",
+   "why": "It combines slow concessions with a firm, theory-derived final threshold. In the final test it kept 51.2% of the pie on average against the held-out opponents, and 35.3% against its toughest attacker.",
+   "plan_template": null,
+   "cheat_sheet": {
+    "seller": [
+     "Target = 2/3 of your cost + 25 (at least your cost).",
+     "Ask 100 in rounds 1-3; in round 4 come down 13% of the way to the target, in round 5 55% of the way.",
+     "Accept a bid at least as good as your next ask.",
+     "After the buyer's last bid: accept only if it is at or above your target."
+    ],
+    "buyer": [
+     "Target = 2/3 of your value + 8.3 (at most your value).",
+     "Bid 0 in rounds 1-2; round 3: 5% of the way to the target; round 4: 29%; round 5: the target.",
+     "Accept an ask at least as good as your next bid."
+    ]
    },
    "scores": {
     "people": {
-     "U": 48.88,
-     "S_adv": 30.55,
-     "deal_rate": 0.88
+     "U": 63.39,
+     "S_adv": 35.34,
+     "deal_rate": 0.5919,
+     "by_role": {
+      "seller": {
+       "U": 61.05,
+       "S_adv": 37.28,
+       "deal_rate": 0.5581
+      },
+      "buyer": {
+       "U": 65.73,
+       "S_adv": 33.4,
+       "deal_rate": 0.6257
+      }
+     }
     },
     "pro": {
-     "U": 45.55,
-     "S_adv": 28.89,
-     "deal_rate": 0.88
+     "U": 43.58,
+     "S_adv": 35.34,
+     "deal_rate": 0.5385,
+     "by_role": {
+      "seller": {
+       "U": 42.15,
+       "S_adv": 37.28,
+       "deal_rate": 0.4356
+      },
+      "buyer": {
+       "U": 45.0,
+       "S_adv": 33.4,
+       "deal_rate": 0.6413
+      }
+     }
     },
     "ai": {
-     "U": 46.66,
-     "S_adv": 29.45,
-     "deal_rate": 0.88
+     "U": 34.28,
+     "S_adv": 35.34,
+     "deal_rate": 0.709,
+     "by_role": {
+      "seller": {
+       "U": 34.66,
+       "S_adv": 37.28,
+       "deal_rate": 0.6242
+      },
+      "buyer": {
+       "U": 33.9,
+       "S_adv": 33.4,
+       "deal_rate": 0.7939
+      }
+     }
     },
     "all": {
-     "U": 47.77,
-     "S_adv": 30.0,
-     "deal_rate": 0.88
+     "U": 51.16,
+     "S_adv": 35.34,
+     "deal_rate": 0.6078,
+     "by_role": {
+      "seller": {
+       "U": 49.73,
+       "S_adv": 37.28,
+       "deal_rate": 0.544
+      },
+      "buyer": {
+       "U": 52.59,
+       "S_adv": 33.4,
+       "deal_rate": 0.6717
+      }
+     }
     }
    },
-   "weaknesses": [
+   "U_strata": {
+    "C_R": 69.83,
+    "L_R": 43.58,
+    "A_R": 34.28,
+    "H_R": 56.95
+   },
+   "U_R2": 51.16,
+   "deal_rate": 0.6078,
+   "mean_agreement_round": 4.82,
+   "exploitability": {
+    "status": "ok",
+    "S_adv": 35.34,
+    "S_adv_se": 0.085,
+    "S_adv_seller": 37.28,
+    "S_adv_buyer": 33.4,
+    "S_adv_no_tie": 35.34,
+    "S_adv_with_league": 35.34,
+    "S_adv_whitebox": 33.7,
+    "X": 15.82,
+    "capped": false,
+    "attackers": {
+     "vs_seller": "extrapolating_holdout(1)",
+     "vs_buyer": "pp_br(last)"
+    }
+   },
+   "counters": [
     {
-     "opponent_id": "commit_half",
-     "opponent_name": "Posted Price",
-     "why": "A fixed price that never moves: if your plan never reaches it, there is no deal.",
-     "counter": "If their price is the same every round and is acceptable to you, take it in the last round rather than end with nothing."
+     "when_you_are": "seller",
+     "attacker": "extrapolating_holdout(1)",
+     "attacker_name": "a path-reading ultimatum: it holds firm, then extends your own concession path in its favour",
+     "your_share": 37.28
     },
     {
-     "opponent_id": "hardliner",
-     "opponent_name": "Hardliner",
-     "why": "One demand, never moves. A plan that waits for them to move ends with no deal.",
-     "counter": "Decide early whether their demand beats your walk-away price. If it does, accept by the last round."
+     "when_you_are": "buyer",
+     "attacker": "pp_br(last)",
+     "attacker_name": "a waiter that sits at the extreme price and takes your price at the last moment",
+     "your_share": 33.4
+    }
+   ],
+   "weaknesses": [
+    {
+     "opponent_id": "lr2-agentk-1",
+     "opponent_name": "AgentK (published agent)",
+     "stratum": "L_R",
+     "share": 6.1,
+     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 6.1% of the pie (its average over all held-out opponents: 51.2%).",
+     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+    },
+    {
+     "opponent_id": "lr2-hardheaded-1",
+     "opponent_name": "HardHeaded (published agent)",
+     "stratum": "L_R",
+     "share": 8.36,
+     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 8.4% of the pie (its average over all held-out opponents: 51.2%).",
+     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+    },
+    {
+     "opponent_id": "lr2-micro-1",
+     "opponent_name": "MiCRO (published agent)",
+     "stratum": "L_R",
+     "share": 19.77,
+     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 19.8% of the pie (its average over all held-out opponents: 51.2%).",
+     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
     }
    ],
    "js_impl": null,
-   "placeholder": true
+   "coach": false,
+   "member": "CSB_E2",
+   "not_in_simulator": "Not ported: its target uses the Chatterjee-Samuelson affine shading code (cs_affine), and the simulator's list is kept short; the cheat sheet above is exact enough to play by hand."
   },
   {
-   "id": "holdout",
-   "name": "Last-Minute Ultimatum",
-   "code_name": "holdout",
-   "tier": 1,
-   "description": "Name your best price every round, then in the last round offer their latest price nudged a little your way.",
-   "why": "It lets the other side do all the conceding and keeps the final say.",
-   "plan_template": {
-    "seller": {
-     "basis": "room",
-     "open": 1.0,
-     "targets": [
-      1.0,
-      1.0,
-      1.0,
-      1.0,
-      0.5
-     ],
-     "accept": {
-      "next": false,
-      "at_least": null
-     },
-     "final": {
-      "at_least": 0.0
-     },
-     "walk_away": {
-      "room": 0.0
-     },
-     "reactions": [
-      {
-       "if": "it is your last price",
-       "then": "offer their latest price, nudged a little your way"
-      }
-     ]
-    },
-    "buyer": {
-     "basis": "room",
-     "open": 1.0,
-     "targets": [
-      1.0,
-      1.0,
-      1.0,
-      1.0,
-      0.5
-     ],
-     "accept": {
-      "next": false,
-      "at_least": null
-     },
-     "final": {
-      "at_least": 0.0
-     },
-     "walk_away": {
-      "room": 0.0
-     },
-     "reactions": [
-      {
-       "if": "it is your last price",
-       "then": "offer their latest price, nudged a little your way"
-      }
-     ]
-    }
-   },
+   "id": "deadline_detector",
+   "name": "Stubbornness Detector",
+   "code_name": "AGD_E2",
+   "tier": 3,
+   "strategy_class": "theory",
+   "roles": [
+    "theory"
+   ],
+   "description": "Opens at the posted price, concedes slowly, and gives in only when the other side has been stubborn long enough by a deadline-based hazard rule.",
+   "why": "It yields to a committed opponent instead of losing the deal, but only near the end. In the final test it kept 46.0% of the pie on average against the held-out opponents, and 34.5% against its toughest attacker.",
+   "plan_template": null,
+   "cheat_sheet": null,
    "scores": {
     "people": {
-     "U": 48.88,
-     "S_adv": 11.66,
-     "deal_rate": 0.88
-    },
-    "pro": {
-     "U": 45.55,
-     "S_adv": 10.0,
-     "deal_rate": 0.88
-    },
-    "ai": {
-     "U": 46.66,
-     "S_adv": 10.55,
-     "deal_rate": 0.88
-    },
-    "all": {
-     "U": 47.77,
-     "S_adv": 11.11,
-     "deal_rate": 0.88
-    }
-   },
-   "weaknesses": [
-    {
-     "opponent_id": "commit_half",
-     "opponent_name": "Posted Price",
-     "why": "A fixed price that never moves: if your plan never reaches it, there is no deal.",
-     "counter": "If their price is the same every round and is acceptable to you, take it in the last round rather than end with nothing."
-    },
-    {
-     "opponent_id": "hardliner",
-     "opponent_name": "Hardliner",
-     "why": "One demand, never moves. A plan that waits for them to move ends with no deal.",
-     "counter": "Decide early whether their demand beats your walk-away price. If it does, accept by the last round."
-    }
-   ],
-   "js_impl": {
-    "family": "holdout",
-    "params": {
-     "delta": 4
-    }
-   },
-   "placeholder": true
-  },
-  {
-   "id": "anchor_split",
-   "name": "Lowballer / Highballer",
-   "code_name": "anchor_split",
-   "tier": 2,
-   "description": "Open at an extreme price, then always meet them halfway between your last price and theirs.",
-   "why": "The extreme opening pulls the halfway points your way.",
-   "plan_template": {
-    "seller": {
-     "basis": "room",
-     "open": 1.0,
-     "targets": [
-      1.0,
-      0.75,
-      0.55,
-      0.4,
-      0.3
-     ],
-     "accept": {
-      "next": true,
-      "at_least": null
-     },
-     "final": {
-      "at_least": 0.0
-     },
-     "walk_away": {
-      "room": 0.0
-     },
-     "reactions": [
-      {
-       "if": "they make a new offer",
-       "then": "offer halfway between your last price and theirs"
+     "U": 56.35,
+     "S_adv": 34.52,
+     "deal_rate": 0.6544,
+     "by_role": {
+      "seller": {
+       "U": 50.22,
+       "S_adv": 35.63,
+       "deal_rate": 0.6069
+      },
+      "buyer": {
+       "U": 62.48,
+       "S_adv": 33.4,
+       "deal_rate": 0.702
       }
-     ]
+     }
     },
-    "buyer": {
-     "basis": "room",
-     "open": 1.0,
-     "targets": [
-      1.0,
-      0.75,
-      0.55,
-      0.4,
-      0.3
-     ],
-     "accept": {
-      "next": true,
-      "at_least": null
-     },
-     "final": {
-      "at_least": 0.0
-     },
-     "walk_away": {
-      "room": 0.0
-     },
-     "reactions": [
-      {
-       "if": "they make a new offer",
-       "then": "offer halfway between your last price and theirs"
+    "pro": {
+     "U": 35.38,
+     "S_adv": 34.52,
+     "deal_rate": 0.5018,
+     "by_role": {
+      "seller": {
+       "U": 31.05,
+       "S_adv": 35.63,
+       "deal_rate": 0.4034
+      },
+      "buyer": {
+       "U": 39.71,
+       "S_adv": 33.4,
+       "deal_rate": 0.6001
       }
-     ]
-    }
-   },
-   "scores": {
-    "people": {
-     "U": 41.11,
-     "S_adv": 20.55,
-     "deal_rate": 0.88
-    },
-    "pro": {
-     "U": 37.78,
-     "S_adv": 18.89,
-     "deal_rate": 0.88
+     }
     },
     "ai": {
-     "U": 38.89,
-     "S_adv": 19.45,
-     "deal_rate": 0.88
-    },
-    "all": {
-     "U": 40.0,
-     "S_adv": 20.0,
-     "deal_rate": 0.88
-    }
-   },
-   "weaknesses": [
-    {
-     "opponent_id": "holdout",
-     "opponent_name": "Last-Minute Ultimatum",
-     "why": "It never moves, waits until your concessions are used up, then offers just enough to make saying no painful.",
-     "counter": "Keep your last-round price firm. If they have not moved by round 4, stop conceding: an ultimatum only works on someone who has already given ground."
-    }
-   ],
-   "js_impl": {
-    "family": "anchor_split",
-    "params": {
-     "anchor": 0.1,
-     "accept_gap": 2
-    }
-   },
-   "placeholder": true
-  },
-  {
-   "id": "split",
-   "name": "Split the Difference",
-   "code_name": "split",
-   "tier": 2,
-   "description": "Open at a moderate price, then always offer the midpoint of your last price and theirs.",
-   "why": "Fair and quick: it closes deals with most people.",
-   "plan_template": {
-    "seller": {
-     "basis": "room",
-     "open": 0.5,
-     "targets": [
-      0.5,
-      0.4,
-      0.3,
-      0.25,
-      0.2
-     ],
-     "accept": {
-      "next": true,
-      "at_least": null
-     },
-     "final": {
-      "at_least": 0.0
-     },
-     "walk_away": {
-      "room": 0.0
-     },
-     "reactions": [
-      {
-       "if": "they make a new offer",
-       "then": "offer halfway between your last price and theirs"
+     "U": 36.07,
+     "S_adv": 34.52,
+     "deal_rate": 0.7178,
+     "by_role": {
+      "seller": {
+       "U": 36.23,
+       "S_adv": 35.63,
+       "deal_rate": 0.6416
+      },
+      "buyer": {
+       "U": 35.91,
+       "S_adv": 33.4,
+       "deal_rate": 0.7939
       }
-     ]
+     }
     },
-    "buyer": {
-     "basis": "room",
-     "open": 0.5,
-     "targets": [
-      0.5,
-      0.4,
-      0.3,
-      0.25,
-      0.2
-     ],
-     "accept": {
-      "next": true,
-      "at_least": null
-     },
-     "final": {
-      "at_least": 0.0
-     },
-     "walk_away": {
-      "room": 0.0
-     },
-     "reactions": [
-      {
-       "if": "they make a new offer",
-       "then": "offer halfway between your last price and theirs"
+    "all": {
+     "U": 46.04,
+     "S_adv": 34.52,
+     "deal_rate": 0.6321,
+     "by_role": {
+      "seller": {
+       "U": 41.93,
+       "S_adv": 35.63,
+       "deal_rate": 0.5647
+      },
+      "buyer": {
+       "U": 50.15,
+       "S_adv": 33.4,
+       "deal_rate": 0.6995
       }
-     ]
+     }
     }
    },
-   "scores": {
-    "people": {
-     "U": 34.44,
-     "S_adv": 17.21,
-     "deal_rate": 0.88
-    },
-    "pro": {
-     "U": 31.11,
-     "S_adv": 15.55,
-     "deal_rate": 0.88
-    },
-    "ai": {
-     "U": 32.22,
-     "S_adv": 16.11,
-     "deal_rate": 0.88
-    },
-    "all": {
-     "U": 33.33,
-     "S_adv": 16.66,
-     "deal_rate": 0.88
+   "U_strata": {
+    "C_R": 50.79,
+    "L_R": 35.38,
+    "A_R": 36.07,
+    "H_R": 61.9
+   },
+   "U_R2": 46.04,
+   "deal_rate": 0.6321,
+   "mean_agreement_round": 3.99,
+   "exploitability": {
+    "status": "ok",
+    "S_adv": 34.52,
+    "S_adv_se": 0.084,
+    "S_adv_seller": 35.63,
+    "S_adv_buyer": 33.4,
+    "S_adv_no_tie": 34.52,
+    "S_adv_with_league": 34.52,
+    "S_adv_whitebox": 33.48,
+    "X": 11.52,
+    "capped": false,
+    "attackers": {
+     "vs_seller": "extrapolating_holdout(1)",
+     "vs_buyer": "holdout(20)"
     }
    },
-   "weaknesses": [
+   "counters": [
     {
-     "opponent_id": "holdout",
-     "opponent_name": "Last-Minute Ultimatum",
-     "why": "It never moves, waits until your concessions are used up, then offers just enough to make saying no painful.",
-     "counter": "Keep your last-round price firm. If they have not moved by round 4, stop conceding: an ultimatum only works on someone who has already given ground."
+     "when_you_are": "seller",
+     "attacker": "extrapolating_holdout(1)",
+     "attacker_name": "a path-reading ultimatum: it holds firm, then extends your own concession path in its favour",
+     "your_share": 35.63
     },
     {
-     "opponent_id": "mimic_holdout",
-     "opponent_name": "Copycat, then Ultimatum",
-     "why": "It looks cooperative for two rounds, so you relax, then it switches to an ultimatum.",
-     "counter": "Judge them by the last rounds, not the first. Keep something in reserve for round 5."
+     "when_you_are": "buyer",
+     "attacker": "holdout(20)",
+     "attacker_name": "the Last-Minute Ultimatum",
+     "your_share": 33.4
     }
    ],
-   "js_impl": {
-    "family": "split",
-    "params": {
-     "open_frac": 0.5,
-     "accept_gap": 2
-    }
-   },
-   "placeholder": true
-  },
-  {
-   "id": "steady",
-   "name": "Steady Conceder",
-   "code_name": "steady",
-   "tier": 1,
-   "description": "Come down (or up) by the same step every round, from a high opening to just above your walk-away.",
-   "why": "Easy to follow and easy for the other side to read as reasonable.",
-   "plan_template": {
-    "seller": {
-     "basis": "room",
-     "open": 0.9,
-     "targets": [
-      0.9,
-      0.7,
-      0.5,
-      0.3,
-      0.1
-     ],
-     "accept": {
-      "next": true,
-      "at_least": null
-     },
-     "final": {
-      "at_least": 0.0
-     },
-     "walk_away": {
-      "room": 0.0
-     },
-     "reactions": []
-    },
-    "buyer": {
-     "basis": "room",
-     "open": 0.9,
-     "targets": [
-      0.9,
-      0.7,
-      0.5,
-      0.3,
-      0.1
-     ],
-     "accept": {
-      "next": true,
-      "at_least": null
-     },
-     "final": {
-      "at_least": 0.0
-     },
-     "walk_away": {
-      "room": 0.0
-     },
-     "reactions": []
-    }
-   },
-   "scores": {
-    "people": {
-     "U": 37.77,
-     "S_adv": 13.88,
-     "deal_rate": 0.88
-    },
-    "pro": {
-     "U": 34.44,
-     "S_adv": 12.22,
-     "deal_rate": 0.88
-    },
-    "ai": {
-     "U": 35.55,
-     "S_adv": 12.78,
-     "deal_rate": 0.88
-    },
-    "all": {
-     "U": 36.66,
-     "S_adv": 13.33,
-     "deal_rate": 0.88
-    }
-   },
    "weaknesses": [
     {
-     "opponent_id": "holdout",
-     "opponent_name": "Last-Minute Ultimatum",
-     "why": "It never moves, waits until your concessions are used up, then offers just enough to make saying no painful.",
-     "counter": "Keep your last-round price firm. If they have not moved by round 4, stop conceding: an ultimatum only works on someone who has already given ground."
+     "opponent_id": "lr2-agentk-1",
+     "opponent_name": "AgentK (published agent)",
+     "stratum": "L_R",
+     "share": 2.94,
+     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 2.9% of the pie (its average over all held-out opponents: 46.0%).",
+     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+    },
+    {
+     "opponent_id": "lr2-hardheaded-1",
+     "opponent_name": "HardHeaded (published agent)",
+     "stratum": "L_R",
+     "share": 8.34,
+     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 8.3% of the pie (its average over all held-out opponents: 46.0%).",
+     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+    },
+    {
+     "opponent_id": "cr-holdout-2",
+     "opponent_name": "Last-Minute Ultimatum (common tactic)",
+     "stratum": "C_R",
+     "share": 16.61,
+     "why": "It never moves, waits until your concessions are used up, then offers just enough to make saying no painful. Against it this strategy kept 16.6% of the pie (its average over all held-out opponents: 46.0%).",
+     "counter": "Keep your last-round price firm. An ultimatum only works on someone who has already given ground."
     }
    ],
-   "js_impl": {
-    "family": "steady",
-    "params": {
-     "open_frac": 0.9,
-     "margin": 3
-    }
-   },
-   "placeholder": true
+   "js_impl": null,
+   "coach": false,
+   "member": "AGD_E2",
+   "not_in_simulator": "The obstinacy detector keeps a running hazard over the opponent's recent offers; not ported."
   },
   {
-   "id": "boulware",
-   "name": "Slow Conceder",
-   "code_name": "boulware",
-   "tier": 1,
-   "description": "Hold close to your opening for most of the talk, then concede in the last rounds.",
-   "why": "Waiting costs nothing here, so slow concessions keep more of the pie.",
-   "plan_template": {
-    "seller": {
-     "basis": "room",
-     "open": 1.0,
-     "targets": [
-      1.0,
-      0.99,
-      0.9,
-      0.62,
-      0.1
-     ],
-     "accept": {
-      "next": true,
-      "at_least": null
-     },
-     "final": {
-      "at_least": 0.0
-     },
-     "walk_away": {
-      "room": 0.0
-     },
-     "reactions": []
-    },
-    "buyer": {
-     "basis": "room",
-     "open": 1.0,
-     "targets": [
-      1.0,
-      0.99,
-      0.9,
-      0.62,
-      0.1
-     ],
-     "accept": {
-      "next": true,
-      "at_least": null
-     },
-     "final": {
-      "at_least": 0.0
-     },
-     "walk_away": {
-      "room": 0.0
-     },
-     "reactions": []
-    }
-   },
+   "id": "agentgg",
+   "name": "AgentGG (published agent)",
+   "code_name": "l2-agentgg-1",
+   "tier": 3,
+   "strategy_class": "published",
+   "roles": [
+    "class best (published)"
+   ],
+   "description": "A re-implementation of AgentGG, winner of an international agent negotiation competition (ANAC 2019): it estimates a fair point from the other side's early offers and lowers its demands on a fixed timetable toward it.",
+   "why": "Its demands stay high for most of the game and only approach its estimate of the fair point at the very end. In the final test it kept 52.9% of the pie on average against the held-out opponents, and 44.9% against its toughest attacker.",
+   "plan_template": null,
+   "cheat_sheet": null,
    "scores": {
     "people": {
-     "U": 43.33,
-     "S_adv": 18.32,
-     "deal_rate": 0.88
+     "U": 61.77,
+     "S_adv": 44.93,
+     "deal_rate": 0.5467,
+     "by_role": {
+      "seller": {
+       "U": 58.29,
+       "S_adv": 41.55,
+       "deal_rate": 0.5124
+      },
+      "buyer": {
+       "U": 65.25,
+       "S_adv": 48.31,
+       "deal_rate": 0.5811
+      }
+     }
     },
     "pro": {
-     "U": 40.0,
-     "S_adv": 16.66,
-     "deal_rate": 0.88
+     "U": 45.09,
+     "S_adv": 44.93,
+     "deal_rate": 0.4718,
+     "by_role": {
+      "seller": {
+       "U": 44.98,
+       "S_adv": 41.55,
+       "deal_rate": 0.4429
+      },
+      "buyer": {
+       "U": 45.2,
+       "S_adv": 48.31,
+       "deal_rate": 0.5008
+      }
+     }
     },
     "ai": {
-     "U": 41.11,
-     "S_adv": 17.21,
-     "deal_rate": 0.88
+     "U": 42.97,
+     "S_adv": 44.93,
+     "deal_rate": 0.4636,
+     "by_role": {
+      "seller": {
+       "U": 36.87,
+       "S_adv": 41.55,
+       "deal_rate": 0.353
+      },
+      "buyer": {
+       "U": 49.06,
+       "S_adv": 48.31,
+       "deal_rate": 0.5742
+      }
+     }
     },
     "all": {
-     "U": 42.22,
-     "S_adv": 17.77,
-     "deal_rate": 0.88
+     "U": 52.9,
+     "S_adv": 44.93,
+     "deal_rate": 0.5072,
+     "by_role": {
+      "seller": {
+       "U": 49.61,
+       "S_adv": 41.55,
+       "deal_rate": 0.4552
+      },
+      "buyer": {
+       "U": 56.19,
+       "S_adv": 48.31,
+       "deal_rate": 0.5593
+      }
+     }
     }
    },
-   "weaknesses": [
+   "U_strata": {
+    "C_R": 70.5,
+    "L_R": 45.09,
+    "A_R": 42.97,
+    "H_R": 53.04
+   },
+   "U_R2": 52.9,
+   "deal_rate": 0.5072,
+   "mean_agreement_round": 4.86,
+   "exploitability": {
+    "status": "ok",
+    "S_adv": 44.93,
+    "S_adv_se": 0.125,
+    "S_adv_seller": 41.55,
+    "S_adv_buyer": 48.31,
+    "S_adv_no_tie": 44.93,
+    "S_adv_with_league": 48.83,
+    "S_adv_whitebox": null,
+    "X": 7.97,
+    "capped": false,
+    "attackers": {
+     "vs_seller": "family_run1",
+     "vs_buyer": "family_run0"
+    }
+   },
+   "counters": [
     {
-     "opponent_id": "holdout",
-     "opponent_name": "Last-Minute Ultimatum",
-     "why": "It never moves, waits until your concessions are used up, then offers just enough to make saying no painful.",
-     "counter": "Keep your last-round price firm. If they have not moved by round 4, stop conceding: an ultimatum only works on someone who has already given ground."
+     "when_you_are": "seller",
+     "attacker": "family_run1",
+     "attacker_name": "an attacker found by automated search",
+     "your_share": 41.55
     },
     {
-     "opponent_id": "hardliner",
-     "opponent_name": "Hardliner",
-     "why": "One demand, never moves. A plan that waits for them to move ends with no deal.",
-     "counter": "Decide early whether their demand beats your walk-away price. If it does, accept by the last round."
+     "when_you_are": "buyer",
+     "attacker": "family_run0",
+     "attacker_name": "an attacker found by automated search",
+     "your_share": 48.31
     }
    ],
-   "js_impl": {
-    "family": "boulware",
-    "params": {
-     "psi": 0.3,
-     "margin": 3
-    }
-   },
-   "placeholder": true
-  },
-  {
-   "id": "conceder",
-   "name": "Quick Conceder",
-   "code_name": "conceder",
-   "tier": 1,
-   "description": "Give up most of your room in the first rounds to reach a deal fast.",
-   "why": "It almost always gets a deal, but rarely a good one.",
-   "plan_template": {
-    "seller": {
-     "basis": "room",
-     "open": 1.0,
-     "targets": [
-      1.0,
-      0.3,
-      0.16,
-      0.07,
-      0.05
-     ],
-     "accept": {
-      "next": true,
-      "at_least": null
-     },
-     "final": {
-      "at_least": 0.0
-     },
-     "walk_away": {
-      "room": 0.0
-     },
-     "reactions": []
-    },
-    "buyer": {
-     "basis": "room",
-     "open": 1.0,
-     "targets": [
-      1.0,
-      0.3,
-      0.16,
-      0.07,
-      0.05
-     ],
-     "accept": {
-      "next": true,
-      "at_least": null
-     },
-     "final": {
-      "at_least": 0.0
-     },
-     "walk_away": {
-      "room": 0.0
-     },
-     "reactions": []
-    }
-   },
-   "scores": {
-    "people": {
-     "U": 28.88,
-     "S_adv": 9.44,
-     "deal_rate": 0.88
-    },
-    "pro": {
-     "U": 25.55,
-     "S_adv": 7.77,
-     "deal_rate": 0.88
-    },
-    "ai": {
-     "U": 26.66,
-     "S_adv": 8.33,
-     "deal_rate": 0.88
-    },
-    "all": {
-     "U": 27.77,
-     "S_adv": 8.88,
-     "deal_rate": 0.88
-    }
-   },
    "weaknesses": [
     {
-     "opponent_id": "holdout",
-     "opponent_name": "Last-Minute Ultimatum",
-     "why": "It never moves, waits until your concessions are used up, then offers just enough to make saying no painful.",
-     "counter": "Keep your last-round price firm. If they have not moved by round 4, stop conceding: an ultimatum only works on someone who has already given ground."
+     "opponent_id": "lr2-agentk-1",
+     "opponent_name": "AgentK (published agent)",
+     "stratum": "L_R",
+     "share": 6.78,
+     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 6.8% of the pie (its average over all held-out opponents: 52.9%).",
+     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+    },
+    {
+     "opponent_id": "lr2-hardheaded-1",
+     "opponent_name": "HardHeaded (published agent)",
+     "stratum": "L_R",
+     "share": 10.24,
+     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 10.2% of the pie (its average over all held-out opponents: 52.9%).",
+     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+    },
+    {
+     "opponent_id": "lr2-bram-1",
+     "opponent_name": "BRAM (published agent)",
+     "stratum": "L_R",
+     "share": 23.61,
+     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 23.6% of the pie (its average over all held-out opponents: 52.9%).",
+     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
     }
    ],
-   "js_impl": {
-    "family": "conceder",
-    "params": {
-     "psi": 4,
-     "margin": 3
-    }
-   },
-   "placeholder": true
+   "js_impl": null,
+   "coach": false,
+   "member": "l2-agentgg-1",
+   "not_in_simulator": "A published agent (random early offers, an opponent-dependent estimate and a 10-piece timetable); re-implementations of published agents are not ported."
   },
   {
-   "id": "tft",
+   "id": "tit_for_tat",
    "name": "Tit-for-Tat",
-   "code_name": "tft",
-   "tier": 2,
-   "description": "Match the other side's last move: if they give ground, give the same; if they stand still, so do you.",
-   "why": "It rewards cooperation and does not give anything away for free.",
+   "code_name": "tft_dev2",
+   "tier": 3,
+   "strategy_class": "tactics",
+   "roles": [
+    "class best (tactics)"
+   ],
+   "description": "Open at the extreme, then give ground exactly as fast as the other side does; the first counter gives up 14% of the gap as a goodwill gesture.",
+   "why": "It rewards concessions and gives nothing away for free. In the final test it kept 38.3% of the pie on average against the held-out opponents, and 30.8% against its toughest attacker.",
    "plan_template": {
     "seller": {
      "basis": "room",
@@ -1246,7 +2090,7 @@
       "at_least": null
      },
      "final": {
-      "at_least": 0.0
+      "at_least": null
      },
      "walk_away": {
       "room": 0.0
@@ -1254,7 +2098,7 @@
      "reactions": [
       {
        "if": "they move toward you",
-       "then": "move the same amount toward them"
+       "then": "move exactly as many points toward them"
       },
       {
        "if": "they stand still",
@@ -1277,7 +2121,7 @@
       "at_least": null
      },
      "final": {
-      "at_least": 0.0
+      "at_least": null
      },
      "walk_away": {
       "room": 0.0
@@ -1285,7 +2129,7 @@
      "reactions": [
       {
        "if": "they move toward you",
-       "then": "move the same amount toward them"
+       "then": "move exactly as many points toward them"
       },
       {
        "if": "they stand still",
@@ -1294,512 +2138,374 @@
      ]
     }
    },
+   "cheat_sheet": null,
    "scores": {
     "people": {
-     "U": 39.99,
-     "S_adv": 26.11,
-     "deal_rate": 0.88
+     "U": 43.43,
+     "S_adv": 30.76,
+     "deal_rate": 0.5472,
+     "by_role": {
+      "seller": {
+       "U": 59.87,
+       "S_adv": 23.73,
+       "deal_rate": 0.7392
+      },
+      "buyer": {
+       "U": 26.99,
+       "S_adv": 37.78,
+       "deal_rate": 0.3553
+      }
+     }
     },
     "pro": {
-     "U": 36.66,
-     "S_adv": 24.44,
-     "deal_rate": 0.88
+     "U": 30.41,
+     "S_adv": 30.76,
+     "deal_rate": 0.4941,
+     "by_role": {
+      "seller": {
+       "U": 36.55,
+       "S_adv": 23.73,
+       "deal_rate": 0.6377
+      },
+      "buyer": {
+       "U": 24.28,
+       "S_adv": 37.78,
+       "deal_rate": 0.3505
+      }
+     }
     },
     "ai": {
-     "U": 37.77,
-     "S_adv": 25.0,
-     "deal_rate": 0.88
+     "U": 35.88,
+     "S_adv": 30.76,
+     "deal_rate": 0.6355,
+     "by_role": {
+      "seller": {
+       "U": 36.04,
+       "S_adv": 23.73,
+       "deal_rate": 0.6793
+      },
+      "buyer": {
+       "U": 35.73,
+       "S_adv": 37.78,
+       "deal_rate": 0.5918
+      }
+     }
     },
     "all": {
-     "U": 38.88,
-     "S_adv": 25.55,
-     "deal_rate": 0.88
+     "U": 38.29,
+     "S_adv": 30.76,
+     "deal_rate": 0.556,
+     "by_role": {
+      "seller": {
+       "U": 48.08,
+       "S_adv": 23.73,
+       "deal_rate": 0.6988
+      },
+      "buyer": {
+       "U": 28.5,
+       "S_adv": 37.78,
+       "deal_rate": 0.4132
+      }
+     }
     }
    },
+   "U_strata": {
+    "C_R": 51.04,
+    "L_R": 30.41,
+    "A_R": 35.88,
+    "H_R": 35.82
+   },
+   "U_R2": 38.29,
+   "deal_rate": 0.556,
+   "mean_agreement_round": 4.34,
+   "exploitability": {
+    "status": "ok",
+    "S_adv": 30.76,
+    "S_adv_se": 0.131,
+    "S_adv_seller": 23.73,
+    "S_adv_buyer": 37.78,
+    "S_adv_no_tie": 30.76,
+    "S_adv_with_league": 30.76,
+    "S_adv_whitebox": 31.49,
+    "X": 7.53,
+    "capped": false,
+    "attackers": {
+     "vs_seller": "family_run2",
+     "vs_buyer": "family_run0"
+    }
+   },
+   "counters": [
+    {
+     "when_you_are": "seller",
+     "attacker": "family_run2",
+     "attacker_name": "an attacker found by automated search",
+     "your_share": 23.73
+    },
+    {
+     "when_you_are": "buyer",
+     "attacker": "family_run0",
+     "attacker_name": "an attacker found by automated search",
+     "your_share": 37.78
+    }
+   ],
    "weaknesses": [
     {
-     "opponent_id": "hardliner",
-     "opponent_name": "Hardliner",
-     "why": "One demand, never moves. A plan that waits for them to move ends with no deal.",
-     "counter": "Decide early whether their demand beats your walk-away price. If it does, accept by the last round."
+     "opponent_id": "lr2-agentk-1",
+     "opponent_name": "AgentK (published agent)",
+     "stratum": "L_R",
+     "share": 3.93,
+     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 3.9% of the pie (its average over all held-out opponents: 38.3%).",
+     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+    },
+    {
+     "opponent_id": "lr2-hardheaded-1",
+     "opponent_name": "HardHeaded (published agent)",
+     "stratum": "L_R",
+     "share": 8.56,
+     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 8.6% of the pie (its average over all held-out opponents: 38.3%).",
+     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+    },
+    {
+     "opponent_id": "lr2-rubinstein-stahl-spe-offerer-2",
+     "opponent_name": "Rubinstein-Stahl equilibrium offerer (published agent)",
+     "stratum": "L_R",
+     "share": 12.09,
+     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 12.1% of the pie (its average over all held-out opponents: 38.3%).",
+     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
     }
    ],
    "js_impl": {
     "family": "tft",
     "params": {
      "mode": "absolute",
-     "initial_frac": 0.1
+     "initial_frac": 0.141
     }
    },
-   "placeholder": true
+   "coach": true,
+   "member": "tft_dev2"
   },
   {
-   "id": "nibbler",
-   "name": "Nibbler",
-   "code_name": "nibbler",
+   "id": "ultimatum20",
+   "name": "Last-Minute Ultimatum",
+   "code_name": "holdout(20)",
    "tier": 2,
-   "description": "Make reasonable offers, and when you are nearly agreed, ask for a little more every time.",
-   "why": "Small last asks often get granted just to finish the deal.",
-   "plan_template": {
-    "seller": {
-     "basis": "room",
-     "open": 0.6,
-     "targets": [
-      0.6,
-      0.5,
-      0.4,
-      0.35,
-      0.3
-     ],
-     "accept": {
-      "next": true,
-      "at_least": null
-     },
-     "final": {
-      "at_least": 0.0
-     },
-     "walk_away": {
-      "room": 0.0
-     },
-     "reactions": [
-      {
-       "if": "you are within a few points",
-       "then": "ask for a little more instead of accepting"
-      }
-     ]
-    },
-    "buyer": {
-     "basis": "room",
-     "open": 0.6,
-     "targets": [
-      0.6,
-      0.5,
-      0.4,
-      0.35,
-      0.3
-     ],
-     "accept": {
-      "next": true,
-      "at_least": null
-     },
-     "final": {
-      "at_least": 0.0
-     },
-     "walk_away": {
-      "room": 0.0
-     },
-     "reactions": [
-      {
-       "if": "you are within a few points",
-       "then": "ask for a little more instead of accepting"
-      }
-     ]
-    }
-   },
-   "scores": {
-    "people": {
-     "U": 36.66,
-     "S_adv": 19.43,
-     "deal_rate": 0.88
-    },
-    "pro": {
-     "U": 33.33,
-     "S_adv": 17.77,
-     "deal_rate": 0.88
-    },
-    "ai": {
-     "U": 34.44,
-     "S_adv": 18.32,
-     "deal_rate": 0.88
-    },
-    "all": {
-     "U": 35.55,
-     "S_adv": 18.88,
-     "deal_rate": 0.88
-    }
-   },
-   "weaknesses": [
-    {
-     "opponent_id": "hardliner",
-     "opponent_name": "Hardliner",
-     "why": "One demand, never moves. A plan that waits for them to move ends with no deal.",
-     "counter": "Decide early whether their demand beats your walk-away price. If it does, accept by the last round."
-    }
+   "strategy_class": "tactics",
+   "roles": [
+    "best holdout"
    ],
-   "js_impl": {
-    "family": "nibbler",
-    "params": {
-     "open_frac": 0.6,
-     "nibble": 3,
-     "accept_gap": 4
-    }
-   },
-   "placeholder": true
-  },
-  {
-   "id": "hardliner",
-   "name": "Hardliner",
-   "code_name": "hardliner",
-   "tier": 1,
-   "description": "Make one firm demand and never move from it.",
-   "why": "Firmness pays against people who give in, but it loses deals against other firm players.",
-   "plan_template": {
-    "seller": {
-     "basis": "room",
-     "open": 0.4,
-     "targets": [
-      0.4,
-      0.4,
-      0.4,
-      0.4,
-      0.4
-     ],
-     "accept": {
-      "next": true,
-      "at_least": 0.4
-     },
-     "final": {
-      "at_least": 0.4
-     },
-     "walk_away": {
-      "room": 0.0
-     },
-     "reactions": []
-    },
-    "buyer": {
-     "basis": "room",
-     "open": 0.4,
-     "targets": [
-      0.4,
-      0.4,
-      0.4,
-      0.4,
-      0.4
-     ],
-     "accept": {
-      "next": true,
-      "at_least": 0.4
-     },
-     "final": {
-      "at_least": 0.4
-     },
-     "walk_away": {
-      "room": 0.0
-     },
-     "reactions": []
-    }
-   },
-   "scores": {
-    "people": {
-     "U": 41.1,
-     "S_adv": 40.55,
-     "deal_rate": 0.88
-    },
-    "pro": {
-     "U": 37.77,
-     "S_adv": 38.88,
-     "deal_rate": 0.88
-    },
-    "ai": {
-     "U": 38.88,
-     "S_adv": 39.44,
-     "deal_rate": 0.88
-    },
-    "all": {
-     "U": 39.99,
-     "S_adv": 39.99,
-     "deal_rate": 0.88
-    }
-   },
-   "weaknesses": [
-    {
-     "opponent_id": "commit_half",
-     "opponent_name": "Posted Price",
-     "why": "A fixed price that never moves: if your plan never reaches it, there is no deal.",
-     "counter": "If their price is the same every round and is acceptable to you, take it in the last round rather than end with nothing."
-    }
-   ],
-   "js_impl": {
-    "family": "hardliner",
-    "params": {
-     "margin": 25
-    }
-   },
-   "placeholder": true
-  },
-  {
-   "id": "fair",
-   "name": "Straight Shooter",
-   "code_name": "fair",
-   "tier": 1,
-   "description": "Open at a fair estimate, halfway between your walk-away and what the other side probably has, and barely move.",
-   "why": "Honest, quick and hard to argue with.",
-   "plan_template": {
-    "seller": {
-     "basis": "room",
-     "open": 0.5,
-     "targets": [
-      0.5,
-      0.48,
-      0.46,
-      0.44,
-      0.42
-     ],
-     "accept": {
-      "next": true,
-      "at_least": null
-     },
-     "final": {
-      "at_least": 0.0
-     },
-     "walk_away": {
-      "room": 0.0
-     },
-     "reactions": []
-    },
-    "buyer": {
-     "basis": "room",
-     "open": 0.5,
-     "targets": [
-      0.5,
-      0.48,
-      0.46,
-      0.44,
-      0.42
-     ],
-     "accept": {
-      "next": true,
-      "at_least": null
-     },
-     "final": {
-      "at_least": 0.0
-     },
-     "walk_away": {
-      "room": 0.0
-     },
-     "reactions": []
-    }
-   },
-   "scores": {
-    "people": {
-     "U": 38.88,
-     "S_adv": 31.66,
-     "deal_rate": 0.88
-    },
-    "pro": {
-     "U": 35.55,
-     "S_adv": 30.0,
-     "deal_rate": 0.88
-    },
-    "ai": {
-     "U": 36.66,
-     "S_adv": 30.55,
-     "deal_rate": 0.88
-    },
-    "all": {
-     "U": 37.77,
-     "S_adv": 31.11,
-     "deal_rate": 0.88
-    }
-   },
-   "weaknesses": [
-    {
-     "opponent_id": "holdout",
-     "opponent_name": "Last-Minute Ultimatum",
-     "why": "It never moves, waits until your concessions are used up, then offers just enough to make saying no painful.",
-     "counter": "Keep your last-round price firm. If they have not moved by round 4, stop conceding: an ultimatum only works on someone who has already given ground."
-    }
-   ],
-   "js_impl": {
-    "family": "fair",
-    "params": {
-     "step": 1
-    }
-   },
-   "placeholder": true
-  },
-  {
-   "id": "rusher",
-   "name": "Deadline Rusher",
-   "code_name": "rusher",
-   "tier": 1,
-   "description": "Hold firm for three rounds, then concede most of the way in the last two.",
-   "why": "Most deals in this game happen at the end anyway, so it keeps its concessions for then.",
-   "plan_template": {
-    "seller": {
-     "basis": "room",
-     "open": 0.8,
-     "targets": [
-      0.8,
-      0.8,
-      0.8,
-      0.5,
-      0.2
-     ],
-     "accept": {
-      "next": true,
-      "at_least": null
-     },
-     "final": {
-      "at_least": 0.0
-     },
-     "walk_away": {
-      "room": 0.0
-     },
-     "reactions": []
-    },
-    "buyer": {
-     "basis": "room",
-     "open": 0.8,
-     "targets": [
-      0.8,
-      0.8,
-      0.8,
-      0.5,
-      0.2
-     ],
-     "accept": {
-      "next": true,
-      "at_least": null
-     },
-     "final": {
-      "at_least": 0.0
-     },
-     "walk_away": {
-      "room": 0.0
-     },
-     "reactions": []
-    }
-   },
-   "scores": {
-    "people": {
-     "U": 42.22,
-     "S_adv": 14.99,
-     "deal_rate": 0.88
-    },
-    "pro": {
-     "U": 38.89,
-     "S_adv": 13.33,
-     "deal_rate": 0.88
-    },
-    "ai": {
-     "U": 40.0,
-     "S_adv": 13.88,
-     "deal_rate": 0.88
-    },
-    "all": {
-     "U": 41.11,
-     "S_adv": 14.44,
-     "deal_rate": 0.88
-    }
-   },
-   "weaknesses": [
-    {
-     "opponent_id": "holdout",
-     "opponent_name": "Last-Minute Ultimatum",
-     "why": "It never moves, waits until your concessions are used up, then offers just enough to make saying no painful.",
-     "counter": "Keep your last-round price firm. If they have not moved by round 4, stop conceding: an ultimatum only works on someone who has already given ground."
-    }
-   ],
-   "js_impl": {
-    "family": "rusher",
-    "params": {
-     "hold_frac": 0.8,
-     "final_frac": 0.75
-    }
-   },
-   "placeholder": true
-  },
-  {
-   "id": "pushover",
-   "name": "Pushover",
-   "code_name": "pushover",
-   "tier": 1,
-   "description": "Accept the first offer that beats your walk-away; otherwise give ground fast.",
-   "why": "You will almost never miss a deal, but you will leave a lot on the table.",
+   "description": "Name your best price every round, then in your last offer take the other side's latest price and push it 20 points your way: take it or leave it.",
+   "why": "It lets the other side do all the conceding and keeps the final say. In the final test it kept 29.8% of the pie on average against the held-out opponents, and 10.4% against its toughest attacker.",
    "plan_template": {
     "seller": {
      "basis": "room",
      "open": 1.0,
      "targets": [
       1.0,
-      0.2,
-      0.1,
-      0.05,
-      0.0
+      1.0,
+      1.0,
+      1.0,
+      1.0
      ],
      "accept": {
       "next": false,
-      "at_least": 0.0
+      "at_least": null
      },
      "final": {
-      "at_least": 0.0
+      "at_least": null
      },
      "walk_away": {
       "room": 0.0
      },
-     "reactions": []
+     "reactions": [
+      {
+       "if": "it is your last ask (round 5)",
+       "then": "ask their latest bid plus 20 points of the range, never below your walk-away price"
+      }
+     ]
     },
     "buyer": {
      "basis": "room",
      "open": 1.0,
      "targets": [
       1.0,
-      0.2,
-      0.1,
-      0.05,
-      0.0
+      1.0,
+      1.0,
+      1.0,
+      1.0
      ],
      "accept": {
       "next": false,
-      "at_least": 0.0
+      "at_least": null
      },
      "final": {
-      "at_least": 0.0
+      "at_least": null
      },
      "walk_away": {
       "room": 0.0
      },
-     "reactions": []
+     "reactions": [
+      {
+       "if": "it is your last bid (round 5)",
+       "then": "bid their latest ask minus 20 points of the range, never above your walk-away price"
+      }
+     ]
     }
+   },
+   "cheat_sheet": {
+    "seller": [
+     "Rounds 1-4: ask 100.",
+     "Round 5: ask their latest bid + 20 (never below your cost).",
+     "After their last bid: accept anything that makes you a profit."
+    ],
+    "buyer": [
+     "Rounds 1-4: bid 0.",
+     "Round 5 (your last bid): their latest ask - 20 (never above your value).",
+     "Don't accept earlier unless the ask is already at least that good."
+    ]
    },
    "scores": {
     "people": {
-     "U": 23.33,
-     "S_adv": 6.1,
-     "deal_rate": 0.88
+     "U": 28.33,
+     "S_adv": 10.44,
+     "deal_rate": 0.3393,
+     "by_role": {
+      "seller": {
+       "U": 55.27,
+       "S_adv": 10.43,
+       "deal_rate": 0.6422
+      },
+      "buyer": {
+       "U": 1.39,
+       "S_adv": 10.46,
+       "deal_rate": 0.0365
+      }
+     }
     },
     "pro": {
-     "U": 20.0,
-     "S_adv": 4.44,
-     "deal_rate": 0.88
+     "U": 31.64,
+     "S_adv": 10.44,
+     "deal_rate": 0.486,
+     "by_role": {
+      "seller": {
+       "U": 41.77,
+       "S_adv": 10.43,
+       "deal_rate": 0.6335
+      },
+      "buyer": {
+       "U": 21.52,
+       "S_adv": 10.46,
+       "deal_rate": 0.3386
+      }
+     }
     },
     "ai": {
-     "U": 21.11,
-     "S_adv": 5.0,
-     "deal_rate": 0.88
+     "U": 31.07,
+     "S_adv": 10.44,
+     "deal_rate": 0.5599,
+     "by_role": {
+      "seller": {
+       "U": 18.14,
+       "S_adv": 10.43,
+       "deal_rate": 0.459
+      },
+      "buyer": {
+       "U": 44.0,
+       "S_adv": 10.46,
+       "deal_rate": 0.6607
+      }
+     }
     },
     "all": {
-     "U": 22.22,
-     "S_adv": 5.55,
-     "deal_rate": 0.88
+     "U": 29.84,
+     "S_adv": 10.44,
+     "deal_rate": 0.4311,
+     "by_role": {
+      "seller": {
+       "U": 42.61,
+       "S_adv": 10.43,
+       "deal_rate": 0.5942
+      },
+      "buyer": {
+       "U": 17.08,
+       "S_adv": 10.46,
+       "deal_rate": 0.2681
+      }
+     }
     }
    },
+   "U_strata": {
+    "C_R": 33.48,
+    "L_R": 31.64,
+    "A_R": 31.07,
+    "H_R": 23.18
+   },
+   "U_R2": 29.84,
+   "deal_rate": 0.4311,
+   "mean_agreement_round": 5.0,
+   "exploitability": {
+    "status": "ok",
+    "S_adv": 10.44,
+    "S_adv_se": 0.052,
+    "S_adv_seller": 10.43,
+    "S_adv_buyer": 10.46,
+    "S_adv_no_tie": 10.44,
+    "S_adv_with_league": 10.44,
+    "S_adv_whitebox": 10.04,
+    "X": 19.4,
+    "capped": false,
+    "attackers": {
+     "vs_seller": "pp_br(now)",
+     "vs_buyer": "pp_br(now)"
+    }
+   },
+   "counters": [
+    {
+     "when_you_are": "seller",
+     "attacker": "pp_br(now)",
+     "attacker_name": "a waiter that sits at the extreme price and takes your price at the last moment",
+     "your_share": 10.43
+    },
+    {
+     "when_you_are": "buyer",
+     "attacker": "pp_br(now)",
+     "attacker_name": "a waiter that sits at the extreme price and takes your price at the last moment",
+     "your_share": 10.46
+    }
+   ],
    "weaknesses": [
     {
-     "opponent_id": "holdout",
-     "opponent_name": "Last-Minute Ultimatum",
-     "why": "It never moves, waits until your concessions are used up, then offers just enough to make saying no painful.",
-     "counter": "Keep your last-round price firm. If they have not moved by round 4, stop conceding: an ultimatum only works on someone who has already given ground."
+     "opponent_id": "lr2-zeuthen-2",
+     "opponent_name": "Zeuthen concession rule (published agent)",
+     "stratum": "L_R",
+     "share": 0.0,
+     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 0.0% of the pie (its average over all held-out opponents: 29.8%).",
+     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+    },
+    {
+     "opponent_id": "ar-q07-3",
+     "opponent_name": "AI-written opponent, author q07",
+     "stratum": "A_R",
+     "share": 0.0,
+     "why": "A strategy written by an AI author that none of the strategies met before the final test. Against it this strategy kept 0.0% of the pie (its average over all held-out opponents: 29.8%).",
+     "counter": "Judge it by its offers, not its opening, and keep your walk-away rule."
+    },
+    {
+     "opponent_id": "cr-holdout-2",
+     "opponent_name": "Last-Minute Ultimatum (common tactic)",
+     "stratum": "C_R",
+     "share": 0.01,
+     "why": "It never moves, waits until your concessions are used up, then offers just enough to make saying no painful. Against it this strategy kept 0.0% of the pie (its average over all held-out opponents: 29.8%).",
+     "counter": "Keep your last-round price firm. An ultimatum only works on someone who has already given ground."
     }
    ],
    "js_impl": {
-    "family": "pushover",
+    "family": "holdout",
     "params": {
-     "psi": 5
+     "delta": 20
     }
    },
-   "placeholder": true
+   "coach": true,
+   "member": "holdout(20)"
   }
  ],
  "bots": [
@@ -1814,7 +2520,7 @@
    "js_impl": {
     "family": "pushover",
     "params": {
-     "psi": 5
+     "psi": 5.0
     }
    }
   },
@@ -1869,7 +2575,7 @@
   {
    "id": "bot_tft",
    "name": "Tit-for-Tat",
-   "code_name": "tft",
+   "code_name": "tft_dev2",
    "difficulty": "medium",
    "kind": "common",
    "description": "Copies your last move: give ground and so will they.",
@@ -1878,7 +2584,7 @@
     "family": "tft",
     "params": {
      "mode": "absolute",
-     "initial_frac": 0.15
+     "initial_frac": 0.141
     }
    }
   },
@@ -1900,15 +2606,15 @@
   {
    "id": "bot_holdout",
    "name": "Last-Minute Ultimatum",
-   "code_name": "holdout",
+   "code_name": "holdout(20)",
    "difficulty": "hard",
    "kind": "advanced",
-   "description": "Never moves until its last price, then makes one take-it-or-leave-it offer.",
+   "description": "Never moves until its last price, then makes one take-it-or-leave-it offer 20 points from yours.",
    "tip": "Do not concede into silence. Hold your price; their final offer depends on your last one.",
    "js_impl": {
     "family": "holdout",
     "params": {
-     "delta": 4
+     "delta": 20
     }
    }
   },
@@ -1932,39 +2638,243 @@
      "delta": 4
     }
    }
+  },
+  {
+   "id": "bot_ai",
+   "name": "Open Floor (the AI champion)",
+   "code_name": "g02/a5/main1",
+   "difficulty": "hard",
+   "kind": "advanced",
+   "description": "The AI league's pick: one fixed price with a hidden floor, whatever you do.",
+   "tip": "Its price never moves. If its ask (or bid) works for you, take it; waiting only matters in the last round.",
+   "js_impl": {
+    "family": "open_floor",
+    "params": {
+     "floor_s": 0.37,
+     "plus": 30,
+     "bid": 0.75,
+     "floor_b": 0.4
+    }
+   }
+  },
+  {
+   "id": "bot_theory",
+   "name": "Last Word (game theory)",
+   "code_name": "D_E2",
+   "difficulty": "medium",
+   "kind": "advanced",
+   "description": "As a buyer it bids nothing until its last bid; as a seller it posts one price and wants 20 points of profit at the end.",
+   "tip": "Against a last-word buyer, your final ask is the one that counts; as a buyer, its posted price is all you will get.",
+   "js_impl": {
+    "family": "last_offer",
+    "params": {
+     "margin": 20
+    }
+   }
   }
  ],
  "headline": {
-  "summary": "Results are pending: the final tournament has not been run yet.",
+  "summary": "In the final test against 124 held-out opponents, Open Floor (the AI league's pick) kept 46.7% of the pie and Search Champion (automated search) 53.5%: the AI-designed plan did not do meaningfully better than the plan found by automated search (difference -6.81 points, 95% CI -8.35 to -5.26; label: no meaningful advantage (worse)).",
   "items": [
    {
     "id": "ten_percent",
     "title": "Does the AI's best plan beat the best simple plan by 10% or more?",
-    "value": null,
+    "value": 2.1,
     "unit": "%",
-    "detail": ""
+    "detail": "Open Floor gets +2.1% more surplus than Open Floor, Cheat-Sheet Version (95% CI 1.8% to 2.4%); the 10% rule: not needed: A* is executable without a computer."
    },
    {
     "id": "best_simple",
     "title": "Which simple plan does best?",
-    "value": null,
+    "value": "Pocket Rule",
     "unit": "",
-    "detail": ""
+    "detail": "The best pocket-rule-level (tier 1) plan kept 48.1% of the pie on average."
    },
    {
     "id": "exploit",
     "title": "How easily can each plan be taken advantage of?",
-    "value": null,
+    "value": 44.9,
     "unit": "%",
-    "detail": ""
+    "detail": "Against its toughest attacker, Open Floor keeps 44.9% of the pie and Search Champion 51.2%; the hardest to take advantage of among the site's plans is Search Champion (51.2%)."
    },
    {
     "id": "hardest",
     "title": "Which opponents give most strategies trouble?",
-    "value": null,
+    "value": "AgentK (published agent)",
     "unit": "",
-    "detail": ""
+    "detail": "Lowest median share across the ranked strategies: AgentK (published agent) (0.5%); HardHeaded (published agent) (4.4%); Zeuthen concession rule (published agent) (7.5%)."
    }
   ]
+ },
+ "opponent_glossary": [
+  {
+   "code_name": "holdout",
+   "name": "Last-Minute Ultimatum",
+   "description": "Last-Minute Ultimatum: give nothing away until the last offer, then make one take-it-or-leave-it offer."
+  },
+  {
+   "code_name": "anchor_split",
+   "name": "Lowballer / Highballer",
+   "description": "Lowballer / Highballer: open with an extreme price, then meet halfway."
+  },
+  {
+   "code_name": "split",
+   "name": "Split the Difference",
+   "description": "Split the Difference: open moderately, then always offer the midpoint."
+  },
+  {
+   "code_name": "steady",
+   "name": "Steady Conceder",
+   "description": "Steady Conceder: give up the same amount every round, reaching a little above the limit at the end."
+  },
+  {
+   "code_name": "boulware",
+   "name": "Slow Conceder",
+   "description": "Slow Conceder: hold firm near the opening and give ground only near the deadline."
+  },
+  {
+   "code_name": "conceder",
+   "name": "Quick Conceder",
+   "description": "Quick Conceder: give most of the ground in the first rounds."
+  },
+  {
+   "code_name": "tft",
+   "name": "Tit-for-Tat",
+   "description": "Tit-for-Tat: give ground exactly as fast as the other side does."
+  },
+  {
+   "code_name": "nibbler",
+   "name": "Nibbler",
+   "description": "Nibbler: make reasonable offers, but when a deal is close, always ask for a little more."
+  },
+  {
+   "code_name": "hardliner",
+   "name": "Hardliner",
+   "description": "Hardliner: name one price and never move."
+  },
+  {
+   "code_name": "fair",
+   "name": "Straight Shooter",
+   "description": "Straight Shooter: name a fair price and barely move from it."
+  },
+  {
+   "code_name": "rusher",
+   "name": "Deadline Rusher",
+   "description": "Deadline Rusher: hold firm, then give most of the ground in the last two rounds."
+  },
+  {
+   "code_name": "pushover",
+   "name": "Pushover",
+   "description": "Pushover: take the first offer that makes any profit; otherwise give ground fast."
+  }
+ ],
+ "research": {
+  "verdict": {
+   "verdict": "no meaningful advantage",
+   "sublabels": [
+    "worse"
+   ],
+   "label": "no meaningful advantage (worse)",
+   "label_with_power": "no meaningful advantage (worse) [projected P(no meaningful advantage | Delta = 0) = 0.885]",
+   "margin": 3.0,
+   "ci": [
+    -8.352431407185907,
+    -5.261168376229935
+   ],
+   "p_no_meaningful_advantage_at_0": 0.8851,
+   "false_superior_rate": 0.05105,
+   "projection_source": "recomputed in stage 1 (no freeze-time record)"
+  },
+  "primary": {
+   "estimate": -6.806799891707921,
+   "se": 0.7503837568255534,
+   "df": 24.94041455955741,
+   "ci": [
+    -8.352431407185907,
+    -5.261168376229935
+   ]
+  },
+  "ten_percent_rule": {
+   "T_star": "derived/a_star_distilled",
+   "label": "not needed: A* is executable without a computer",
+   "ratio": 0.020826643922606802,
+   "ci": [
+    0.01799121604292632,
+    0.024131466178899746
+   ],
+   "L10": {
+    "estimate": -3.6224743579826773,
+    "ci": [
+     -4.110347856855021,
+     -3.134600859110334
+    ],
+    "se": 0.23640005692290253,
+    "df": 24.030006140833745,
+    "p_two_sided": 6.663550878457528e-14,
+    "simulation_se": 0.008910145796310533,
+    "definition": "U(g02/a5/main1; R2) - 1.10 x U(derived/a_star_distilled; R2)"
+   }
+  },
+  "delta_without_H": {
+   "estimate": -3.602714933993399,
+   "se": 0.9980091790967458,
+   "df": 24.6932211750084,
+   "ci": [
+    -5.659448906901922,
+    -1.5459809610848758
+   ],
+   "weights": {
+    "C_R": 0.3333333333333333,
+    "L_R": 0.3333333333333333,
+    "A_R": 0.3333333333333333
+   },
+   "note": null,
+   "label": "no meaningful advantage (worse)"
+  },
+  "frontier": [
+   "c2_control_seed_5_s2_g02_1"
+  ],
+  "flags": [],
+  "oracle_source": "lite",
+  "stage_files": {
+   "primary": {
+    "file": "stage1_primary.json",
+    "sha256": "a51c1342abf1489938aabc1edb9d374affc4422216a381ae353d9f7612bbc84d"
+   },
+   "family1": {
+    "file": "stage2_family1.json",
+    "sha256": "bd719d64ccfa0decd56514bf727df85a54b3fd8d4c23a3aa8f2ba98025b953e2"
+   },
+   "exploitability": {
+    "file": "stage3_exploitability.json",
+    "sha256": "97ee8d8451bca1b1f0e53883e2cf99dc7b5b7dc9bef19cf66f64b15f5831a76e"
+   },
+   "learning": {
+    "file": "stage4_learning.json",
+    "sha256": "96c45317147c509faa50b764657dac0067c6d08f424cd8bd4adacaa1840e09cb"
+   },
+   "population": {
+    "file": "stage5_population.json",
+    "sha256": "b3aa6e7aaae781869bc32c772d2a05e4f0ab674165c5dbfbb7b7102693a2af83"
+   },
+   "sensitivity": {
+    "file": "stage6_sensitivity.json",
+    "sha256": "db40fc36e30cdd18dad44350575e8c432d2b8b77d17ce72f2f6ff3464a6b233c"
+   }
+  },
+  "A_star": "g02/a5/main1",
+  "C_star": "c2_control_seed_5_s2_g02_1",
+  "selection_winner": "g02/a5/main1",
+  "league_closes": [
+   "close",
+   "close",
+   "close"
+  ]
+ },
+ "sources": {
+  "final_dir": "iter2/final2",
+  "ranking_set": "iter2/freeze/ranking_set.json",
+  "manifest_r2": "iter2/heldout/manifest_r2.json",
+  "names": "app/data/strategy_names_v2.json"
  }
 }
