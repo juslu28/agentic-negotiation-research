@@ -78,4 +78,4 @@ Full cheat sheets for all 26 strategies are in `report/strategies_v2.md` and on 
 
 ## Where to read more
 
-The full paper (`report/report_v2.pdf`) has the exact rules, all seven departures from the plan, and every number with the file it came from. The first iteration of this project (`report/report.md`) also found no clear advantage for the AI-designed strategy over the automated search once all five search runs were considered.
+The full paper (`report/report_v2.pdf`) has the exact rules, all eight departures from the plan, and every number with the file it came from. The first iteration of this project (`report/report.md`) also found no clear advantage for the AI-designed strategy over the automated search once all five search runs were considered.

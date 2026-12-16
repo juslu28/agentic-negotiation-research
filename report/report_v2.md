@@ -312,7 +312,7 @@ Removing the shade (H1) or the firm ending (H2) costs a little surplus and a lot
 
 ## 8. Deviations from the fixed protocol
 
-The protocol was fixed at commit 59bcfc2 before generation 0. Seven deviations followed, all recorded in protocol section 11.
+The protocol was fixed at commit 59bcfc2 before generation 0. Eight deviations followed, all recorded in protocol section 11.
 
 **Deviation 1 (2026-12-16 04:10 UTC, at the close of generation 1): fresh-attacker feedback for every main entry.** The protocol published the fresh attacker-search value only for the two island leaders. Because agents reported steering which visible attacker earned most, and one search varied by up to 10 points between seeds, the coordinator ran it three times for every main entry and published the lowest value and a "robust S2" to all agents. The close's scores, the leaderboard, the control's objective, the selection rule and every estimand were unchanged. *Expected effect:* league entries become more robust to searched attackers; the control got no such feedback, which favours the AI arm on S_adv. C\* was nonetheless less exploitable than A\* under the pre-specified comparison, so this tilt strengthens the negative reading.
 
@@ -327,6 +327,8 @@ The protocol was fixed at commit 59bcfc2 before generation 0. Seven deviations f
 **Deviation 6 (2026-12-16 15:20 UTC, after the final evaluation): four section-6.6 items missing from the guarded run.** Stage 6 did not compute Δ_unseen, the contrast between the arms' top-U(F2) entries, selection regret per arm, or A\* re-selected without its own island's attackers. The guarded run was not repeated. Δ_unseen (−9.17) and the top-U(F2) contrast (−2.26) were computed afterwards with the protocol's interval code and are labelled EXPLORATORY; selection regret is reported in hindsight for ranking-set members only; the own-island re-selection was not computed. *Expected effect:* none on the primary result or Family 1.
 
 **Deviation 7 (2026-12-16 15:50 UTC, after the final evaluation): the power projection was not recorded at the freeze.** The projection that labels the verdict (P(no meaningful advantage | Δ = 0) = 0.885) was computed inside stage 1 of the guarded run, from the development pool's stand-in cluster differences and the sealed seed, and not written to a file at the freeze as the protocol asks. Its inputs use no held-out outcome, so the value is the one the freeze would have recorded, but no freeze-time file proves it. *Expected effect:* none on the estimate, the interval or the verdict; the projection is a label.
+
+**Deviation 8 (recorded 2026-12-16, after the final evaluation; found by the sense check): the league's generations were much shorter than announced.** The rules told the agents "about 2.25 h" per generation. The coordinator closed each generation as soon as all six agents had submitted, after about 17, 12 and 7 minutes of open time; each agent worked one session per generation and used 67% of its game allowance overall. The control's game budget was still computed from the league's actual spend, as specified. *Expected effect:* against the AI arm: the agents explored 1,054 candidates in all against the search's 24,200 evaluations (section 9), and the result is a statement about one short league run.
 
 *Sources:* `research/protocol_v2.md` §5.1, §8.4, §11, §13; `research/decisions.md` D-018 to D-021; `iter2/final2/stage1_primary.json` (`decision.projection_source`).
 

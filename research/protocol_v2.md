@@ -683,6 +683,15 @@ the sealed seed, and not written to a file at the freeze as the protocol asks. I
 held-out outcome, so the value is the one the freeze would have recorded; there is no freeze-time file to
 prove it. Expected effect: none on the estimate, the interval or the verdict; the projection is a label.
 
+**Deviation 8 (recorded 2026-12-16 16:30 UTC, after the final evaluation; found by the sense check): the
+league's generations were much shorter than announced.** The rules told the agents "about 2.25 h" per
+generation (`docs/RULES_E2.md` section 7). The coordinator closed each generation as soon as all six agents
+had submitted, which was after about 17, 12 and 7 minutes of open time for generations 0, 1 and 2
+(`iter2/analysis/sense_check.md`); each agent worked one session per generation and used 67% of its game
+allowance overall. The control's game budget was still computed from the league's actual spend, as
+specified. Expected effect: against the AI arm. The agents explored far fewer candidates (1,054 in all)
+than the search evaluated (24,200), and the result is a statement about one short league run.
+
 ## 12. Drafter's open items: settled by the coordinator (2026-12-15)
 
 | # | Item | Decision |

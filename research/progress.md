@@ -19,7 +19,7 @@ Newest entries first.
     `/research/`); data built by `PYTHONPATH=src python scripts/site/build_hagglelab.py`; cheat sheets
     tested against the code (`tests/test_cheat_sheets.py`);
   - audits: `research/audits/iter2_factcheck.md` (with follow-up), `iter2_code_audit.md`,
-    `iter2_transcript_audit.md`; protocol v2 section 11 holds Deviations 1 to 7; seeds published
+    `iter2_transcript_audit.md`; protocol v2 section 11 holds Deviations 1 to 8; seeds published
     (`iter2/freeze/seeds_revealed.json`).
 - **If anything remains after a reset:** check that the PR from `claude/magical-galileo-ju4w8p` to `main`
   is merged (`gh api repos/juslu28/agentic-negotiation-research/pulls?state=all`), fast-forward the branch
