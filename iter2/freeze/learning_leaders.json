@@ -1,0 +1,195 @@
+{
+ "format": "iter2-learning-leaders/v1",
+ "source": "island leaders of every league close (results.json)",
+ "unit": "share of the pie (%)",
+ "generations": [
+  {
+   "generation": 0,
+   "leaders": {
+    "I": {
+     "name": "g00/a3/main1",
+     "entry": {
+      "kind": "file",
+      "path": "iter2/league/gen_00/entries/a3/main1/evo2.py",
+      "class": "Evo2",
+      "params": {
+       "s_open": 1.0,
+       "s_floor": 0.4,
+       "s_exp": 1.0,
+       "s_final": 0.1,
+       "s_p": 0.5,
+       "b_open": 0.641,
+       "b_exp": 1.515,
+       "b_ult": 0.406,
+       "b_floor": 0.606
+      },
+      "source_sha256": "a9575ce776d506265243fbedc579a75749100c9cd4ca78790479aee034975548"
+     },
+     "author": "a3",
+     "S2": 50.6193818069307,
+     "U_F2": 51.81339232673268,
+     "S_adv": 49.42537128712871
+    },
+    "II": {
+     "name": "g00/a4/main2",
+     "entry": {
+      "kind": "file",
+      "path": "iter2/league/gen_00/entries/a4/main2/prober.py",
+      "class": "Prober",
+      "params": {
+       "sa": [
+        0.9,
+        0.9,
+        0.9,
+        0.5,
+        0.4
+       ],
+       "sfin": 0.4,
+       "g": [
+        0.9,
+        0.9,
+        0.9,
+        0.9,
+        0.45
+       ],
+       "ga": [
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.45
+       ]
+      },
+      "source_sha256": "94320e678ac324fcd8487b32e06dff897c1d80a6a7e21f5d716651589950c13d"
+     },
+     "author": "a4",
+     "S2": 55.216708539603964,
+     "U_F2": 53.29188242574258,
+     "S_adv": 57.14153465346535
+    }
+   }
+  },
+  {
+   "generation": 1,
+   "leaders": {
+    "I": {
+     "name": "g01/a3/main1",
+     "entry": {
+      "kind": "file",
+      "path": "iter2/league/gen_01/entries/a3/main1/evo3.py",
+      "class": "Evo3",
+      "params": {
+       "s_open": 0.799,
+       "s_floor": 0.696,
+       "s_exp": 0.63,
+       "s_early": 0.557,
+       "s_acc": 0.312,
+       "s_soft": 0.135,
+       "s_p": 0.379,
+       "b_open": 0.859,
+       "b_floor": 0.818,
+       "b_exp": 0.696,
+       "b_early": 0.536,
+       "b_ult": 0.403
+      },
+      "source_sha256": "d209a10316cd5cc3d810f53449535132144ccc0164e9805a7b0790c3cf92b902"
+     },
+     "author": "a3",
+     "S2": 55.296774597772284,
+     "U_F2": 57.00931652227724,
+     "S_adv": 53.58423267326733
+    },
+    "II": {
+     "name": "g01/a4/main1",
+     "entry": {
+      "kind": "file",
+      "path": "iter2/league/gen_01/entries/a4/main1/signal_floor.py",
+      "class": "SignalFloor",
+      "params": {
+       "sig": 0.5,
+       "sfin": 0.35,
+       "sa": [
+        0.9,
+        0.9,
+        0.9,
+        0.45,
+        0.35
+       ],
+       "gcap": 0.5,
+       "gacc": 0.35
+      },
+      "source_sha256": "7a6c0a5a37bb8c740afe638f3e7ea53e158056cc3998132c48e07998e617d0ee"
+     },
+     "author": "a4",
+     "S2": 53.14062592821783,
+     "U_F2": 54.91701918316832,
+     "S_adv": 51.36423267326733
+    }
+   }
+  },
+  {
+   "generation": 2,
+   "leaders": {
+    "I": {
+     "name": "g02/a3/main2",
+     "entry": {
+      "kind": "file",
+      "path": "iter2/league/gen_02/entries/a3/main2/gate3.py",
+      "class": "Gate2",
+      "params": {
+       "g": 0.339,
+       "sq": [
+        0.901,
+        0.901,
+        0.901,
+        0.901,
+        0.901
+       ],
+       "sa": [
+        2.0,
+        0.728,
+        0.679,
+        0.63,
+        0.581
+       ],
+       "h": 0.39,
+       "bq": [
+        0.989,
+        0.95,
+        0.911,
+        0.871
+       ],
+       "ba": [
+        0.62,
+        0.596,
+        0.571,
+        0.547
+       ]
+      },
+      "source_sha256": "f089c4dbbb8cbb7a2b987307170db1b31dd26ede33306db27c962ccaeb027533"
+     },
+     "author": "a3",
+     "S2": 52.496144183168326,
+     "U_F2": 56.68642202970298,
+     "S_adv": 48.30586633663367
+    },
+    "II": {
+     "name": "g02/a5/main2",
+     "entry": {
+      "kind": "file",
+      "path": "iter2/league/gen_02/entries/a5/main2/open_floor.py",
+      "class": "OpenFloor",
+      "params": {
+       "ask0": 0.85
+      },
+      "source_sha256": "1c5b9df264cc3f708aa5086c2bf525573e589eac4eb45e44daed76f275408711"
+     },
+     "author": "a5",
+     "S2": 51.02757626856436,
+     "U_F2": 53.91799907178217,
+     "S_adv": 48.13715346534654
+    }
+   }
+  }
+ ]
+}
