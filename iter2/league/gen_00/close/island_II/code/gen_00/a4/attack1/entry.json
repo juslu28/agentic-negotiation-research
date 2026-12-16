@@ -1,0 +1,13 @@
+{
+ "agent": "a4",
+ "island": "II",
+ "slot": "attack",
+ "generation": 0,
+ "entry_id": "attack1",
+ "file": "floor_sniper.py",
+ "class": "FloorSniper",
+ "params": {
+  "f0": 0.35
+ },
+ "source_sha256": "750222e0cc345913479cbbd0f5a6c2d020f914fec1a881068faf6dd483100102"
+}

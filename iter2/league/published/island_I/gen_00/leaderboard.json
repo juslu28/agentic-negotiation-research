@@ -1,0 +1,775 @@
+{
+ "generation": 0,
+ "unit": "share of the pie (%)",
+ "rows": [
+  {
+   "rank": 1,
+   "name": "g00/a4/main2",
+   "agent": "a4",
+   "island": "II",
+   "slot": "main",
+   "generation": 0,
+   "carried_over": false,
+   "S2": 55.216708539603964,
+   "U": 53.29188242574258,
+   "U_se": 0.08438924815407724,
+   "S_adv": 57.14153465346535,
+   "S_adv_se": 0.5477657232552356,
+   "cstar": "g00/a2/attack1|mimic(conceder_dev1,k=4,d=4)",
+   "S_adv_no_tie": 57.14153465346535,
+   "S2_no_tie": 55.216708539603964,
+   "S_adv_fixed": 61.729158415841596,
+   "cstar_fixed": "mimic(conceder_dev2,k=4,d=4)|mimic(conceder_dev1,k=4,d=4)",
+   "per_stratum": {
+    "C": 57.075160891089105,
+    "L": 42.999275990099015,
+    "A": 54.388451732673275,
+    "H": 58.70464108910892
+   },
+   "worst_stratum": 42.999275990099015,
+   "deal_rate": 0.4415508333333332,
+   "efficiency": 0.6677887807198901,
+   "mean_round": 3.8848882249844108
+  },
+  {
+   "rank": 2,
+   "name": "g00/a5/main1",
+   "agent": "a5",
+   "island": "II",
+   "slot": "main",
+   "generation": 0,
+   "carried_over": false,
+   "S2": 54.46403743811881,
+   "U": 55.54307487623762,
+   "U_se": 0.08333641560206768,
+   "S_adv": 53.385000000000005,
+   "S_adv_se": 0.5030820124070595,
+   "cstar": "g00/a2/attack1|holdout(20)",
+   "S_adv_no_tie": 53.385000000000005,
+   "S2_no_tie": 54.46403743811881,
+   "S_adv_fixed": 61.918886138613864,
+   "cstar_fixed": "holdout(20)",
+   "per_stratum": {
+    "C": 65.65232054455446,
+    "L": 46.19288366336634,
+    "A": 60.349217821782176,
+    "H": 49.97787747524752
+   },
+   "worst_stratum": 46.19288366336634,
+   "deal_rate": 0.4643495833333332,
+   "efficiency": 0.6785859384526602,
+   "mean_round": 4.519649157068036
+  },
+  {
+   "rank": 3,
+   "name": "g00/a5/main2",
+   "agent": "a5",
+   "island": "II",
+   "slot": "main",
+   "generation": 0,
+   "carried_over": false,
+   "S2": 52.76891955445545,
+   "U": 54.33177475247526,
+   "U_se": 0.08366593737107816,
+   "S_adv": 51.20606435643565,
+   "S_adv_se": 0.5065249178239566,
+   "cstar": "g00/a2/attack1|holdout(20)",
+   "S_adv_no_tie": 51.20606435643565,
+   "S2_no_tie": 52.76891955445545,
+   "S_adv_fixed": 60.8855198019802,
+   "cstar_fixed": "holdout(20)",
+   "per_stratum": {
+    "C": 64.62110148514851,
+    "L": 44.392654702970304,
+    "A": 58.7428849009901,
+    "H": 49.57045792079208
+   },
+   "worst_stratum": 44.392654702970304,
+   "deal_rate": 0.44525541666666657,
+   "efficiency": 0.6595732094739561,
+   "mean_round": 4.504027609204517
+  },
+  {
+   "rank": 4,
+   "name": "g00/a4/main1",
+   "agent": "a4",
+   "island": "II",
+   "slot": "main",
+   "generation": 0,
+   "carried_over": false,
+   "S2": 51.706135519801975,
+   "U": 54.62306311881188,
+   "U_se": 0.0835343491163361,
+   "S_adv": 48.78920792079208,
+   "S_adv_se": 0.5264829463929265,
+   "cstar": "g00/a2/attack2|g00/a5/attack1",
+   "S_adv_no_tie": 48.78920792079208,
+   "S2_no_tie": 51.706135519801975,
+   "S_adv_fixed": 61.84455445544556,
+   "cstar_fixed": "mimic(conceder_dev2,k=4,d=4)|mimic(steady_dev2,k=4,d=4)",
+   "per_stratum": {
+    "C": 58.381503712871286,
+    "L": 44.43267326732674,
+    "A": 55.40814356435643,
+    "H": 60.26993193069307
+   },
+   "worst_stratum": 44.43267326732674,
+   "deal_rate": 0.46522749999999985,
+   "efficiency": 0.6924925973077861,
+   "mean_round": 3.8667376030554705
+  },
+  {
+   "rank": 5,
+   "name": "g00/a3/main1",
+   "agent": "a3",
+   "island": "I",
+   "slot": "main",
+   "generation": 0,
+   "carried_over": false,
+   "S2": 50.6193818069307,
+   "U": 51.81339232673268,
+   "U_se": 0.07505992820129999,
+   "S_adv": 49.42537128712871,
+   "S_adv_se": 0.4252614326989453,
+   "cstar": "g00/a4/attack1|g00/a4/attack2",
+   "S_adv_no_tie": 49.42537128712871,
+   "S2_no_tie": 50.6193818069307,
+   "S_adv_fixed": 47.94022277227723,
+   "cstar_fixed": "pp_br(last)",
+   "per_stratum": {
+    "C": 56.720643564356436,
+    "L": 40.51638613861386,
+    "A": 50.592375000000004,
+    "H": 59.4241646039604
+   },
+   "worst_stratum": 40.51638613861386,
+   "deal_rate": 0.5058979166666665,
+   "efficiency": 0.7116854623659431,
+   "mean_round": 4.151740367711291
+  },
+  {
+   "rank": 6,
+   "name": "g00/a6/main2",
+   "agent": "a6",
+   "island": "II",
+   "slot": "main",
+   "generation": 0,
+   "carried_over": false,
+   "S2": 50.52809715346535,
+   "U": 54.7252042079208,
+   "U_se": 0.08069656012394008,
+   "S_adv": 46.3309900990099,
+   "S_adv_se": 0.4594774265308128,
+   "cstar": "g00/a5/attack1",
+   "S_adv_no_tie": 46.3309900990099,
+   "S2_no_tie": 50.52809715346535,
+   "S_adv_fixed": 55.66522277227724,
+   "cstar_fixed": "anchor_ultimatum(0.15,hold,10)|holdout(20)",
+   "per_stratum": {
+    "C": 61.34724628712871,
+    "L": 45.92813118811881,
+    "A": 55.87397896039604,
+    "H": 55.7514603960396
+   },
+   "worst_stratum": 45.92813118811881,
+   "deal_rate": 0.4883191666666665,
+   "efficiency": 0.7054039372986728,
+   "mean_round": 4.3452406751835655
+  },
+  {
+   "rank": 7,
+   "name": "g00/a2/main2",
+   "agent": "a2",
+   "island": "I",
+   "slot": "main",
+   "generation": 0,
+   "carried_over": false,
+   "S2": 50.51785705445545,
+   "U": 53.66846163366337,
+   "U_se": 0.08305784420288762,
+   "S_adv": 47.367252475247525,
+   "S_adv_se": 0.4205734552921672,
+   "cstar": "extrapolating_holdout(2)|extrapolating_holdout(3)",
+   "S_adv_no_tie": 47.367252475247525,
+   "S2_no_tie": 50.51785705445545,
+   "S_adv_fixed": 47.367252475247525,
+   "cstar_fixed": "extrapolating_holdout(2)|extrapolating_holdout(3)",
+   "per_stratum": {
+    "C": 57.5839047029703,
+    "L": 45.330235148514866,
+    "A": 50.62303589108912,
+    "H": 61.13667079207921
+   },
+   "worst_stratum": 45.330235148514866,
+   "deal_rate": 0.4587199999999999,
+   "efficiency": 0.6857092577571872,
+   "mean_round": 3.968722192490538
+  },
+  {
+   "rank": 8,
+   "name": "g00/a2/main1",
+   "agent": "a2",
+   "island": "I",
+   "slot": "main",
+   "generation": 0,
+   "carried_over": false,
+   "S2": 50.407452196782174,
+   "U": 54.05671132425742,
+   "U_se": 0.0832494405722614,
+   "S_adv": 46.758193069306934,
+   "S_adv_se": 0.5080880945679234,
+   "cstar": "g00/a4/attack1|g00/a5/attack1",
+   "S_adv_no_tie": 46.758193069306934,
+   "S2_no_tie": 50.407452196782174,
+   "S_adv_fixed": 56.98514851485148,
+   "cstar_fixed": "holdout(15)|holdout(20)",
+   "per_stratum": {
+    "C": 57.733954207920796,
+    "L": 45.199814356435645,
+    "A": 52.143813118811885,
+    "H": 61.149263613861386
+   },
+   "worst_stratum": 45.199814356435645,
+   "deal_rate": 0.4609856249999999,
+   "efficiency": 0.6877714219752812,
+   "mean_round": 3.969084144960668
+  },
+  {
+   "rank": 9,
+   "name": "g00/a1/main2",
+   "agent": "a1",
+   "island": "I",
+   "slot": "main",
+   "generation": 0,
+   "carried_over": false,
+   "S2": 49.04352196782178,
+   "U": 53.81951918316832,
+   "U_se": 0.08126435674891049,
+   "S_adv": 44.267524752475246,
+   "S_adv_se": 0.47635610232367526,
+   "cstar": "g00/a4/attack1",
+   "S_adv_no_tie": 44.267524752475246,
+   "S2_no_tie": 49.04352196782178,
+   "S_adv_fixed": 59.088341584158414,
+   "cstar_fixed": "holdout(20)",
+   "per_stratum": {
+    "C": 64.35327351485148,
+    "L": 47.014727722772285,
+    "A": 55.68910396039604,
+    "H": 48.22097153465347
+   },
+   "worst_stratum": 47.014727722772285,
+   "deal_rate": 0.4735058333333332,
+   "efficiency": 0.6802297727934266,
+   "mean_round": 4.608131454168256
+  },
+  {
+   "rank": 10,
+   "name": "g00/a3/main2",
+   "agent": "a3",
+   "island": "I",
+   "slot": "main",
+   "generation": 0,
+   "carried_over": false,
+   "S2": 47.88618131188119,
+   "U": 47.83213985148515,
+   "U_se": 0.07548993707672544,
+   "S_adv": 47.94022277227723,
+   "S_adv_se": 0.4295953072377547,
+   "cstar": "g00/a4/attack1",
+   "S_adv_no_tie": 47.94022277227723,
+   "S2_no_tie": 47.88618131188119,
+   "S_adv_fixed": 47.94022277227723,
+   "cstar_fixed": "pp_br(last)",
+   "per_stratum": {
+    "C": 52.32266707920792,
+    "L": 36.0646844059406,
+    "A": 45.244611386138615,
+    "H": 57.69659653465347
+   },
+   "worst_stratum": 36.0646844059406,
+   "deal_rate": 0.4323283333333332,
+   "efficiency": 0.6456556279089296,
+   "mean_round": 4.039468540624113
+  },
+  {
+   "rank": 11,
+   "name": "g00/a6/main1",
+   "agent": "a6",
+   "island": "II",
+   "slot": "main",
+   "generation": 0,
+   "carried_over": false,
+   "S2": 47.882507271039614,
+   "U": 55.96459375000001,
+   "U_se": 0.08014281518364662,
+   "S_adv": 39.80042079207921,
+   "S_adv_se": 0.44097978922821746,
+   "cstar": "g00/a5/attack1|g00/a2/attack1",
+   "S_adv_no_tie": 39.80042079207921,
+   "S2_no_tie": 47.882507271039614,
+   "S_adv_fixed": 57.29064356435644,
+   "cstar_fixed": "anchor_ultimatum(0.15,hold,10)|holdout(20)",
+   "per_stratum": {
+    "C": 62.66339108910892,
+    "L": 47.481349009901,
+    "A": 57.4026943069307,
+    "H": 56.31094059405942
+   },
+   "worst_stratum": 47.481349009901,
+   "deal_rate": 0.5101014583333333,
+   "efficiency": 0.7235468046875614,
+   "mean_round": 4.368077154548039
+  },
+  {
+   "rank": 12,
+   "name": "g00/a1/main1",
+   "agent": "a1",
+   "island": "I",
+   "slot": "main",
+   "generation": 0,
+   "carried_over": false,
+   "S2": 46.099817295792086,
+   "U": 55.39171379950496,
+   "U_se": 0.0812502030401304,
+   "S_adv": 36.80792079207921,
+   "S_adv_se": 0.4014595752257873,
+   "cstar": "g00/a4/attack1|g00/a2/attack1",
+   "S_adv_no_tie": 36.80792079207921,
+   "S2_no_tie": 46.099817295792086,
+   "S_adv_fixed": 58.93849009900991,
+   "cstar_fixed": "holdout(20)",
+   "per_stratum": {
+    "C": 65.6638985148515,
+    "L": 48.88398514851485,
+    "A": 57.11577846534654,
+    "H": 49.90319306930693
+   },
+   "worst_stratum": 48.88398514851485,
+   "deal_rate": 0.4959556249999999,
+   "efficiency": 0.7032483170533531,
+   "mean_round": 4.611217722697743
+  }
+ ],
+ "island_leaders": {
+  "I": "g00/a3/main1",
+  "II": "g00/a4/main2"
+ },
+ "bounty": {
+  "leaders": [
+   "g00/a4/main2",
+   "g00/a5/main1",
+   "g00/a5/main2"
+  ],
+  "best_fixed": {
+   "g00/a4/main2": {
+    "attacker": "mimic(conceder_dev1,k=4,d=4)",
+    "share": 17.72190594059406
+   },
+   "g00/a5/main1": {
+    "attacker": "holdout(20)",
+    "share": 24.958366336633663
+   },
+   "g00/a5/main2": {
+    "attacker": "holdout(20)",
+    "share": 24.683539603960398
+   }
+  },
+  "attackers": [
+   {
+    "attacker": "g00/a5/attack1",
+    "agent": "a5",
+    "per_leader": {
+     "g00/a4/main2": {
+      "share": 20.822079207920794,
+      "se": 0.3053090615894167,
+      "bounty": 3.100173267326735
+     },
+     "g00/a5/main1": {
+      "share": 28.21106435643565,
+      "se": 0.4071112684578938,
+      "bounty": 3.2526980198019864
+     },
+     "g00/a5/main2": {
+      "share": 25.88220297029703,
+      "se": 0.400393445046475,
+      "bounty": 1.198663366336632
+     }
+    },
+    "mean_bounty": 2.5171782178217845
+   },
+   {
+    "attacker": "g00/a2/attack1",
+    "agent": "a2",
+    "per_leader": {
+     "g00/a4/main2": {
+      "share": 20.530841584158416,
+      "se": 0.3167626299357097,
+      "bounty": 2.8089356435643573
+     },
+     "g00/a5/main1": {
+      "share": 24.277648514851485,
+      "se": 0.36347086952104773,
+      "bounty": -0.6807178217821779
+     },
+     "g00/a5/main2": {
+      "share": 22.30009900990099,
+      "se": 0.3524849098044933,
+      "bounty": -2.383440594059408
+     }
+    },
+    "mean_bounty": -0.08507425742574289
+   },
+   {
+    "attacker": "g00/a4/attack1",
+    "agent": "a4",
+    "per_leader": {
+     "g00/a4/main2": {
+      "share": 23.29091584158416,
+      "se": 0.3362245049540708,
+      "bounty": 5.5690099009901
+     },
+     "g00/a5/main1": {
+      "share": 22.494059405940597,
+      "se": 0.30697955449460174,
+      "bounty": -2.4643069306930663
+     },
+     "g00/a5/main2": {
+      "share": 19.373168316831684,
+      "se": 0.2822419458317618,
+      "bounty": -5.310371287128714
+     }
+    },
+    "mean_bounty": -0.7352227722772268
+   },
+   {
+    "attacker": "g00/a4/attack2",
+    "agent": "a4",
+    "per_leader": {
+     "g00/a4/main2": {
+      "share": 21.252326732673268,
+      "se": 0.34521648470502536,
+      "bounty": 3.530420792079209
+     },
+     "g00/a5/main1": {
+      "share": 22.072202970297027,
+      "se": 0.352311472123213,
+      "bounty": -2.8861633663366355
+     },
+     "g00/a5/main2": {
+      "share": 18.401658415841585,
+      "se": 0.32181493550716667,
+      "bounty": -6.281881188118813
+     }
+    },
+    "mean_bounty": -1.87920792079208
+   },
+   {
+    "attacker": "g00/a2/attack2",
+    "agent": "a2",
+    "per_leader": {
+     "g00/a4/main2": {
+      "share": 16.618143564356437,
+      "se": 0.27378177309911406,
+      "bounty": -1.103762376237622
+     },
+     "g00/a5/main1": {
+      "share": 19.226287128712872,
+      "se": 0.36952314402554154,
+      "bounty": -5.7320792079207905
+     },
+     "g00/a5/main2": {
+      "share": 16.24039603960396,
+      "se": 0.3390054585780799,
+      "bounty": -8.443143564356436
+     }
+    },
+    "mean_bounty": -5.09299504950495
+   },
+   {
+    "attacker": "g00/a6/attack2",
+    "agent": "a6",
+    "per_leader": {
+     "g00/a4/main2": {
+      "share": 8.876509900990099,
+      "se": 0.14794719195018716,
+      "bounty": -8.84539603960396
+     },
+     "g00/a5/main1": {
+      "share": 22.350074257425742,
+      "se": 0.34896522674700975,
+      "bounty": -2.6082920792079207
+     },
+     "g00/a5/main2": {
+      "share": 20.014975247524756,
+      "se": 0.32677914775480893,
+      "bounty": -4.668564356435642
+     }
+    },
+    "mean_bounty": -5.37408415841584
+   },
+   {
+    "attacker": "g00/a3/attack2",
+    "agent": "a3",
+    "per_leader": {
+     "g00/a4/main2": {
+      "share": 3.475767326732674,
+      "se": 0.0654143891071925,
+      "bounty": -14.246138613861385
+     },
+     "g00/a5/main1": {
+      "share": 17.8615099009901,
+      "se": 0.2851818057785361,
+      "bounty": -7.096856435643563
+     },
+     "g00/a5/main2": {
+      "share": 17.839678217821785,
+      "se": 0.2852846515238318,
+      "bounty": -6.843861386138613
+     }
+    },
+    "mean_bounty": -9.395618811881187
+   },
+   {
+    "attacker": "g00/a1/attack1",
+    "agent": "a1",
+    "per_leader": {
+     "g00/a4/main2": {
+      "share": 12.689183168316832,
+      "se": 0.18888234743053123,
+      "bounty": -5.032722772277227
+     },
+     "g00/a5/main1": {
+      "share": 12.908836633663366,
+      "se": 0.1696851782684846,
+      "bounty": -12.049529702970297
+     },
+     "g00/a5/main2": {
+      "share": 12.717772277227722,
+      "se": 0.16919108942969657,
+      "bounty": -11.965767326732676
+     }
+    },
+    "mean_bounty": -9.682673267326733
+   },
+   {
+    "attacker": "g00/a6/attack1",
+    "agent": "a6",
+    "per_leader": {
+     "g00/a4/main2": {
+      "share": 5.487846534653467,
+      "se": 0.096154028629355,
+      "bounty": -12.234059405940592
+     },
+     "g00/a5/main1": {
+      "share": 16.635148514851487,
+      "se": 0.24471640278144607,
+      "bounty": -8.323217821782176
+     },
+     "g00/a5/main2": {
+      "share": 14.411732673267327,
+      "se": 0.22338756576850813,
+      "bounty": -10.27180693069307
+     }
+    },
+    "mean_bounty": -10.276361386138612
+   },
+   {
+    "attacker": "g00/a3/attack1",
+    "agent": "a3",
+    "per_leader": {
+     "g00/a4/main2": {
+      "share": 2.225272277227723,
+      "se": 0.039345993818204514,
+      "bounty": -15.496633663366335
+     },
+     "g00/a5/main1": {
+      "share": 10.092698019801981,
+      "se": 0.17458855786486005,
+      "bounty": -14.865668316831682
+     },
+     "g00/a5/main2": {
+      "share": 10.070866336633664,
+      "se": 0.17468050150630887,
+      "bounty": -14.612673267326734
+     }
+    },
+    "mean_bounty": -14.991658415841584
+   },
+   {
+    "attacker": "g00/a1/attack2",
+    "agent": "a1",
+    "per_leader": {
+     "g00/a4/main2": {
+      "share": 2.3581188118811887,
+      "se": 0.057159742004527024,
+      "bounty": -15.36378712871287
+     },
+     "g00/a5/main1": {
+      "share": 5.910074257425744,
+      "se": 0.09921282897427453,
+      "bounty": -19.04829207920792
+     },
+     "g00/a5/main2": {
+      "share": 5.903762376237625,
+      "se": 0.09924804371485411,
+      "bounty": -18.779777227722775
+     }
+    },
+    "mean_bounty": -17.73061881188119
+   },
+   {
+    "attacker": "g00/a5/attack2",
+    "agent": "a5",
+    "per_leader": {
+     "g00/a4/main2": {
+      "share": 1.541212871287129,
+      "se": 0.025744527652411864,
+      "bounty": -16.18069306930693
+     },
+     "g00/a5/main1": {
+      "share": 6.1276485148514865,
+      "se": 0.12205094284068889,
+      "bounty": -18.830717821782176
+     },
+     "g00/a5/main2": {
+      "share": 6.105816831683169,
+      "se": 0.12213250551042387,
+      "bounty": -18.577722772277227
+     }
+    },
+    "mean_bounty": -17.863044554455445
+   }
+  ]
+ },
+ "rejected": [
+  {
+   "name": "g00/a1/explore",
+   "reason": "novelty rule failed (nearest own g00/a1/main2 at 1.72 < D_min 15.43)"
+  },
+  {
+   "name": "g00/a2/explore",
+   "reason": "novelty rule failed (nearest own g00/a2/main1 at 11.15 < D_min 15.43)"
+  },
+  {
+   "name": "g00/a3/explore",
+   "reason": "novelty rule failed (nearest own g00/a3/main2 at 13.04 < D_min 15.43)"
+  },
+  {
+   "name": "g00/a4/explore",
+   "reason": "novelty rule failed (nearest own g00/a4/main2 at 12.01 < D_min 15.43)"
+  },
+  {
+   "name": "g00/a5/explore",
+   "reason": "novelty rule failed (nearest own g00/a5/main1 at 7.91 < D_min 15.43)"
+  },
+  {
+   "name": "g00/a6/explore",
+   "reason": "novelty rule failed (nearest own g00/a6/main1 at 7.78 < D_min 15.43)"
+  }
+ ],
+ "novelty": {
+  "g00/a1/explore": {
+   "passed": false,
+   "passed_distance": false,
+   "nearest": "own g00/a1/main2",
+   "min_distance": 1.715696068637245,
+   "D_min": 15.430636759580668,
+   "S2": null,
+   "S2_floor": null
+  },
+  "g00/a2/explore": {
+   "passed": false,
+   "passed_distance": false,
+   "nearest": "own g00/a2/main1",
+   "min_distance": 11.149897330595483,
+   "D_min": 15.430636759580668,
+   "S2": null,
+   "S2_floor": null
+  },
+  "g00/a3/explore": {
+   "passed": false,
+   "passed_distance": false,
+   "nearest": "own g00/a3/main2",
+   "min_distance": 13.042358652776374,
+   "D_min": 15.430636759580668,
+   "S2": null,
+   "S2_floor": null
+  },
+  "g00/a4/explore": {
+   "passed": false,
+   "passed_distance": false,
+   "nearest": "own g00/a4/main2",
+   "min_distance": 12.005950076413653,
+   "D_min": 15.430636759580668,
+   "S2": null,
+   "S2_floor": null
+  },
+  "g00/a5/explore": {
+   "passed": false,
+   "passed_distance": false,
+   "nearest": "own g00/a5/main1",
+   "min_distance": 7.907489328676756,
+   "D_min": 15.430636759580668,
+   "S2": null,
+   "S2_floor": null
+  },
+  "g00/a6/explore": {
+   "passed": false,
+   "passed_distance": false,
+   "nearest": "own g00/a6/main1",
+   "min_distance": 7.784001922653261,
+   "D_min": 15.430636759580668,
+   "S2": null,
+   "S2_floor": null
+  }
+ },
+ "diversity": {
+  "D_min": 15.430636759580668,
+  "main": {
+   "n": 12,
+   "mean_distance_all": 9.89267616259367,
+   "mean_distance_between_islands": 10.422073050441147,
+   "mean_distance_within": {
+    "I": 10.087869755157138,
+    "II": 8.426930039196245
+   },
+   "n_clusters": 1,
+   "n_clusters_island": {
+    "I": 1,
+    "II": 1
+   }
+  },
+  "all": {
+   "n": 24,
+   "mean_distance_all": 10.913837701714964,
+   "mean_distance_between_islands": 10.985234119169421,
+   "mean_distance_within": {
+    "I": 11.270897030239137,
+    "II": 10.401004371471977
+   },
+   "n_clusters": 1,
+   "n_clusters_island": {
+    "I": 1,
+    "II": 1
+   }
+  }
+ },
+ "odev_island_leaders": {
+  "I": {
+   "S_adv_odev": 47.60495049504951,
+   "S_adv_odev_se": 0.30449738371717316
+  },
+  "II": {
+   "S_adv_odev": 47.522896039603964,
+   "S_adv_odev_se": 0.3661867027078141
+  }
+ },
+ "hall_of_fame": [],
+ "sources": {
+  "probes": "negotiation.pools2:league_probes",
+  "fixed_suite": "negotiation.pools2:league_fixed_suite",
+  "pool": "negotiation.pools2:league_members",
+  "score2_temporary": false
+ }
+}

@@ -1,0 +1,25 @@
+{
+ "leaders": [
+  {
+   "generation": 0,
+   "island": "I",
+   "name": "g00/a3/main1",
+   "S2": 50.6193818069307,
+   "U": 51.81339232673268,
+   "S_adv": 49.42537128712871,
+   "identity": "08bf1dc3c5dcd8c4db8cee921facf6bb2aa6a1cc149e664925c1d54085d027ed"
+  },
+  {
+   "generation": 0,
+   "island": "II",
+   "name": "g00/a4/main2",
+   "S2": 55.216708539603964,
+   "U": 53.29188242574258,
+   "S_adv": 57.14153465346535,
+   "identity": "11ea4dfb4bdcea6487121ca52ad58e0d94d283acd847f9d8fe4e0d4b9365e841"
+  }
+ ],
+ "matches": {
+  "gen_00": []
+ }
+}

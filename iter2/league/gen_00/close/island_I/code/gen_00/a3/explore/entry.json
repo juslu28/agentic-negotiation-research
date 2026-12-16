@@ -1,0 +1,21 @@
+{
+ "agent": "a3",
+ "island": "I",
+ "slot": "explore",
+ "generation": 0,
+ "entry_id": "explore",
+ "file": "evo2.py",
+ "class": "Evo2",
+ "params": {
+  "s_open": 0.5,
+  "s_floor": 0.5,
+  "s_exp": 1.0,
+  "s_final": 0.5,
+  "s_p": 0.0,
+  "b_open": 0.5,
+  "b_exp": 1.0,
+  "b_ult": 0.5,
+  "b_floor": 0.5
+ },
+ "source_sha256": "a9575ce776d506265243fbedc579a75749100c9cd4ca78790479aee034975548"
+}
