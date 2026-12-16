@@ -1,0 +1,55 @@
+{
+ "name": "odev_vs_boulware_dev2",
+ "runs": {
+  "seller": {
+   "best_is_clone": false,
+   "best_theta": [
+    0.0,
+    0.5,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    1.0,
+    0.125,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.6666666666666666,
+    0.0,
+    0.0,
+    0.5,
+    1.0,
+    1.0,
+    0.3,
+    0.1,
+    0.0
+   ],
+   "best_u_c": 22.7465,
+   "evals": 500
+  },
+  "buyer": {
+   "best_is_clone": true,
+   "best_theta": null,
+   "best_u_c": 23.22125,
+   "evals": 500
+  }
+ },
+ "evals_per_role": 500,
+ "n": 2000,
+ "budget_games": 2000000,
+ "reeval_n": 20000,
+ "S_adv_odev_fresh": 26.860767326732674,
+ "S_adv_odev_fresh_se": 0.10897261152293401,
+ "odev_own_fresh": 68.79289603960396,
+ "games": 2040000,
+ "seconds": 7.48,
+ "seed_key": "selection_tiebreak",
+ "cache_key": "7ef07967a374e7a36acf2dab8365615f00e7ffda00867a2a8770164f642e11c6"
+}
