@@ -676,6 +676,13 @@ hindsight for ranking-set members only (the other final-generation candidates we
 R2). The own-island re-selection was not computed. "A\* chosen without any audit violator" does not apply
 (no violator). Expected effect: none on the primary result or on Family 1; all four items are descriptive.
 
+**Deviation 7 (2026-12-16 15:50 UTC, after the final evaluation): the power projection was not recorded at
+the freeze.** The projection that labels the verdict (P(no meaningful advantage | Δ = 0) = 0.885) was
+computed inside stage 1 of the guarded run, from the development pool's stand-in cluster differences and
+the sealed seed, and not written to a file at the freeze as the protocol asks. Its inputs do not use any
+held-out outcome, so the value is the one the freeze would have recorded; there is no freeze-time file to
+prove it. Expected effect: none on the estimate, the interval or the verdict; the projection is a label.
+
 ## 12. Drafter's open items: settled by the coordinator (2026-12-15)
 
 | # | Item | Decision |
