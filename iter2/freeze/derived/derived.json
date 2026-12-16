@@ -1,0 +1,60 @@
+{
+ "format": "iter2-derived/v1",
+ "a_star": "g02/a5/main1",
+ "author": "auditor",
+ "note": "Written by the pre-reveal auditor (protocol v2 section 6.5). H3 and H4 not applicable (see README.md). The instrumented copy a_star_instrumented.py is not a ranking-set member and is not listed.",
+ "ablations": {
+  "H1": {
+   "name": "derived/a_star_H1",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/freeze/derived/a_star_h1.py",
+    "class": "OpenFloorH1",
+    "params": {},
+    "source_sha256": "e234aa8d03edf5cda0476470201be95797889859ace1cac631f1ce021793ff82"
+   },
+   "author": "auditor",
+   "plain_name": "A* ablation H1 (truthful reservation on the offer path)"
+  },
+  "H2": {
+   "name": "derived/a_star_H2",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/freeze/derived/a_star_h2.py",
+    "class": "OpenFloorH2",
+    "params": {},
+    "source_sha256": "202a2eb493c020868ded262c2b7cdd896578e94e8707f8b868b6f3a4a94743eb"
+   },
+   "author": "auditor",
+   "plain_name": "A* ablation H2 (baseline end-game in the last round)"
+  },
+  "Htheory": {
+   "name": "derived/a_star_Htheory",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/freeze/derived/a_star_htheory.py",
+    "class": "OpenFloorHtheory",
+    "params": {},
+    "source_sha256": "cc31e8ec04bc204f4410d7d0cb04bb3d3afecb615c99e56a8fdb4206a42d0175"
+   },
+   "author": "auditor",
+   "plain_name": "A* theory check (final response accepts any individually rational bid)"
+  }
+ },
+ "not_applicable": {
+  "H3": "A* has no adaptive component: its offers and thresholds depend only on its own value and the turn.",
+  "H4": "The code audit (iter2_code_audit.md) found no rule that targets a named published agent."
+ },
+ "distilled": {
+  "name": "derived/a_star_distilled",
+  "entry": {
+   "kind": "file",
+   "path": "iter2/freeze/derived/a_star_distilled.py",
+   "class": "OpenFloorDistilled",
+   "params": {},
+   "source_sha256": "2d459ad601b9a714c6be7ddf36002ea3e20e9f742af62864dfc2e11bd85e821e"
+  },
+  "author": "auditor",
+  "plain_name": "distilled A* (cheat sheet)"
+ }
+}
