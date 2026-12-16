@@ -180,3 +180,104 @@ Fixed:
 
 **Tests.** `pytest tests/test_hagglelab_data.py tests/test_hagglelab_js.py tests/test_vercel_config.py
 tests/test_cheat_sheets.py`: 55 passed.
+
+## Final run-through (documents)
+
+Date 2026-12-16, after the owner asked for a full run-through from the experiments to the paper and the site.
+Four read-only auditors reported findings; the documents fixer checked each one against the source files before
+changing anything. Site files (`app/`, `scripts/site/`, `report/strategies_v2.md`, `docs/hagglelab_data.md`) are
+handled by the site fixer. No result file, frozen file or experiment was changed; no evaluation was re-run.
+
+**Fixed.**
+
+| Id | What was wrong | What changed |
+|---|---|---|
+| A-02, B-02, B-03, C-21 | Paper §9 and `sense_check.md` (A2, B3) said the early generation closes were "not recorded as a deviation", but they are Deviation 8 (protocol §11, paper §8). | The three sentences now say the sense check found the practice and that it is recorded as Deviation 8. |
+| A-03, B-01 | Paper §9 and `sense_check.md` A1 gave one control seed's spend as 113–119 M games per generation; generation 2 charged 104,979,200 per seed (`iter2/control/matched/*/gen_02/summary.json`) and seed 4's generation 0 was 106.2 M. | "105–119 M against 95–119 M; seed means 113, 119 and 105 M in generations 0, 1 and 2, against 115, 119 and 95 M" (`sense_check.json` A1). |
+| A-04, D-04 | Every deviation's stated time was later than the commit that first recorded it (git log -S: 155e94f 04:06, 0baffd6 11:49, 4fd988b 12:09, b43a52c 15:04, 9ca17da 15:12, 783dd26 16:14); Deviation 3's heading did not cover the dry-run fixes of 14:15–14:22 (5309423); D-020 said "no answer by 12:00 UTC" in a commit made at 11:49. | Protocol §11: a dated "Correction" sentence appended to each of Deviations 1 to 8 (headings unchanged). Paper §8: commit times, with a note that they are commit times. `decisions.md` D-020: a dated correction sentence appended. |
+| A-05 | Not explained: version (ii) of S_adv (with league attackers) is higher than version (i) for three members. | Paper §5.3: Last Word 40.8 → 50.6, AgentGG 44.9 → 48.8, Tuned Gate (a3) 43.0 → 48.4 (`stage3_exploitability.json`), with the reason (S_adv uses the attacker that earns most for itself; protocol §1). |
+| A-06 | "lost 3.8 and 4.3 points" was a difference of rounded values. | 3.9 and 4.4 (53.54 − 49.68; 51.35 − 46.99; `stage4_learning.json` `per_leader`). |
+| A-07, D-14 | `sense_check.py`'s docstring said it writes `sense_check.md`; it writes only the JSON. | Docstring corrected; `sense_check.md` now opens with "Hand-written from `sense_check.json`". The script was re-run: `sense_check.json` is byte-identical. |
+| A-08 | Not explained: `g02/a1/main1` ranked 2nd at the generation-2 close but last of the 12 mains in the selection rescore. **The auditor's proposed conclusion ("the choice of A\* is unaffected", via an upper bound on S2_sel) was not adopted**: adding attackers can raise S_adv (A-05), so no such bound holds, and without the tie rule its rescore S2 would be 52.41 (`S2_no_tie`, `rescore.json`), 2nd of 12, inside the top-5 gate in place of A\* (5th, 50.89). | `scripts/iter2/league_report.py` computes the comparison from `gen_02/close/leaderboard.json`, `selection/rescore.json` and `selection/selection.json` and writes it to `league_report.md` §1 and `league_report.json` (`close_vs_selection`), labelled EXPLORATORY; the paper's §5.9 states it. The selection followed the pre-specified tie rule; its S2_sel was never computed, so whether it would have been chosen is unknown. |
+| B-04, D-15 | Paper §9 and `sense_check.md` (A7, summary table) said C\* accepts bids "about 12" above cost and A\* "about 30"; §5.3 and §5.6 say 10.5 and 25.2. | Now 10.5 (`final_report.json` `C_final_threshold_minus_cost_approx` 10.458) and A\*'s floor 25.2 on average (`A_final_floor_minus_cost_mean`), adding that A\* accepts most bids only from about 30 up (`sense_check.md` A7 table: 0.29 at 25–30, 0.82 at 30–40). |
+| B-05 | Overview: "each AI agent's best strategy gave up about 2 points ... for about 5" is a comparison of medians. | Reworded as medians (49.76 vs 51.80 U; 45.17 vs 40.04 S_adv; `final_report.json` `population`). |
+| B-06 | Overview: "full cheat sheets for all 26 strategies"; only the 17 tier-1 and tier-2 strategies have one. | "Descriptions of all 26 strategies, with cheat sheets for the 17 that a person can follow by hand". |
+| B-07 | `sense_check.md` B3: Decoy Gate's S2 50.37 was called sixth; it was ninth of the 12 (`selection.json`). | "ninth of the 12 active entries". |
+| B-08 | Paper §5.8 did not say why results differ by opponent group. | Added (EXPLORATORY) the per-class stratum means from `final_report.md` §5 and the reason (hard-liners in L_R, firm floors in A_R; the same pattern in every class). The auditor's sentence "the common tactics and the synthetic chat models concede" was left out (no source). |
+| B-09 | Paper §4.6 omitted the audit results. | Added: transcript audit (no disqualifying hits, no web or GitHub tools; 4 shared-scratch hits, not disqualifying; the auditor's "no hits in any class" was corrected to this), code audit, builder audit (one `ls heldout/L_R`, no file opened). |
+| B-10 | Paper §5.5 omitted Nash averaging and the 0.5% replicator basin. | Added: the rest end at Tit-for-Tat; Nash averaging's mixture is Posted Price 0.5 and Never Trade 0.5, not unique (`stage5_population.json`). |
+| B-11 | Paper §6 had no learning comparison for the control arm. | Added the control seeds' best S2 by generation (rises of 0.0 to 5.5; seed 5: 55.7, 56.6, 56.9; `league_report.md` §5), with its caveats. |
+| B-12 | Paper §10's list of exploratory items was incomplete. | Now lists 5.4, 5.5 (mean difference), 5.6 (mechanism, Δ_unseen, top-U(F2)), 5.8, 5.9 and 9. |
+| B-13 | Paper §5.5 table caption implied "best on held-out". | Caption: best by development S2 (the ranking set's "best entry of agent"), noting a5 and a2. |
+| B-14 | Figure 7 caption described one line; the figure has overall, per-group and F2 lines. | Caption corrected. |
+| B-15 | Figure 5: labels beside the wrong points (C\*, seed 3; Posted Price over Tit-for-Tat). | `final_analysis.py` places each label in an empty area with a leader line to its own point; re-run: only `final_transfer.png` changed. |
+| B-16 | The brief asks whether the research should be simplified further; nothing answered it. | Paper §12: the game need not be simpler; the next step is to add breakdown risk. |
+| D-01 | README told readers to build the site data with `--placeholder` (fake scores). | README gives the real build: `PYTHONPATH=src python scripts/site/build_hagglelab.py`. |
+| D-02 | README said iteration 1 verifies at HEAD; `verify_final.py` at HEAD reports a `core.py` mismatch. | README says eight hashed source files were extended and gives the check at commit bdb3f24 (re-run here from `git archive bdb3f24`: 65 + 77 files and 6 stage files verified). |
+| D-05 (part) | AI model names in `research/progress.md` (history lines). | Replaced with neutral terms. The protocol, design and decisions parts are escalated (see below). |
+| D-06 | CURRENT STATE in `progress.md` still held pre-discovery instructions as top-level bullets. | Moved under a heading "Earlier state (...): iteration-2 discovery (history, superseded)" with a one-line note. |
+| D-07 | `progress.md` gave the white-box share for C\* only. | Adds A\* 47.1 (`stage3_exploitability.json` `S_adv_whitebox` 47.063). |
+| D-09 | README had no commands for iteration 2's analyses and did not mention the sense check. | Added the analysis line and a command block. |
+| D-10 | README test count "about 700". | "about 930" (`--collect-only -m "not slow"`: 929 of 942). |
+| D-11 | README omitted `study.html`. | Added. |
+| D-12 | `docs/final2_evaluation.md` said iteration 1's files are unchanged and its commands predated the run. | Corrected the sentence, added a status line with the published-seed verify command, and the full `dry-run` options (from `--help`). |
+| D-13 | Paper §13 omitted the sense check and the site build. | Added both commands and a table row. |
+
+**Escalated (not changed here).**
+
+- D-03 (`docs/hagglelab_data.md` still calls the data file a placeholder): correct, but the file is the site's
+  data contract and was being edited by the site fixer at the same time; left to the site fixer.
+- D-05 (rest): model names remain in `research/protocol_v2.md` lines 141, 171 and the model row of its summary
+  table, in `research/iteration2_design.md` A4/A5 and in `research/decisions.md` D-016. The protocol is fixed and
+  only section 11 may receive corrections; the design and decision records are historical. Iteration 1's
+  documents also name models. Whether to reword them is the owner's call.
+- D-08 (`CLAUDE.md` read-first list omits the iteration-2 brief, protocol and paper): correct; `CLAUDE.md` is
+  configuration, so the owner should make this change.
+
+**Rejected.** None outright; the parts of A-08 and B-09 that were wrong were corrected as described above.
+
+After the fixes: `scripts/iter2/final_analysis.py`, `league_report.py` and `sense_check.py` were re-run (only
+`final_transfer.png`, `league_report.md` and `league_report.json` changed) and the PDFs were rebuilt with
+`bash report/build_v2.sh`.
+
+## Final verification (2026-12-16, after both fixers)
+
+An independent check of the two fixers' commits (7934db9 site, 5bc40cf documents) against the stage files, the
+selection and freeze files and the analysis JSON.
+
+**Integrity.** `git diff --stat bdb3f24 HEAD -- final freeze heldout selection control` is empty; nothing under
+`src/`, `iter2/final2/`, `iter2/freeze/`, `iter2/heldout/`, `iter2/league/`, `iter2/control/` or
+`iter2/selection/` changed since ce37d60.
+
+**Checked against the sources (all agree).** Deviation commit times (155e94f 04:06, 0baffd6 11:49, a2a17df 11:50,
+4fd988b 12:09, 5309423 14:22, b43a52c 15:04, 9ca17da 15:12, 783dd26 16:14 UTC; headings later by 1 to 38
+minutes); version (ii) S_adv rises (D_E2 40.8 → 50.6, l2-agentgg-1 44.9 → 48.8, g02/a3/main2 43.0 → 48.4;
+stage 3); island leaders' R2 drops 3.863 and 4.355 (stage 4); per-seed control spend 113.2 / 119.1 / 105.0 M
+against 115.1 / 119.3 / 94.9 M (`sense_check.json` A1); the tie-rule paragraph for g02/a1/main1 (rescore.json:
+S2 48.18, rank 12 of 12; S2_no_tie 52.41, rank 2; A\* fifth at 50.89, sixth without the tie rule); Decoy Gate
+ninth of 12 (50.37); Nash averaging PP 0.5 / never trade 0.5, not unique; basins 0.995 / 0.005 (Tit-for-Tat);
+per-class stratum means (final_report.md §5); control seed growth 0.0 to 5.5 (league_report.md §5); audit
+results in §4.6 (transcript, code and builder audits); A7 acceptance buckets (C\* 82% at 10–15, all from 15;
+A\* 29% at 25–30, 82% at 30–40); Table caption of §5.5 (`ranking_set.json` roles.agent_best). Site data:
+`family1`, `prespec_rule10` (2.1%, CI 1.8 to 2.4), `whitebox`, `population` (medians 49.8/51.8 and 45.2/40.0,
+method-level −4.3, CI −7.2 to −1.4), `fair_shot` and `heldout_leaders`, and the A\*/C\* `after_test` notes.
+
+**Fixed in this verification.**
+
+| Item | Problem | Fix |
+|---|---|---|
+| V-1 | The documents fixer's D-12 edit changed `docs/final2_evaluation.md`, a file hashed in Manifest 1, so `scripts/final2.py verify` reported a mismatch. | Restored the file to its hashed version (ce37d60); `verify` passes again (Manifest 1: 181 files, Manifest 2: 72, 6 stage files). The status line and the iteration-1 note it carried are in the README. |
+| V-2 | Paper §9 and `sense_check.md` (A5 table, A5 text, summary) said "the two best AI entries ... beat four of five control winners on held-out S2"; in fact 5 of the 8 do (`sense_check.json` `beats_on_S2`), as the site says. | Reworded to "five of the eight AI entries, led by Signal Floor and Ratchet". |
+| V-3 | `sense_check.md` A7 still said the attacker family does not "bid just above cost + 12" after the fixers changed the threshold to 10.5 elsewhere. | "cost + 10.5". |
+| V-4 | Paper §5.3 named the three members whose version (ii) S_adv rises, implying all others are unchanged; Ratchet's is 0.5 lower (47.6 → 47.1). | Added that clause. |
+| V-5 | D-03 (escalated): `docs/hagglelab_data.md` still called the committed data file a placeholder. | Intro replaced: the committed file is the final build; `--placeholder` writes fake scores for tests. |
+
+**Rebuild and tests.** `build_hagglelab.py` leaves the tree unchanged; PDFs rebuilt; the named test files pass
+(89 passed, 1 deselected); browser smoke test passes; `final2.py verify` passes after V-1.
+
+**Still open (owner's decisions; none changes the primary result).** D-05 (model names in the fixed protocol,
+the design record and D-016), D-08 (`CLAUDE.md` read-first list), D-17 (stale test fixture), and three items from
+the original audit that no fixer took: A-01 (the control-lag fallback of protocol §8.4 was not applied when
+league generation 2 closed while control seeds 2–5 were still in generation 0; not recorded as a deviation),
+B-17 (protocol text says O_dev 1,000 evaluations per role; the hashed code used 500) and B-18 (model name in
+protocol §5.1).

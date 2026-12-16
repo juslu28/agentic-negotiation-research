@@ -21,13 +21,13 @@
   {
    "tier": 3,
    "name": "Needs a computer",
-   "short": "Computer-assisted: use the practice coach to work out each move"
+   "short": "Needs a computer: too many numbers or calculations to follow by hand mid-haggle"
   }
  ],
  "groups": [
   {
    "id": "people",
-   "name": "A typical person",
+   "name": "An everyday haggler",
    "pools": [
     "C",
     "H"
@@ -274,7 +274,7 @@
     },
     {
      "opponent_id": "lr2-zeuthen-2",
-     "opponent_name": "Zeuthen concession rule (published agent)",
+     "opponent_name": "Zeuthen risk strategy (published agent)",
      "stratum": "L_R",
      "share": 0.0,
      "why": "Against it this plan kept 0.0% of the pie (its average over all test opponents: 46.7%).",
@@ -305,7 +305,8 @@
     }
    },
    "coach": true,
-   "member": "g02/a5/main1"
+   "member": "g02/a5/main1",
+   "after_test": "Why it lost (checked after the test): as a seller it turns down most last offers less than 30 points above its cost, even ones that would still profit, so it made a deal in 31% of its games as a seller, against 55% for Search Champion. A version that accepts any profitable last offer kept 52.7% of the pie, but only 39.0% against its toughest attacker."
   },
   {
    "id": "ai_cheatsheet",
@@ -318,7 +319,7 @@
     "T* (best tier-1/2 strategy at selection)"
    ],
    "description": "The AI league's pick with round numbers you can remember: as a seller the floor is 40% of the way from your cost to 100 (the original uses 37%); everything else is the same.",
-   "why": "It keeps the champion's fixed-price logic, with one easier number. In the final test it kept 45.8% of the pie on average against the held-out opponents, and 45.1% against its toughest attacker.",
+   "why": "It keeps the AI league's pick's fixed-price logic, with one easier number. In the final test it kept 45.8% of the pie on average against the held-out opponents, and 45.1% against its toughest attacker.",
    "plan_template": {
     "seller": {
      "basis": "room",
@@ -518,7 +519,7 @@
     },
     {
      "opponent_id": "lr2-zeuthen-2",
-     "opponent_name": "Zeuthen concession rule (published agent)",
+     "opponent_name": "Zeuthen risk strategy (published agent)",
      "stratum": "L_R",
      "share": 0.0,
      "why": "Against it this plan kept 0.0% of the pie (its average over all test opponents: 45.8%).",
@@ -960,7 +961,7 @@
     },
     {
      "opponent_id": "lr2-zeuthen-2",
-     "opponent_name": "Zeuthen concession rule (published agent)",
+     "opponent_name": "Zeuthen risk strategy (published agent)",
      "stratum": "L_R",
      "share": 4.567,
      "why": "Against it this plan kept 4.6% of the pie (its average over all test opponents: 53.5%).",
@@ -984,7 +985,8 @@
    "js_impl": null,
    "coach": false,
    "member": "c2_control_seed_5_s2_g02_1",
-   "not_in_simulator": "It is a rule with 26 interacting numbers, too many to follow by hand or to coach move by move here."
+   "not_in_simulator": "It is a rule with 26 interacting numbers, too many to follow by hand or to coach move by move here.",
+   "after_test": "How it won (checked after the test): as a seller it holds a high price almost to the end, then accepts most last offers 10 to 15 points above its cost, and every offer above that."
   },
   {
    "id": "pocket_rule",
@@ -1424,7 +1426,7 @@
     },
     {
      "opponent_id": "lr2-zeuthen-2",
-     "opponent_name": "Zeuthen concession rule (published agent)",
+     "opponent_name": "Zeuthen risk strategy (published agent)",
      "stratum": "L_R",
      "share": 5.759,
      "why": "Against it this plan kept 5.8% of the pie (its average over all test opponents: 47.2%).",
@@ -2580,7 +2582,7 @@
    "weaknesses": [
     {
      "opponent_id": "lr2-zeuthen-2",
-     "opponent_name": "Zeuthen concession rule (published agent)",
+     "opponent_name": "Zeuthen risk strategy (published agent)",
      "stratum": "L_R",
      "share": 0.0,
      "why": "Against it this plan kept 0.0% of the pie (its average over all test opponents: 29.8%).",
@@ -2827,7 +2829,7 @@
     },
     {
      "opponent_id": "lr2-zeuthen-2",
-     "opponent_name": "Zeuthen concession rule (published agent)",
+     "opponent_name": "Zeuthen risk strategy (published agent)",
      "stratum": "L_R",
      "share": 0.485,
      "why": "Against it this plan kept 0.5% of the pie (its average over all test opponents: 49.8%).",
@@ -3223,11 +3225,11 @@
   },
   {
    "id": "bot_ai",
-   "name": "Open Floor (the AI champion)",
+   "name": "Open Floor (the AI league's pick)",
    "code_name": "g02/a5/main1",
    "difficulty": "hard",
    "kind": "advanced",
-   "description": "The AI league's pick: one fixed price, 30 points above a floor it never goes below, whatever you do.",
+   "description": "The AI league's pick. As a seller: one fixed ask, 30 points above a floor it never goes below. As a buyer: a low fixed bid, then one higher last bid.",
    "tip": "Its price never moves. If its ask (or bid) works for you, take it; waiting only matters in the last round.",
    "js_impl": {
     "family": "open_floor",
@@ -3284,7 +3286,7 @@
     "title": "Which opponents give most strategies trouble?",
     "value": "AgentK (published agent)",
     "unit": "",
-    "detail": "Lowest median share across the ranked strategies: AgentK (published agent) (0.5%); HardHeaded (published agent) (4.4%); Zeuthen concession rule (published agent) (7.5%)."
+    "detail": "Lowest median share across the ranked strategies: AgentK (published agent) (0.5%); HardHeaded (published agent) (4.4%); Zeuthen risk strategy (published agent) (7.5%)."
    }
   ]
  },
@@ -3456,7 +3458,8 @@
    "sources": [
     "iter2/final2/results.json",
     "iter2/analysis/final_report.json",
-    "iter2/analysis/league_report.json"
+    "iter2/analysis/league_report.json",
+    "iter2/analysis/sense_check.json"
    ],
    "primary": {
     "A": "Open Floor",
@@ -3532,7 +3535,7 @@
      "median_share": 4.4
     },
     {
-     "name": "Zeuthen concession rule (published agent)",
+     "name": "Zeuthen risk strategy (published agent)",
      "median_share": 7.5
     }
    ],
@@ -3555,7 +3558,149 @@
      50.4,
      51.2,
      51.0
+    ],
+    "heldout_leaders": {
+     "I": [
+      49.2,
+      53.5,
+      49.7
+     ],
+     "II": [
+      46.4,
+      51.3,
+      47.0
+     ]
+    }
+   },
+   "family1": [
+    {
+     "name": "Pocket Rule",
+     "code": "pocket_pocket_seed_3",
+     "strategy_class": "pocket",
+     "delta": -1.4,
+     "ci": [
+      -4.7,
+      1.8
+     ],
+     "rejected": false,
+     "label": "no clear difference"
+    },
+    {
+     "name": "Last Word",
+     "code": "D_E2",
+     "strategy_class": "theory",
+     "delta": -0.5,
+     "ci": [
+      -2.0,
+      1.0
+     ],
+     "rejected": false,
+     "label": "no clear difference"
+    },
+    {
+     "name": "AgentGG (published agent)",
+     "code": "l2-agentgg-1",
+     "strategy_class": "published",
+     "delta": -6.2,
+     "ci": [
+      -7.8,
+      -4.6
+     ],
+     "rejected": true,
+     "label": "AI pick lower"
+    },
+    {
+     "name": "Tit-for-Tat",
+     "code": "tft_dev2",
+     "strategy_class": "tactics",
+     "delta": 8.4,
+     "ci": [
+      5.4,
+      11.4
+     ],
+     "rejected": true,
+     "label": "AI pick higher"
+    }
+   ],
+   "prespec_rule10": {
+    "A": "Open Floor",
+    "T": "Open Floor, Cheat-Sheet Version",
+    "T_code": "derived/a_star_distilled",
+    "label": "not needed: A* is executable without a computer",
+    "ratio": 2.1,
+    "ci": [
+     1.8,
+     2.4
     ]
+   },
+   "whitebox": {
+    "A": 47.1,
+    "C": 35.3,
+    "ai_min": 45.8,
+    "ai_max": 48.1,
+    "control_min": 35.3,
+    "control_max": 42.2,
+    "label": "descriptive (an attacker that reads the strategy's code; not part of the pre-specified measure)"
+   },
+   "population": {
+    "label": "pre-specified comparison of the method-level contrast; the ranges and medians are descriptive",
+    "n_agents": 6,
+    "n_controls": 5,
+    "ai_U": [
+     47.0,
+     50.2
+    ],
+    "ai_Sadv": [
+     43.0,
+     48.1
+    ],
+    "ctrl_U": [
+     47.2,
+     51.9
+    ],
+    "ctrl_Sadv": [
+     38.7,
+     40.9
+    ],
+    "med_U": [
+     49.8,
+     51.8
+    ],
+    "med_Sadv": [
+     45.2,
+     40.0
+    ],
+    "method_mean": -4.3,
+    "method_ci": [
+     -7.2,
+     -1.4
+    ],
+    "A_below_all": true
+   },
+   "fair_shot": {
+    "label": "EXPLORATORY (sense check, after the test)",
+    "gen_minutes": [
+     17,
+     12,
+     7
+    ],
+    "agent_candidates": 1054,
+    "control_evals": 24200,
+    "control_seeds": 5,
+    "control_games_M": 1686.4,
+    "league_games_M": 181.8,
+    "games_ratio": 9.3,
+    "ai_entries": 8,
+    "ai_beat_all_but_one_S2": [
+     "Signal Floor",
+     "Ratchet",
+     "Decoy Gate",
+     "Decoy Gate (a2, no last-ask signal)",
+     "Decoy Gate (a1)"
+    ],
+    "ai_all_beat_all_but_one_Sadv": true,
+    "A_sadv_selection": 53.8,
+    "A_sadv_final": 44.9
    }
   }
  },

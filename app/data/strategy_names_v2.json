@@ -115,7 +115,7 @@
    ],
    "site": true,
    "description": "The AI league's pick with round numbers you can remember: as a seller the floor is 40% of the way from your cost to 100 (the original uses 37%); everything else is the same.",
-   "why": "It keeps the champion's fixed-price logic, with one easier number.",
+   "why": "It keeps the AI league's pick's fixed-price logic, with one easier number.",
    "seller": "Floor = cost + 40% of (100 - cost), rounded up. Asks the floor plus 30 points (at most 100) in every round; accepts a bid at least that high; after the buyer's last bid accepts anything at or above the floor, otherwise walks away.",
    "buyer": "Identical to Open Floor: bids a quarter of its value in rounds 1 to 4 and 60% of its value in round 5 (rounded down); accepts an ask no higher than the bid it is about to make.",
    "cheat_sheet": {

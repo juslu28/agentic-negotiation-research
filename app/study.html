@@ -46,6 +46,20 @@
     </div>
   </section>
 
+  <section class="section" aria-labelledby="r-fair-h">
+    <h2 id="r-fair-h">Did the AI agents get a fair shot?</h2>
+    <div class="card" id="r-fair"></div>
+  </section>
+
+  <section class="section" aria-labelledby="r-pop-h">
+    <h2 id="r-pop-h">The AI agents against all the searches</h2>
+    <div class="grid two">
+      <div class="card" id="r-pop"></div>
+      <figure class="card fig"><img src="/img/research/final_population.png" alt="Scatter plot: the AI agents' best entries and the automated search's winners, surplus on held-out opponents against the share kept against the toughest attacker." loading="lazy" width="1520" height="704">
+        <figcaption>Each AI agent's best entry and each search winner on the held-out opponents: surplus (across) and the share kept against the toughest attacker (up).</figcaption></figure>
+    </div>
+  </section>
+
   <section class="section" aria-labelledby="r-rule-h">
     <h2 id="r-rule-h">What a person should use: the 10% rule</h2>
     <div class="grid two">
@@ -77,7 +91,8 @@
       <ul>
         <li><b>A simulation.</b> Every opponent is a computer program. The game has one price, five rounds each and no cost of waiting, so deals cluster at the end.</li>
         <li><b>Models, not people.</b> The human-calibrated opponents are synthetic models fitted to online bargaining chats that had no five-round deadline. They say nothing direct about how people haggle.</li>
-        <li><b>One run of each method.</b> The AI league and the automated search each ran once, so the run-to-run spread is unknown.</li>
+        <li><b>One run of each method.</b> The AI league ran once; the automated search ran once from several starting points, and its pick is the best of them. The run-to-run spread is unknown.</li>
+        <li><b>A short AI league against a large search.</b> The AI agents never saw the search or used its tool, and their rounds lasted minutes (see "Did the AI agents get a fair shot?").</li>
         <li><b>Hindsight.</b> The 10% rule across all strategies was applied after the test, on the same results: it is exploratory.</li>
         <li><b>The attacker is a fixed-budget search.</b> A stronger attacker might take more, so "hard to take advantage of" is an upper bound.</li>
       </ul>
@@ -95,6 +110,8 @@
       <a class="card doc" href="https://github.com/juslu28/agentic-negotiation-research/blob/main/iter2/final2/summary.md"><h3>Final test summary</h3><span class="muted">The pre-specified results, straight from the guarded run.</span><span class="try">On GitHub</span></a>
       <a class="card doc" href="https://github.com/juslu28/agentic-negotiation-research/blob/main/iter2/analysis/final_report.md"><h3>Results analysis</h3><span class="muted">Tables, the 10% rule, why the AI pick lost, hardest opponents.</span><span class="try">On GitHub</span></a>
       <a class="card doc" href="https://github.com/juslu28/agentic-negotiation-research/blob/main/iter2/analysis/league_report.md"><h3>League report</h3><span class="muted">Did the AI agents learn? Repeat losses, diversity, lineage.</span><span class="try">On GitHub</span></a>
+      <a class="card doc" href="https://github.com/juslu28/agentic-negotiation-research/blob/main/iter2/analysis/sense_check.md"><h3>Did the agents get a fair shot?</h3><span class="muted">The after-the-fact sense check: budgets, time, what the agents could see.</span><span class="try">On GitHub</span></a>
+      <a class="card doc" href="https://github.com/juslu28/agentic-negotiation-research/blob/main/report/strategies_v2.md"><h3>All the strategies</h3><span class="muted">Every strategy in the final test, with cheat sheets.</span><span class="try">On GitHub</span></a>
       <a class="card doc" href="/research/"><h3>The first iteration</h3><span class="muted">The earlier study's interactive explorer.</span><span class="try">Open</span></a>
     </div>
   </section>

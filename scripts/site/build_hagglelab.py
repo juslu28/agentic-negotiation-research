@@ -194,8 +194,8 @@ def placeholder() -> dict:
         game=dict(rounds=5, unit="share of the pie (%)", expected_pie_points=round(101 / 3, 4)),
         tiers=[dict(tier=1, name="Simple", short="Pocket rule: a few numbers you can keep in your head"),
                dict(tier=2, name="Moderate", short="Cheat sheet: a price table plus one or two if-then reactions"),
-               dict(tier=3, name="Needs a computer", short="Computer-assisted: use the practice coach to work out each move")],
-        groups=[dict(id="people", name="A typical person", pools=["C", "H"], description="Everyday hagglers: common tactics and models fitted to real bargaining chats."),
+               dict(tier=3, name="Needs a computer", short="Needs a computer: too many numbers or calculations to follow by hand mid-haggle")],
+        groups=[dict(id="people", name="An everyday haggler", pools=["C", "H"], description="Everyday hagglers: common tactics and synthetic models fitted to real bargaining chats (not people)."),
                 dict(id="pro", name="A pro or software agent", pools=["L"], description="Negotiation agents from the research literature."),
                 dict(id="ai", name="An AI negotiator", pools=["A"], description="Strategies written by AI agents."),
                 dict(id="all", name="Not sure", pools=["C", "L", "A", "H"], description="All four groups, weighted equally.")],
@@ -223,6 +223,7 @@ LEAGUE = ROOT / "iter2" / "league"
 GUIDE_MD = ROOT / "report" / "strategies_v2.md"
 FINAL_REPORT = ROOT / "iter2" / "analysis" / "final_report.json"
 LEAGUE_REPORT = ROOT / "iter2" / "analysis" / "league_report.json"
+SENSE_CHECK = ROOT / "iter2" / "analysis" / "sense_check.json"
 STRATA = ("C_R", "L_R", "A_R", "H_R")
 GROUP_STRATA = {"people": ("C_R", "H_R"), "pro": ("L_R",), "ai": ("A_R",)}
 
@@ -268,8 +269,9 @@ REAL_BOTS = [
              "between its last two asks); as a buyer its last bid is its limit.",
          js_impl=dict(family="signal_floor", params=dict(gcap=0.4, ga=[0.5, 0.5, 0.5, 0.45])),
          python=dict(member="g02/a4/main2")),
-    dict(id="bot_ai", name="Open Floor (the AI champion)", code_name="g02/a5/main1", difficulty="hard", kind="advanced",
-         description="The AI league's pick: one fixed price, 30 points above a floor it never goes below, whatever you do.",
+    dict(id="bot_ai", name="Open Floor (the AI league's pick)", code_name="g02/a5/main1", difficulty="hard", kind="advanced",
+         description="The AI league's pick. As a seller: one fixed ask, 30 points above a floor it never goes below. "
+                     "As a buyer: a low fixed bid, then one higher last bid.",
          tip="Its price never moves. If its ask (or bid) works for you, take it; waiting only matters in the last round.",
          js_impl=dict(family="open_floor", params=dict(floor_s=0.37, plus=30, bid=0.75, floor_b=0.4)),
          python=dict(member="g02/a5/main1")),
@@ -300,7 +302,7 @@ LIT_NAMES = {
     "hardheaded": "HardHeaded", "bram": "BRAM", "caduceus": "Caduceus", "gjerstad_dickhaut": "Gjerstad-Dickhaut trader",
     "agentk": "AgentK", "micro": "MiCRO", "rubinstein-stahl-spe-offerer": "Rubinstein-Stahl equilibrium offerer",
     "win_stay_lose_shift": "Win-Stay Lose-Shift", "iamhaggler2011": "IAMhaggler2011", "atlas3": "Atlas3",
-    "optimal_stopping": "Optimal-stopping trader", "zeuthen": "Zeuthen concession rule", "agentgg": "AgentGG",
+    "optimal_stopping": "Optimal-stopping trader", "zeuthen": "Zeuthen risk strategy", "agentgg": "AgentGG",
     "aspiration_adaptation": "Aspiration adaptation", "bayesian-reservation-learner": "Bayesian reservation learner",
     "cuhkagent": "CUHKAgent", "gahboninho": "Gahboninho", "nash_seeker": "Nash seeker", "nice_tit_for_tat": "Nice Tit-for-Tat",
     "omac": "OMAC", "ponpoko": "PonPoko", "schelling_focal": "Schelling focal point", "the_fawkes": "The Fawkes",
@@ -638,7 +640,8 @@ def headline(results: dict, s1: dict, s5: dict, strategies: list, rs_by: dict, n
 
 
 def findings(results: dict, s1: dict, strategies: list, names_by_member: dict, opps: dict,
-             final_report: Path = FINAL_REPORT, league_report: Path = LEAGUE_REPORT) -> dict:
+             final_report: Path = FINAL_REPORT, league_report: Path = LEAGUE_REPORT, final_dir: Path = FINAL_DIR,
+             s3: dict = None, rs: dict = None, sense_check: Path = SENSE_CHECK) -> dict:
     """The numbers of the home page's 'What we found' and of study.html, copied from the result files:
     results.json (pre-specified) and the exploratory analyses in iter2/analysis/ (labelled EXPLORATORY there and
     here). Nothing is computed beyond rounding and picking entries."""
@@ -700,7 +703,125 @@ def findings(results: dict, s1: dict, strategies: list, names_by_member: dict, o
         out["league"] = dict(generations=len(gens),
                              robust_median=[_r(lc[g]["overall"]["S2_robust"]["median"], 1) for g in gens],
                              robust_best=[_r(lc[g]["overall"]["S2_robust"]["best"], 1) for g in gens])
+    out.update(more_findings(results, strategies, nm, fr, Path(final_dir), s3 or {}, rs or {}, sense_check, out))
     return out
+
+
+def _accept_from(rates: dict):
+    """(lo, hi) of the first bid-minus-cost bucket ("lo-hi") whose final-answer acceptance rate is at least 0.8."""
+    for k, v in rates.items():
+        lo, _, hi = k.rpartition("-")
+        if v >= 0.8 and lo not in ("", "-1"):
+            return int(lo), int(hi)
+    return None
+
+
+def after_test_notes(strategies: list, results: dict, names_by_member: dict, final_report: Path = FINAL_REPORT,
+                     sense_check: Path = SENSE_CHECK) -> None:
+    """Why the AI pick lost, in plain words, on the two picks' entries (``after_test``): the sellers' final answers
+    (sense_check.json A7, simulation), the seller deal rates (stage 1, already on the site) and the lenient-ending
+    variant of A* (final_report.json master table). EXPLORATORY: worked out after the test."""
+    if not (Path(final_report).exists() and Path(sense_check).exists()):
+        return
+    A, C = results["A_star"], results["C_star"]
+    by = {s["member"]: s for s in strategies}
+    a7 = _load(sense_check).get("A7_Cstar") or {}
+    rows = {r["code"]: r for r in _load(final_report).get("master_table", []) if "code" in r}
+    if A not in by or C not in by or A not in a7 or C not in a7:
+        return
+    nm = lambda x: (names_by_member.get(x) or {}).get("name") or x  # noqa: E731
+    ta = _accept_from(a7[A]["seller_final_accept_rate_by_bid_minus_cost"])
+    tc = _accept_from(a7[C]["seller_final_accept_rate_by_bid_minus_cost"])
+    dA = by[A]["scores"]["all"]["by_role"]["seller"]["deal_rate"]
+    dC = by[C]["scores"]["all"]["by_role"]["seller"]["deal_rate"]
+    lenient = next((k for k, r in rows.items() if k.startswith("derived/") and "Lenient" in str(r.get("plain", ""))), None)
+    txt = (f"Why it lost (checked after the test): as a seller it turns down most last offers less than {ta[0]} points "
+           f"above its cost, even ones that would still profit, so it made a deal in {100 * dA:.0f}% of its games as a "
+           f"seller, against {100 * dC:.0f}% for {nm(C)}.")
+    if lenient:
+        r = rows[lenient]
+        txt += (f" A version that accepts any profitable last offer kept {r['U_R2']:.1f}% of the pie, but only "
+                f"{r['S_adv_i']:.1f}% against its toughest attacker.")
+    by[A]["after_test"] = txt
+    by[C]["after_test"] = (f"How it won (checked after the test): as a seller it holds a high price almost to the end, "
+                           f"then accepts most last offers {tc[0]} to {tc[1]} points above its cost, and every offer "
+                           f"above that.")
+
+
+# Wall-clock minutes each generation of the league was open (generation 0: about 15 minutes before the usage-limit
+# pause and 2 after it). Copied from iter2/analysis/sense_check.md, A2 "Time" (computed there from the ledgers and the
+# commit log); report_v2.md section 9 says "about 17, 12 and 7 minutes".
+GEN_OPEN_MINUTES = [17, 12, 7]
+
+
+def more_findings(results: dict, strategies: list, nm, fr, final_dir: Path, s3: dict, rs: dict, sense_check: Path,
+                  out: dict) -> dict:
+    """The pre-specified Family 1, the 10% rule for A*, the island leaders on held-out (stage 4), the population view
+    (final_report.json + stage 6), the code-reading attacker (stage 3) and the after-the-fact sense check
+    (sense_check.json, EXPLORATORY). Rounding and picking entries only."""
+    add, A, C = {}, results["A_star"], results["C_star"]
+    fam = []
+    for x in results.get("family1") or []:
+        concl = x.get("conclusion", "")
+        fam.append(dict(name=nm(x["name"]), code=x["name"], strategy_class=x.get("class"), delta=_r(x["estimate"], 1),
+                        ci=[_r(x["ci"][0], 1), _r(x["ci"][1], 1)], rejected=bool(x.get("rejected")),
+                        label="AI pick higher" if x.get("rejected") and "higher" in concl else
+                        "AI pick lower" if x.get("rejected") and "lower" in concl else "no clear difference"))
+    if fam:
+        add["family1"] = fam
+    tp = results.get("ten_percent_rule") or {}
+    if tp.get("ratio") is not None:
+        add["prespec_rule10"] = dict(A=nm(A), T=nm(tp.get("T_star")), T_code=tp.get("T_star"), label=tp.get("label"),
+                                     ratio=_r(100 * tp["ratio"], 1), ci=[_r(100 * c, 1) for c in tp["ci"]] if tp.get("ci") else None)
+    s4p = final_dir / "stage4_learning.json"
+    if s4p.exists() and "league" in out:
+        isl = _load(s4p).get("islands") or {}
+        out["league"]["heldout_leaders"] = {k: [_r(g["U_R2"], 1) for g in sorted(v, key=lambda g: g["generation"])]
+                                            for k, v in sorted(isl.items())}
+    cls = {m["name"]: m.get("class") for m in rs.get("members", [])}
+    pt = s3.get("per_target") or {}
+    wb = {k: v.get("S_adv_whitebox") for k, v in pt.items() if v.get("S_adv_whitebox") is not None}
+    ai_wb = [v for k, v in wb.items() if cls.get(k) == "ai"]
+    ct_wb = [v for k, v in wb.items() if cls.get(k) == "control"]
+    if A in wb and C in wb and ai_wb and ct_wb:
+        add["whitebox"] = dict(A=_r(wb[A], 1), C=_r(wb[C], 1), ai_min=_r(min(ai_wb), 1), ai_max=_r(max(ai_wb), 1),
+                               control_min=_r(min(ct_wb), 1), control_max=_r(max(ct_wb), 1),
+                               label="descriptive (an attacker that reads the strategy's code; not part of the pre-specified measure)")
+    pop = (fr or {}).get("population") or {}
+    s6p = final_dir / "stage6_sensitivity.json"
+    ml = (_load(s6p).get("method_level") or {}) if s6p.exists() else {}
+    if pop.get("agents_U_range"):
+        rr = lambda xs: [_r(x, 1) for x in xs]  # noqa: E731
+        add["population"] = dict(
+            label="pre-specified comparison of the method-level contrast; the ranges and medians are descriptive",
+            n_agents=len(pop.get("agents") or []), n_controls=len(pop.get("controls") or []),
+            ai_U=rr(pop["agents_U_range"]), ai_Sadv=rr(pop["agents_S_adv_range"]),
+            ctrl_U=rr(pop["other_four_controls_U_range"]), ctrl_Sadv=rr(pop["other_four_controls_S_adv_range"]),
+            med_U=[_r(pop["median_U"]["agents"], 1), _r(pop["median_U"]["controls"], 1)],
+            med_Sadv=[_r(pop["median_S_adv"]["agents"], 1), _r(pop["median_S_adv"]["controls"], 1)],
+            method_mean=_r(ml.get("centre"), 1), method_ci=[_r(ml["ci"][0], 1), _r(ml["ci"][1], 1)] if ml.get("ci") else None,
+            A_below_all=bool(ml.get("deltas")) and max(ml["deltas"]) < 0)
+    sc = _load(sense_check) if Path(sense_check).exists() else None
+    if sc:
+        tot = sc["A1_budget"]["totals"]
+        per_agent = sc["A2_agent_search"]["per_agent"]
+        a5 = sc["A5_ai_vs_control_winners"]
+        nctl = len(a5["control_winners"])
+        ai = a5["ai"]
+        beat_s2 = sorted((k for k, v in ai.items() if v["beats_on_S2"] >= nctl - 1), key=lambda k: -ai[k]["S2"])
+        a6 = (sc.get("A6_transfer") or {}).get("rows", {}).get(A) or {}
+        add["fair_shot"] = dict(
+            label="EXPLORATORY (sense check, after the test)",
+            gen_minutes=GEN_OPEN_MINUTES,
+            agent_candidates=sum(g["distinct_candidates"] for a in per_agent.values() for g in a["generations"]),
+            control_evals=tot["control_evals_total"], control_seeds=nctl,
+            control_games_M=_r(tot["control_all_seeds"] / 1e6, 1), league_games_M=_r(tot["league_agents"] / 1e6, 1),
+            games_ratio=_r(tot["control_over_agents"], 1),
+            ai_entries=len(ai), ai_beat_all_but_one_S2=[nm(k) for k in beat_s2],
+            ai_all_beat_all_but_one_Sadv=all(v["beats_on_S_adv"] >= nctl - 1 for v in ai.values()),
+            A_sadv_selection=_r(a6.get("dev_S_adv_sel"), 1), A_sadv_final=_r(a6.get("oracle_S_adv_i"), 1))
+        out["sources"].append("iter2/analysis/sense_check.json")
+    return add
 
 
 def glossary() -> list:
@@ -742,6 +863,8 @@ def real(final_dir: Path = FINAL_DIR, mock: bool = False, names_path: Path = NAM
     for s in strategies:
         if mock:
             s["placeholder"] = True
+    if not mock:
+        after_test_notes(strategies, results, names_by_member)
     sel = _load(SELECTION) if SELECTION.exists() else {}
     league = sorted(p.parent.name for p in LEAGUE.glob("gen_*/close/results.json"))
     status = "placeholder" if mock or results.get("mode") != "production" else "final"
@@ -753,7 +876,7 @@ def real(final_dir: Path = FINAL_DIR, mock: bool = False, names_path: Path = NAM
         schema="hagglelab/1", status=status, note=note,
         game=dict(rounds=5, unit="share of the pie (%)", expected_pie_points=round(101 / 3, 4)),
         tiers=placeholder()["tiers"],
-        groups=[dict(id="people", name="A typical person", pools=["C", "H"],
+        groups=[dict(id="people", name="An everyday haggler", pools=["C", "H"],
                      description="Everyday haggling styles: the 12 common tactics, and synthetic models calibrated to "
                                  "real bargaining chats (models of human haggling, not real people)."),
                 dict(id="pro", name="A pro or software agent", pools=["L"],
@@ -771,7 +894,8 @@ def real(final_dir: Path = FINAL_DIR, mock: bool = False, names_path: Path = NAM
                       stage_files=results.get("stage_files"), A_star=results.get("A_star"), C_star=results.get("C_star"),
                       selection_winner=((sel.get("pools") or {}).get("A_star") or {}).get("winner"),
                       league_closes=league,
-                      findings=findings(results, s1, strategies, names_by_member, opps)),
+                      findings=findings(results, s1, strategies, names_by_member, opps, final_dir=final_dir, s3=s3,
+                                        rs=rs)),
         sources=dict(final_dir=str(final_dir.relative_to(ROOT)) if final_dir.is_relative_to(ROOT) else str(final_dir),
                      ranking_set=inp.get("ranking_set", {}).get("path", "iter2/freeze/ranking_set.json"),
                      manifest_r2=inp.get("manifest_r2", {}).get("path", "iter2/heldout/manifest_r2.json"),

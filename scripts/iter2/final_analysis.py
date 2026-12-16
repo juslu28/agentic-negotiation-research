@@ -907,13 +907,17 @@ def fig_transfer(tr):
         ax.scatter(r["dev_U_F2"], r["U_R2"], s=40, c=COL[k], edgecolor="white", lw=1.2)
     lo, hi = 25, 62
     ax.plot([lo, hi], [lo, hi], color=GREY, lw=0.8, ls=":")
-    offs = {A: (8, 2, "left"), C: (-8, 6, "right"), "c2_control_seed_3_s4_g02_1": (4, -14, "left"),
-            "derived/a_star_Htheory": (8, -4, "left"), "PP_E2": (8, -4, "left"), "pocket_pocket_seed_3": (-8, 2, "right")}
-    for n, (dx, dy, ha) in offs.items():
+    # Label positions in data coordinates (text x, text y, alignment), each joined to its own point by a thin line,
+    # placed in empty areas so that no label sits beside another strategy's point.
+    offs = {A: (57.5, 45.3, "left"), C: (55.5, 57.0, "right"), "c2_control_seed_3_s4_g02_1": (51.1, 40.8, "center"),
+            "derived/a_star_Htheory": (61.0, 52.4, "left"), "PP_E2": (38.0, 41.0, "right"),
+            "pocket_pocket_seed_3": (46.5, 49.5, "right")}
+    for n, (tx, ty, ha) in offs.items():
         r = next(x for x in tr if x["code"] == n)
         tag = {A: " (A*)", C: " (C*)"}.get(n, "")
-        ax.annotate(NAMES[n] + tag, (r["dev_U_F2"], r["U_R2"]), xytext=(dx, dy), textcoords="offset points", fontsize=8,
-                    color=GREY, ha=ha)
+        ax.annotate(NAMES[n] + tag, (r["dev_U_F2"], r["U_R2"]), xytext=(tx, ty), textcoords="data", fontsize=8,
+                    color=GREY, ha=ha, va="center",
+                    arrowprops=dict(arrowstyle="-", color=GREY, lw=0.6, shrinkA=2, shrinkB=4))
     for k, lab in (("ai", "AI league"), ("control", "search control"), ("derived", "A* versions"), ("other", "other non-AI")):
         ax.scatter([], [], s=40, c=COL[k], label=lab)
     ax.legend(frameon=False, fontsize=8, loc="upper left")

@@ -2,31 +2,48 @@
 
 Newest entries first.
 
-## CURRENT STATE (2026-12-16 15:45 UTC): ITERATION 2 IS COMPLETE (final merge to main: see the last line)
+## CURRENT STATE (2026-12-16 18:45 UTC): THE PROJECT IS COMPLETE AND MERGED TO MAIN (PRs #4 and #5)
 
-- **The project is complete.** Nothing is running. Do not start new experiments; never re-run the guarded
-  final evaluation (`iter2/final2/`).
+- **Final run-through done (18:30 UTC on Dec 16):** four independent audits, fixes and a verification
+  (`research/audits/iter2_factcheck.md`, sections "Final run-through" and "Final verification"). No error
+  changed a result. It added Deviations 9 and 10 and the tie-rule note in the paper's section 5.9.
+  Left for the owner: AI model names remain in the fixed protocol and in two historical research notes;
+  CLAUDE.md's "Read first" list does not name the iteration-2 files (this section does).
+- **Nothing is running and nothing is scheduled** (the resume-check task is disabled).
+- Never re-run the guarded final evaluation (`iter2/final2/`). Trigger id of the disabled resume check:
+  `trig_01X4ys51GVPA2dFVtPzxUwGR`.
 - **Result:** Delta = U(A\*) - U(C\*) = -6.81 share points (95% CI -8.35 to -5.26; margin 3.0):
   "no meaningful advantage (worse)". U: A\* 46.7, C\* 53.5. S_adv: A\* 44.9, C\* 51.2; white-box (reported
-  separately): C\* 35.3. 10% rule across the ranking set (exploratory): Signal Floor (`g02/a4/main2`,
-  tier 2) is the recommendation for a person. See D-021.
-- **Deliverables:**
-  - paper `report/report_v2.md` / `.pdf`; plain overview `report/overview_v2.md` / `.pdf`
-    (`bash report/build_v2.sh`); strategy guide `report/strategies_v2.md`;
-  - analysis: `iter2/analysis/final_report.md` (`scripts/iter2/final_analysis.py`),
-    `iter2/analysis/league_report.md` (`scripts/iter2/league_report.py`), figures `report/figures/v2/`;
-  - site HaggleLab in `app/` (home, plan, guide, `study.html`; the iteration-1 explorer stays at
-    `/research/`); data built by `PYTHONPATH=src python scripts/site/build_hagglelab.py`; cheat sheets
-    tested against the code (`tests/test_cheat_sheets.py`);
-  - audits: `research/audits/iter2_factcheck.md` (with follow-up), `iter2_code_audit.md`,
-    `iter2_transcript_audit.md`; protocol v2 section 11 holds Deviations 1 to 8; seeds published
-    (`iter2/freeze/seeds_revealed.json`).
-- **If anything remains after a reset:** check that the PR from `claude/magical-galileo-ju4w8p` to `main`
-  is merged (`gh api repos/juslu28/agentic-negotiation-research/pulls?state=all`), fast-forward the branch
-  to `origin/main`, and disable trigger `trig_01X4ys51GVPA2dFVtPzxUwGR`.
+  separately, descriptive): A\* 47.1, C\* 35.3 (the ordering reverses). Recommendation for a person under the 10% rule (exploratory): Signal Floor
+  (`g02/a4/main2`, tier 2). Reading of the result and the fair-shot limits: D-021, the paper's section 9,
+  `iter2/analysis/sense_check.md`.
+- **Deliverables:** paper `report/report_v2.md` / `.pdf`; overview `report/overview_v2.md` / `.pdf`
+  (`bash report/build_v2.sh`); strategy guide `report/strategies_v2.md`; analysis in `iter2/analysis/`
+  (`final_report.md`, `league_report.md`, `sense_check.md`; scripts in `scripts/iter2/`); site in `app/`
+  (data: `PYTHONPATH=src python scripts/site/build_hagglelab.py`); audits in `research/audits/`; protocol v2
+  section 11 holds Deviations 1 to 10; seeds published (`iter2/freeze/seeds_revealed.json`).
+- **Where a follow-up project would start** (the owner decided on 2026-12-16 not to run these now):
+  1. "AI design on top of search": show the agents the search winners and their development scores, tell
+     them to use `cmaes.py` and `parametric.py`, give each generation real working time (not minutes) and
+     more generations, and extend the control by the same number of generations. Score on R2 only as an
+     exploratory result (R2 is revealed), or build a fresh held-out pool with
+     `scripts/coordinator/iter2_*` for a confirmatory one.
+  2. Several league runs, so that run-to-run variance can be estimated.
+  3. Selection: the small selection-time attacker search overstated A\*'s robustness (53.8 against the
+     oracle's 44.9); use the oracle's budget at selection.
+  4. The owner's future directions: breakdown risk and risk resilience, code-reading attackers, detecting
+     when no deal is possible, human participants.
+- **Tests:** run file by file (the full run exceeds the background time limit). `tests/test_oracle.py` is
+  slow (its white-box firewall test runs for more than 20 minutes).
 - **Known stale test:** `tests/test_final2.py::test_verify_checks_stage_files` (fixture assumes an unfixed
   protocol).
-- (History) League generation 0 was launched at 23:20 UTC on Dec 15, stopped by the usage limit at about 23:35, and
+
+### Earlier state (2026-12-15 22:00 to 2026-12-16 04:20 UTC): iteration-2 discovery (history, superseded)
+
+Superseded: discovery ended after generation 2 (Deviation 4), the protocol was fixed at 59bcfc2, and the final
+evaluation ran once. None of the instructions below is current.
+
+- League generation 0 was launched at 23:20 UTC on Dec 15, stopped by the usage limit at about 23:35, and
   resumed at 03:50 UTC on Dec 16. Agents submit by 06:00 UTC.
   - Clones: `workspace2/a1..a6` (island I = a1, a2, a3; island II = a4, a5, a6).
   - Agent ids: a1 ae2356689ea142732, a2 a148bb45396ab785f, a3 a970e64c51afc0adf, a4 a4a1c130ee0c153be,
@@ -47,7 +64,7 @@ Newest entries first.
   after discovery.
 - **Held-out side:** the authors and the implementer were launched at about 23:05 (see below). The assemble
   command is below. The R2 implementer is done; authors q01, q02, q03, q05 and q08 are done.
-- **Status at 2026-12-15 22:00 UTC** (resumed 21:20 on Claude Fable 5.2; usage is limited, be token-efficient):
+- **Status at 2026-12-15 22:00 UTC** (resumed 21:20 on a new model tier; usage is limited, be token-efficient):
   - **Merged into the integration branch:** tactics and pocket, control2 with the parametric E2 path, the
     league engine with a TEMPORARY score2, and protocol v2 v1.0.
   - **Protocol v2:** it passed two review rounds but is NOT yet fixed. Before generation 0:
@@ -67,10 +84,10 @@ Newest entries first.
     1. merge everything, set the league's pool, probes and suite references, and run one mock close on the
        real F2;
     2. compute the held-out C draws with the salt (sealed);
-    3. launch generation 0: 6 Fable agents in two islands, with the brief in `docs/league_agent_brief.md`;
+    3. launch generation 0: 6 league agents in two islands, with the brief in `docs/league_agent_brief.md`;
     4. during discovery, run the held-out authors and implementers (sealed prompts in `.sealed/iter2/`).
   - **Held-out side, launched 2026-12-15 about 23:05 UTC:**
-    - Ten held-out authors (Fable) and the literature implementer (Opus) work in
+    - Ten held-out authors and the literature implementer work in
       `/home/user/iter2_heldout_work/author_q01..q10` and `implementer_L`.
     - Launch text: read PROMPT.md in the sandbox and follow it; the project CLAUDE.md does not apply.
     - Author agent ids, q01 to q10: a6db963f85700e642, ac852efe7eb3cb909, a52b1c2c1474f56fa,

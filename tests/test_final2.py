@@ -317,7 +317,6 @@ def test_dry_run_end_to_end(tiny_run):
 
 def test_verify_checks_stage_files(tiny_run, monkeypatch):
     out, _, sd, paths = tiny_run
-    monkeypatch.setattr(F, "protocol_fixed_commit", lambda root: None)
     real = F.verify_manifest1
     monkeypatch.setattr(F, "verify_manifest1", lambda *a, **k: real(*a, **{**k, "require_protocol": False}))
     rep = F.verify(ROOT, {**paths, "out": out})
