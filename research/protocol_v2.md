@@ -595,7 +595,25 @@ If a sealed file is lost before the freeze, it is regenerated, re-hashed and log
 
 ## 11. Deviations
 
-None yet.
+Deviations are numbered and dated, each with its reason and its expected effect on the analysis.
+
+**Deviation 1 (2026-12-16 04:10 UTC, at the close of generation 1): a fresh O_dev attacker for every main
+entry, published to all agents.**
+- **What changed.** Section 5.1 publishes the fresh O_dev value only for the two island leaders. From the
+  close of generation 1 on, the coordinator runs the same O_dev (same code, n, budget and re-evaluation; a
+  separate seed stream from the sealed `odev_g<G>` key) for every main entry. It publishes each value, and a
+  "robust S2" that uses the lower of the close's S_adv and the fresh one, to all agents of both islands
+  (`scripts/coordinator/iter2_odev_all.py`). The agents are also told what section 5.4 already fixes:
+  selection re-scores the top entries against a fresh attacker search.
+- **Why.** In generations 0 and 1 several agents reported, in their notes and replies, that they raised
+  S_adv by steering which visible attacker earns the most, and that a near-tied attacker would cut them by
+  10 to 20 points. Without this feedback the league would optimize an artifact of the attacker set.
+- **Unchanged.** The close's S2, the leaderboard ranking, the island leaders, the control's objective, the
+  selection rule of section 5.4 and every estimand.
+- **Expected effect.** League entries become more robust to searched attackers. The control gets no such
+  feedback (its objective is unchanged), which favours the AI arm on S_adv. So the S_adv comparison of A\*
+  and C\* must be read with this in mind. The primary Δ (surplus on R2) is affected only through which
+  entry the league selects.
 
 ## 12. Drafter's open items: settled by the coordinator (2026-12-15)
 

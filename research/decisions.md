@@ -368,3 +368,10 @@ of the range per game), not a field-wide standard.
   published descriptions. TheFawkes is known only at chapter level, so its constants are ours.
 - **A dependence between pools.** OMAC's acceptance rule follows IAMhaggler2011, a family outside F2. This is
   a mild dependence between pools, reported as a limitation.
+
+## D-018: Deviation 1, fresh-attacker feedback for every league entry (2026-12-16)
+
+After two generations the league agents were steering which visible attacker earned the most against them
+(their own notes say so). The coordinator now runs the fresh automated attacker for every main entry at each
+close and publishes the values; see protocol v2, section 11, Deviation 1. The close's own scores and the
+selection rule are unchanged. The asymmetry with the control (no such feedback) is reported.
