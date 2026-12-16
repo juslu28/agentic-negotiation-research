@@ -1,0 +1,11 @@
+{
+ "agent": "a5",
+ "island": "II",
+ "slot": "attack",
+ "generation": 0,
+ "entry_id": "attack1",
+ "file": "att_prop.py",
+ "class": "PropHoldout",
+ "params": {},
+ "source_sha256": "ae14ccbaa113d52ed25f45e48d4eb099de061b1b165a1e94401fd32b80287b10"
+}

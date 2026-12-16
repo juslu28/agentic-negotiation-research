@@ -1,0 +1,14 @@
+{
+ "agent": "a3",
+ "island": "I",
+ "slot": "attack",
+ "generation": 2,
+ "entry_id": "attack1",
+ "file": "flat_sniper.py",
+ "class": "FlatSniper",
+ "params": {
+  "f": 0.4,
+  "slack": 0.0
+ },
+ "source_sha256": "8d00450144251ce06c1a4c477afb316aa31fa0992b185b5bf33da4fbe2c8dbad"
+}

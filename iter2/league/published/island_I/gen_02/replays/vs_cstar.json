@@ -1,0 +1,1728 @@
+{
+ "games_per_role": 3,
+ "pairings": [
+  {
+   "entry": "g02/a1/main1",
+   "opponent": "g00/a4/attack1",
+   "games": [
+    {
+     "role": "seller",
+     "opp": "g00/a4/attack1",
+     "offers": [
+      100,
+      0,
+      100,
+      0,
+      100,
+      0,
+      100,
+      0,
+      100,
+      48
+     ],
+     "end": "seller_accepted",
+     "t_end": 10,
+     "price": 48,
+     "reveal": {
+      "cost": 10.5,
+      "value": 60.5
+     }
+    },
+    {
+     "role": "seller",
+     "opp": "g00/a4/attack1",
+     "offers": [
+      100,
+      0,
+      100,
+      0,
+      100,
+      0,
+      100,
+      0,
+      78,
+      56
+     ],
+     "end": "deadline",
+     "t_end": 10,
+     "price": null,
+     "reveal": {
+      "cost": 68.5,
+      "value": 76.5
+     }
+    },
+    {
+     "role": "seller",
+     "opp": "g00/a4/attack1",
+     "offers": [
+      100,
+      0,
+      100,
+      0,
+      100,
+      0,
+      100,
+      0,
+      100,
+      64
+     ],
+     "end": "seller_accepted",
+     "t_end": 10,
+     "price": 64,
+     "reveal": {
+      "cost": 18.5,
+      "value": 91.5
+     }
+    },
+    {
+     "role": "buyer",
+     "opp": "g00/a4/attack1",
+     "offers": [
+      100,
+      0,
+      100,
+      6,
+      100,
+      9,
+      100,
+      12,
+      100,
+      36
+     ],
+     "end": "seller_accepted",
+     "t_end": 10,
+     "price": 36,
+     "reveal": {
+      "cost": 10.5,
+      "value": 60.5
+     }
+    },
+    {
+     "role": "buyer",
+     "opp": "g00/a4/attack1",
+     "offers": [
+      100,
+      0,
+      100,
+      7,
+      100,
+      11,
+      100,
+      15,
+      100,
+      45
+     ],
+     "end": "deadline",
+     "t_end": 10,
+     "price": null,
+     "reveal": {
+      "cost": 68.5,
+      "value": 76.5
+     }
+    },
+    {
+     "role": "buyer",
+     "opp": "g00/a4/attack1",
+     "offers": [
+      100,
+      0,
+      100,
+      9,
+      100,
+      13,
+      100,
+      18,
+      100,
+      54
+     ],
+     "end": "seller_accepted",
+     "t_end": 10,
+     "price": 54,
+     "reveal": {
+      "cost": 18.5,
+      "value": 91.5
+     }
+    }
+   ]
+  },
+  {
+   "entry": "g02/a1/main2",
+   "opponent": "g01/a2/attack2|g02/a5/attack1",
+   "games": [
+    {
+     "role": "seller",
+     "opp": "g01/a2/attack2|g02/a5/attack1",
+     "offers": [
+      100,
+      0,
+      100,
+      0,
+      100,
+      0,
+      100,
+      0,
+      72,
+      42
+     ],
+     "end": "seller_accepted",
+     "t_end": 10,
+     "price": 42,
+     "reveal": {
+      "cost": 10.5,
+      "value": 60.5
+     }
+    },
+    {
+     "role": "seller",
+     "opp": "g01/a2/attack2|g02/a5/attack1",
+     "offers": [
+      100,
+      0,
+      100,
+      0,
+      100,
+      0,
+      100,
+      0,
+      100,
+      70
+     ],
+     "end": "deadline",
+     "t_end": 10,
+     "price": null,
+     "reveal": {
+      "cost": 68.5,
+      "value": 76.5
+     }
+    },
+    {
+     "role": "seller",
+     "opp": "g01/a2/attack2|g02/a5/attack1",
+     "offers": [
+      100,
+      0,
+      100,
+      0,
+      100,
+      0,
+      100,
+      0,
+      78,
+      48
+     ],
+     "end": "seller_accepted",
+     "t_end": 10,
+     "price": 48,
+     "reveal": {
+      "cost": 18.5,
+      "value": 91.5
+     }
+    },
+    {
+     "role": "buyer",
+     "opp": "g01/a2/attack2|g02/a5/attack1",
+     "offers": [
+      100,
+      0,
+      100,
+      6,
+      100,
+      9,
+      100,
+      12,
+      100,
+      36
+     ],
+     "end": "seller_accepted",
+     "t_end": 10,
+     "price": 36,
+     "reveal": {
+      "cost": 10.5,
+      "value": 60.5
+     }
+    },
+    {
+     "role": "buyer",
+     "opp": "g01/a2/attack2|g02/a5/attack1",
+     "offers": [
+      100,
+      0,
+      100,
+      7,
+      100,
+      11,
+      100,
+      15,
+      100,
+      45
+     ],
+     "end": "deadline",
+     "t_end": 10,
+     "price": null,
+     "reveal": {
+      "cost": 68.5,
+      "value": 76.5
+     }
+    },
+    {
+     "role": "buyer",
+     "opp": "g01/a2/attack2|g02/a5/attack1",
+     "offers": [
+      100,
+      0,
+      100,
+      9,
+      100,
+      13,
+      100,
+      18,
+      100,
+      54
+     ],
+     "end": "seller_accepted",
+     "t_end": 10,
+     "price": 54,
+     "reveal": {
+      "cost": 18.5,
+      "value": 91.5
+     }
+    }
+   ]
+  },
+  {
+   "entry": "g02/a2/main1",
+   "opponent": "g01/a3/attack1|g02/a5/attack1",
+   "games": [
+    {
+     "role": "seller",
+     "opp": "g01/a3/attack1|g02/a5/attack1",
+     "offers": [
+      100,
+      0,
+      100,
+      0,
+      100,
+      0,
+      100,
+      0,
+      72,
+      42
+     ],
+     "end": "seller_accepted",
+     "t_end": 10,
+     "price": 42,
+     "reveal": {
+      "cost": 10.5,
+      "value": 60.5
+     }
+    },
+    {
+     "role": "seller",
+     "opp": "g01/a3/attack1|g02/a5/attack1",
+     "offers": [
+      100,
+      0,
+      100,
+      0,
+      100,
+      0,
+      100,
+      0,
+      100,
+      70
+     ],
+     "end": "deadline",
+     "t_end": 10,
+     "price": null,
+     "reveal": {
+      "cost": 68.5,
+      "value": 76.5
+     }
+    },
+    {
+     "role": "seller",
+     "opp": "g01/a3/attack1|g02/a5/attack1",
+     "offers": [
+      100,
+      0,
+      100,
+      0,
+      100,
+      0,
+      100,
+      0,
+      78,
+      48
+     ],
+     "end": "seller_accepted",
+     "t_end": 10,
+     "price": 48,
+     "reveal": {
+      "cost": 18.5,
+      "value": 91.5
+     }
+    },
+    {
+     "role": "buyer",
+     "opp": "g01/a3/attack1|g02/a5/attack1",
+     "offers": [
+      100,
+      0,
+      100,
+      6,
+      100,
+      9,
+      100,
+      12,
+      100,
+      36
+     ],
+     "end": "seller_accepted",
+     "t_end": 10,
+     "price": 36,
+     "reveal": {
+      "cost": 10.5,
+      "value": 60.5
+     }
+    },
+    {
+     "role": "buyer",
+     "opp": "g01/a3/attack1|g02/a5/attack1",
+     "offers": [
+      100,
+      0,
+      100,
+      7,
+      100,
+      11,
+      100,
+      15,
+      100,
+      45
+     ],
+     "end": "deadline",
+     "t_end": 10,
+     "price": null,
+     "reveal": {
+      "cost": 68.5,
+      "value": 76.5
+     }
+    },
+    {
+     "role": "buyer",
+     "opp": "g01/a3/attack1|g02/a5/attack1",
+     "offers": [
+      100,
+      0,
+      100,
+      9,
+      100,
+      13,
+      100,
+      18,
+      100,
+      54
+     ],
+     "end": "seller_accepted",
+     "t_end": 10,
+     "price": 54,
+     "reveal": {
+      "cost": 18.5,
+      "value": 91.5
+     }
+    }
+   ]
+  },
+  {
+   "entry": "g02/a2/main2",
+   "opponent": "g00/a4/attack1",
+   "games": [
+    {
+     "role": "seller",
+     "opp": "g00/a4/attack1",
+     "offers": [
+      100,
+      0,
+      100,
+      0,
+      100,
+      0,
+      100,
+      0,
+      100,
+      48
+     ],
+     "end": "seller_accepted",
+     "t_end": 10,
+     "price": 48,
+     "reveal": {
+      "cost": 10.5,
+      "value": 60.5
+     }
+    },
+    {
+     "role": "seller",
+     "opp": "g00/a4/attack1",
+     "offers": [
+      100,
+      0,
+      100,
+      0,
+      100,
+      0,
+      100,
+      0,
+      80,
+      56
+     ],
+     "end": "deadline",
+     "t_end": 10,
+     "price": null,
+     "reveal": {
+      "cost": 68.5,
+      "value": 76.5
+     }
+    },
+    {
+     "role": "seller",
+     "opp": "g00/a4/attack1",
+     "offers": [
+      100,
+      0,
+      100,
+      0,
+      100,
+      0,
+      100,
+      0,
+      100,
+      64
+     ],
+     "end": "seller_accepted",
+     "t_end": 10,
+     "price": 64,
+     "reveal": {
+      "cost": 18.5,
+      "value": 91.5
+     }
+    },
+    {
+     "role": "buyer",
+     "opp": "g00/a4/attack1",
+     "offers": [
+      100,
+      0,
+      100,
+      6,
+      100,
+      9,
+      100,
+      12,
+      100,
+      36
+     ],
+     "end": "seller_accepted",
+     "t_end": 10,
+     "price": 36,
+     "reveal": {
+      "cost": 10.5,
+      "value": 60.5
+     }
+    },
+    {
+     "role": "buyer",
+     "opp": "g00/a4/attack1",
+     "offers": [
+      100,
+      0,
+      100,
+      7,
+      100,
+      11,
+      100,
+      15,
+      100,
+      45
+     ],
+     "end": "deadline",
+     "t_end": 10,
+     "price": null,
+     "reveal": {
+      "cost": 68.5,
+      "value": 76.5
+     }
+    },
+    {
+     "role": "buyer",
+     "opp": "g00/a4/attack1",
+     "offers": [
+      100,
+      0,
+      100,
+      9,
+      100,
+      13,
+      100,
+      18,
+      100,
+      54
+     ],
+     "end": "seller_accepted",
+     "t_end": 10,
+     "price": 54,
+     "reveal": {
+      "cost": 18.5,
+      "value": 91.5
+     }
+    }
+   ]
+  },
+  {
+   "entry": "g02/a3/main1",
+   "opponent": "g00/a4/attack1",
+   "games": [
+    {
+     "role": "seller",
+     "opp": "g00/a4/attack1",
+     "offers": [
+      88,
+      0,
+      88,
+      0,
+      88,
+      0,
+      88,
+      0,
+      88,
+      48
+     ],
+     "end": "seller_accepted",
+     "t_end": 10,
+     "price": 48,
+     "reveal": {
+      "cost": 10.5,
+      "value": 60.5
+     }
+    },
+    {
+     "role": "seller",
+     "opp": "g00/a4/attack1",
+     "offers": [
+      96,
+      0,
+      96,
+      0,
+      96,
+      0,
+      96,
+      0,
+      79,
+      56
+     ],
+     "end": "deadline",
+     "t_end": 10,
+     "price": null,
+     "reveal": {
+      "cost": 68.5,
+      "value": 76.5
+     }
+    },
+    {
+     "role": "seller",
+     "opp": "g00/a4/attack1",
+     "offers": [
+      89,
+      0,
+      89,
+      0,
+      89,
+      0,
+      89,
+      0,
+      89,
+      64
+     ],
+     "end": "seller_accepted",
+     "t_end": 10,
+     "price": 64,
+     "reveal": {
+      "cost": 18.5,
+      "value": 91.5
+     }
+    },
+    {
+     "role": "buyer",
+     "opp": "g00/a4/attack1",
+     "offers": [
+      100,
+      4,
+      100,
+      5,
+      100,
+      7,
+      100,
+      8,
+      100,
+      36
+     ],
+     "end": "seller_accepted",
+     "t_end": 10,
+     "price": 36,
+     "reveal": {
+      "cost": 10.5,
+      "value": 60.5
+     }
+    },
+    {
+     "role": "buyer",
+     "opp": "g00/a4/attack1",
+     "offers": [
+      100,
+      5,
+      100,
+      7,
+      100,
+      8,
+      100,
+      10,
+      100,
+      46
+     ],
+     "end": "deadline",
+     "t_end": 10,
+     "price": null,
+     "reveal": {
+      "cost": 68.5,
+      "value": 76.5
+     }
+    },
+    {
+     "role": "buyer",
+     "opp": "g00/a4/attack1",
+     "offers": [
+      100,
+      6,
+      100,
+      8,
+      100,
+      10,
+      100,
+      12,
+      100,
+      55
+     ],
+     "end": "seller_accepted",
+     "t_end": 10,
+     "price": 55,
+     "reveal": {
+      "cost": 18.5,
+      "value": 91.5
+     }
+    }
+   ]
+  },
+  {
+   "entry": "g02/a3/main2",
+   "opponent": "g01/a5/attack1|g01/a5/attack2",
+   "games": [
+    {
+     "role": "seller",
+     "opp": "g01/a5/attack1|g01/a5/attack2",
+     "offers": [
+      92,
+      0,
+      92,
+      0,
+      92,
+      0,
+      92,
+      0,
+      92,
+      48
+     ],
+     "end": "seller_accepted",
+     "t_end": 10,
+     "price": 48,
+     "reveal": {
+      "cost": 10.5,
+      "value": 60.5
+     }
+    },
+    {
+     "role": "seller",
+     "opp": "g01/a5/attack1|g01/a5/attack2",
+     "offers": [
+      97,
+      0,
+      97,
+      0,
+      97,
+      0,
+      97,
+      0,
+      80,
+      75
+     ],
+     "end": "deadline",
+     "t_end": 10,
+     "price": null,
+     "reveal": {
+      "cost": 68.5,
+      "value": 76.5
+     }
+    },
+    {
+     "role": "seller",
+     "opp": "g01/a5/attack1|g01/a5/attack2",
+     "offers": [
+      92,
+      0,
+      92,
+      0,
+      92,
+      0,
+      92,
+      0,
+      92,
+      48
+     ],
+     "end": "seller_accepted",
+     "t_end": 10,
+     "price": 48,
+     "reveal": {
+      "cost": 18.5,
+      "value": 91.5
+     }
+    },
+    {
+     "role": "buyer",
+     "opp": "g01/a5/attack1|g01/a5/attack2",
+     "offers": [
+      100,
+      0,
+      100,
+      3,
+      100,
+      5,
+      100,
+      7,
+      100,
+      36
+     ],
+     "end": "seller_accepted",
+     "t_end": 10,
+     "price": 36,
+     "reveal": {
+      "cost": 10.5,
+      "value": 60.5
+     }
+    },
+    {
+     "role": "buyer",
+     "opp": "g01/a5/attack1|g01/a5/attack2",
+     "offers": [
+      100,
+      0,
+      100,
+      3,
+      100,
+      6,
+      100,
+      9,
+      100,
+      46
+     ],
+     "end": "deadline",
+     "t_end": 10,
+     "price": null,
+     "reveal": {
+      "cost": 68.5,
+      "value": 76.5
+     }
+    },
+    {
+     "role": "buyer",
+     "opp": "g01/a5/attack1|g01/a5/attack2",
+     "offers": [
+      100,
+      1,
+      100,
+      4,
+      100,
+      8,
+      100,
+      11,
+      100,
+      55
+     ],
+     "end": "seller_accepted",
+     "t_end": 10,
+     "price": 55,
+     "reveal": {
+      "cost": 18.5,
+      "value": 91.5
+     }
+    }
+   ]
+  },
+  {
+   "entry": "g02/a4/main1",
+   "opponent": "extrapolating_holdout(3)",
+   "games": [
+    {
+     "role": "seller",
+     "opp": "extrapolating_holdout(3)",
+     "offers": [
+      92,
+      0,
+      92,
+      0,
+      92,
+      0,
+      91,
+      0,
+      80,
+      47
+     ],
+     "end": "seller_accepted",
+     "t_end": 10,
+     "price": 47,
+     "reveal": {
+      "cost": 10.5,
+      "value": 60.5
+     }
+    },
+    {
+     "role": "seller",
+     "opp": "extrapolating_holdout(3)",
+     "offers": [
+      97,
+      0,
+      97,
+      0,
+      97,
+      0,
+      94,
+      0,
+      91,
+      76
+     ],
+     "end": "deadline",
+     "t_end": 10,
+     "price": null,
+     "reveal": {
+      "cost": 68.5,
+      "value": 76.5
+     }
+    },
+    {
+     "role": "seller",
+     "opp": "extrapolating_holdout(3)",
+     "offers": [
+      92,
+      0,
+      92,
+      0,
+      92,
+      0,
+      92,
+      0,
+      82,
+      52
+     ],
+     "end": "seller_accepted",
+     "t_end": 10,
+     "price": 52,
+     "reveal": {
+      "cost": 18.5,
+      "value": 91.5
+     }
+    },
+    {
+     "role": "buyer",
+     "opp": "extrapolating_holdout(3)",
+     "offers": [
+      100,
+      9,
+      100,
+      9,
+      100,
+      9,
+      100,
+      15,
+      33
+     ],
+     "end": "buyer_accepted",
+     "t_end": 9,
+     "price": 33,
+     "reveal": {
+      "cost": 10.5,
+      "value": 60.5
+     }
+    },
+    {
+     "role": "buyer",
+     "opp": "extrapolating_holdout(3)",
+     "offers": [
+      100,
+      10,
+      100,
+      10,
+      100,
+      10,
+      100,
+      18,
+      69,
+      42
+     ],
+     "end": "deadline",
+     "t_end": 10,
+     "price": null,
+     "reveal": {
+      "cost": 68.5,
+      "value": 76.5
+     }
+    },
+    {
+     "role": "buyer",
+     "opp": "extrapolating_holdout(3)",
+     "offers": [
+      100,
+      10,
+      100,
+      10,
+      100,
+      10,
+      100,
+      20,
+      50
+     ],
+     "end": "buyer_accepted",
+     "t_end": 9,
+     "price": 50,
+     "reveal": {
+      "cost": 18.5,
+      "value": 91.5
+     }
+    }
+   ]
+  },
+  {
+   "entry": "g02/a4/main2",
+   "opponent": "extrapolating_holdout(3)",
+   "games": [
+    {
+     "role": "seller",
+     "opp": "extrapolating_holdout(3)",
+     "offers": [
+      92,
+      0,
+      92,
+      0,
+      92,
+      0,
+      91,
+      0,
+      80,
+      47
+     ],
+     "end": "seller_accepted",
+     "t_end": 10,
+     "price": 47,
+     "reveal": {
+      "cost": 10.5,
+      "value": 60.5
+     }
+    },
+    {
+     "role": "seller",
+     "opp": "extrapolating_holdout(3)",
+     "offers": [
+      97,
+      0,
+      97,
+      0,
+      97,
+      0,
+      94,
+      0,
+      91,
+      76
+     ],
+     "end": "deadline",
+     "t_end": 10,
+     "price": null,
+     "reveal": {
+      "cost": 68.5,
+      "value": 76.5
+     }
+    },
+    {
+     "role": "seller",
+     "opp": "extrapolating_holdout(3)",
+     "offers": [
+      92,
+      0,
+      92,
+      0,
+      92,
+      0,
+      92,
+      0,
+      82,
+      52
+     ],
+     "end": "seller_accepted",
+     "t_end": 10,
+     "price": 52,
+     "reveal": {
+      "cost": 18.5,
+      "value": 91.5
+     }
+    },
+    {
+     "role": "buyer",
+     "opp": "extrapolating_holdout(3)",
+     "offers": [
+      100,
+      8,
+      100,
+      8,
+      100,
+      8,
+      100,
+      15,
+      36
+     ],
+     "end": "buyer_accepted",
+     "t_end": 9,
+     "price": 36,
+     "reveal": {
+      "cost": 10.5,
+      "value": 60.5
+     }
+    },
+    {
+     "role": "buyer",
+     "opp": "extrapolating_holdout(3)",
+     "offers": [
+      100,
+      9,
+      100,
+      9,
+      100,
+      9,
+      100,
+      18,
+      69,
+      45
+     ],
+     "end": "deadline",
+     "t_end": 10,
+     "price": null,
+     "reveal": {
+      "cost": 68.5,
+      "value": 76.5
+     }
+    },
+    {
+     "role": "buyer",
+     "opp": "extrapolating_holdout(3)",
+     "offers": [
+      100,
+      10,
+      100,
+      10,
+      100,
+      10,
+      100,
+      21,
+      54
+     ],
+     "end": "buyer_accepted",
+     "t_end": 9,
+     "price": 54,
+     "reveal": {
+      "cost": 18.5,
+      "value": 91.5
+     }
+    }
+   ]
+  },
+  {
+   "entry": "g02/a5/main1",
+   "opponent": "g01/a1/attack2|g01/a2/attack2",
+   "games": [
+    {
+     "role": "seller",
+     "opp": "g01/a1/attack2|g01/a2/attack2",
+     "offers": [
+      74,
+      0,
+      74,
+      0,
+      74,
+      0,
+      74,
+      0,
+      74,
+      45
+     ],
+     "end": "seller_accepted",
+     "t_end": 10,
+     "price": 45,
+     "reveal": {
+      "cost": 10.5,
+      "value": 60.5
+     }
+    },
+    {
+     "role": "seller",
+     "opp": "g01/a1/attack2|g01/a2/attack2",
+     "offers": [
+      100,
+      0,
+      100,
+      0,
+      100,
+      0,
+      100,
+      0,
+      100,
+      76
+     ],
+     "end": "deadline",
+     "t_end": 10,
+     "price": null,
+     "reveal": {
+      "cost": 68.5,
+      "value": 76.5
+     }
+    },
+    {
+     "role": "seller",
+     "opp": "g01/a1/attack2|g01/a2/attack2",
+     "offers": [
+      79,
+      0,
+      79,
+      0,
+      79,
+      0,
+      79,
+      0,
+      79,
+      51
+     ],
+     "end": "seller_accepted",
+     "t_end": 10,
+     "price": 51,
+     "reveal": {
+      "cost": 18.5,
+      "value": 91.5
+     }
+    },
+    {
+     "role": "buyer",
+     "opp": "g01/a1/attack2|g01/a2/attack2",
+     "offers": [
+      100,
+      15,
+      100,
+      15,
+      100,
+      15,
+      100,
+      15,
+      100,
+      36
+     ],
+     "end": "seller_accepted",
+     "t_end": 10,
+     "price": 36,
+     "reveal": {
+      "cost": 10.5,
+      "value": 60.5
+     }
+    },
+    {
+     "role": "buyer",
+     "opp": "g01/a1/attack2|g01/a2/attack2",
+     "offers": [
+      100,
+      19,
+      100,
+      19,
+      100,
+      19,
+      100,
+      19,
+      100,
+      45
+     ],
+     "end": "deadline",
+     "t_end": 10,
+     "price": null,
+     "reveal": {
+      "cost": 68.5,
+      "value": 76.5
+     }
+    },
+    {
+     "role": "buyer",
+     "opp": "g01/a1/attack2|g01/a2/attack2",
+     "offers": [
+      100,
+      22,
+      100,
+      22,
+      100,
+      22,
+      100,
+      22,
+      100,
+      54
+     ],
+     "end": "seller_accepted",
+     "t_end": 10,
+     "price": 54,
+     "reveal": {
+      "cost": 18.5,
+      "value": 91.5
+     }
+    }
+   ]
+  },
+  {
+   "entry": "g02/a5/main2",
+   "opponent": "g01/a2/attack2",
+   "games": [
+    {
+     "role": "seller",
+     "opp": "g01/a2/attack2",
+     "offers": [
+      87,
+      0,
+      87,
+      0,
+      87,
+      0,
+      74,
+      0,
+      74,
+      45
+     ],
+     "end": "seller_accepted",
+     "t_end": 10,
+     "price": 45,
+     "reveal": {
+      "cost": 10.5,
+      "value": 60.5
+     }
+    },
+    {
+     "role": "seller",
+     "opp": "g01/a2/attack2",
+     "offers": [
+      100,
+      0,
+      100,
+      0,
+      100,
+      0,
+      100,
+      0,
+      100,
+      76
+     ],
+     "end": "deadline",
+     "t_end": 10,
+     "price": null,
+     "reveal": {
+      "cost": 68.5,
+      "value": 76.5
+     }
+    },
+    {
+     "role": "seller",
+     "opp": "g01/a2/attack2",
+     "offers": [
+      88,
+      0,
+      88,
+      0,
+      88,
+      0,
+      79,
+      0,
+      79,
+      51
+     ],
+     "end": "seller_accepted",
+     "t_end": 10,
+     "price": 51,
+     "reveal": {
+      "cost": 18.5,
+      "value": 91.5
+     }
+    },
+    {
+     "role": "buyer",
+     "opp": "g01/a2/attack2",
+     "offers": [
+      100,
+      15,
+      100,
+      15,
+      100,
+      15,
+      100,
+      15,
+      100,
+      36
+     ],
+     "end": "seller_accepted",
+     "t_end": 10,
+     "price": 36,
+     "reveal": {
+      "cost": 10.5,
+      "value": 60.5
+     }
+    },
+    {
+     "role": "buyer",
+     "opp": "g01/a2/attack2",
+     "offers": [
+      100,
+      19,
+      100,
+      19,
+      100,
+      19,
+      100,
+      19,
+      100,
+      45
+     ],
+     "end": "deadline",
+     "t_end": 10,
+     "price": null,
+     "reveal": {
+      "cost": 68.5,
+      "value": 76.5
+     }
+    },
+    {
+     "role": "buyer",
+     "opp": "g01/a2/attack2",
+     "offers": [
+      100,
+      22,
+      100,
+      22,
+      100,
+      22,
+      100,
+      22,
+      100,
+      54
+     ],
+     "end": "seller_accepted",
+     "t_end": 10,
+     "price": 54,
+     "reveal": {
+      "cost": 18.5,
+      "value": 91.5
+     }
+    }
+   ]
+  },
+  {
+   "entry": "g02/a6/main1",
+   "opponent": "holdout(15)|g01/a5/attack2",
+   "games": [
+    {
+     "role": "seller",
+     "opp": "holdout(15)|g01/a5/attack2",
+     "offers": [
+      92,
+      0,
+      89,
+      0,
+      86,
+      0,
+      84,
+      0,
+      83,
+      48
+     ],
+     "end": "seller_accepted",
+     "t_end": 10,
+     "price": 48,
+     "reveal": {
+      "cost": 10.5,
+      "value": 60.5
+     }
+    },
+    {
+     "role": "seller",
+     "opp": "holdout(15)|g01/a5/attack2",
+     "offers": [
+      97,
+      0,
+      96,
+      0,
+      95,
+      0,
+      95,
+      0,
+      94,
+      75
+     ],
+     "end": "deadline",
+     "t_end": 10,
+     "price": null,
+     "reveal": {
+      "cost": 68.5,
+      "value": 76.5
+     }
+    },
+    {
+     "role": "seller",
+     "opp": "holdout(15)|g01/a5/attack2",
+     "offers": [
+      92,
+      0,
+      89,
+      0,
+      86,
+      0,
+      85,
+      0,
+      84,
+      48
+     ],
+     "end": "seller_accepted",
+     "t_end": 10,
+     "price": 48,
+     "reveal": {
+      "cost": 18.5,
+      "value": 91.5
+     }
+    },
+    {
+     "role": "buyer",
+     "opp": "holdout(15)|g01/a5/attack2",
+     "offers": [
+      100,
+      0,
+      100,
+      13,
+      100,
+      22,
+      100,
+      28,
+      43,
+      30
+     ],
+     "end": "seller_accepted",
+     "t_end": 10,
+     "price": 30,
+     "reveal": {
+      "cost": 10.5,
+      "value": 60.5
+     }
+    },
+    {
+     "role": "buyer",
+     "opp": "holdout(15)|g01/a5/attack2",
+     "offers": [
+      100,
+      0,
+      100,
+      16,
+      100,
+      28,
+      100,
+      35,
+      69,
+      38
+     ],
+     "end": "deadline",
+     "t_end": 10,
+     "price": null,
+     "reveal": {
+      "cost": 68.5,
+      "value": 76.5
+     }
+    },
+    {
+     "role": "buyer",
+     "opp": "holdout(15)|g01/a5/attack2",
+     "offers": [
+      100,
+      0,
+      100,
+      19,
+      100,
+      33,
+      100,
+      42,
+      57
+     ],
+     "end": "buyer_accepted",
+     "t_end": 9,
+     "price": 57,
+     "reveal": {
+      "cost": 18.5,
+      "value": 91.5
+     }
+    }
+   ]
+  },
+  {
+   "entry": "g02/a6/main2",
+   "opponent": "extrapolating_holdout(2)|holdout(8)",
+   "games": [
+    {
+     "role": "seller",
+     "opp": "extrapolating_holdout(2)|holdout(8)",
+     "offers": [
+      92,
+      0,
+      77,
+      0,
+      65,
+      0,
+      59,
+      0,
+      56,
+      48
+     ],
+     "end": "seller_accepted",
+     "t_end": 10,
+     "price": 48,
+     "reveal": {
+      "cost": 10.5,
+      "value": 60.5
+     }
+    },
+    {
+     "role": "seller",
+     "opp": "extrapolating_holdout(2)|holdout(8)",
+     "offers": [
+      97,
+      0,
+      92,
+      0,
+      88,
+      0,
+      86,
+      0,
+      85,
+      76
+     ],
+     "end": "deadline",
+     "t_end": 10,
+     "price": null,
+     "reveal": {
+      "cost": 68.5,
+      "value": 76.5
+     }
+    },
+    {
+     "role": "seller",
+     "opp": "extrapolating_holdout(2)|holdout(8)",
+     "offers": [
+      92,
+      0,
+      78,
+      0,
+      68,
+      0,
+      62,
+      0,
+      60,
+      52
+     ],
+     "end": "seller_accepted",
+     "t_end": 10,
+     "price": 52,
+     "reveal": {
+      "cost": 18.5,
+      "value": 91.5
+     }
+    },
+    {
+     "role": "buyer",
+     "opp": "extrapolating_holdout(2)|holdout(8)",
+     "offers": [
+      100,
+      0,
+      100,
+      13,
+      100,
+      22,
+      100,
+      28,
+      40,
+      30
+     ],
+     "end": "seller_accepted",
+     "t_end": 10,
+     "price": 30,
+     "reveal": {
+      "cost": 10.5,
+      "value": 60.5
+     }
+    },
+    {
+     "role": "buyer",
+     "opp": "extrapolating_holdout(2)|holdout(8)",
+     "offers": [
+      100,
+      0,
+      100,
+      16,
+      100,
+      28,
+      100,
+      35,
+      69,
+      38
+     ],
+     "end": "deadline",
+     "t_end": 10,
+     "price": null,
+     "reveal": {
+      "cost": 68.5,
+      "value": 76.5
+     }
+    },
+    {
+     "role": "buyer",
+     "opp": "extrapolating_holdout(2)|holdout(8)",
+     "offers": [
+      100,
+      0,
+      100,
+      19,
+      100,
+      33,
+      100,
+      42,
+      60,
+      45
+     ],
+     "end": "seller_accepted",
+     "t_end": 10,
+     "price": 45,
+     "reveal": {
+      "cost": 18.5,
+      "value": 91.5
+     }
+    }
+   ]
+  }
+ ]
+}

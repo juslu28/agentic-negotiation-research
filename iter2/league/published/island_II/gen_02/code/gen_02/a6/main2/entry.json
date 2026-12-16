@@ -1,0 +1,22 @@
+{
+ "agent": "a6",
+ "island": "II",
+ "slot": "main",
+ "generation": 2,
+ "entry_id": "main2",
+ "file": "ratchet.py",
+ "class": "Ratchet",
+ "params": {
+  "k": 0,
+  "d": 0,
+  "open_s": 0.9,
+  "es": 2.0,
+  "open_b": 1.0,
+  "eb": 2.0,
+  "fs": 0.5,
+  "ft": 0.35,
+  "fb": 0.5,
+  "fa": 0.35
+ },
+ "source_sha256": "9e01ce9fa1f3f83f15a1d782b9a2e28232819a27f4c38a84766bd29e92617e14"
+}

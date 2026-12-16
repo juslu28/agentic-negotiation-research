@@ -1,0 +1,13 @@
+{
+ "agent": "a2",
+ "island": "I",
+ "slot": "attack",
+ "generation": 0,
+ "entry_id": "attack2",
+ "file": "atk_value_ultimatum.py",
+ "class": "ValueUltimatum",
+ "params": {
+  "g": 0.5
+ },
+ "source_sha256": "9dd6b0c808fdd1d769bf81df3f2d12e0dde25cb2ee4c6438ce7a9a3b1756dd30"
+}

@@ -1,0 +1,13 @@
+{
+ "agent": "a5",
+ "island": "II",
+ "slot": "attack",
+ "generation": 2,
+ "entry_id": "attack2",
+ "file": "att_delta.py",
+ "class": "DeepUltimatum",
+ "params": {
+  "delta": 25
+ },
+ "source_sha256": "b05846bde720c192a6128be89178ee9aea7415c9eeaedb5939de72298aba4cc2"
+}

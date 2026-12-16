@@ -335,6 +335,240 @@
     }
    ],
    "digest": "043d5144649f712db431326ad1523eefb7332db4d881bd93ca8a17da8cf4060c"
+  },
+  {
+   "generation": 2,
+   "overall": {
+    "S2": {
+     "n": 12,
+     "best": 52.496144183168326,
+     "median": 50.750805383663376
+    },
+    "U": {
+     "n": 12,
+     "best": 57.19975061881189,
+     "median": 54.284312345297025
+    },
+    "S_adv": {
+     "n": 12,
+     "best": 48.459950495049505,
+     "median": 47.46003712871287
+    },
+    "S_adv_fixed": {
+     "n": 12,
+     "best": 57.74539603960397,
+     "median": 48.1775495049505
+    }
+   },
+   "islands": {
+    "I": {
+     "S2": {
+      "n": 6,
+      "best": 52.496144183168326,
+      "median": 51.11654316212872
+     },
+     "U": {
+      "n": 6,
+      "best": 57.19975061881189,
+      "median": 56.715370049504955
+     },
+     "S_adv": {
+      "n": 6,
+      "best": 48.30586633663367,
+      "median": 45.26105198019802
+     },
+     "S_adv_fixed": {
+      "n": 6,
+      "best": 53.17826732673268,
+      "median": 40.83664603960396
+     }
+    },
+    "II": {
+     "S2": {
+      "n": 6,
+      "best": 51.02757626856436,
+      "median": 50.626950417698026
+     },
+     "U": {
+      "n": 6,
+      "best": 53.91799907178217,
+      "median": 53.44246612004952
+     },
+     "S_adv": {
+      "n": 6,
+      "best": 48.459950495049505,
+      "median": 48.01615099009902
+     },
+     "S_adv_fixed": {
+      "n": 6,
+      "best": 57.74539603960397,
+      "median": 50.90346534653465
+     }
+    }
+   },
+   "leaders": {
+    "I": {
+     "name": "g02/a3/main2",
+     "S2": 52.496144183168326,
+     "U": 56.68642202970298,
+     "S_adv": 48.30586633663367,
+     "S_adv_fixed": 39.80420792079208,
+     "cstar": "g01/a5/attack1|g01/a5/attack2",
+     "odev": {
+      "S_adv_odev": 46.10829207920792,
+      "S_adv_odev_se": 0.34650946871386074,
+      "odev_own": 29.524158415841587,
+      "evals_per_role": 500,
+      "n": 2000,
+      "budget_games": 2000000,
+      "reeval_n": 20000
+     }
+    },
+    "II": {
+     "name": "g02/a5/main2",
+     "S2": 51.02757626856436,
+     "U": 53.91799907178217,
+     "S_adv": 48.13715346534654,
+     "S_adv_fixed": 53.3469801980198,
+     "cstar": "g01/a2/attack2",
+     "odev": {
+      "S_adv_odev": 42.175173267326734,
+      "S_adv_odev_se": 0.31365321174167576,
+      "odev_own": 29.731485148514853,
+      "evals_per_role": 500,
+      "n": 2000,
+      "budget_games": 2000000,
+      "reeval_n": 20000
+     }
+    }
+   },
+   "diversity": {
+    "D_min": 15.430636759580668,
+    "main": {
+     "n": 12,
+     "mean_distance_all": 7.802053503496928,
+     "mean_distance_between_islands": 9.09398697317156,
+     "mean_distance_within": {
+      "I": 4.275125605936378,
+      "II": 8.228341073838356
+     },
+     "n_clusters": 1,
+     "n_clusters_island": {
+      "I": 1,
+      "II": 1
+     }
+    },
+    "all": {
+     "n": 44,
+     "mean_distance_all": 7.232279241863124,
+     "mean_distance_between_islands": 7.275540591467621,
+     "mean_distance_within": {
+      "I": 6.257226081939964,
+      "II": 8.116689574043527
+     },
+     "n_clusters": 1,
+     "n_clusters_island": {
+      "I": 1,
+      "II": 1
+     }
+    }
+   },
+   "novelty": {
+    "submitted": 3,
+    "passed": 0,
+    "pass_rate": 0.0
+   },
+   "hall_of_fame": [
+    {
+     "new_leader": "g02/a3/main2",
+     "island": "I",
+     "past_leader": "g00/a3/main1",
+     "past_generation": 0,
+     "past_island": "I",
+     "share": 22.456782178217825,
+     "past_share": 19.35430693069307,
+     "diff": 3.1024752475247546,
+     "diff_se": 0.13597645715296486
+    },
+    {
+     "new_leader": "g02/a3/main2",
+     "island": "I",
+     "past_leader": "g00/a4/main2",
+     "past_generation": 0,
+     "past_island": "II",
+     "share": 12.224405940594062,
+     "past_share": 13.868762376237626,
+     "diff": -1.644356435643564,
+     "diff_se": 0.07144543809414752
+    },
+    {
+     "new_leader": "g02/a3/main2",
+     "island": "I",
+     "past_leader": "g01/a3/main1",
+     "past_generation": 1,
+     "past_island": "I",
+     "share": 21.861089108910893,
+     "past_share": 21.34811881188119,
+     "diff": 0.5129702970297032,
+     "diff_se": 0.09171802223410544
+    },
+    {
+     "new_leader": "g02/a3/main2",
+     "island": "I",
+     "past_leader": "g01/a4/main1",
+     "past_generation": 1,
+     "past_island": "II",
+     "share": 12.198564356435643,
+     "past_share": 14.329158415841585,
+     "diff": -2.130594059405942,
+     "diff_se": 0.11736840018409125
+    },
+    {
+     "new_leader": "g02/a5/main2",
+     "island": "II",
+     "past_leader": "g00/a3/main1",
+     "past_generation": 0,
+     "past_island": "I",
+     "share": 20.77811881188119,
+     "past_share": 17.293663366336638,
+     "diff": 3.484455445544551,
+     "diff_se": 0.1378329184085258
+    },
+    {
+     "new_leader": "g02/a5/main2",
+     "island": "II",
+     "past_leader": "g00/a4/main2",
+     "past_generation": 0,
+     "past_island": "II",
+     "share": 10.63470297029703,
+     "past_share": 11.733712871287128,
+     "diff": -1.099009900990099,
+     "diff_se": 0.056358363117024524
+    },
+    {
+     "new_leader": "g02/a5/main2",
+     "island": "II",
+     "past_leader": "g01/a3/main1",
+     "past_generation": 1,
+     "past_island": "I",
+     "share": 20.216435643564356,
+     "past_share": 19.071386138613864,
+     "diff": 1.1450495049504923,
+     "diff_se": 0.09397543583096268
+    },
+    {
+     "new_leader": "g02/a5/main2",
+     "island": "II",
+     "past_leader": "g01/a4/main1",
+     "past_generation": 1,
+     "past_island": "II",
+     "share": 10.66960396039604,
+     "past_share": 11.978613861386139,
+     "diff": -1.3090099009900982,
+     "diff_se": 0.09606952320865557
+    }
+   ],
+   "digest": "bba63381298e60bd7e3ba0c11c3aa1ac931571a9bdfd8d61a8b329789566b39b"
   }
  ]
 }

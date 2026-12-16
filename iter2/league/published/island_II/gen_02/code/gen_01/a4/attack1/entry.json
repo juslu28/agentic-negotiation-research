@@ -1,0 +1,11 @@
+{
+ "agent": "a4",
+ "island": "II",
+ "slot": "attack",
+ "generation": 1,
+ "entry_id": "attack1",
+ "file": "hold_reader.py",
+ "class": "HoldReader",
+ "params": {},
+ "source_sha256": "8ce6ce8e9cbdecdb97065e89682c46f2020117547f700a0c65683ce22f2cdfd6"
+}

@@ -1,0 +1,14 @@
+{
+ "agent": "a1",
+ "island": "I",
+ "slot": "attack",
+ "generation": 0,
+ "entry_id": "attack1",
+ "file": "roomreader.py",
+ "class": "RoomReader",
+ "params": {
+  "kb": 4.0,
+  "ks": 1.0
+ },
+ "source_sha256": "09b88becf934aeec2c81b5008d01ed9cf4c6384e0e95b9738a883e7d53591502"
+}

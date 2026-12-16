@@ -1,0 +1,16 @@
+{
+ "agent": "a6",
+ "island": "II",
+ "slot": "attack",
+ "generation": 0,
+ "entry_id": "attack1",
+ "file": "scaled_holdout.py",
+ "class": "ScaledHoldout",
+ "params": {
+  "phi_b": 0,
+  "del_b": 4,
+  "phi_s": 2.0,
+  "del_s": 0
+ },
+ "source_sha256": "e978cf3d2d8bb6a171eac0826834e15b95347684a2022dbb78dda62053f26263"
+}

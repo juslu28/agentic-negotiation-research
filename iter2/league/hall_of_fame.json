@@ -35,6 +35,24 @@
    "U": 54.91701918316832,
    "S_adv": 51.36423267326733,
    "identity": "fdd60e4516ca746b2bb482e9caf2e1da384da772c539ba88d043be2356b055f8"
+  },
+  {
+   "generation": 2,
+   "island": "I",
+   "name": "g02/a3/main2",
+   "S2": 52.496144183168326,
+   "U": 56.68642202970298,
+   "S_adv": 48.30586633663367,
+   "identity": "b1c736e12db79b028f9f13d4a344c66600444d13d94c88450bb2d35bbfd83861"
+  },
+  {
+   "generation": 2,
+   "island": "II",
+   "name": "g02/a5/main2",
+   "S2": 51.02757626856436,
+   "U": 53.91799907178217,
+   "S_adv": 48.13715346534654,
+   "identity": "f741a5f03c4f8e1f1ed2e73b84f6d75d4f882d37664a925fe4b909230674453a"
   }
  ],
  "matches": {
@@ -83,6 +101,96 @@
     "past_share": 8.044158415841585,
     "diff": -0.22990099009900966,
     "diff_se": 0.05850500795889833
+   }
+  ],
+  "gen_02": [
+   {
+    "new_leader": "g02/a3/main2",
+    "island": "I",
+    "past_leader": "g00/a3/main1",
+    "past_generation": 0,
+    "past_island": "I",
+    "share": 22.456782178217825,
+    "past_share": 19.35430693069307,
+    "diff": 3.1024752475247546,
+    "diff_se": 0.13597645715296486
+   },
+   {
+    "new_leader": "g02/a3/main2",
+    "island": "I",
+    "past_leader": "g00/a4/main2",
+    "past_generation": 0,
+    "past_island": "II",
+    "share": 12.224405940594062,
+    "past_share": 13.868762376237626,
+    "diff": -1.644356435643564,
+    "diff_se": 0.07144543809414752
+   },
+   {
+    "new_leader": "g02/a3/main2",
+    "island": "I",
+    "past_leader": "g01/a3/main1",
+    "past_generation": 1,
+    "past_island": "I",
+    "share": 21.861089108910893,
+    "past_share": 21.34811881188119,
+    "diff": 0.5129702970297032,
+    "diff_se": 0.09171802223410544
+   },
+   {
+    "new_leader": "g02/a3/main2",
+    "island": "I",
+    "past_leader": "g01/a4/main1",
+    "past_generation": 1,
+    "past_island": "II",
+    "share": 12.198564356435643,
+    "past_share": 14.329158415841585,
+    "diff": -2.130594059405942,
+    "diff_se": 0.11736840018409125
+   },
+   {
+    "new_leader": "g02/a5/main2",
+    "island": "II",
+    "past_leader": "g00/a3/main1",
+    "past_generation": 0,
+    "past_island": "I",
+    "share": 20.77811881188119,
+    "past_share": 17.293663366336638,
+    "diff": 3.484455445544551,
+    "diff_se": 0.1378329184085258
+   },
+   {
+    "new_leader": "g02/a5/main2",
+    "island": "II",
+    "past_leader": "g00/a4/main2",
+    "past_generation": 0,
+    "past_island": "II",
+    "share": 10.63470297029703,
+    "past_share": 11.733712871287128,
+    "diff": -1.099009900990099,
+    "diff_se": 0.056358363117024524
+   },
+   {
+    "new_leader": "g02/a5/main2",
+    "island": "II",
+    "past_leader": "g01/a3/main1",
+    "past_generation": 1,
+    "past_island": "I",
+    "share": 20.216435643564356,
+    "past_share": 19.071386138613864,
+    "diff": 1.1450495049504923,
+    "diff_se": 0.09397543583096268
+   },
+   {
+    "new_leader": "g02/a5/main2",
+    "island": "II",
+    "past_leader": "g01/a4/main1",
+    "past_generation": 1,
+    "past_island": "II",
+    "share": 10.66960396039604,
+    "past_share": 11.978613861386139,
+    "diff": -1.3090099009900982,
+    "diff_se": 0.09606952320865557
    }
   ]
  }
