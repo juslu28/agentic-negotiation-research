@@ -13,6 +13,8 @@
    - open_floor:                     iter2/league/gen_02/entries/a5/main1/open_floor.py (A*, OpenFloor)
    - open_floor_distilled:           iter2/freeze/derived/a_star_distilled.py (distilled A*)
    - gate2:                          iter2/league/gen_02/entries/a2/main1/gate2_a1.py (island-I champion, Gate2)
+   - signal_floor:                   iter2/league/gen_02/entries/a4/main2/signal_floor.py (Signal Floor, SignalFloor)
+   - ratchet:                        iter2/league/gen_02/entries/a6/main1/ratchet.py (Ratchet)
 
    Common rules (as in the Python): limit r = ceil(c) (seller) or floor(v) (buyer); offers rounded in the own
    favour; a strategy walks only when no individually rational move exists (amendment A1); walking takes
@@ -379,6 +381,79 @@
     };
   }
 
+  // ---- Signal Floor (SignalFloor, league entry g02/a4/main2) -----------------------------------------------
+  function signalFloor(p) {
+    var hold = p.hold == null ? 0.9 : p.hold, sfin = p.sfin == null ? 0.4 : p.sfin;
+    var sa = p.sa || [0.9, 0.9, 0.9, 0.5, 0.4], gcap = p.gcap == null ? 0.45 : p.gcap, ga = p.ga || [0.5, 0.5, 0.5, 0.5];
+    var lo = p.lo == null ? 0.9 : p.lo, kk = p.k == null ? 3 : Math.trunc(p.k);
+    var sig = p.sig == null ? -1.0 : p.sig, gacc = p.gacc == null ? -1.0 : p.gacc;
+    return function (state) {
+      var c = ctx(state), v = c.value, t = c.t, res = c.seller ? Math.ceil(v) : Math.floor(v);
+      function lvl(f) {     // np.clip(x, lo, hi) = min(max(x, lo), hi)
+        if (c.seller) return Math.min(Math.max(Math.ceil(v + f * (PMAX - v) - 1e-9), res), PMAX);
+        return Math.min(Math.max(Math.floor(v - f * (v - PMIN) + 1e-9), PMIN), res);
+      }
+      var j = Math.min(Math.floor(t / 2), 4), D, lim, path, thr;
+      if (c.seller) {
+        var F = lvl(sfin), hi = lvl(hold), S = sig >= 0 ? Math.max(lvl(sig), F) : F;
+        D = Math.floor(Math.max(hi - S, 0) / (kk + 1));
+        lim = F;
+        path = [hi, hi, hi, S + (kk + 1) * D, S + kk * D];
+        thr = sa.map(function (f) { return Math.max(lvl(f), F); });
+        if (c.fin) return (c.has && c.st >= lim) ? ACCEPT : WALK;
+        return decide(false, c.has && c.st >= thr[j] && t >= 1, path[j]);
+      }
+      var C = lvl(gcap), low = lvl(lo);
+      D = Math.floor(Math.max(C - low, 0) / (kk + 1));
+      var A = gacc >= 0 ? Math.max(lvl(gacc), C) : C;
+      path = [C - (kk + 1) * D, C - (kk + 1) * D, C - (kk + 1) * D, C - kk * D, C];
+      thr = ga.map(function (f) { return Math.min(lvl(f), C); }).concat([A]);
+      return decide(false, c.has && c.st <= thr[j], path[j]);
+    };
+  }
+
+  // ---- Ratchet (Ratchet, league entry g02/a6/main1) --------------------------------------------------------
+  function ratchet(p) {
+    function d0(x, dflt) { return x == null ? dflt : x; }
+    var fs = d0(p.fs, 0.5), fb = d0(p.fb, 0.5), openS = d0(p.open_s, 0.85), openB = d0(p.open_b, 0.9);
+    var es = d0(p.es, 1.0), eb = d0(p.eb, 1.0), kk = d0(p.k, 0.5), dd = d0(p.d, 1.0), ft = d0(p.ft, 0.5);
+    var fa = d0(p.fa, -1.0) < 0 ? fb : p.fa, sa8 = d0(p.sa8, -1.0);
+    return function (state, history) {
+      var c = ctx(state), v = c.value, t = c.t, res, floor, open, thr, cap;
+      if (c.seller) {
+        res = Math.ceil(v);
+        floor = Math.max(Math.ceil(v + fs * (PMAX - v)), res);
+        open = Math.max(Math.ceil(v + openS * (PMAX - v)), floor);
+        thr = Math.max(Math.ceil(v + ft * (PMAX - v)), res);
+      } else {
+        res = Math.floor(v);
+        floor = Math.min(Math.floor(v - fb * (v - PMIN)), res);
+        open = Math.min(Math.floor(v - openB * (v - PMIN)), floor);
+        cap = Math.min(Math.floor(v - fa * (v - PMIN)), res);
+      }
+      function path(j, last, e) {
+        var g = j < last ? Math.pow(1.0 - j / last, e) : 0.0, x = floor + (open - floor) * g;
+        return c.seller ? Math.ceil(x - 1e-9) : Math.floor(x + 1e-9);
+      }
+      var my;
+      if (c.seller) {
+        if (c.fin) return (c.has && c.st >= thr) ? ACCEPT : WALK;
+        my = path(Math.floor(t / 2), 4, es);
+        var lim = my;
+        if (t === 8 && sa8 >= 0) lim = Math.max(Math.ceil(v + sa8 * (PMAX - v)), res);
+        return decide(false, c.has && c.st >= lim && t >= 1, my);
+      }
+      var j = Math.floor(t / 2);
+      if (j < 4) { my = path(j, 4, eb); return decide(false, c.has && c.st <= my, my); }
+      var prev = history[t - 3];
+      var step = (c.has && prev !== NO) ? Math.max(prev - c.st, 0) : 0;
+      var read = Math.floor(c.st - kk * step - dd + 1e-9);
+      my = c.has ? Math.min(floor, read) : floor;
+      my = Math.max(my, PMIN);
+      return decide(false, c.has && c.st <= cap, my);
+    };
+  }
+
   // ---- plan: play a plan_template (docs/hagglelab_data.md) -------------------------------------------------
   /** Price on the 0-100 scale for a fraction f of the template's basis. */
   function planPrice(tpl, c, f) {
@@ -422,7 +497,8 @@
     holdout: holdout, anchor_split: anchorSplit, split: split, steady: steady, boulware: boulware,
     conceder: conceder, tft: tft, nibbler: nibbler, hardliner: hardliner, fair: fair, rusher: rusher,
     pushover: pushover, commit: commit, mimic_holdout: mimicHoldout, pocket: pocket, posted_price: postedPriceFamily,
-    last_offer: lastOffer, open_floor: openFloor, open_floor_distilled: openFloorDistilled, gate2: gate2, plan: plan
+    last_offer: lastOffer, open_floor: openFloor, open_floor_distilled: openFloorDistilled, gate2: gate2, signal_floor: signalFloor,
+    ratchet: ratchet, plan: plan
   };
   /** The 12 common tactics of design section 2.1, in table order. */
   var COMMON = ["holdout", "anchor_split", "split", "steady", "boulware", "conceder", "tft", "nibbler",

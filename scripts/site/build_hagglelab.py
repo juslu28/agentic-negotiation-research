@@ -221,6 +221,8 @@ MANIFEST_R2 = ROOT / "iter2" / "heldout" / "manifest_r2.json"
 SELECTION = ROOT / "iter2" / "selection" / "selection.json"
 LEAGUE = ROOT / "iter2" / "league"
 GUIDE_MD = ROOT / "report" / "strategies_v2.md"
+FINAL_REPORT = ROOT / "iter2" / "analysis" / "final_report.json"
+LEAGUE_REPORT = ROOT / "iter2" / "analysis" / "league_report.json"
 STRATA = ("C_R", "L_R", "A_R", "H_R")
 GROUP_STRATA = {"people": ("C_R", "H_R"), "pro": ("L_R",), "ai": ("A_R",)}
 
@@ -259,11 +261,13 @@ REAL_BOTS = [
          description="Never moves until its last price, then makes one take-it-or-leave-it offer 20 points from yours.",
          tip="Do not concede into silence. Hold your price; their final offer depends on your last one.",
          js_impl=dict(family="holdout", params=dict(delta=20)), python=dict(member="holdout(20)")),
-    dict(id="bot_mimic", name="Copycat, then Ultimatum", code_name="mimic_holdout", difficulty="hard", kind="advanced",
-         description="Plays nicely for two rounds, then switches to a last-minute ultimatum.",
-         tip="Friendly early rounds do not mean a friendly ending. Keep room for round 5.",
-         js_impl=dict(family="mimic_holdout", params=dict(mimic="split", mimic_params=dict(open_frac=0.5, accept_gap=2), k=2, delta=4)),
-         python=dict(mimic="split", params=dict(open_frac=0.5, accept_gap=2), k=2, delta=4)),
+    dict(id="bot_signal", name="Signal Floor (AI-written cheat sheet)", code_name="g02/a4/main2", difficulty="hard",
+         kind="advanced",
+         description="An AI-written cheat-sheet plan: holds a high price for three rounds, then comes down in two fixed steps to a firm floor.",
+         tip="Its early price will not move. As a seller its floor is three steps below its last ask (a step is the drop "
+             "between its last two asks); as a buyer its last bid is its limit.",
+         js_impl=dict(family="signal_floor", params=dict(gcap=0.4, ga=[0.5, 0.5, 0.5, 0.45])),
+         python=dict(member="g02/a4/main2")),
     dict(id="bot_ai", name="Open Floor (the AI champion)", code_name="g02/a5/main1", difficulty="hard", kind="advanced",
          description="The AI league's pick: one fixed price with a hidden floor, whatever you do.",
          tip="Its price never moves. If its ask (or bid) works for you, take it; waiting only matters in the last round.",
@@ -447,7 +451,7 @@ def _strata_values(table: dict, member: str, key: str, opps: dict) -> dict:
     return {s: float(np.mean(list(v.values()))) for s, v in cv.items()}, u
 
 
-def _r(x, d=2):
+def _r(x, d=3):
     return None if x is None else round(float(x), d)
 
 
@@ -615,6 +619,72 @@ def headline(results: dict, s1: dict, s5: dict, strategies: list, rs_by: dict, n
     return dict(summary=summary, items=items)
 
 
+def findings(results: dict, s1: dict, strategies: list, names_by_member: dict, opps: dict,
+             final_report: Path = FINAL_REPORT, league_report: Path = LEAGUE_REPORT) -> dict:
+    """The numbers of the home page's 'What we found' and of research.html, copied from the result files:
+    results.json (pre-specified) and the exploratory analyses in iter2/analysis/ (labelled EXPLORATORY there and
+    here). Nothing is computed beyond rounding and picking entries."""
+    nm = lambda x: (names_by_member.get(x) or {}).get("name") or x  # noqa: E731
+    site = {s["member"]: s for s in strategies}
+    A, C = results["A_star"], results["C_star"]
+    pr = results["primary"]
+    out = dict(sources=["iter2/final2/results.json"],
+               primary=dict(A=nm(A), A_code=A, C=nm(C), C_code=C, U_A=_r(results["U_A_star"], 1),
+                            U_C=_r(results["U_C_star"], 1), delta=_r(pr["estimate"], 1),
+                            ci=[_r(pr["ci"][0], 1), _r(pr["ci"][1], 1)],
+                            label=(results.get("verdict") or {}).get("label"),
+                            opponents=(s1.get("design") or {}).get("opponents"),
+                            S_adv_A=_r((results.get("S_adv") or {}).get(A), 1), S_adv_C=_r((results.get("S_adv") or {}).get(C), 1)))
+    wh = results.get("delta_without_H") or {}
+    if wh.get("estimate") is not None:
+        out["without_H"] = dict(delta=_r(wh["estimate"], 1), ci=[_r(wh["ci"][0], 1), _r(wh["ci"][1], 1)])
+    fr = _load(final_report) if Path(final_report).exists() else None
+    if fr:
+        out["sources"].append(str(Path(final_report).relative_to(ROOT)) if Path(final_report).is_relative_to(ROOT) else str(final_report))
+        td = fr.get("ten_percent_descriptive") or {}
+        best, pick, pocket = td.get("overall_best_by_U"), (td.get("plain_answer") or {}).get("tier2_by_S2"), \
+            (td.get("plain_answer") or {}).get("tier1")
+        ratio = {r["denominator"]: r for r in td.get("ratios", []) if r.get("numerator") == best}
+        rows = {r["code"]: r for r in fr.get("master_table", []) if "code" in r}
+
+        def member(x):
+            s, r = site.get(x), rows.get(x) or {}
+            return dict(name=nm(x), code=x, id=s["id"] if s else None, tier=(s or {}).get("tier", r.get("tier")),
+                        strategy_class=(s or {}).get("strategy_class", r.get("class")),
+                        U=_r(s["U_R2"] if s else r.get("U_R2"), 1),
+                        S_adv=_r(((s or {}).get("exploitability") or {}).get("S_adv") if s else r.get("S_adv_i"), 1))
+        if best and pick:
+            rp, rk = ratio.get(pick) or {}, ratio.get(pocket) or {}
+            out["rule10"] = dict(
+                label="EXPLORATORY (computed after the final test, in hindsight, on the held-out results)",
+                best=member(best), pick=member(pick), pocket=member(pocket) if pocket else None,
+                ratio=_r(100 * rp["ratio"], 1) if rp else None,
+                ci=[_r(100 * rp["ci"][0], 1), _r(100 * rp["ci"][1], 1)] if rp.get("ci") else None,
+                pocket_ratio=_r(100 * rk["ratio"], 1) if rk else None,
+                pocket_ci=[_r(100 * rk["ci"][0], 1), _r(100 * rk["ci"][1], 1)] if rk.get("ci") else None)
+        low, seen, hard = (fr.get("hardest_opponents") or {}).get("stage5_lowest_median") or [], set(), []
+        for x in low:
+            o = opps.get(x["opponent"])
+            if o and (o["stratum"], o["cluster"]) not in seen:
+                seen.add((o["stratum"], o["cluster"]))
+                hard.append(dict(name=opponent_plain(o), median_share=_r(x["median_share"], 1)))
+        out["hardest"] = hard[:3]
+    lr = _load(league_report) if Path(league_report).exists() else None
+    if lr:
+        out["sources"].append(str(Path(league_report).relative_to(ROOT)) if Path(league_report).is_relative_to(ROOT) else str(league_report))
+        lc = lr.get("learning_curves") or {}
+        gens = sorted(lc, key=int)
+        out["design"] = dict(agents=len(lr.get("agent_best_robust_S2") or {}),
+                             islands=len({x.get("island") for x in lr.get("leaders") or []}), generations=len(gens),
+                             control_seeds=len(((fr or {}).get("population") or {}).get("controls") or []) or None,
+                             opponents=(s1.get("design") or {}).get("opponents"),
+                             ranking_set=len(s1.get("members") or {}))
+        out["league"] = dict(generations=len(gens),
+                             robust_median=[_r(lc[g]["overall"]["S2_robust"]["median"], 1) for g in gens],
+                             robust_best=[_r(lc[g]["overall"]["S2_robust"]["best"], 1) for g in gens])
+    return out
+
+
 def glossary() -> list:
     from negotiation import tactics
     return [dict(code_name=f, name=tactics.PLAIN_NAMES[f],
@@ -681,7 +751,8 @@ def real(final_dir: Path = FINAL_DIR, mock: bool = False, names_path: Path = NAM
                       frontier=results.get("frontier"), flags=results.get("flags"), oracle_source=results.get("oracle_source"),
                       stage_files=results.get("stage_files"), A_star=results.get("A_star"), C_star=results.get("C_star"),
                       selection_winner=((sel.get("pools") or {}).get("A_star") or {}).get("winner"),
-                      league_closes=league),
+                      league_closes=league,
+                      findings=findings(results, s1, strategies, names_by_member, opps)),
         sources=dict(final_dir=str(final_dir.relative_to(ROOT)) if final_dir.is_relative_to(ROOT) else str(final_dir),
                      ranking_set=inp.get("ranking_set", {}).get("path", "iter2/freeze/ranking_set.json"),
                      manifest_r2=inp.get("manifest_r2", {}).get("path", "iter2/heldout/manifest_r2.json"),

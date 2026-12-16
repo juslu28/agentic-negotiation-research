@@ -2,11 +2,15 @@
 //   node scripts/site/smoke_test.mjs [--shots DIR] [--dark] [--only desktop|mobile] [--port N] [--final PATH] [--data PATH]
 // --data PATH serves PATH as data/hagglelab.json (e.g. a mock-built file in a temp directory; nothing is copied).
 // Serves app/ over `python -m http.server`, then, at desktop and mobile sizes:
-//  - HaggleLab home: fills the tool, checks the "how this game works" note, submits "Get my plan";
+//  - HaggleLab home with the default settings: the plan page shows the 10% rule's pick (data.research.findings),
+//    the reasoning, the weaknesses and the cheat sheet; a full practice game against two different bots;
+//  - "maximum performance": the top scorer as the yardstick and the plan to follow by hand;
+//  - HaggleLab home: fills the tool, checks the "how this game works" note, submits "Get my plan" (easiest to remember);
 //  - plan page: checks the strategy and the five rounds, plays a practice game by following the coach to the end
 //    (debrief shown, user's share equals the plan's), then plays a second game and walks away;
 //  - home with status "final" (data rewritten in flight): the headline numbers render;
 //  - guide: every strategy and bot card, the tier filter;
+//  - research.html (iteration 2): the numbers, the strategy table and the three figures render;
 //  - research page (iteration 1, at /research/): data loads, replay plays, charts and the final panel render.
 // Fails on any console error or warning, page error or failed request, and writes JPEG screenshots of every
 // page to DIR (default report/hagglelab/screenshots).
@@ -55,6 +59,54 @@ async function run(browser, size) {
   const ready = () => page.waitForSelector("body[data-ready='1']", { timeout: 10000 });
   if (dataJson) await page.route("**/data/hagglelab.json", r => r.fulfill({ path: dataJson, contentType: "application/json" }));
 
+  const F = (hl.research || {}).findings;
+  const playCoach = async () => {          // follow the coach until the game ends
+    for (let i = 0; i < 8 && await page.isHidden("#debrief"); i++) {
+      const say = (await page.innerText("#coach-body .say")).trim();
+      if (await page.locator("#coach-use").count()) { await page.click("#coach-use"); await page.click("#btn-offer"); }
+      else if (say.startsWith("Accept")) await page.click("#btn-accept");
+      else await page.click("#btn-walk");
+    }
+    if (await page.isHidden("#debrief")) errors.push(tag("practice game did not finish"));
+    else {
+      const vals = await page.locator("#debrief .score b").allInnerTexts();
+      if (vals.length !== 3 || vals[0] !== vals[1]) errors.push(tag(`following the coach should match the plan's result: ${vals}`));
+    }
+  };
+
+  // --- home with the default settings -> the recommendation -> plan page -> two practice games ---
+  await page.goto(`${base}/index.html`);
+  await ready();
+  if (hl.status === "final" && F) {
+    if ((await page.locator("#found-cards .result-card .value").count()) !== 4) errors.push(tag("the four 'what we found' cards did not render"));
+    const found = await page.innerText("#found");
+    for (const x of [F.primary.U_A, F.primary.U_C, F.rule10.ratio].map((v) => v.toFixed(1) + "%"))
+      if (!found.includes(x)) errors.push(tag(`'what we found' lacks ${x}`));
+  }
+  await page.fill("#walk", "9500"); await page.fill("#low", "8000"); await page.fill("#high", "11000");
+  await Promise.all([page.waitForURL(/plan\.html\?/), page.click("#go")]);
+  await ready();
+  const defName = (await page.innerText("#s-name")).trim();
+  if (hl.status === "final" && F && defName !== F.rule10.pick.name) errors.push(tag(`default recommendation is ${defName}, expected ${F.rule10.pick.name}`));
+  for (const sel of ["#s-reason", "#s-groups table", "#s-exploit", "#weak .card", "#cheat li", "#rounds li"])
+    if (!(await page.locator(sel).count())) errors.push(tag(`plan page lacks ${sel}`));
+  await shot(page, `plan-default-${size}`);
+  await page.click("#bots .bot-card >> nth=0");
+  await playCoach();
+  await shot(page, `practice1-${size}`);
+  await page.click("#bots .bot-card >> nth=7");
+  await playCoach();
+  await shot(page, `practice2-${size}`);
+
+  // --- maximum performance: the yardstick and the plan to follow by hand ---
+  await page.goto(`${base}/plan.html?role=sell&walk=150&low=140&high=260&opp=all&prio=50&pick=max`);
+  await ready();
+  if (hl.status === "final" && F) {
+    if ((await page.innerText("#s-name")).trim() !== F.rule10.best.name) errors.push(tag("maximum performance does not show the best strategy"));
+    if (await page.isHidden("#exec-note") || !(await page.innerText("#exec-note")).includes(F.rule10.pick.name)) errors.push(tag("maximum performance lacks the plan to follow by hand"));
+  }
+  await shot(page, `plan-max-${size}`);
+
   // --- home: the tool ---
   await page.goto(`${base}/index.html`);
   await ready();
@@ -69,10 +121,10 @@ async function run(browser, size) {
   await page.fill("#walk", "8000"); await page.fill("#low", "7000"); await page.fill("#high", "12000");
   await page.click("label[for=opp-people]");
   await page.locator("#prio").fill("30");
-  await page.click("#simple");
+  await page.click("label[for=pick-simple]");
   await Promise.all([page.waitForURL(/plan\.html\?/), page.click("#go")]);
   const url = new URL(page.url());
-  for (const [k, v] of [["role", "sell"], ["walk", "8000"], ["low", "7000"], ["high", "12000"], ["opp", "people"], ["prio", "30"], ["simple", "1"]])
+  for (const [k, v] of [["role", "sell"], ["walk", "8000"], ["low", "7000"], ["high", "12000"], ["opp", "people"], ["prio", "30"], ["pick", "simple"]])
     if (url.searchParams.get(k) !== v) errors.push(tag(`plan URL has ${k}=${url.searchParams.get(k)}, expected ${v}`));
 
   // --- plan page ---
@@ -81,23 +133,13 @@ async function run(browser, size) {
   if (!name) errors.push(tag("no strategy name"));
   if ((await page.locator("#rounds li").count()) !== 5) errors.push(tag("plan does not show five rounds"));
   const tier = await page.innerText("#s-tier");
-  if (/Needs a computer/.test(tier)) errors.push(tag("keep it simple returned a tier-3 strategy"));
+  if (!tier.includes(hl.tiers.find((t) => t.tier === 1).name)) errors.push(tag("easiest to remember did not return a tier-1 strategy"));
   if ((await page.locator("#weak .card").count()) < 1) errors.push(tag("no weaknesses shown"));
   if ((await page.locator("#bots .bot-card").count()) < 6) errors.push(tag("fewer than 6 practice bots"));
   await shot(page, `plan-${size}`);
   // practice: follow the coach until the game ends
   await page.click("#bots .bot-card >> nth=1");
-  for (let i = 0; i < 8 && await page.isHidden("#debrief"); i++) {
-    const say = (await page.innerText("#coach-body .say")).trim();
-    if (await page.locator("#coach-use").count()) { await page.click("#coach-use"); await page.click("#btn-offer"); }
-    else if (say.startsWith("Accept")) await page.click("#btn-accept");
-    else await page.click("#btn-walk");
-  }
-  if (await page.isHidden("#debrief")) errors.push(tag("practice game did not finish"));
-  else {
-    const vals = await page.locator("#debrief .score b").allInnerTexts();
-    if (vals.length !== 3 || vals[0] !== vals[1]) errors.push(tag(`following the coach should match the plan's result: ${vals}`));
-  }
+  await playCoach();
   await shot(page, `practice-${size}`);
   // a second game: walk away at once
   await page.click("#btn-again");
@@ -108,12 +150,12 @@ async function run(browser, size) {
   // --- home with final results (data rewritten in flight; no file is changed) ---
   await page.route("**/data/hagglelab.json", async (route) => {
     const resp = await route.fetch(); const d = dataJson ? JSON.parse(fs.readFileSync(dataJson, "utf8")) : await resp.json();
-    d.status = "final"; d.headline.items.forEach((it, i) => { it.value = 10 + i; it.detail = "fixture"; });
+    d.status = "final";
     await route.fulfill({ response: resp, json: d });
   });
   await page.goto(`${base}/index.html`);
   await ready();
-  if ((await page.locator("#found-cards .value").count()) !== 4) errors.push(tag("final headline numbers did not render"));
+  if ((await page.locator("#found-cards .value").count()) !== (d0 => d0 && d0.findings ? 4 : 0)(hl.research)) errors.push(tag("final 'what we found' numbers did not render"));
   await page.unroute("**/data/hagglelab.json");
   if (dataJson) await page.route("**/data/hagglelab.json", r => r.fulfill({ path: dataJson, contentType: "application/json" }));
 
@@ -126,6 +168,21 @@ async function run(browser, size) {
   await page.click(".filter[data-f=t2]");
   const vis = await page.locator("#guide .guide-card:visible").count();
   if (!(vis > 0 && vis < n)) errors.push(tag("tier filter did not filter"));
+
+  // --- research.html (iteration 2) ---
+  await page.goto(`${base}/research.html`);
+  await ready();
+  if (hl.status === "final" && F) {
+    if ((await page.locator("#r-table tbody tr").count()) !== hl.strategies.length) errors.push(tag("research: strategy table incomplete"));
+    const rt = await page.innerText("main");
+    for (const x of [F.primary.U_A, F.primary.U_C, F.rule10.ratio].map((v) => v.toFixed(1) + "%")) if (!rt.includes(x)) errors.push(tag(`research lacks ${x}`));
+  }
+  for (const img of await page.locator("main img").all()) {
+    await img.scrollIntoViewIfNeeded();
+    await page.waitForFunction((e) => e.complete, await img.elementHandle());
+    if (!(await img.evaluate((e) => e.naturalWidth > 0))) errors.push(tag(`research: figure did not load: ${await img.getAttribute("src")}`));
+  }
+  await shot(page, `research2-${size}`);
 
   // --- research page (iteration 1) ---
   if (finalJson) await page.route("**/data/final.json", r => r.fulfill({ path: finalJson, contentType: "application/json" }));

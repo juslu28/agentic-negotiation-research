@@ -1,12 +1,14 @@
 """The root vercel.json and app/vercel.json agree, the site is served from app/, and every page (HaggleLab's home,
-plan and guide pages, and the research page at /research/) is same-origin only and CSP-clean."""
+plan, guide and research pages, and the iteration-1 research explorer at /research/) is same-origin only and
+CSP-clean. Links (<a href>) to the project's GitHub repository are navigation, not resources, and are allowed."""
 import json
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 APP = ROOT / "app"
-PAGES = ["index.html", "plan.html", "guide.html", "research/index.html"]
+PAGES = ["index.html", "plan.html", "guide.html", "research.html", "research/index.html"]
+REPO = "https://github.com/juslu28/agentic-negotiation-research/"
 
 
 def _load(p):
@@ -36,7 +38,9 @@ def test_csp_is_same_origin_only():
 
 
 def _refs(html):
-    return re.findall(r'(?:src|href)="([^"]+)"', html)
+    """Every src/href except <a> links to the project's GitHub repository."""
+    links = set(re.findall(r'<a\s[^>]*href="(%s[^"]*)"' % re.escape(REPO), html))
+    return [u for u in re.findall(r'(?:src|href)="([^"]+)"', html) if u not in links]
 
 
 def test_pages_have_no_external_resources_and_all_local_refs_exist():

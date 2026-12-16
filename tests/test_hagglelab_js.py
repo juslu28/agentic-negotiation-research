@@ -52,7 +52,7 @@ def test_js_ports_match_python(tmp_path):
         if n.get("js_impl"):
             assert "member:" + n["code_name"] in ids
     for need in ("g02/a5/main1", "derived/a_star_distilled", "g02/a2/main1", "pocket_pocket_seed_3", "holdout(20)",
-                 "tft_dev2", "D_E2"):
+                 "tft_dev2", "D_E2", "g02/a4/main2", "g02/a6/main1"):
         assert "member:" + need in ids, need
     assert all(len(p["games"]) >= 2000 for p in data["ports"])
     f = tmp_path / "eq.json"

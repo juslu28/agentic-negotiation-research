@@ -76,30 +76,55 @@ g = M.playGame(pf, stub, 20.5, 90.5);
 check(JSON.stringify([0, 2, 4, 6, 8].map((t) => g.history[t])) === JSON.stringify(sched), "plan offers follow the template " + sched);
 check(sched.every((p, i) => i === 0 || p <= sched[i - 1]), "seller schedule never rises");
 
-// --- recommender: the 10% rule and keep-it-simple ---
-const strat = (id, tier, U, A) => ({ id, tier, scores: { all: { U, S_adv: A, deal_rate: 1 } } });
-const pool = [strat("big", 3, 60, 40), strat("mid", 2, 56, 30), strat("small", 1, 50, 50)];
-let r = R.recommend(pool, { group: "all", role: "seller", w: 1, keepSimple: false });
-check(r.best.strategy.id === "big" && r.pick.strategy.id === "mid", "10% rule picks the simplest within 10% (w = 1)");
-r = R.recommend(pool, { group: "all", role: "seller", w: 0.5, keepSimple: false });
-check(r.pick.strategy.id === "small", "w = 0.5 picks the simple, robust one");
-r = R.recommend(pool, { group: "all", role: "seller", w: 1, keepSimple: true });
-check(r.best.strategy.id === "mid" && r.pick.strategy.id === "mid", "keep it simple drops tier 3 before the 10% rule");
-for (const grp of ["people", "pro", "ai", "all"]) for (const role of ["seller", "buyer"]) for (const w of [0, 0.5, 1]) {
-  const rr = R.recommend(data.strategies, { group: grp, role, w });
-  check(rr && rr.pick.strategy.coach !== false && (rr.pick.strategy.js_impl || rr.pick.strategy.plan_template), `recommends a playable plan for ${grp}/${role}/${w}`);
-}
-// strategies outside the simulator are the yardstick, never the pick; maximum performance skips the 10% rule
+// --- recommender: the 10% rule (on surplus and on the slider's mix), easiest-to-remember, maximum performance ---
 const ref = (id, tier, U, A, coach) => ({ id, tier, coach, scores: { all: { U, S_adv: A, deal_rate: 1 } } });
-const pool2 = [ref("cstar", 3, 70, 30, false), ref("astar", 2, 64, 30, true), ref("pocket", 1, 63.5, 30, true)];
-r = R.recommend(pool2, { group: "all", role: "seller", w: 1 });
-check(r.best.strategy.id === "cstar" && r.pick.strategy.id === "pocket" && !r.fallback, "reference best, simplest playable within 10%");
-r = R.recommend(pool2, { group: "all", role: "seller", w: 1, maxPerformance: true });
-check(r.pick.strategy.id === "astar", "maximum performance picks the best playable plan");
-r = R.recommend([ref("cstar", 3, 90, 30, false), ref("pocket", 1, 50, 30, true)], { group: "all", role: "seller", w: 1 });
-check(r.pick.strategy.id === "pocket" && r.fallback, "fallback to the best playable plan when none is within 10%");
+const pool = [ref("cstar", 3, 70, 50, false), ref("sf", 2, 65, 48, true), ref("pocket", 1, 60, 49, true), ref("wild", 2, 68, 30, true)];
+let r = R.recommend(pool, { group: "all", role: "seller", w: 0.5 });
+check(r.best.strategy.id === "cstar" && r.pick.strategy.id === "sf" && !r.fallback, "rule: simplest within 10% on surplus and on the mix (pocket is >10% below on surplus, wild too exploitable)");
+r = R.recommend(pool, { group: "all", role: "seller", w: 1 });
+check(r.pick.strategy.id === "wild", "rule at w = 1: surplus only, higher score breaks the tier tie");
+r = R.recommend(pool, { group: "all", role: "buyer", w: 0.5, mode: "simple" });
+check(r.pick.strategy.id === "pocket" && r.pick.strategy.tier === 1, "easiest to remember: tier 1 only");
+r = R.recommend(pool, { group: "all", role: "seller", w: 0.5, mode: "max" });
+check(r.pick.strategy.id === "cstar" && r.yardstick && r.hand.strategy.id === "sf", "maximum performance: the top scorer as yardstick, the rule's pick to play by hand");
+r = R.recommend([ref("cstar", 3, 90, 50, false), ref("a", 2, 50, 40, true), ref("p", 1, 48, 45, true)], { group: "all", role: "seller", w: 0.5 });
+check(r.pick.strategy.id === "p" && r.fallback, "fallback: the rule among the playable strategies when none is within 10% of the best");
 r = R.recommend([ref("x", 1, 50, null, true), ref("y", 2, 40, 20, true)], { group: "all", role: "seller", w: 0.5 });
 check(r.ranked.length === 1 && r.pick.strategy.id === "y", "no S_adv: ranked only at w = 1");
+for (const grp of ["people", "pro", "ai", "all"]) for (const role of ["seller", "buyer"]) for (const w of [0, 0.3, 0.5, 0.8, 1]) for (const mode of ["rule", "simple", "max"]) {
+  const rr = R.recommend(data.strategies, { group: grp, role, w, mode });
+  const play = rr && (rr.hand ? rr.hand.strategy : rr.pick.strategy);
+  check(play && play.coach !== false && (play.js_impl || play.plan_template), `a playable plan for ${grp}/${role}/${w}/${mode}`);
+  if (mode === "simple") check(rr.pick.strategy.tier === 1, `easiest to remember gives a tier-1 plan (${grp}/${w})`);
+}
+// the data's own 10%-rule finding (iter2/analysis) and the recommender agree at the default settings
+const F = (data.research || {}).findings;
+if (data.status === "final" && F && F.rule10) {
+  for (const role of ["seller", "buyer"]) {
+    const d0 = R.recommend(data.strategies, { group: "all", role, w: 0.5, mode: "rule" });
+    check(d0.pick.strategy.id === F.rule10.pick.id, `default recommendation ${d0.pick.strategy.id} = the 10% rule's pick ${F.rule10.pick.id}`);
+    const d1 = R.recommend(data.strategies, { group: "all", role, w: 0.5, mode: "simple" });
+    check(d1.pick.strategy.id === F.rule10.pocket.id, `easiest to remember ${d1.pick.strategy.id} = ${F.rule10.pocket.id}`);
+    const d2 = R.recommend(data.strategies, { group: "all", role, w: 0.5, mode: "max" });
+    check(d2.pick.strategy.id === F.rule10.best.id && d2.yardstick && d2.hand.strategy.id === F.rule10.pick.id, "maximum performance shows the best as the yardstick");
+  }
+}
+
+// --- hand-checked moves of Signal Floor and Ratchet ---
+const sfp = B.make("signal_floor", { gcap: 0.4, ga: [0.5, 0.5, 0.5, 0.45] });
+// seller cost 20.5: F = ceil(20.5 + .4 * 79.5) = ceil(52.3) = 53; High = ceil(20.5 + .9 * 79.5) = ceil(92.05) = 93; D = (93 - 53) div 4 = 10
+const H0 = [93, 1, 93, 1, 93, 1];
+check(sfp(M.makeState("seller", 20.5, []), []).price === 93 && sfp(M.makeState("seller", 20.5, H0), H0).price === 93, "Signal Floor seller: High, then F + 4D");
+const H1 = [93, 1, 93, 1, 93, 1, 93, 1];
+check(sfp(M.makeState("seller", 20.5, H1), H1).price === 83, "Signal Floor seller: F + 3D in round 5");
+check(sfp(M.makeState("seller", 20.5, H1.concat([83, 53])), []).kind === "accept" && sfp(M.makeState("seller", 20.5, H1.concat([83, 52])), []).kind === "walk", "Signal Floor final answer at F");
+const rt = B.make("ratchet", { k: 0, d: 0, open_s: 0.9, es: 2.0, open_b: 1.0, eb: 2.0, fs: 0.8, ft: 0.35, fb: 0.5, fa: 0.35 });
+// buyer value 80.5: B = floor(40.25) = 40; bids 0, floor(40 * .4375) = 17, 30, 37; last bid min(40, ask)
+check(rt(M.makeState("buyer", 80.5, [99]), [99]).price === 0 && rt(M.makeState("buyer", 80.5, [99, 0, 99]), [99, 0, 99]).price === 17, "Ratchet buyer ladder");
+const H2 = [99, 0, 99, 17, 99, 30, 99, 37, 60];
+check(rt(M.makeState("buyer", 80.5, H2), H2).price === 40, "Ratchet buyer last bid B");
+const H3 = [99, 0, 99, 17, 99, 30, 99, 37, 52];
+check(rt(M.makeState("buyer", 80.5, H3), H3).kind === "accept", "Ratchet buyer accepts an ask up to 65% of its value at the end");
 
 // --- practice session: follow the coach to the end ---
 const rand = M.rng(42);

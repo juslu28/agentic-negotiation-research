@@ -94,3 +94,47 @@ def test_guide_lists_every_ranking_set_member():
             assert n["cheat_sheet"] and n["cheat_sheet"]["seller"] and n["cheat_sheet"]["buyer"]
         assert n.get("js_impl") or n.get("not_in_simulator")
     assert (ROOT / "report" / "strategies_v2.md").read_text() == bh.guide_md()
+
+
+def test_findings_come_from_the_result_files():
+    """The home page's and research.html's numbers (research.findings) equal the result files, rounded."""
+    F = DATA["research"].get("findings")
+    if DATA["status"] != "final":
+        return
+    res = json.loads((ROOT / "iter2" / "final2" / "results.json").read_text())
+    P = F["primary"]
+    assert P["U_A"] == round(res["U_A_star"], 1) and P["U_C"] == round(res["U_C_star"], 1)
+    assert P["delta"] == round(res["primary"]["estimate"], 1)
+    assert P["ci"] == [round(x, 1) for x in res["primary"]["ci"]]
+    fr = json.loads((ROOT / "iter2" / "analysis" / "final_report.json").read_text())
+    td = fr["ten_percent_descriptive"]
+    Q = F["rule10"]
+    assert Q["best"]["code"] == td["overall_best_by_U"] and Q["pick"]["code"] == td["plain_answer"]["tier2_by_S2"]
+    r = [x for x in td["ratios"] if x["denominator"] == Q["pick"]["code"]][0]
+    assert Q["ratio"] == round(100 * r["ratio"], 1) and Q["ci"] == [round(100 * x, 1) for x in r["ci"]]
+    assert "EXPLORATORY" in Q["label"]
+    lr = json.loads((ROOT / "iter2" / "analysis" / "league_report.json").read_text())
+    lc = lr["learning_curves"]
+    assert F["league"]["robust_median"] == [round(lc[g]["overall"]["S2_robust"]["median"], 1) for g in sorted(lc, key=int)]
+    by_id = {s["id"]: s for s in DATA["strategies"]}
+    for k in ("best", "pick", "pocket"):                # the strategies named by the findings are on the site
+        s = by_id[Q[k]["id"]]
+        assert s["code_name"] == Q[k]["code"] and round(s["U_R2"], 1) == Q[k]["U"]
+    assert by_id[Q["pick"]["id"]]["coach"] and by_id[Q["pocket"]["id"]]["tier"] == 1
+    assert by_id[Q["best"]["id"]]["exploitability"]["S_adv_whitebox"] is not None
+
+
+def test_static_pages_hold_no_result_numbers():
+    """index.html and research.html carry no result numbers of their own: every number shown is rendered from
+    hagglelab.json by ui.js. Allowed in the static text: the rule's 10%, the even split's 50%, the game's 5 rounds, step badges 1-3
+    and 0 to 100 scale, and the example situations' money amounts."""
+    import re
+    for page in ("index.html", "research.html"):
+        html = (ROOT / "app" / page).read_text()
+        text = re.sub(r"<(script|svg)[\s\S]*?</\1>", " ", html)
+        text = re.sub(r"<[^>]+>", " ", text)
+        assert not re.findall(r"\d+\.\d", text), (page, re.findall(r".{20}\d+\.\d.{10}", text))
+        pcts = set(re.findall(r"(\d+)\s*%", text))
+        assert pcts <= {"10", "50"}, (page, pcts)
+        bare = {int(x) for x in re.findall(r"(?<![\d$,.])(\d+)(?![\d,%])", text)}
+        assert bare <= {0, 1, 2, 3, 5, 100}, (page, sorted(bare))           # 1-3: the step badges
