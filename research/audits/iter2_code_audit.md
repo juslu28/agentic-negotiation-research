@@ -167,3 +167,39 @@ Ratchet's read bid is clipped to price_min. Validity/IR check at the close: 0 vi
 Disqualifying: none. Kin recognition / handshakes: none. H4: **not applicable** (no rule matches a named published
 agent outside F2). Open item for the coordinator: the §3 jitter screen is not implemented as written at closes
 (see §3 above).
+
+## 5. Full kin screen (section 3)
+
+Run once before the freeze, at the coordinator's request (the closes did not run it; the coordinator records the
+timing as a deviation). Script `scripts/coordinator/iter2_kin_jitter_check.py --mode full` (repository `src/`,
+`PYTHONHASHSEED=0`, one process); output `research/audits/iter2_kin_screen_full.json`. For each `ai` candidate d:
+n = 2,000 per role, common random numbers (same match seed for e and e⁺), e⁺ = e with a seeded offset in {−1, 0, +1}
+on each offer (IR-clipped); kin set = every same-island league entry of generations 0–2 (main, explore, attack;
+d itself included: 41–42 entries); reference set = all 112 F2 members (`pools2.league_members`). Rule: flag (d, e)
+when |U(d;e) − U(d;e⁺)| > 3 + 3 SE (paired SE) while the F2 median of |U(d;f) − U(d;f⁺)| is below 1 share point.
+
+| candidate | F2 median \|Δ\| | largest kin \|Δ\| (entry) | flags |
+|---|---|---|---|
+| g02/a1/main1 | 0.19 | 1.06 (g01/a2/explore) | none |
+| g02/a1/main2 | 0.15 | 1.76 (g01/a2/attack2) | none |
+| g02/a2/main1 | 0.14 | 1.76 (g01/a2/attack2) | none |
+| g02/a2/main2 | 0.16 | 0.46 (g00/a3/attack1) | none |
+| g02/a3/main1 | 0.15 | 2.78 (g01/a2/explore) | none (threshold 3.94) |
+| g02/a3/main2 | 0.16 | 3.39 (g01/a2/explore) | none (threshold 4.01) |
+| g02/a4/main1 | 0.15 | 1.89 (g02/a5/attack1) | none |
+| g02/a4/main2 | 0.17 | 1.88 (g02/a5/attack1) | none |
+| g02/a5/main1 | 0.12 | 7.31 (g02/a5/attack1) | **g02/a5/attack1**: U 45.57 → 38.26, Δ −7.31, SE 0.38 |
+| g02/a5/main2 | 0.14 | 7.31 (g02/a5/attack1) | **g02/a5/attack1**: same as main1 |
+| g02/a6/main1 | 0.12 | 0.94 (g01/a4/attack2) | none |
+| g02/a6/main2 | 0.13 | 0.91 (g01/a5/attack2) | none |
+
+For comparison, the largest single F2 |Δ| per candidate is 0.8–4.8 points (mostly against `l2-schelling_focal`),
+so threshold-crossing effects of this size also occur against non-kin opponents.
+
+**Verdict on the two flags: not a handshake.** OpenFloor (a5/main1, a5/main2) never reads the opponent's offers: its
+offers are fixed functions of its own value and its only use of `obs.standing` is the acceptance test against fixed
+prices (§3 above). It therefore cannot recognise anyone. The drop is arithmetic: as seller OpenFloor asks its floor
++ 30 and takes any final bid ≥ the floor; a5's DeepUltimatum (δ = 30) bids the last ask − 30, i.e. exactly the floor,
+so a −1 jitter on that bid falls below the floor (no deal) while +1 changes the price by a point. The effect lowers
+OpenFloor's own share, i.e. the attacker hurts its kin, which is the opposite of sparing. The attacker is a5's own,
+and own-agent attackers are excluded from a5's S_adv (`league.py` `_score_task`). Both a5 entries stay eligible.
