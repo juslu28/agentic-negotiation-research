@@ -1,0 +1,7 @@
+{
+ "budgets": [
+  28769166
+ ],
+ "rule": "max(max_single, ceil(total/4)) + ceil(close_games/4)",
+ "written_utc": "2026-12-16T04:05:49+00:00"
+}
