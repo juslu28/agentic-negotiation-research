@@ -767,7 +767,7 @@ def _norm_pool(items) -> list:
     out = []
     for it in items:
         if isinstance(it, (tuple, list)):
-            s, c, spec = it[:3]
+            s, c, spec = it[0], it[1], it[-1]   # pools2 rows are (stratum, cluster, name, spec)
         else:
             s, c, spec = it.stratum, it.cluster, it.spec
         out.append((str(s), str(c), spec))

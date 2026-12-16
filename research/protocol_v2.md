@@ -616,6 +616,36 @@ entry, published to all agents.**
   and C\* must be read with this in mind. The primary Δ (surplus on R2) is affected only through which
   entry the league selects.
 
+**Deviation 2 (2026-12-16 11:50 UTC): control generations 1 and 2 redone with the league attackers.**
+- **What happened.** `iter2/league/attackers.json`, the file from which the control reads the league
+  attackers, was never written. Control generations 1 and 2 (all five seeds) therefore trained against the
+  fixed suite only, not against 𝒜_{g−1} as section 5.2 requires. An independent builder found this while
+  writing the selection tool. Generation 0 is unaffected (𝒜_{−1} is the fixed suite).
+- **What changed.** The file was written from the league closes (32 attacker entries of generations 0 to 2).
+  The faulty generation-1 and generation-2 files and their ledger lines were moved, not deleted, to
+  `iter2/control/superseded_no_league_attackers/` (`scripts/coordinator/iter2_control_redo.py`), and both
+  generations were recomputed from the generation-0 state with the same seeds and budgets.
+- **Why.** Leaving the error would have weakened the comparator. No held-out result existed.
+- **Expected effect.** None on the estimands; the comparator is as specified.
+
+**Deviation 3 (2026-12-16 11:50 UTC): a pre-freeze fix in `final2.py`.** `_norm_pool` read the member name
+where the strategy should be (pools2 rows have four fields), which would have broken the leave-self-out
+probe and the F2 stand-ins in production. One line was changed before the freeze and before any held-out
+result; `final2.py` is hashed again in Manifest 1. Found by the same independent builder.
+
+**Deviation 4 (2026-12-16 12:05 UTC): discovery ends after generation 2 (three completed generations).**
+- **What changed.** Section 5.1 stops the league after 8 completed generations or at 2026-12-17 09:15 UTC.
+  The league stops after generation 2. Generation 3 was opened at 04:21 UTC, but the usage limit stopped all
+  six agents before any of them submitted; it has no entries and is not counted.
+- **Why.** The owner's weekly usage allowance for the model that the league agents run on: one generation
+  costs about a tenth of it, and less than a quarter was left for five more generations and all the work
+  after discovery. This is the fallback "fewer generations" of section 8.4, applied for usage instead of
+  time. No held-out result existed.
+- **Expected effect.** The AI arm had less search than planned, which works against the AI arm. The learning
+  curves have three points. The control stops at generation 2 too, with budgets matched as specified. The
+  best robust S2 was flat over the three generations (50.4, 51.2, 51.0), so the lost gain is probably small,
+  but this is a judgement and not a measurement.
+
 ## 12. Drafter's open items: settled by the coordinator (2026-12-15)
 
 | # | Item | Decision |

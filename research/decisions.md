@@ -375,3 +375,18 @@ After two generations the league agents were steering which visible attacker ear
 (their own notes say so). The coordinator now runs the fresh automated attacker for every main entry at each
 close and publishes the values; see protocol v2, section 11, Deviation 1. The close's own scores and the
 selection rule are unchanged. The asymmetry with the control (no such feedback) is reported.
+
+## D-019: control generations 1 and 2 redone; `final2.py` pool fix (2026-12-16)
+
+Two errors found by the independent builder of the selection tool, both before any held-out result:
+the control had trained without league attackers (file never written), and `final2._norm_pool` misread
+pools2 rows. Both are fixed and recorded as Deviations 2 and 3 of protocol v2. The faulty control files are
+kept under `iter2/control/superseded_no_league_attackers/`.
+
+## D-020: discovery ends after generation 2 (2026-12-16)
+
+The owner reported 24% of the weekly usage allowance left. One league generation costs about a tenth of the
+allowance, so five more generations plus the remaining work do not fit. Discovery stops at three completed
+generations (Deviation 4). The owner was asked at 08:50 UTC whether to use a usage reset for more
+generations; with no answer by 12:00 UTC the lean path was taken. The freeze is the point of no return: if
+the owner answers before it, generations can still be added.
