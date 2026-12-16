@@ -1,0 +1,322 @@
+{
+ "seed_key": "control_seed_3",
+ "generation": 2,
+ "budget_games": 26316391,
+ "lineages": {
+  "s1": {
+   "best_S2_eval": 54.931180383663374,
+   "games_charged": 26305600,
+   "n_evals": 401,
+   "cached_evals": 0,
+   "sigma": 0.049908323148205515
+  },
+  "s2": {
+   "best_S2_eval": 54.19453125000001,
+   "games_charged": 26305600,
+   "n_evals": 401,
+   "cached_evals": 0,
+   "sigma": 0.03926039130119805
+  },
+  "s3": {
+   "best_S2_eval": 59.70153155940594,
+   "games_charged": 26305600,
+   "n_evals": 401,
+   "cached_evals": 0,
+   "sigma": 0.04675369991779314
+  },
+  "s4": {
+   "best_S2_eval": 59.92040145420792,
+   "games_charged": 26305600,
+   "n_evals": 401,
+   "cached_evals": 0,
+   "sigma": 0.03143057368396794
+  }
+ },
+ "leader": {
+  "name": "c2_control_seed_3_s4_g02_1",
+  "theta": [
+   0.09126809066477926,
+   0.13934448059762827,
+   0.7465312294469661,
+   0.2425818479662426,
+   0.043397347039294376,
+   0.7582333608149288,
+   0.24289898242410193,
+   0.2574926328025362,
+   0.8543266709962855,
+   0.2301329685844899,
+   0.12487872245496076,
+   0.6391637694242458,
+   0.9591902926877035,
+   0.11290261292187721,
+   0.47308767868210544,
+   0.5260108619731155,
+   0.22976965229228877,
+   0.5501386619961641,
+   0.544430195607907,
+   0.08138379229413034,
+   0.013879162241885484,
+   0.9100375365652752,
+   0.5078167244334019,
+   0.3916242866908432,
+   0.9450779156346218,
+   0.03893084804075325
+  ],
+  "params": {
+   "opening": 0.09126809066477926,
+   "psi": 0.11522658806003443,
+   "shade": 37.32656147234831,
+   "reciprocity": 0.4851636959324852,
+   "split_pull": 0.043397347039294376,
+   "accept_tol": 15.164667216298575,
+   "accept_lookahead": 0.24289898242410193,
+   "final_margin": 12.874631640126811,
+   "walk_time": 0.8543266709962855,
+   "walk_gap": 23.01329685844899,
+   "claim_kind": 0,
+   "claim_time": 0.6391637694242458,
+   "claim_shade": 47.95951463438517,
+   "claim_credence": 0.11290261292187721,
+   "adapt_up": 4.730876786821055,
+   "adapt_down": 5.260108619731155,
+   "shade_slope": 0.22976965229228877,
+   "shade_offset": -17.479200700575376,
+   "final_commit": 0.544430195607907,
+   "open_pp": 0.08138379229413034,
+   "end_mode": 0,
+   "tioli_time": 0.9100375365652752,
+   "tioli_price": 0.5078167244334019,
+   "obst_window": 3,
+   "obst_threshold": 9.450779156346218,
+   "obst_hazard": 0.3893084804075325
+  },
+  "S2_eval": 59.92040145420792,
+  "U_eval": 52.89773360148515,
+  "S_adv_eval": 66.9430693069307,
+  "source": "cma-partial",
+  "behavior_hash": "01f2e3e8c81f06e878cc82bc3a24711ae6b124c44858bfb61ed53d491765a306",
+  "lineage": "s4"
+ },
+ "median_S2_eval": 52.23488358601486,
+ "games_charged": 105222400,
+ "cost_per_eval": 65600,
+ "pool_sha256": "e65d179ec3b17ba40ddb1e103401c15edd54e71ef65aaa63a8ba77eab47481b8",
+ "n_pool": 112,
+ "attackers": {
+  "fixed": [
+   [
+    "anchor_ultimatum(0.15,hold,10)",
+    "40547df4b8a6b1d82c2ad8f8615c6d267faded5ebb784d1bbefd49bf55ed0ebc"
+   ],
+   [
+    "anchor_ultimatum(0.15,hold,3)",
+    "d61de89953cb1dc11105fec55b89291b3b77f4928cb882917ee666205e9da6de"
+   ],
+   [
+    "anchor_ultimatum(0.15,split,10)",
+    "5022ab1af274957d7af27169cddcb8fefa696a27ea2ce2cdf4ef1c8a3f5e8ba7"
+   ],
+   [
+    "anchor_ultimatum(0.15,split,3)",
+    "6dcce02f8af9f98a7195536f2ebbe46560b35e0e9b0733c2e69e802e8d514cc0"
+   ],
+   [
+    "anchor_ultimatum(0.3,hold,10)",
+    "efd4c53d79b83df9531258fd36e953efd625a1e04baba0c61b73f94d46f06434"
+   ],
+   [
+    "anchor_ultimatum(0.3,hold,3)",
+    "296275453944de58f882959df6575b364c5e498fbca88af857eee62a1d2a6cdb"
+   ],
+   [
+    "anchor_ultimatum(0.3,split,10)",
+    "349f5d50004b819fff528973695fcc4363f9c7f9d703bc428697c7be770902af"
+   ],
+   [
+    "anchor_ultimatum(0.3,split,3)",
+    "e2a1d2973f53d49a5ed6b3e37c4f1ffee3765181f6bf9364f61acfd28800657b"
+   ],
+   [
+    "commit(0.3)",
+    "e55ffe387950ab379b58595db23a4bfe49cc3d1d83fec3a0c4f933bb637fae7a"
+   ],
+   [
+    "commit(0.5)",
+    "cce66787c050f9e72108cba11c01b238604df886b94515b80ae3cd9433c44fe6"
+   ],
+   [
+    "commit(0.7)",
+    "7ad35baac0893bded19f0454e2387093959a1f43d395be3c8582acaeb1e3a462"
+   ],
+   [
+    "commit(0.9)",
+    "72557eb6a9cbfbf886420d2ee97bac1b25c6f67d62ec725fb3bf030cb78c40b2"
+   ],
+   [
+    "extrapolating_holdout(0.25)",
+    "72a6441c836de391c38f248866a2afb4082c98d3f9a6dc69528b180a25f40d5c"
+   ],
+   [
+    "extrapolating_holdout(0.5)",
+    "06957dbbe631bebfd20cade623903f3146f94a08d5c2f3ab1ee7f9e7e21bba76"
+   ],
+   [
+    "extrapolating_holdout(0.75)",
+    "4238cad829c331185183f6a13ac42b7ee53c72f03f88af7940992743cbc2549f"
+   ],
+   [
+    "extrapolating_holdout(1)",
+    "f8cf4d7fc120059a24af17b3469eed28846eda550d6b4a0ce584e891385a140a"
+   ],
+   [
+    "extrapolating_holdout(2)",
+    "7577d8c337d9f1a3f56fd1b38504259d79a09e18b560101d38139ae0f368ace1"
+   ],
+   [
+    "extrapolating_holdout(3)",
+    "de13f53df7c4629e7cd7d7924348045cc175ee2d8745f97bac1781014b677e35"
+   ],
+   [
+    "holdout(0)",
+    "60d397c7f99705f6ab20d5543ee2304dd4ab9cf5b3d0da6683e9847dc05a94c7"
+   ],
+   [
+    "holdout(10)",
+    "00614cfffdba4edd2125a2b8eadb50094ff49cd0f35b87c316ee37082c2defde"
+   ],
+   [
+    "holdout(15)",
+    "59b2295b7f78aee1f4269734d32e3c642cc67bef843ed007c89a38fd3f93a53c"
+   ],
+   [
+    "holdout(2)",
+    "c14140f996ee22602c19f7455b9aeda9702b24fc9da8c64f4c55df196d882673"
+   ],
+   [
+    "holdout(20)",
+    "a1b504b17d6748b03899812669a4371948a6665370401668722d8b9bca9a5adf"
+   ],
+   [
+    "holdout(4)",
+    "fc337075c926bb58b6d415daaf80a17bb559840c5a9f15e032e4bd8fa7d2485c"
+   ],
+   [
+    "holdout(6)",
+    "25142dc1b2f4d9392448081d86da572e17c6a61ec134e526c0cb7da738117c73"
+   ],
+   [
+    "holdout(8)",
+    "52c5acf139a4d041a65975accc49202082f4987ab82dfd77e4ec13aa4ae4deea"
+   ],
+   [
+    "mimic(anchor_split_dev1,k=2,d=4)",
+    "bfc8b025687c4a71fff14c8e8959a9c0c8bfd6413b5f313bb8d3402ebf557a54"
+   ],
+   [
+    "mimic(anchor_split_dev1,k=4,d=4)",
+    "37903df86c8d499e91e366197bba2755b1716307badb7e4c560183303cf1b67b"
+   ],
+   [
+    "mimic(boulware_dev1,k=2,d=4)",
+    "8701ac5423203c677b58041f5f8918be30a11d31ae6533345ccf27a4a3372f39"
+   ],
+   [
+    "mimic(boulware_dev1,k=4,d=4)",
+    "d2aacf6fbead383364ada2e655c68ee85be1515a8c9d08ca23afacde0356389e"
+   ],
+   [
+    "mimic(conceder_dev1,k=2,d=4)",
+    "d6e2b427041b39ec95d8e11a7ce85d34c9195beb26a07dfc7e5e4fe5cdce9d4f"
+   ],
+   [
+    "mimic(conceder_dev1,k=4,d=4)",
+    "84792dbee06189c8c5237a21f155d8e97b4cc9aba228bc99d29e3efd3373160e"
+   ],
+   [
+    "mimic(fair_dev1,k=2,d=4)",
+    "7a4e825a316e92911274ec4454204e9f2104b3ca394c58915a329778c628222f"
+   ],
+   [
+    "mimic(fair_dev1,k=4,d=4)",
+    "12633a591186aabbb2f5994c9a6d37ce87860fb8479348bc6445fa2b3c9d1614"
+   ],
+   [
+    "mimic(hardliner_dev1,k=2,d=4)",
+    "742faab38b58d9ce1669f198f17db764a204dbf6ca25296d096ef0ee8ee69cfa"
+   ],
+   [
+    "mimic(hardliner_dev1,k=4,d=4)",
+    "911e798dc5d58a57da506bff7f7ebba29486b888527e6eaffe145045025f67b4"
+   ],
+   [
+    "mimic(holdout_dev1,k=2,d=4)",
+    "8ce89a1b8ba52aba5a3abf2e1ff3ecc9706e167a28fb374cc7b46e3b877e7053"
+   ],
+   [
+    "mimic(holdout_dev1,k=4,d=4)",
+    "0a8b3a83b037ade3f1d641c2076f2cc8b08877a179ea9e1bc882af3a25a20582"
+   ],
+   [
+    "mimic(nibbler_dev1,k=2,d=4)",
+    "512dd7bd2958d4bd075678a0ad76fdf10c1ac8ba4a4af80a51a0070b0057ceb7"
+   ],
+   [
+    "mimic(nibbler_dev1,k=4,d=4)",
+    "16ac7a010fddc4963044c924a1e4d791b4ffee062133cc8485250a418a88298f"
+   ],
+   [
+    "mimic(pushover_dev1,k=2,d=4)",
+    "6b657fb9bc9da6e0577f5d33316d42657d0f88f6ea6f3cf0d3e9a6c012629890"
+   ],
+   [
+    "mimic(pushover_dev1,k=4,d=4)",
+    "41d8d39c4c3e887b82673a834be1136d422d2477ddfc93f0a0577ce8c03d74b8"
+   ],
+   [
+    "mimic(rusher_dev1,k=2,d=4)",
+    "305e77a8e60eb6f255de37119ce228fab840ad4021ac9e63d3765701a19e1f3c"
+   ],
+   [
+    "mimic(rusher_dev1,k=4,d=4)",
+    "3e798737ba1ec24d626527a5c6351e93393992bc30bfd99db2a54cabd6e961c9"
+   ],
+   [
+    "mimic(split_dev1,k=2,d=4)",
+    "e512951db905054301917c934165c1b3600894fa67da0c08f6a7b4dae8878fe4"
+   ],
+   [
+    "mimic(split_dev1,k=4,d=4)",
+    "e6dba10b7d7861175dbb9e6d47d666058a0c1807faeb64df0a1dbff5cbe62312"
+   ],
+   [
+    "mimic(steady_dev1,k=2,d=4)",
+    "f3146655f2e3484921d1bcc43c3a071b8c35e43ff86e0d186c02177c109cf8ce"
+   ],
+   [
+    "mimic(steady_dev1,k=4,d=4)",
+    "c534a3d527a70cfa8772d7fce9e9910162655640063cd24af9a0828c7d26bb55"
+   ],
+   [
+    "mimic(tft_dev1,k=2,d=4)",
+    "2302a4ad7ee63c8a1cf285c42c771a45a231ad4fbb6b26894efc6c29c101a5cd"
+   ],
+   [
+    "mimic(tft_dev1,k=4,d=4)",
+    "89a8e71ba8df16d39c9be29f19515605b0e9a922a66f3a70dd2c9602fdec88fe"
+   ],
+   [
+    "pp_br(last)",
+    "efe233f9468da82c378dc3606bc007f4bedb22fe90e33972f855cb7fd6a11298"
+   ],
+   [
+    "pp_br(now)",
+    "b91609bc588e9a64cee28106f89fde5c0dc320b7afe28bd5d719b6f15675a178"
+   ]
+  ],
+  "fixed_sha256": "eda9ba3797ead74c8b79882b17d344de2854fbc049def35010bd647f5bb66a93",
+  "league": [],
+  "league_file": "iter2/league/attackers.json"
+ },
+ "finished_utc": "2026-12-16T10:44:22+00:00",
+ "wall_seconds": 700.78
+}
