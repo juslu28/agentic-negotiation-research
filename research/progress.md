@@ -7,7 +7,15 @@ Newest entries first.
 - **Read first:** `research/brief_iteration2.md`, `research/iteration2_design.md` (section 11 is binding), and
   `research/protocol_v2.md`, FIXED at 59bcfc2 after two review rounds. Decisions D-010 to D-017. Usage is
   limited: be token-efficient.
-- **League generation 0** was launched at 23:20 UTC. Agents submit by 01:30 UTC.
+- **Usage limits (5-hour windows; the last reset was 03:30 UTC on Dec 16, so the next are 08:30, 13:30, ...).**
+  - The first window ran out about 15 minutes into generation 0, and all six league agents stopped until the
+    reset.
+  - Pace one league generation per window, started right after a reset. When a limit stops the agents,
+    resume them with SendMessage after the reset and move the deadline; the generation extends.
+- **Held-out pool R2 is assembled and sealed** (`.sealed/iter2/heldout/r2/manifest_r2.json`): C 12, L 12, A 10
+  and H 12 clusters, with no failing member.
+- **League generation 0** was launched at 23:20 UTC on Dec 15, stopped by the usage limit at about 23:35, and
+  resumed at 03:50 UTC on Dec 16. Agents submit by 06:00 UTC.
   - Clones: `workspace2/a1..a6` (island I = a1, a2, a3; island II = a4, a5, a6).
   - Agent ids: a1 ae2356689ea142732, a2 a148bb45396ab785f, a3 a970e64c51afc0adf, a4 a4a1c130ee0c153be,
     a5 a7bf24731ab5c96d7, a6 a0497f2595828fab7.
