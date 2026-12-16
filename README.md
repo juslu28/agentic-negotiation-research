@@ -5,6 +5,31 @@ that negotiates a price on a person's behalf) through agent-vs-agent
 co-evolution tournaments. Strategies are code; their moves are rendered as
 natural-language haggling for the demo.
 
+## Iteration 2 (final): did AI agents design a better haggling strategy?
+
+**Question.** When six AI agents compete in an open league to design haggling strategies for a simple
+five-round price negotiation in which a deal is always possible, does the strategy they select capture more
+of the pie than the strongest non-AI strategy (matched-budget automated search, pocket rules, theory,
+published agents, common tactics) against 124 opponents no designer has seen, and how exploitable is it?
+
+**Result: no.** The guarded final evaluation ran once on 2026-12-16. The AI league's pick (Open Floor) earned
+46.7% of the pie and the automated search's pick (Search Champion) 53.5%: Δ = −6.81 share points (95% CI
+−8.35 to −5.26), "no meaningful advantage (worse)" under the pre-specified rule. The search's pick was also
+less exploitable by the post-freeze attacker search (51.2% against 44.9%); a separately reported code-reading
+attacker reverses that ordering (descriptive). Over three generations the league's robust scores were flat.
+The human-calibrated opponents are synthetic models, not people.
+
+- Paper: `report/report_v2.md` (PDF `report/report_v2.pdf`); plain-language overview: `report/overview_v2.md`
+  (PDF `report/overview_v2.pdf`); build with `bash report/build_v2.sh`.
+- Site: HaggleLab, the static site in `app/` (the tool, plan and strategy guide; see "Website" below).
+- Protocol: `research/protocol_v2.md` (fixed at commit 59bcfc2; deviations in section 11).
+- Final summary: `iter2/final2/summary.md` (results commit 7e0c316; freeze commit da068bc; seeds published in
+  `iter2/freeze/seeds_revealed.json`). Check with
+  `python scripts/final2.py verify --seeds iter2/freeze/seeds_revealed.json`.
+- Analysis: `iter2/analysis/final_report.md` and `league_report.md`; strategies: `report/strategies_v2.md`.
+
+## Iteration 1
+
 **Status:** the one-time final evaluation is complete. All six stages, `final/results.json` and
 `final/summary.md` were committed on 2026-12-02 at 15:48 UTC, and `python scripts/verify_final.py --seeds
 PATH` checks them. Headline: Δ = 0.647 price points (95% CI 0.192 to 1.101), "Superior"; Δ_clean 0.715
@@ -75,6 +100,7 @@ python report/make_figures.py                  # report/figures/fig_arena_s.png 
 python report/build_strategy_descriptions.py   # report/strategy_descriptions.json from report/strategies.md
 python scripts/site/build_data.py --out DIR    # compare DIR with app/data/ (without --out it overwrites app/data)
 bash report/build.sh                           # the PDFs; needs pandoc, Node, Playwright and Chromium
+bash report/build_v2.sh                        # iteration 2's report_v2.pdf and overview_v2.pdf (same tools)
 ```
 
 An independent fresh-clone check regenerated `report/results_tables.md`, both result figures, the strategy
