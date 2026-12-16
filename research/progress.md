@@ -2,7 +2,7 @@
 
 Newest entries first.
 
-## CURRENT STATE (2026-12-16 17:40 UTC): THE PROJECT IS COMPLETE AND MERGED TO MAIN (PR #4, merge commit ce37d60)
+## CURRENT STATE (2026-12-16 18:45 UTC): THE PROJECT IS COMPLETE AND MERGED TO MAIN (PRs #4 and #5)
 
 - **Final run-through done (18:30 UTC on Dec 16):** four independent audits, fixes and a verification
   (`research/audits/iter2_factcheck.md`, sections "Final run-through" and "Final verification"). No error
@@ -10,8 +10,8 @@ Newest entries first.
   Left for the owner: AI model names remain in the fixed protocol and in two historical research notes;
   CLAUDE.md's "Read first" list does not name the iteration-2 files (this section does).
 - **Nothing is running and nothing is scheduled** (the resume-check task is disabled).
-The resume-check task `trig_01X4ys51GVPA2dFVtPzxUwGR` is
-  disabled. Never re-run the guarded final evaluation (`iter2/final2/`).
+- Never re-run the guarded final evaluation (`iter2/final2/`). Trigger id of the disabled resume check:
+  `trig_01X4ys51GVPA2dFVtPzxUwGR`.
 - **Result:** Delta = U(A\*) - U(C\*) = -6.81 share points (95% CI -8.35 to -5.26; margin 3.0):
   "no meaningful advantage (worse)". U: A\* 46.7, C\* 53.5. S_adv: A\* 44.9, C\* 51.2; white-box (reported
   separately, descriptive): A\* 47.1, C\* 35.3 (the ordering reverses). Recommendation for a person under the 10% rule (exploratory): Signal Floor
