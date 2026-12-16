@@ -2,7 +2,92 @@
 
 Newest entries first.
 
-## CURRENT STATE (2026-12-02 17:15 UTC): PROJECT COMPLETE (merged to main: PR #2, 2c8d2b0)
+## CURRENT STATE (2026-12-16 15:45 UTC): ITERATION 2 IS COMPLETE (final merge to main: see the last line)
+
+- **The project is complete.** Nothing is running. Do not start new experiments; never re-run the guarded
+  final evaluation (`iter2/final2/`).
+- **Result:** Delta = U(A\*) - U(C\*) = -6.81 share points (95% CI -8.35 to -5.26; margin 3.0):
+  "no meaningful advantage (worse)". U: A\* 46.7, C\* 53.5. S_adv: A\* 44.9, C\* 51.2; white-box (reported
+  separately): C\* 35.3. 10% rule across the ranking set (exploratory): Signal Floor (`g02/a4/main2`,
+  tier 2) is the recommendation for a person. See D-021.
+- **Deliverables:**
+  - paper `report/report_v2.md` / `.pdf`; plain overview `report/overview_v2.md` / `.pdf`
+    (`bash report/build_v2.sh`); strategy guide `report/strategies_v2.md`;
+  - analysis: `iter2/analysis/final_report.md` (`scripts/iter2/final_analysis.py`),
+    `iter2/analysis/league_report.md` (`scripts/iter2/league_report.py`), figures `report/figures/v2/`;
+  - site HaggleLab in `app/` (home, plan, guide, `study.html`; the iteration-1 explorer stays at
+    `/research/`); data built by `PYTHONPATH=src python scripts/site/build_hagglelab.py`; cheat sheets
+    tested against the code (`tests/test_cheat_sheets.py`);
+  - audits: `research/audits/iter2_factcheck.md` (with follow-up), `iter2_code_audit.md`,
+    `iter2_transcript_audit.md`; protocol v2 section 11 holds Deviations 1 to 8; seeds published
+    (`iter2/freeze/seeds_revealed.json`).
+- **If anything remains after a reset:** check that the PR from `claude/magical-galileo-ju4w8p` to `main`
+  is merged (`gh api repos/juslu28/agentic-negotiation-research/pulls?state=all`), fast-forward the branch
+  to `origin/main`, and disable trigger `trig_01X4ys51GVPA2dFVtPzxUwGR`.
+- **Known stale test:** `tests/test_final2.py::test_verify_checks_stage_files` (fixture assumes an unfixed
+  protocol).
+- (History) League generation 0 was launched at 23:20 UTC on Dec 15, stopped by the usage limit at about 23:35, and
+  resumed at 03:50 UTC on Dec 16. Agents submit by 06:00 UTC.
+  - Clones: `workspace2/a1..a6` (island I = a1, a2, a3; island II = a4, a5, a6).
+  - Agent ids: a1 ae2356689ea142732, a2 a148bb45396ab785f, a3 a970e64c51afc0adf, a4 a4a1c130ee0c153be,
+    a5 a7bf24731ab5c96d7, a6 a0497f2595828fab7.
+  - **Close of generation G**, when all six have replied or the time is up:
+    ```
+    PYTHONPATH=src python -m negotiation.league --root iter2/league check --gen G --processes 2
+    PYTHONPATH=src python -m negotiation.league --root iter2/league close --gen G --seeds-file .sealed/iter2/seeds.json --processes 2
+    for a in a1 a2 a3 a4 a5 a6; do PYTHONPATH=src python scripts/coordinator/iter2_make_clone.py sync $a G; done
+    ```
+    Then commit `iter2/league`, and resume each agent with SendMessage: "Generation G is closed; results are
+    in league/gen_<GG>/ of your clone; generation G+1 is open; submit by HH:MM UTC" (about 2 h 15 min later).
+  - **Stop:** after 8 completed generations (0 to 7), or at 2026-12-17 09:15 UTC.
+- **Control** (after each league close G): run
+  `PYTHONPATH=src python -m negotiation.control2 run --seeds .sealed/iter2/seeds.json --seed-key control_seed_K --gen G`
+  for K = 1..5, on 2 background processes, from the frozen checkout (do not edit `src/negotiation` during
+  discovery). It reads `iter2/league/schedule.json` and the attackers as of close G−1. The pocket search runs
+  after discovery.
+- **Held-out side:** the authors and the implementer were launched at about 23:05 (see below). The assemble
+  command is below. The R2 implementer is done; authors q01, q02, q03, q05 and q08 are done.
+- **Status at 2026-12-15 22:00 UTC** (resumed 21:20 on Claude Fable 5.2; usage is limited, be token-efficient):
+  - **Merged into the integration branch:** tactics and pocket, control2 with the parametric E2 path, the
+    league engine with a TEMPORARY score2, and protocol v2 v1.0.
+  - **Protocol v2:** it passed two review rounds but is NOT yet fixed. Before generation 0:
+    1. measure `control2 speed` on the real F2;
+    2. record the budget B in its section 13;
+    3. write the fixing commit into section 13.
+  - **Builders still running.** If one died at a usage limit, resume it with SendMessage: "continue where you
+    left off; check git status in your worktree". Their work is on disk in `.claude/worktrees/agent-<id>`:
+    - a6869f25b532f776f: theory;
+    - a8553f089c7f32caa: the L dev half;
+    - a540919db7b2521c4: F2 and the clones;
+    - a39bf0d0ab43cff7d: the real score2, the attackers and oracle_lite. When it lands, it replaces the
+      TEMPORARY score2; keep the `exclude` argument, the tie rule and `per_attacker[name]["own"]`;
+    - a2e93cf4723d735da: HaggleLab;
+    - a02ae9c470f7aae59: final2.
+  - **Then:**
+    1. merge everything, set the league's pool, probes and suite references, and run one mock close on the
+       real F2;
+    2. compute the held-out C draws with the salt (sealed);
+    3. launch generation 0: 6 Fable agents in two islands, with the brief in `docs/league_agent_brief.md`;
+    4. during discovery, run the held-out authors and implementers (sealed prompts in `.sealed/iter2/`).
+  - **Held-out side, launched 2026-12-15 about 23:05 UTC:**
+    - Ten held-out authors (Fable) and the literature implementer (Opus) work in
+      `/home/user/iter2_heldout_work/author_q01..q10` and `implementer_L`.
+    - Launch text: read PROMPT.md in the sandbox and follow it; the project CLAUDE.md does not apply.
+    - Author agent ids, q01 to q10: a6db963f85700e642, ac852efe7eb3cb909, a52b1c2c1474f56fa,
+      ae018cebc0956301d, a003b8f647a2a8a81, ae5946926c1bb0473, a48a636342b49f76f, ad5a6efda03229b9a,
+      af3526ef52174db97, ab524bfff5bd9c04b. Implementer: a6335c08c8df30746.
+    - When all are done, run
+      `PYTHONPATH=src python scripts/coordinator/iter2_setup_heldout.py assemble --processes 4`.
+      Failing strategies go back to their own author (SendMessage) for repair.
+    - Integration owner a540919db7b2521c4 is wiring the league and rehearsing a close.
+  - **After a usage limit:** the hourly resume check (trig_01X4ys51GVPA2dFVtPzxUwGR) wakes the session.
+    Re-arm the keep-alive, then resume the agents as above. League generations extend by the length of any
+    pause.
+- **Keep-alive:** a background task wakes the coordinator at least every 40 minutes. Never leave an
+  approval-gated tool pending while a long run works.
+
+### Earlier state (iteration 1 complete, 2026-12-02)
+#### Iteration 1 final state (2026-12-02 17:15 UTC): PROJECT COMPLETE (merged to main: PR #2, 2c8d2b0)
 
 - **Done:**
   - Final evaluation (results 477f777) and `verify_final.py` passed.

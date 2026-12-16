@@ -1,0 +1,105 @@
+{
+ "format": "final2-started/v1",
+ "mode": "production",
+ "started_utc": "2026-12-16T14:26:10+00:00",
+ "sources": {
+  "oracle": "lite",
+  "f2": "pools2",
+  "f2_scale": "full",
+  "oracle_deadline_utc": "2026-12-17T16:15:00+00:00"
+ },
+ "inputs": {
+  "manifest1": {
+   "path": "iter2/freeze/manifest.json",
+   "sha256": "cdfb74d2a5acfe6eb827889f769c2e27283f8389a12317c53687609b8268e9e0"
+  },
+  "manifest2": {
+   "path": "iter2/freeze/manifest2.json",
+   "sha256": "e875f22954ae1ba11d95b990d740f47374c6b23af6ea4f3116123ab182fa935d"
+  },
+  "ranking_set": {
+   "path": "iter2/freeze/ranking_set.json",
+   "sha256": "8c13f0e22ab520e59b5f0f831ad4065043b2aae2622d4ef5e6848653ee71ff20"
+  },
+  "manifest_r2": {
+   "path": "iter2/heldout/manifest_r2.json",
+   "sha256": "4f0658940a2adc01a5185fced1b78b97be245f93ad3b78e5d3a98d12c18395bc"
+  }
+ },
+ "code": {
+  "src/negotiation/final2.py": "727bc1080dbfbfc103bf487c95534e7734709c67bd0d2e0ff48ccb660a3694bf",
+  "src/negotiation/final.py": "9ec08725186d6d09c777af500e6331025b78e9ac0d9d6678f7e8c745a7909305",
+  "src/negotiation/analysis.py": "80f03e282004862f5a1384bb5b7eb3ed14c591ce1a6a74bb2ffd9c6d20adfe75",
+  "src/negotiation/metagame.py": "89ab9f15b46b85e47cb4d0f19bf89a294f3c58cfac40ed782704ea34ac78aba1",
+  "src/negotiation/oracle_lite.py": "ad6e1153154327bc23a1b1046e0a1d7816a3ba1b760a6e2061dac22fe1875762",
+  "scripts/final2.py": "0a57e68ab9d5229e97d435bd9f79ea041f8c3dee93dd9aa7db1f3e63518ba605",
+  "docs/final2_evaluation.md": "8b48f9367e189a10cadda49dada503d015cc9819a179758180bbd8b70970e1a6"
+ },
+ "seeds_digest": "011ff2ccc404c9c7bfb156e6fe1d31ff4b948cbf0ce481d44a0833bd4288f4ac",
+ "budget": {
+  "n_primary": 20000,
+  "n_f2": 20000,
+  "n_learning": 5000,
+  "n_meta": 10000,
+  "preflight_n": 200,
+  "behaviour_n": 200,
+  "search_runs": 3,
+  "search_evals": 1500,
+  "search_n": 2000,
+  "reeval_n": 50000,
+  "time_cap_s": 2700,
+  "whitebox": true,
+  "bootstrap_B": 10000,
+  "dirichlet_draws": 1000,
+  "power_runs": 20000,
+  "nash_starts": 64,
+  "basin_starts": 200
+ },
+ "stages": [
+  "primary",
+  "family1",
+  "exploitability",
+  "learning",
+  "population",
+  "sensitivity"
+ ],
+ "stage_files": {
+  "primary": "stage1_primary.json",
+  "family1": "stage2_family1.json",
+  "exploitability": "stage3_exploitability.json",
+  "learning": "stage4_learning.json",
+  "population": "stage5_population.json",
+  "sensitivity": "stage6_sensitivity.json"
+ },
+ "python": "3.13.18",
+ "numpy": "2.5.3",
+ "processes": 3,
+ "hashseed_active": true,
+ "preflight": {
+  "specs_built": {
+   "ranking_set": 26,
+   "R2": 124,
+   "leaders": 6,
+   "attackers": 32
+  },
+  "oracle_lite": "(spec: 'StrategySpec', *, config: 'EnvConfig' = EnvConfig(T=10, q=0.0, price_min=0, price_max=100, K=1, claims_enabled=False, seller_cost_grid=(0.5, 1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5, 8.5, 9.5, 10.5, 11.5, 12.5, 13.5, 14.5, 15.5, 16.5, 17.5, 18.5, 19.5, 20.5, 21.5, 22.5, 23.5, 24.5, 25.5, 26.5, 27.5, 28.5, 29.5, 30.5, 31.5, 32.5, 33.5, 34.5, 35.5, 36.5, 37.5, 38.5, 39.5, 40.5, 41.5, 42.5, 43.5, 44.5, 45.5, 46.5, 47.5, 48.5, 49.5, 50.5, 51.5, 52.5, 53.5, 54.5, 55.5, 56.5, 57.5, 58.5, 59.5, 60.5, 61.5, 62.5, 63.5, 64.5, 65.5, 66.5, 67.5, 68.5, 69.5, 70.5, 71.5, 72.5, 73.5, 74.5, 75.5, 76.5, 77.5, 78.5, 79.5, 80.5, 81.5, 82.5, 83.5, 84.5, 85.5, 86.5, 87.5, 88.5, 89.5, 90.5, 91.5, 92.5, 93.5, 94.5, 95.5, 96.5, 97.5, 98.5, 99.5), buyer_value_grid=(0.5, 1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5, 8.5, 9.5, 10.5, 11.5, 12.5, 13.5, 14.5, 15.5, 16.5, 17.5, 18.5, 19.5, 20.5, 21.5, 22.5, 23.5, 24.5, 25.5, 26.5, 27.5, 28.5, 29.5, 30.5, 31.5, 32.5, 33.5, 34.5, 35.5, 36.5, 37.5, 38.5, 39.5, 40.5, 41.5, 42.5, 43.5, 44.5, 45.5, 46.5, 47.5, 48.5, 49.5, 50.5, 51.5, 52.5, 53.5, 54.5, 55.5, 56.5, 57.5, 58.5, 59.5, 60.5, 61.5, 62.5, 63.5, 64.5, 65.5, 66.5, 67.5, 68.5, 69.5, 70.5, 71.5, 72.5, 73.5, 74.5, 75.5, 76.5, 77.5, 78.5, 79.5, 80.5, 81.5, 82.5, 83.5, 84.5, 85.5, 86.5, 87.5, 88.5, 89.5, 90.5, 91.5, 92.5, 93.5, 94.5, 95.5, 96.5, 97.5, 98.5, 99.5), name='E2', value_mode='ordered'), select_seed: 'int | None' = None, reeval_seed: 'int | None' = None, budget: 'dict | None' = None, league_attackers=(), time_cap_s: 'float | None' = None, seed: 'int' = 20261216, processes: 'int' = 1, suite=None, log=None) -> 'dict'",
+  "F2_members": 112,
+  "git": {
+   "committer": "Claude <noreply@anthropic.com> 1797431170 +0000",
+   "upstream": "origin/claude/magical-galileo-ju4w8p",
+   "push_dry_run": "ok"
+  },
+  "screen": {
+   "n_per_role": 200,
+   "seed": 20261217,
+   "passed": true,
+   "opponent_violations": 0,
+   "note": "throwaway: results discarded, seed independent of the hashed seeds"
+  }
+ },
+ "seeds_public_hash": {
+  "checked": true,
+  "matched": true,
+  "form": "default"
+ }
+}

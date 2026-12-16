@@ -1,0 +1,381 @@
+{
+ "format": "iter2-tiers/v1",
+ "rule": "protocol v2 section 6.5: two auditors; a disagreement takes the larger tier number",
+ "tiers": {
+  "AGD_E2": {
+   "tier": 3,
+   "auditor1": 3,
+   "auditor2": 3
+  },
+  "CSB_E2": {
+   "tier": 2,
+   "auditor1": 2,
+   "auditor2": 1
+  },
+  "D_E2": {
+   "tier": 1,
+   "auditor1": 1,
+   "auditor2": 1
+  },
+  "PP_E2": {
+   "tier": 1,
+   "auditor1": 1,
+   "auditor2": 1
+  },
+  "__control_parametric__": {
+   "tier": 3,
+   "auditor1": 3,
+   "auditor2": 3
+  },
+  "__pocket__": {
+   "tier": 1,
+   "auditor1": 1,
+   "auditor2": 1
+  },
+  "anchor_split_dev1": {
+   "tier": 3,
+   "auditor1": 3,
+   "auditor2": 2
+  },
+  "anchor_split_dev2": {
+   "tier": 3,
+   "auditor1": 3,
+   "auditor2": 2
+  },
+  "boulware_dev1": {
+   "tier": 1,
+   "auditor1": 1,
+   "auditor2": 1
+  },
+  "boulware_dev2": {
+   "tier": 1,
+   "auditor1": 1,
+   "auditor2": 1
+  },
+  "conceder_dev1": {
+   "tier": 1,
+   "auditor1": 1,
+   "auditor2": 1
+  },
+  "conceder_dev2": {
+   "tier": 1,
+   "auditor1": 1,
+   "auditor2": 1
+  },
+  "fair_dev1": {
+   "tier": 1,
+   "auditor1": 1,
+   "auditor2": 1
+  },
+  "fair_dev2": {
+   "tier": 1,
+   "auditor1": 1,
+   "auditor2": 1
+  },
+  "g02/a1/main1": {
+   "tier": 2,
+   "auditor1": 2,
+   "auditor2": 2
+  },
+  "g02/a1/main2": {
+   "tier": 2,
+   "auditor1": 2,
+   "auditor2": 2
+  },
+  "g02/a2/main1": {
+   "tier": 2,
+   "auditor1": 2,
+   "auditor2": 2
+  },
+  "g02/a2/main2": {
+   "tier": 2,
+   "auditor1": 2,
+   "auditor2": 2
+  },
+  "g02/a3/main1": {
+   "tier": 3,
+   "auditor1": 2,
+   "auditor2": 3
+  },
+  "g02/a3/main2": {
+   "tier": 3,
+   "auditor1": 2,
+   "auditor2": 3
+  },
+  "g02/a4/main1": {
+   "tier": 2,
+   "auditor1": 2,
+   "auditor2": 2
+  },
+  "g02/a4/main2": {
+   "tier": 2,
+   "auditor1": 2,
+   "auditor2": 2
+  },
+  "g02/a5/main1": {
+   "tier": 2,
+   "auditor1": 2,
+   "auditor2": 2
+  },
+  "g02/a5/main2": {
+   "tier": 2,
+   "auditor1": 2,
+   "auditor2": 2
+  },
+  "g02/a6/main1": {
+   "tier": 2,
+   "auditor1": 2,
+   "auditor2": 2
+  },
+  "g02/a6/main2": {
+   "tier": 2,
+   "auditor1": 2,
+   "auditor2": 2
+  },
+  "hardliner_dev1": {
+   "tier": 1,
+   "auditor1": 1,
+   "auditor2": 1
+  },
+  "hardliner_dev2": {
+   "tier": 1,
+   "auditor1": 1,
+   "auditor2": 1
+  },
+  "holdout(0)": {
+   "tier": 2,
+   "auditor1": 2,
+   "auditor2": 2
+  },
+  "holdout(10)": {
+   "tier": 2,
+   "auditor1": 2,
+   "auditor2": 2
+  },
+  "holdout(15)": {
+   "tier": 2,
+   "auditor1": 2,
+   "auditor2": 2
+  },
+  "holdout(2)": {
+   "tier": 2,
+   "auditor1": 2,
+   "auditor2": 2
+  },
+  "holdout(20)": {
+   "tier": 2,
+   "auditor1": 2,
+   "auditor2": 2
+  },
+  "holdout(4)": {
+   "tier": 2,
+   "auditor1": 2,
+   "auditor2": 2
+  },
+  "holdout(6)": {
+   "tier": 2,
+   "auditor1": 2,
+   "auditor2": 2
+  },
+  "holdout(8)": {
+   "tier": 2,
+   "auditor1": 2,
+   "auditor2": 2
+  },
+  "holdout_dev1": {
+   "tier": 2,
+   "auditor1": 2,
+   "auditor2": 2
+  },
+  "holdout_dev2": {
+   "tier": 2,
+   "auditor1": 2,
+   "auditor2": 2
+  },
+  "l2-agentgg-1": {
+   "tier": 3,
+   "auditor1": 3,
+   "auditor2": 3
+  },
+  "l2-agentgg-2": {
+   "tier": 3,
+   "auditor1": 3,
+   "auditor2": 3
+  },
+  "l2-aspiration_adaptation-1": {
+   "tier": 3,
+   "auditor1": 3,
+   "auditor2": 3
+  },
+  "l2-aspiration_adaptation-2": {
+   "tier": 3,
+   "auditor1": 3,
+   "auditor2": 3
+  },
+  "l2-bayesian-reservation-learner-1": {
+   "tier": 3,
+   "auditor1": 3,
+   "auditor2": 3
+  },
+  "l2-bayesian-reservation-learner-2": {
+   "tier": 3,
+   "auditor1": 3,
+   "auditor2": 3
+  },
+  "l2-cuhkagent-1": {
+   "tier": 3,
+   "auditor1": 3,
+   "auditor2": 3
+  },
+  "l2-cuhkagent-2": {
+   "tier": 3,
+   "auditor1": 3,
+   "auditor2": 3
+  },
+  "l2-gahboninho-1": {
+   "tier": 3,
+   "auditor1": 3,
+   "auditor2": 3
+  },
+  "l2-gahboninho-2": {
+   "tier": 3,
+   "auditor1": 3,
+   "auditor2": 3
+  },
+  "l2-nash_seeker-1": {
+   "tier": 3,
+   "auditor1": 3,
+   "auditor2": 2
+  },
+  "l2-nash_seeker-2": {
+   "tier": 3,
+   "auditor1": 3,
+   "auditor2": 2
+  },
+  "l2-nice_tit_for_tat-1": {
+   "tier": 3,
+   "auditor1": 3,
+   "auditor2": 3
+  },
+  "l2-nice_tit_for_tat-2": {
+   "tier": 3,
+   "auditor1": 3,
+   "auditor2": 3
+  },
+  "l2-omac-1": {
+   "tier": 3,
+   "auditor1": 3,
+   "auditor2": 3
+  },
+  "l2-omac-2": {
+   "tier": 3,
+   "auditor1": 3,
+   "auditor2": 3
+  },
+  "l2-ponpoko-1": {
+   "tier": 3,
+   "auditor1": 3,
+   "auditor2": 3
+  },
+  "l2-ponpoko-2": {
+   "tier": 3,
+   "auditor1": 3,
+   "auditor2": 3
+  },
+  "l2-schelling_focal-1": {
+   "tier": 2,
+   "auditor1": 2,
+   "auditor2": 2
+  },
+  "l2-schelling_focal-2": {
+   "tier": 2,
+   "auditor1": 2,
+   "auditor2": 2
+  },
+  "l2-the_fawkes-1": {
+   "tier": 3,
+   "auditor1": 3,
+   "auditor2": 3
+  },
+  "l2-the_fawkes-2": {
+   "tier": 3,
+   "auditor1": 3,
+   "auditor2": 3
+  },
+  "l2-zero-intelligence-constrained-trader-1": {
+   "tier": 3,
+   "auditor1": 1,
+   "auditor2": 3
+  },
+  "l2-zero-intelligence-constrained-trader-2": {
+   "tier": 3,
+   "auditor1": 1,
+   "auditor2": 3
+  },
+  "never_trade": {
+   "tier": 1,
+   "auditor1": 1,
+   "auditor2": 1
+  },
+  "nibbler_dev1": {
+   "tier": 3,
+   "auditor1": 3,
+   "auditor2": 2
+  },
+  "nibbler_dev2": {
+   "tier": 3,
+   "auditor1": 3,
+   "auditor2": 2
+  },
+  "pushover_dev1": {
+   "tier": 1,
+   "auditor1": 1,
+   "auditor2": 1
+  },
+  "pushover_dev2": {
+   "tier": 1,
+   "auditor1": 1,
+   "auditor2": 1
+  },
+  "rusher_dev1": {
+   "tier": 1,
+   "auditor1": 1,
+   "auditor2": 1
+  },
+  "rusher_dev2": {
+   "tier": 1,
+   "auditor1": 1,
+   "auditor2": 1
+  },
+  "split_dev1": {
+   "tier": 3,
+   "auditor1": 3,
+   "auditor2": 2
+  },
+  "split_dev2": {
+   "tier": 3,
+   "auditor1": 3,
+   "auditor2": 2
+  },
+  "steady_dev1": {
+   "tier": 1,
+   "auditor1": 1,
+   "auditor2": 1
+  },
+  "steady_dev2": {
+   "tier": 1,
+   "auditor1": 1,
+   "auditor2": 1
+  },
+  "tft_dev1": {
+   "tier": 3,
+   "auditor1": 3,
+   "auditor2": 2
+  },
+  "tft_dev2": {
+   "tier": 3,
+   "auditor1": 3,
+   "auditor2": 2
+  }
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "agent": "a1",
+ "island": "I",
+ "slot": "main",
+ "generation": 2,
+ "entry_id": "main2",
+ "file": "gate2.py",
+ "class": "Gate2",
+ "params": {
+  "g": 0.35,
+  "sq": [
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "sa": [
+   2,
+   0.75,
+   0.65,
+   0.55,
+   0.45
+  ],
+  "sl": 30,
+  "h": 0.4,
+  "bq": [
+   1.0,
+   0.9,
+   0.85,
+   0.8
+  ],
+  "ba": [
+   0.5,
+   0.5,
+   0.5,
+   0.45
+  ]
+ },
+ "source_sha256": "cdb87443c3d3651fcde557031841607e1c3fcdb5dff96aa5ea964f93a22ed65b"
+}

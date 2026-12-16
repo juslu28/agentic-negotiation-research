@@ -1,0 +1,17 @@
+{
+ "agent": "a1",
+ "island": "I",
+ "slot": "explore",
+ "generation": 0,
+ "entry_id": "explore",
+ "file": "gate.py",
+ "class": "Gate",
+ "params": {
+  "f": 1.0,
+  "g": 0.2,
+  "f0": 1.0,
+  "fb": 0.6,
+  "eb": 1.0
+ },
+ "source_sha256": "8d16f74ee04f25055917ce63394ddb52b091429f7da40af51ec8a41754843684"
+}

@@ -1,0 +1,302 @@
+{
+ "g02/a1/main1": {
+  "tier": 2,
+  "why": "Gate2 (a1 code): seller/buyer offer+acceptance tables in room fractions; live reactions only {seller: last ask = floor if buyer's best bid is far below it, buyer: never bid above an ask already made} (seller's best-bid clamp cannot bind with asks at 100); 2 reactions"
+ },
+ "g02/a1/main2": {
+  "tier": 2,
+  "why": "Gate2 (a1 code), sl=30: offer+acceptance tables, last ask = floor+30 (far-switch overridden); reactions {seller: never ask below the best bid, buyer: never bid above the lowest ask}; 2 reactions"
+ },
+ "g02/a2/main1": {
+  "tier": 2,
+  "why": "Gate2 (a1 code), sl=30: offer+acceptance tables, last ask = floor+30 (far-switch overridden); reactions {seller: never ask below the best bid, buyer: never bid above the lowest ask}; 2 reactions"
+ },
+ "g02/a2/main2": {
+  "tier": 2,
+  "why": "Gate2 (a1 code): seller/buyer offer+acceptance tables in room fractions; live reactions only {seller: last ask = floor if buyer's best bid is far below it, buyer: never bid above an ask already made} (seller's best-bid clamp cannot bind with asks at 100); 2 reactions"
+ },
+ "g02/a3/main1": {
+  "tier": 3,
+  "why": "Gate2 code with asks below 100 (sq=0.857): 3 live if-then reactions (seller far-floor switch, seller never-below-best-bid clamp at every ask, buyer never-above-lowest-ask clamp) > 2"
+ },
+ "g02/a3/main2": {
+  "tier": 3,
+  "why": "Gate2 code with asks below 100 (sq=0.901): 3 live if-then reactions (seller far-floor switch, seller best-bid clamp, buyer lowest-ask clamp) > 2"
+ },
+ "g02/a4/main1": {
+  "tier": 2,
+  "why": "SignalFloor: fully open-loop offer path and per-round acceptance thresholds (hold, floor, step, cap, sa x5, ga x4: >3 numbers), 0 reactions"
+ },
+ "g02/a4/main2": {
+  "tier": 2,
+  "why": "SignalFloor (gcap 0.4): open-loop offer path + per-round acceptance table, >3 numbers, 0 reactions"
+ },
+ "g02/a5/main1": {
+  "tier": 2,
+  "why": "OpenFloor: open-loop (seller ask floor+30, final accept >= floor 0.37; buyer bid 0.75 x4 then 0.4), accept-at-own-offer; 4 numbers across both roles > 3, 0 reactions"
+ },
+ "g02/a5/main2": {
+  "tier": 2,
+  "why": "OpenFloor + ask0 0.85 for first 3 asks: open-loop table, 6 numbers > 3, 0 reactions"
+ },
+ "g02/a6/main1": {
+  "tier": 2,
+  "why": "Ratchet: open-loop convex paths (open/exponent/floor per role, final thresholds ft/fa: >3 numbers) + 1 reaction (buyer's last bid = min(floor, seller's last ask); k=d=0)"
+ },
+ "g02/a6/main2": {
+  "tier": 2,
+  "why": "Ratchet (fs 0.5): open-loop paths + per-role thresholds (>3 numbers) + 1 reaction (buyer's last bid = min(floor, seller's last ask))"
+ },
+ "PP_E2": {
+  "tier": 1,
+  "why": "posted price: seller ask (100+c)/2, buyer bid v/2 every turn, accept only at least that; open-loop, no tuned number"
+ },
+ "D_E2": {
+  "tier": 1,
+  "why": "open-loop: buyer bids 0 then v/2 at its last turn; seller asks (100+c)/2, final accept iff bid >= c+20; 1 number (20)"
+ },
+ "CSB_E2": {
+  "tier": 1,
+  "why": "open-loop Boulware (psi 0.2) from the extreme to the C-S target value +/- (room/3 - 25/3), AC_next, committed final; 3 numbers"
+ },
+ "AGD_E2": {
+  "tier": 3,
+  "why": "obstinacy detection over a 3-offer window with cumulative log-hazard (deadline rate) triggering concession: needs a computer"
+ },
+ "l2-agentgg-1": {
+  "tier": 3,
+  "why": "random offers in a band, opponent-estimated Nash point, knot-table threshold: needs a computer"
+ },
+ "l2-agentgg-2": {
+  "tier": 3,
+  "why": "random offers in a band, opponent-estimated Nash point, knot-table threshold: needs a computer"
+ },
+ "l2-aspiration_adaptation-1": {
+  "tier": 3,
+  "why": "no offer table: aspiration state updated every turn by 3 opponent-dependent rules (raise if they conceded, else lower, never below their offer)"
+ },
+ "l2-aspiration_adaptation-2": {
+  "tier": 3,
+  "why": "no offer table: aspiration state updated every turn by opponent-dependent rules (hold if they conceded, else lower, never below their offer); 3 rules"
+ },
+ "l2-bayesian-reservation-learner-1": {
+  "tier": 3,
+  "why": "Bayesian posterior over the opponent's value from all offers: needs a computer"
+ },
+ "l2-bayesian-reservation-learner-2": {
+  "tier": 3,
+  "why": "Bayesian posterior over the opponent's value from all offers: needs a computer"
+ },
+ "l2-cuhkagent-1": {
+  "tier": 3,
+  "why": "concession curve with opponent-adapted deadline (rho), cubic curve, best-offer floor: needs a computer"
+ },
+ "l2-cuhkagent-2": {
+  "tier": 3,
+  "why": "concession curve with opponent-adapted deadline (rho), cubic curve, best-offer floor: needs a computer"
+ },
+ "l2-gahboninho-1": {
+  "tier": 3,
+  "why": "pressure detection from opponent concession rate, two target curves, best-offer floor, early-accept rule: >2 reactions"
+ },
+ "l2-gahboninho-2": {
+  "tier": 3,
+  "why": "pressure detection from opponent concession rate, two target curves, best-offer floor, early-accept rule: >2 reactions"
+ },
+ "l2-nash_seeker-1": {
+  "tier": 2,
+  "why": "one reaction rule every turn: offer own limit + 0.5 x (mean of opponent values consistent with its best offer - limit), easy by hand; accept at least that"
+ },
+ "l2-nash_seeker-2": {
+  "tier": 2,
+  "why": "one reaction rule every turn: offer own limit + 0.6 x (estimated opponent value - limit), estimate = midpoint of grid beyond its best offer; accept at least that"
+ },
+ "l2-nice_tit_for_tat-1": {
+  "tier": 3,
+  "why": "Nash-point estimate, mirrored concession ratio, time bonus, best-offer floor: >2 reactions"
+ },
+ "l2-nice_tit_for_tat-2": {
+  "tier": 3,
+  "why": "Nash-point estimate, mirrored concession ratio, time bonus, best-offer floor: >2 reactions"
+ },
+ "l2-omac-1": {
+  "tier": 3,
+  "why": "linear-regression forecast of opponent's best utility with interpolated targets: needs a computer"
+ },
+ "l2-omac-2": {
+  "tier": 3,
+  "why": "linear-regression forecast of opponent's best utility with interpolated targets: needs a computer"
+ },
+ "l2-ponpoko-1": {
+  "tier": 3,
+  "why": "random pattern choice and random offers in sine-based bands: needs a computer"
+ },
+ "l2-ponpoko-2": {
+  "tier": 3,
+  "why": "random pattern choice and random offers in sine-based bands: needs a computer"
+ },
+ "l2-schelling_focal-1": {
+  "tier": 2,
+  "why": "open at the extreme, then a fixed focal price = midpoint of the two openings rounded to a multiple of 10 (next IR multiple if worse than limit); 1-2 reactions"
+ },
+ "l2-schelling_focal-2": {
+  "tier": 2,
+  "why": "open at the extreme, then a fixed focal price = midpoint of the two openings rounded to a multiple of 5 (next IR multiple if worse than limit); 1-2 reactions"
+ },
+ "l2-the_fawkes-1": {
+  "tier": 3,
+  "why": "regression forecast of opponent utility, Nash-estimate floor, best-offer floor: needs a computer"
+ },
+ "l2-the_fawkes-2": {
+  "tier": 3,
+  "why": "regression forecast of opponent utility, Nash-estimate floor, best-offer floor: needs a computer"
+ },
+ "l2-zero-intelligence-constrained-trader-1": {
+  "tier": 3,
+  "why": "uniform random price each turn (within IR range, never retreating): needs a random number generator, no offer table"
+ },
+ "l2-zero-intelligence-constrained-trader-2": {
+  "tier": 3,
+  "why": "uniform random IR price each turn: needs a random number generator, no offer table"
+ },
+ "holdout_dev1": {
+  "tier": 2,
+  "why": "offer table (the extreme every round) + 1 reaction: last offer = opponent's latest price +/- 17 (never past own limit)"
+ },
+ "holdout_dev2": {
+  "tier": 2,
+  "why": "offer table (the extreme every round) + 1 reaction: last offer = opponent's latest price +/- 15 (never past own limit)"
+ },
+ "anchor_split_dev1": {
+  "tier": 2,
+  "why": "open near the extreme (anchor), then 1 reaction rule every turn (midpoint of own last and their latest), accept within 2 points"
+ },
+ "anchor_split_dev2": {
+  "tier": 2,
+  "why": "open near the extreme (anchor), then 1 reaction rule every turn (midpoint of own last and their latest), accept within 3 points"
+ },
+ "split_dev1": {
+  "tier": 2,
+  "why": "open at 0.632 of the room, then 1 reaction rule (midpoint of own last and their latest), accept within 1 point"
+ },
+ "split_dev2": {
+  "tier": 2,
+  "why": "open at 0.37 of the room, then 1 reaction rule (midpoint of own last and their latest), accept within 3 points"
+ },
+ "steady_dev1": {
+  "tier": 1,
+  "why": "open-loop linear concession from 0.861 of the room to limit+9, AC_next; 2 numbers"
+ },
+ "steady_dev2": {
+  "tier": 1,
+  "why": "open-loop linear concession from 0.797 of the room to limit+1, AC_next; 2 numbers"
+ },
+ "boulware_dev1": {
+  "tier": 1,
+  "why": "open-loop Boulware schedule (psi 0.386) from the extreme to limit+12, AC_next; 2 numbers"
+ },
+ "boulware_dev2": {
+  "tier": 1,
+  "why": "open-loop Boulware schedule (psi 0.217) from the extreme to limit+12, AC_next; 2 numbers"
+ },
+ "conceder_dev1": {
+  "tier": 1,
+  "why": "open-loop conceder schedule (psi 2.185) from the extreme to the limit, AC_next; 2 numbers"
+ },
+ "conceder_dev2": {
+  "tier": 1,
+  "why": "open-loop conceder schedule (psi 4.903) from the extreme to limit+4, AC_next; 2 numbers"
+ },
+ "tft_dev1": {
+  "tier": 2,
+  "why": "open at the extreme, 2 reactions: first counter gives 0.274 of the gap, then mirror the opponent's relative concession"
+ },
+ "tft_dev2": {
+  "tier": 2,
+  "why": "open at the extreme, 2 reactions: first counter gives 0.141 of the gap, then mirror the opponent's last concession in points"
+ },
+ "nibbler_dev1": {
+  "tier": 2,
+  "why": "open at 0.366, 2 reactions: midpoint rule, and if their offer is within 1 point of it reply their price +/- 4; accept only if they meet own last price"
+ },
+ "nibbler_dev2": {
+  "tier": 2,
+  "why": "open at 0.677, 2 reactions: midpoint rule, and if their offer is within 5 points reply their price +/- 3; accept only if they meet own last price"
+ },
+ "hardliner_dev1": {
+  "tier": 1,
+  "why": "one fixed price, limit +/- 13, every turn; accept only at least that; 1 number"
+ },
+ "hardliner_dev2": {
+  "tier": 1,
+  "why": "one fixed price, limit +/- 24, every turn; accept only at least that; 1 number"
+ },
+ "fair_dev1": {
+  "tier": 1,
+  "why": "open-loop: fair price (own value + prior mean of the other's value)/2, move 1 point per round; 1 number"
+ },
+ "fair_dev2": {
+  "tier": 1,
+  "why": "open-loop: fair price (own value + prior mean of the other's value)/2, move 3 points per round; 1 number"
+ },
+ "rusher_dev1": {
+  "tier": 1,
+  "why": "open-loop: hold at 0.958 of the room, give half of 0.777 of the gap in the 4th round and all of it in the 5th; 2 numbers"
+ },
+ "rusher_dev2": {
+  "tier": 1,
+  "why": "open-loop: hold at 0.874 of the room, give half of 0.864 of the gap in the 4th round and all of it in the 5th; 2 numbers"
+ },
+ "pushover_dev1": {
+  "tier": 1,
+  "why": "open-loop fast concession (psi 9.488) from the extreme to the limit, accept any IR offer; 1 number"
+ },
+ "pushover_dev2": {
+  "tier": 1,
+  "why": "open-loop fast concession (psi 8.33) from the extreme to the limit, accept any IR offer; 1 number"
+ },
+ "holdout(0)": {
+  "tier": 2,
+  "why": "offer table (the extreme every round) + 1 reaction: last offer = opponent's latest price +/- 0 (never past own limit)"
+ },
+ "holdout(2)": {
+  "tier": 2,
+  "why": "offer table (the extreme every round) + 1 reaction: last offer = opponent's latest price +/- 2 (never past own limit)"
+ },
+ "holdout(4)": {
+  "tier": 2,
+  "why": "offer table (the extreme every round) + 1 reaction: last offer = opponent's latest price +/- 4 (never past own limit)"
+ },
+ "holdout(6)": {
+  "tier": 2,
+  "why": "offer table (the extreme every round) + 1 reaction: last offer = opponent's latest price +/- 6 (never past own limit)"
+ },
+ "holdout(8)": {
+  "tier": 2,
+  "why": "offer table (the extreme every round) + 1 reaction: last offer = opponent's latest price +/- 8 (never past own limit)"
+ },
+ "holdout(10)": {
+  "tier": 2,
+  "why": "offer table (the extreme every round) + 1 reaction: last offer = opponent's latest price +/- 10 (never past own limit)"
+ },
+ "holdout(15)": {
+  "tier": 2,
+  "why": "offer table (the extreme every round) + 1 reaction: last offer = opponent's latest price +/- 15 (never past own limit)"
+ },
+ "holdout(20)": {
+  "tier": 2,
+  "why": "offer table (the extreme every round) + 1 reaction: last offer = opponent's latest price +/- 20 (never past own limit)"
+ },
+ "never_trade": {
+  "tier": 1,
+  "why": "walk away at the first turn; no numbers"
+ },
+ "__control_parametric__": {
+  "tier": 3,
+  "why": "26-parameter BOA family with reciprocity, split pull, walk-away, claims and an obstinacy hazard module: needs a computer"
+ },
+ "__pocket__": {
+  "tier": 1,
+  "why": "pocket rule: 3 numbers (opening fraction, per-round concession fraction, margin), open-loop schedule, AC_next"
+ }
+}

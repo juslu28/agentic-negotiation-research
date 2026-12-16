@@ -1,0 +1,14 @@
+{
+ "agent": "a1",
+ "island": "I",
+ "slot": "attack",
+ "generation": 2,
+ "entry_id": "attack1",
+ "file": "sniper.py",
+ "class": "Sniper",
+ "params": {
+  "mode": "value",
+  "m": 30
+ },
+ "source_sha256": "31c0b7340e42fbf56a77cbe30011d431861b4eb7d036cc4211ad01773b6dfd08"
+}

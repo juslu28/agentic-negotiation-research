@@ -1,0 +1,14 @@
+{
+ "agent": "a3",
+ "island": "I",
+ "slot": "attack",
+ "generation": 0,
+ "entry_id": "attack2",
+ "file": "hybrid_att.py",
+ "class": "HybridCloser",
+ "params": {
+  "k": 0.8,
+  "th": 0.5
+ },
+ "source_sha256": "542ad21946d0e5a710615ef4a17bbb9d79784aa8b4d20d7fdf2dc041533c8632"
+}

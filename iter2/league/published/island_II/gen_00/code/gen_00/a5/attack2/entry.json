@@ -1,0 +1,11 @@
+{
+ "agent": "a5",
+ "island": "II",
+ "slot": "attack",
+ "generation": 0,
+ "entry_id": "attack2",
+ "file": "att_path.py",
+ "class": "PathHoldout",
+ "params": {},
+ "source_sha256": "67139c745d68bb57c17c6e4663cce4a31fa2543ae06b8082f33a3909cb934a6b"
+}

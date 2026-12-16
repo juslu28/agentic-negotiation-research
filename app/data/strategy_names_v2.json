@@ -1,0 +1,1320 @@
+{
+ "format": "hagglelab-strategy-names/v2",
+ "note": "Plain names, descriptions and cheat sheets of every member of the frozen ranking set (iter2/freeze/ranking_set.json), written from the code (league entries, src/negotiation/tactics, theory_delegates_e2, parametric, literature) before the final results. No result is stated here. Prices are on E2's 0-100 scale; 'room' is the distance from your walk-away price (cost c or value v) to your end of the range (100 for a seller, 0 for a buyer). Tier: 1 pocket rule, 2 cheat sheet, 3 needs a computer (auditor's tiers, iter2/freeze/tiers_ranking.json). 'site' marks the strategies shown in HaggleLab's tool; every member is in report/strategies_v2.md.",
+ "strategies": [
+  {
+   "code_name": "g02/a5/main1",
+   "id": "ai_champion",
+   "name": "Open Floor",
+   "class": "ai",
+   "tier": 2,
+   "roles": [
+    "A*",
+    "island II champion"
+   ],
+   "site": true,
+   "description": "The AI league's pick: fixed prices around a readable floor. As a seller it asks its floor plus 30 points every round (so its ask shows the floor) and never sells below the floor; as a buyer it bids a quarter of its value, then 60% in the last round.",
+   "why": "Its prices never react to the other side, so stalling, bluffing or anchoring gets an opponent nothing below the floor.",
+   "seller": "Sets a floor 37% of the way from its cost to 100 (rounded up) and asks the floor plus 30 points (at most 100) in every round, without moving. It accepts a bid at least as high as that ask at once; after the buyer's last bid it accepts anything at or above the floor and otherwise walks away.",
+   "buyer": "Bids a quarter of its value (rounded down) in rounds 1 to 4 and 60% of its value (rounded down) in round 5, and never pays more. It accepts an ask that is no higher than the bid it is about to make.",
+   "cheat_sheet": {
+    "seller": [
+     "Room = 100 - your cost. Floor F = cost + 37% of the room, rounded up. Never sell below it.",
+     "Every round, ask F + 30 (at most 100). Don't move.",
+     "If a bid is at least your ask, accept.",
+     "Final answer to their last bid: yes if it is at least F, otherwise no."
+    ],
+    "buyer": [
+     "Rounds 1-4: bid a quarter of your value (rounded down). Don't move.",
+     "Round 5 (your last bid): bid 60% of your value (rounded down). Never pay more.",
+     "If the seller asks no more than the bid you are about to make, accept."
+    ]
+   },
+   "js_impl": {
+    "family": "open_floor",
+    "params": {
+     "floor_s": 0.37,
+     "plus": 30,
+     "bid": 0.75,
+     "floor_b": 0.4
+    }
+   },
+   "plan_template": {
+    "seller": {
+     "basis": "room",
+     "open": 0.37,
+     "targets": [
+      0.37,
+      0.37,
+      0.37,
+      0.37,
+      0.37
+     ],
+     "offsets": [
+      30,
+      30,
+      30,
+      30,
+      30
+     ],
+     "accept": {
+      "next": true,
+      "at_least": null
+     },
+     "final": {
+      "at_least": 0.37
+     },
+     "walk_away": {
+      "room": 0.37
+     },
+     "reactions": [
+      {
+       "if": "their bid reaches your ask",
+       "then": "accept at once"
+      }
+     ]
+    },
+    "buyer": {
+     "basis": "room",
+     "open": 0.75,
+     "targets": [
+      0.75,
+      0.75,
+      0.75,
+      0.75,
+      0.4
+     ],
+     "accept": {
+      "next": true,
+      "at_least": null
+     },
+     "final": {
+      "at_least": null
+     },
+     "walk_away": {
+      "room": 0.4
+     },
+     "reactions": [
+      {
+       "if": "their ask is no higher than the bid you are about to make",
+       "then": "accept it"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "code_name": "derived/a_star_distilled",
+   "id": "ai_cheatsheet",
+   "name": "Open Floor, Cheat-Sheet Version",
+   "class": "derived",
+   "tier": 2,
+   "roles": [
+    "distilled A*",
+    "T* (best tier-1/2 strategy at selection)"
+   ],
+   "site": true,
+   "description": "The AI league's pick with round numbers you can remember: as a seller the floor is 40% of the way from your cost to 100 (the original uses 37%); everything else is the same.",
+   "why": "It keeps the champion's fixed-price logic, with one easier number.",
+   "seller": "Floor = cost + 40% of (100 - cost), rounded up. Asks the floor plus 30 points (at most 100) in every round; accepts a bid at least that high; after the buyer's last bid accepts anything at or above the floor, otherwise walks away.",
+   "buyer": "Identical to Open Floor: bids a quarter of its value in rounds 1 to 4 and 60% of its value in round 5 (rounded down); accepts an ask no higher than the bid it is about to make.",
+   "cheat_sheet": {
+    "seller": [
+     "Room = 100 - your cost. Floor F = cost + 40% of the room, rounded up. Never sell below it.",
+     "Every round, ask F + 30 (at most 100). Don't move.",
+     "If a bid is at least your ask, accept.",
+     "Final answer to their last bid: yes if it is at least F, otherwise no."
+    ],
+    "buyer": [
+     "Rounds 1-4: bid a quarter of your value (rounded down). Don't move.",
+     "Round 5 (your last bid): bid 60% of your value (rounded down). Never pay more.",
+     "If the seller asks no more than the bid you are about to make, accept."
+    ]
+   },
+   "js_impl": {
+    "family": "open_floor_distilled",
+    "params": {
+     "floor_s": 0.4,
+     "plus": 30,
+     "bid_share": 0.25,
+     "last_share": 0.6
+    }
+   },
+   "plan_template": {
+    "seller": {
+     "basis": "room",
+     "open": 0.4,
+     "targets": [
+      0.4,
+      0.4,
+      0.4,
+      0.4,
+      0.4
+     ],
+     "offsets": [
+      30,
+      30,
+      30,
+      30,
+      30
+     ],
+     "accept": {
+      "next": true,
+      "at_least": null
+     },
+     "final": {
+      "at_least": 0.4
+     },
+     "walk_away": {
+      "room": 0.4
+     },
+     "reactions": [
+      {
+       "if": "their bid reaches your ask",
+       "then": "accept at once"
+      }
+     ]
+    },
+    "buyer": {
+     "basis": "room",
+     "open": 0.75,
+     "targets": [
+      0.75,
+      0.75,
+      0.75,
+      0.75,
+      0.4
+     ],
+     "accept": {
+      "next": true,
+      "at_least": null
+     },
+     "final": {
+      "at_least": null
+     },
+     "walk_away": {
+      "room": 0.4
+     },
+     "reactions": [
+      {
+       "if": "their ask is no higher than the bid you are about to make",
+       "then": "accept it"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "code_name": "g02/a2/main1",
+   "id": "island_one",
+   "name": "Decoy Gate",
+   "class": "ai",
+   "tier": 2,
+   "roles": [
+    "island I champion"
+   ],
+   "site": true,
+   "description": "The other island's champion: it asks the top price as a decoy, keeps a fixed floor that its last ask reveals (the floor plus 30), and accepts at round-by-round thresholds; as a buyer it lowballs, then makes one firm last bid.",
+   "why": "The decoy asks hide the floor until its last ask, and the floor never moves.",
+   "seller": "Asks 100 in rounds 1 to 4 and its floor plus 30 points in round 5, where the floor is 35% of the way from its cost to 100; it never asks less than the best bid so far. It accepts bids of at least cost + 75%, 45% and 55% of its room in rounds 2 to 4, and in round 5 a bid of at least its ask or cost + 90% of the room, whichever is lower; after the buyer's last bid it accepts anything at or above the floor.",
+   "buyer": "Bids 0, then 10%, 15% and 20% of its value, and 60% of its value in round 5, but never more than the lowest ask so far. It accepts asks at or below 30%, 40%, 60% and 30% of its value in rounds 1 to 4 and at or below its own bid in round 5.",
+   "cheat_sheet": {
+    "seller": [
+     "Room = 100 - your cost. Floor F = cost + 35% of the room, rounded up. Never sell below it.",
+     "Rounds 1-4: ask 100. Round 5: ask F + 30 (at most 100).",
+     "Never ask less than the best bid so far: if it is higher than your planned ask, ask it instead.",
+     "Accept a bid of at least cost + 75% of the room in round 2, 45% in round 3, 55% in round 4 (rounded up).",
+     "Round 5: accept a bid of at least your ask or cost + 90% of the room (rounded up), whichever is lower.",
+     "Final answer to their last bid: yes if it is at least F, otherwise no."
+    ],
+    "buyer": [
+     "Bids, rounds 1-5: 0; 10%, 15% and 20% of your value; then 60% of your value (round each down).",
+     "Never bid more than the lowest ask so far: if it is lower than your planned bid, bid it instead.",
+     "Rounds 1-4: accept an ask of at most 30%, 40%, 60% and 30% of your value.",
+     "Round 5: accept an ask no higher than the bid you are about to make."
+    ]
+   },
+   "js_impl": {
+    "family": "gate2",
+    "params": {
+     "g": 0.35,
+     "sq": [
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "sa": [
+      2,
+      0.75,
+      0.45,
+      0.55,
+      0.9
+     ],
+     "h": 0.4,
+     "bq": [
+      1.0,
+      0.9,
+      0.85,
+      0.8
+     ],
+     "ba": [
+      0.7,
+      0.6,
+      0.4,
+      0.7
+     ],
+     "sl": 30
+    }
+   },
+   "plan_template": {
+    "seller": {
+     "basis": "room",
+     "open": 1.0,
+     "targets": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      0.35
+     ],
+     "offsets": [
+      0,
+      0,
+      0,
+      0,
+      30
+     ],
+     "accept": {
+      "next": true,
+      "at_least": null
+     },
+     "final": {
+      "at_least": 0.35
+     },
+     "walk_away": {
+      "room": 0.35
+     },
+     "reactions": [
+      {
+       "if": "it is round 2, 3 or 4",
+       "then": "accept a bid that leaves you at least 75%, 45% or 55% of your room"
+      }
+     ]
+    },
+    "buyer": {
+     "basis": "room",
+     "open": 1.0,
+     "targets": [
+      1.0,
+      0.9,
+      0.85,
+      0.8,
+      0.4
+     ],
+     "accept": {
+      "next": true,
+      "at_least": null
+     },
+     "final": {
+      "at_least": null
+     },
+     "walk_away": {
+      "room": 0.4
+     },
+     "reactions": [
+      {
+       "if": "it is round 1, 2, 3 or 4",
+       "then": "accept an ask at or below 30%, 40%, 60% or 30% of your value"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "code_name": "c2_control_seed_5_s2_g02_1",
+   "id": "search_champion",
+   "name": "Search Champion",
+   "class": "control",
+   "tier": 3,
+   "roles": [
+    "C*",
+    "class best (control)",
+    "control winner, seed 5"
+   ],
+   "site": true,
+   "description": "The best strategy found by automated search without AI designers: a 26-number rule that holds out until late, partly mirrors the other side and accepts offers close to its own.",
+   "why": "Search tuned its 26 numbers against the development opponents, so it is strong but cannot be carried out by hand.",
+   "seller": "With its searched parameters it opens near 100, barely concedes until the last rounds (a very slow concession curve toward a target far above its cost), gives back a share of each concession the buyer makes and leans toward the midpoint of the two offers. It accepts bids within about 18 points of its own next ask, and at the very end any bid that leaves it a small profit.",
+   "buyer": "The mirror image: opens near 0, holds, then rises late toward its target, partly matching the seller's concessions, and accepts asks close to its own next bid.",
+   "cheat_sheet": null,
+   "js_impl": null,
+   "not_in_simulator": "It is a rule with 26 interacting numbers, too many to follow by hand or to coach move by move here."
+  },
+  {
+   "code_name": "pocket_pocket_seed_3",
+   "id": "pocket_rule",
+   "name": "Pocket Rule",
+   "class": "pocket",
+   "tier": 1,
+   "roles": [
+    "class best (pocket)"
+   ],
+   "site": true,
+   "description": "Three numbers: open just inside your end of the range, move 18% of the remaining distance to your floor every round, and keep 1 point beyond your walk-away price.",
+   "why": "Small, shrinking concessions keep most of the room without stalling the deal.",
+   "seller": "Its walk-away price is its cost rounded up and its floor one point higher. It opens 3% of the way from 100 toward its walk-away price; each round it moves 18% of the remaining distance toward its floor, measured from its exact previous figure (not the rounded ask), and rounds each ask up. Its asks do not depend on the buyer. It accepts any bid at least as good as the ask it would make next, also at the very end.",
+   "buyer": "Its walk-away price is its value rounded down and its floor one point lower. It opens 3% of the way from 0 toward its walk-away price; each round it moves 18% of the remaining distance toward its floor from its exact previous figure and rounds each bid down. It accepts any ask at least as good as its next bid.",
+   "cheat_sheet": {
+    "seller": [
+     "Walk-away W = your cost, rounded up. Floor F = W + 1.",
+     "Round 1: your figure is 3% of the way from 100 toward W: 100 - 3% of (100 - W).",
+     "Each later round: move your figure 18% of the remaining distance toward F, measured from your exact previous figure, not the rounded ask.",
+     "Ask your figure rounded up (never below F).",
+     "Accept any bid at least as good as the ask you are about to make.",
+     "Final answer to their last bid: yes if it is at least the ask you would make next (one more step), otherwise no."
+    ],
+    "buyer": [
+     "Walk-away W = your value, rounded down. Floor F = W - 1.",
+     "Round 1: your figure is 3% of the way from 0 toward W: 3% of W.",
+     "Each later round: move your figure 18% of the remaining distance toward F, measured from your exact previous figure, not the rounded bid.",
+     "Bid your figure rounded down (never above F).",
+     "Accept any ask at least as good as the bid you are about to make."
+    ]
+   },
+   "js_impl": {
+    "family": "pocket",
+    "params": {
+     "open_frac": 0.03,
+     "concede_frac": 0.18,
+     "margin": 1
+    }
+   },
+   "plan_template": {
+    "seller": {
+     "basis": "room",
+     "open": 0.97,
+     "targets": [
+      0.97,
+      0.8,
+      0.65,
+      0.53,
+      0.44
+     ],
+     "accept": {
+      "next": true,
+      "at_least": null
+     },
+     "final": {
+      "at_least": 0.36
+     },
+     "walk_away": {
+      "room": 0.0
+     },
+     "reactions": []
+    },
+    "buyer": {
+     "basis": "room",
+     "open": 0.97,
+     "targets": [
+      0.97,
+      0.8,
+      0.65,
+      0.53,
+      0.44
+     ],
+     "accept": {
+      "next": true,
+      "at_least": null
+     },
+     "final": {
+      "at_least": null
+     },
+     "walk_away": {
+      "room": 0.0
+     },
+     "reactions": []
+    }
+   }
+  },
+  {
+   "code_name": "D_E2",
+   "id": "last_offer",
+   "name": "Last Word",
+   "class": "theory",
+   "tier": 1,
+   "roles": [
+    "class best (theory)"
+   ],
+   "site": true,
+   "description": "Game theory's answer: as a buyer, bid nothing until your last bid, then offer half your value; as a seller, post the theory-optimal price every round and insist on at least 20 points of profit at the end.",
+   "why": "With no cost to waiting, the last offer decides the deal, so it saves its one real offer for the end.",
+   "seller": "Asks the optimal posted price (about halfway between its cost and 100) in every round and accepts only bids at least that high. After the buyer's last bid it accepts only bids at least 20 points above its cost (the commitment margin that pays best against a buyer who best responds).",
+   "buyer": "Bids 0 in rounds 1 to 4 and, in round 5, the optimal take-it-or-leave-it bid (half its value, rounded). It accepts any ask at or below that bid at any time.",
+   "cheat_sheet": {
+    "seller": [
+     "Every round ask halfway between your cost and 100 (rounded).",
+     "Accept only bids at least that high.",
+     "Final answer to their last bid: yes if it is at least 20 points above your cost, otherwise no."
+    ],
+    "buyer": [
+     "Rounds 1-4: bid 0.",
+     "Round 5: bid half your value (rounded).",
+     "Any time: accept an ask at or below your round-5 bid (half your value, rounded)."
+    ]
+   },
+   "js_impl": {
+    "family": "last_offer",
+    "params": {
+     "margin": 20
+    }
+   },
+   "plan_template": {
+    "seller": {
+     "basis": "room",
+     "open": 0.5,
+     "targets": [
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5
+     ],
+     "accept": {
+      "next": true,
+      "at_least": null
+     },
+     "final": {
+      "at_least": null,
+      "plus": 20
+     },
+     "walk_away": {
+      "room": 0.0
+     },
+     "reactions": [
+      {
+       "if": "it is the buyer's last bid",
+       "then": "accept only if it is at least 20 points above your cost"
+      }
+     ]
+    },
+    "buyer": {
+     "basis": "room",
+     "open": 1.0,
+     "targets": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      0.5
+     ],
+     "accept": {
+      "next": true,
+      "at_least": 0.5
+     },
+     "final": {
+      "at_least": null
+     },
+     "walk_away": {
+      "room": 0.5
+     },
+     "reactions": []
+    }
+   }
+  },
+  {
+   "code_name": "PP_E2",
+   "id": "posted_price",
+   "name": "Posted Price",
+   "class": "theory",
+   "tier": 1,
+   "roles": [
+    "theory"
+   ],
+   "site": true,
+   "description": "Name the theory-optimal price (about halfway between your walk-away price and your end of the range) every round and never move.",
+   "why": "A price that never moves cannot be bargained down; it gives up the deals the other side will not take.",
+   "seller": "Asks the optimal posted price for its cost (about (100 + cost) / 2) in every round; accepts only bids at least that high, also at the very end.",
+   "buyer": "Bids the optimal posted price for its value (about half its value) in every round; accepts only asks at or below it.",
+   "cheat_sheet": {
+    "seller": [
+     "Ask halfway between your cost and 100 (rounded), every round.",
+     "Accept only bids at least that high, also at the end."
+    ],
+    "buyer": [
+     "Bid half your value (rounded), every round.",
+     "Accept only asks at or below it."
+    ]
+   },
+   "js_impl": {
+    "family": "posted_price",
+    "params": {}
+   },
+   "plan_template": {
+    "seller": {
+     "basis": "room",
+     "open": 0.5,
+     "targets": [
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5
+     ],
+     "accept": {
+      "next": true,
+      "at_least": null
+     },
+     "final": {
+      "at_least": 0.5
+     },
+     "walk_away": {
+      "room": 0.0
+     },
+     "reactions": []
+    },
+    "buyer": {
+     "basis": "room",
+     "open": 0.5,
+     "targets": [
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5
+     ],
+     "accept": {
+      "next": true,
+      "at_least": null
+     },
+     "final": {
+      "at_least": null
+     },
+     "walk_away": {
+      "room": 0.0
+     },
+     "reactions": []
+    }
+   }
+  },
+  {
+   "code_name": "CSB_E2",
+   "id": "shaded_slow",
+   "name": "Shaded Slow Conceder",
+   "class": "theory",
+   "tier": 2,
+   "roles": [
+    "theory"
+   ],
+   "site": true,
+   "description": "Hold at the extreme price, then concede late to a theory-based target (two-thirds of your walk-away price plus a fixed shade), and never accept less than the target at the end.",
+   "why": "It combines slow concessions with a firm, theory-derived final threshold.",
+   "seller": "Target = (2 x cost + 75) / 3, rounded up (never below its cost). Asks 100 for about three rounds, then drops along a slow (Boulware) curve to 55.5% of the way to the target in round 5. Accepts any bid at least as good as its next ask; after the buyer's last bid, only bids at or above the target.",
+   "buyer": "Target = (2 x value + 25) / 3, rounded down (never above its value). Bids 0, then rises along the same slow curve, reaching the target with its last bid. Accepts any ask at least as good as its next bid.",
+   "cheat_sheet": {
+    "seller": [
+     "Target T = (2 x your cost + 75) / 3, rounded up (at least your cost, rounded up).",
+     "Asks: 100 in rounds 1-2; round 3: 99 if T is 42 or less, otherwise 100.",
+     "Round 4: 100 - 13.2% of (100 - T); round 5: 100 - 55.5% of (100 - T) (round each up). A calculator helps.",
+     "Accept a bid at least as high as the ask you are about to make.",
+     "Final answer to their last bid: yes if it is at least T, otherwise no."
+    ],
+    "buyer": [
+     "Target T = (2 x your value + 25) / 3, rounded down (at most your value, rounded down).",
+     "Bids: 0 in rounds 1-2; round 3: 5.3% of T; round 4: 28.5% of T (round each down); round 5: T.",
+     "Accept an ask no higher than the bid you are about to make."
+    ]
+   },
+   "js_impl": null,
+   "not_in_simulator": "Not in the practice simulator, to keep the list short; its cheat sheet is exact, but you need a calculator for the percentages."
+  },
+  {
+   "code_name": "AGD_E2",
+   "id": "deadline_detector",
+   "name": "Stubbornness Detector",
+   "class": "theory",
+   "tier": 3,
+   "roles": [
+    "theory"
+   ],
+   "site": true,
+   "description": "Opens at the posted price, concedes slowly, and gives in only when the other side has been stubborn long enough by a deadline-based hazard rule.",
+   "why": "It yields to a committed opponent instead of losing the deal, but only near the end.",
+   "seller": "Opens at the optimal posted price, follows a slow concession curve toward a theory-based target, and tracks whether the buyer has stopped conceding; once the stubbornness hazard reaches its threshold (fast near the deadline) it accepts the standing bid if it is at least its target. Final answer: only bids at or above the target.",
+   "buyer": "The mirror image, from the buyer's posted price upward.",
+   "cheat_sheet": null,
+   "js_impl": null,
+   "not_in_simulator": "It keeps a running estimate of how stubborn the other side is, which needs a computer; not in the practice simulator."
+  },
+  {
+   "code_name": "l2-agentgg-1",
+   "id": "agentgg",
+   "name": "AgentGG (published agent)",
+   "class": "published",
+   "tier": 3,
+   "roles": [
+    "class best (published)"
+   ],
+   "site": true,
+   "description": "A re-implementation of AgentGG, winner of an international agent negotiation competition (ANAC 2019): it estimates a fair point from the other side's early offers and lowers its demands on a fixed timetable toward it.",
+   "why": "Its demands stay high for most of the game and only approach its estimate of the fair point at the very end.",
+   "seller": "Estimates a 'Nash point' from the best bid the buyer made early on. Its demand threshold falls on a fixed piecewise timetable from almost 100% of its room toward that estimate in the last moments. Early on it asks a random price inside a narrow band at its threshold; later the price in that band that is best for the buyer. It accepts a bid at least as good as its previous threshold, and at the very end any bid worth more than 0.2 of its room.",
+   "buyer": "The mirror image on the buyer's side of the range.",
+   "cheat_sheet": null,
+   "js_impl": null,
+   "not_in_simulator": "A published negotiation agent with random early offers and its own timetable; published agents are not in the practice simulator."
+  },
+  {
+   "code_name": "tft_dev2",
+   "id": "tit_for_tat",
+   "name": "Tit-for-Tat",
+   "class": "tactics",
+   "tier": 3,
+   "roles": [
+    "class best (tactics)"
+   ],
+   "site": true,
+   "description": "Open at the extreme, then give ground exactly as fast as the other side does; the first counter gives up 14% of the gap as a goodwill gesture.",
+   "why": "It rewards concessions and gives nothing away for free.",
+   "seller": "Asks 100 first. Its first counter-ask comes down 14.1% of the gap between the two offers; after that it lowers its ask by exactly as many points as the buyer last raised its bid (and raises it if the buyer backed off), never below its cost. It accepts any bid at least as good as its next ask, and at the very end any profitable bid.",
+   "buyer": "Bids 0 first, then mirrors the seller's concessions point for point (the first step 14.1% of the gap), never above its value; accepts any ask at least as good as its next bid.",
+   "cheat_sheet": null,
+   "js_impl": {
+    "family": "tft",
+    "params": {
+     "mode": "absolute",
+     "initial_frac": 0.141
+    }
+   },
+   "plan_template": {
+    "seller": {
+     "basis": "room",
+     "open": 1.0,
+     "targets": [
+      1.0,
+      0.9,
+      0.8,
+      0.7,
+      0.6
+     ],
+     "accept": {
+      "next": true,
+      "at_least": null
+     },
+     "final": {
+      "at_least": null
+     },
+     "walk_away": {
+      "room": 0.0
+     },
+     "reactions": [
+      {
+       "if": "they move toward you",
+       "then": "move exactly as many points toward them"
+      },
+      {
+       "if": "they stand still",
+       "then": "stand still too"
+      }
+     ]
+    },
+    "buyer": {
+     "basis": "room",
+     "open": 1.0,
+     "targets": [
+      1.0,
+      0.9,
+      0.8,
+      0.7,
+      0.6
+     ],
+     "accept": {
+      "next": true,
+      "at_least": null
+     },
+     "final": {
+      "at_least": null
+     },
+     "walk_away": {
+      "room": 0.0
+     },
+     "reactions": [
+      {
+       "if": "they move toward you",
+       "then": "move exactly as many points toward them"
+      },
+      {
+       "if": "they stand still",
+       "then": "stand still too"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "code_name": "holdout(20)",
+   "id": "ultimatum20",
+   "name": "Last-Minute Ultimatum",
+   "class": "tactics",
+   "tier": 2,
+   "roles": [
+    "best holdout"
+   ],
+   "site": true,
+   "description": "Name your best price every round, then in your last offer take the other side's latest price and push it 20 points your way: take it or leave it.",
+   "why": "It lets the other side do all the conceding and keeps the final say.",
+   "seller": "Asks 100 in rounds 1 to 4 and accepts only a bid of 100. In round 5 it asks the buyer's latest bid plus 20 points (never below its cost, at most 100) and accepts nothing. After the buyer's last bid it accepts any bid that makes a profit.",
+   "buyer": "Bids 0 in rounds 1 to 4 and accepts only an ask of 0. In round 5 it bids the seller's latest ask minus 20 points (never above its value), take it or leave it.",
+   "cheat_sheet": {
+    "seller": [
+     "Rounds 1-4: ask 100. Accept only a bid of 100.",
+     "Round 5 (your last ask): their latest bid + 20, but never below your cost rounded up (at most 100). Don't accept in this round.",
+     "Final answer to their last bid: yes if it is at or above your cost (rounded up), otherwise no."
+    ],
+    "buyer": [
+     "Rounds 1-4: bid 0. Accept only an ask of 0.",
+     "Round 5 (your last bid, take it or leave it): their latest ask - 20, but never above your value rounded down (at least 0). Don't accept in this round."
+    ]
+   },
+   "js_impl": {
+    "family": "holdout",
+    "params": {
+     "delta": 20
+    }
+   },
+   "plan_template": {
+    "seller": {
+     "basis": "room",
+     "open": 1.0,
+     "targets": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "accept": {
+      "next": false,
+      "at_least": null
+     },
+     "final": {
+      "at_least": null
+     },
+     "walk_away": {
+      "room": 0.0
+     },
+     "reactions": [
+      {
+       "if": "it is your last ask (round 5)",
+       "then": "ask their latest bid plus 20 points of the range, never below your walk-away price"
+      }
+     ]
+    },
+    "buyer": {
+     "basis": "room",
+     "open": 1.0,
+     "targets": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "accept": {
+      "next": false,
+      "at_least": null
+     },
+     "final": {
+      "at_least": null
+     },
+     "walk_away": {
+      "room": 0.0
+     },
+     "reactions": [
+      {
+       "if": "it is your last bid (round 5)",
+       "then": "bid their latest ask minus 20 points of the range, never above your walk-away price"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "code_name": "g02/a1/main2",
+   "id": "gate_a1",
+   "name": "Decoy Gate (a1)",
+   "class": "ai",
+   "tier": 2,
+   "roles": [
+    "best entry of agent a1"
+   ],
+   "site": false,
+   "description": "Agent a1's Decoy Gate: decoy asks of 100 and a fixed floor at 35% of the room that its last ask reveals (the last ask is the floor plus 30).",
+   "why": "",
+   "seller": "Asks 100 for four asks, then its floor plus 30 points (floor = cost + 35% of the room), never less than the best bid so far. Accepts bids that leave it at least 75%, 65%, 55%, 45% of its room in rounds 2 to 5; after the buyer's last bid, any bid at or above the floor.",
+   "buyer": "Bids 0, 10%, 15%, 20% of its value, then 60%, but never more than the lowest ask so far. Accepts asks at or below 50% of its value in rounds 1-3, 55% in round 4 and its own bid in round 5.",
+   "cheat_sheet": {
+    "seller": [
+     "Room = 100 - your cost. Floor F = cost + 35% of the room, rounded up. Never sell below it.",
+     "Rounds 1-4: ask 100. Round 5: ask F + 30 (at most 100).",
+     "Never ask less than the best bid so far: if it is higher than your planned ask, ask it instead.",
+     "Accept a bid of at least cost + 75%, 65%, 55%, 45% of the room in rounds 2, 3, 4, 5 (rounded up).",
+     "Final answer to their last bid: yes if it is at least F, otherwise no."
+    ],
+    "buyer": [
+     "Bids, rounds 1-5: 0; 10%, 15% and 20% of your value; then 60% of your value (round each down).",
+     "Never bid more than the lowest ask so far: if it is lower than your planned bid, bid it instead.",
+     "Rounds 1-3: accept an ask of at most 50% of your value; round 4: at most 55%.",
+     "Round 5: accept an ask no higher than the bid you are about to make."
+    ]
+   },
+   "js_impl": null,
+   "not_in_simulator": "Same code as the island-I champion with other numbers; not in the site's list."
+  },
+  {
+   "code_name": "g02/a2/main2",
+   "id": "gate_a2",
+   "name": "Decoy Gate (a2, no last-ask signal)",
+   "class": "ai",
+   "tier": 2,
+   "roles": [
+    "best entry of agent a2"
+   ],
+   "site": false,
+   "description": "Agent a2's second entry: the island-I champion's rules, but it asks 100 in all five rounds.",
+   "why": "",
+   "seller": "Asks 100 in all five rounds; in round 5 it asks its floor instead if every bid so far is more than 1.65 times its room below its cost. Accepts bids that leave it at least 75%, 45%, 55% and 90% of its room in rounds 2 to 5; final answer: bids at or above the floor (cost + 35% of its room).",
+   "buyer": "As Decoy Gate: bids 0, 10%, 15%, 20%, then 60% of its value, never more than the lowest ask so far; accepts asks at or below 30%, 40%, 60%, 30% of its value in rounds 1-4 and at or below its own bid in round 5.",
+   "cheat_sheet": {
+    "seller": [
+     "Room = 100 - your cost. Floor F = cost + 35% of the room, rounded up. Never sell below it.",
+     "Ask 100 every round. Exception, round 5: if every bid so far is below cost - 1.65 x room, ask F.",
+     "Accept a bid of at least cost + 75%, 45%, 55%, 90% of the room in rounds 2, 3, 4, 5 (rounded up).",
+     "Final answer to their last bid: yes if it is at least F, otherwise no."
+    ],
+    "buyer": [
+     "Bids, rounds 1-5: 0; 10%, 15% and 20% of your value; then 60% of your value (round each down).",
+     "Never bid more than the lowest ask so far: if it is lower than your planned bid, bid it instead.",
+     "Rounds 1-4: accept an ask of at most 30%, 40%, 60% and 30% of your value.",
+     "Round 5: accept an ask no higher than the bid you are about to make."
+    ]
+   },
+   "js_impl": null,
+   "not_in_simulator": "Close variant of the island-I champion; not in the site's list."
+  },
+  {
+   "code_name": "g02/a3/main2",
+   "id": "gate_a3",
+   "name": "Tuned Gate (a3)",
+   "class": "ai",
+   "tier": 3,
+   "roles": [
+    "best entry of agent a3"
+   ],
+   "site": false,
+   "description": "Agent a3's re-tuned Gate2: high asks (90% of the room) with acceptance thresholds that slide from 73% to 58% of the room, and a final floor at 34%.",
+   "why": "",
+   "seller": "Asks cost + 90% of its room throughout; accepts bids leaving it 73% down to 58% of its room as the rounds pass; final answer: bids at or above 34% of its room.",
+   "buyer": "Bids about 1% to 13% of its value in rounds 1-4, then 61%; accepts asks at or below 38% to 45% of its value, and at or below 61% in round 5.",
+   "cheat_sheet": null,
+   "js_impl": null,
+   "not_in_simulator": "Not in the site's list (tier 3)."
+  },
+  {
+   "code_name": "g02/a4/main2",
+   "id": "signal_floor",
+   "name": "Signal Floor",
+   "class": "ai",
+   "tier": 2,
+   "roles": [
+    "best entry of agent a4"
+   ],
+   "site": true,
+   "description": "Hold a high price for three rounds, then come down in two fixed steps to a firm floor. As a seller it asks near the top of its room and never sells below cost + 40% of the room; as a buyer it bids low and ends with a firm last bid of 60% of its value.",
+   "why": "It gives nothing away early and its two late steps are fixed in advance, so stalling, bluffing or anchoring earns an opponent nothing below its floor, while the late steps still leave room for a deal.",
+   "seller": "Asks cost + 90% of its room in rounds 1-3, then F + 4D and F + 3D, where F = cost + 40% of the room and D is a quarter of the gap between the high ask and F. Accepts bids at or above 90% of its room in rounds 1-3, 50% in round 4, 40% in round 5, and at or above F at the end.",
+   "buyer": "Cap C = 60% of its value, low level L = 10%; D = a quarter of C - L. Bids C - 4D (rounds 1-3), C - 3D (round 4), then C. Accepts asks at or below 50% of its value in rounds 1-3, 55% in round 4 and C in round 5.",
+   "cheat_sheet": {
+    "seller": [
+     "Room = 100 - your cost. Floor F = cost + 40% of the room; High = cost + 90% of the room (both rounded up). Step D = (High - F) / 4, rounded down.",
+     "Rounds 1-3: ask High. Accept a bid only if it reaches High.",
+     "Round 4: ask F + 4D (about High). Accept any bid of at least cost + 50% of the room (rounded up).",
+     "Round 5: ask F + 3D. Accept any bid of at least F.",
+     "Final answer to their last bid: yes if it is at least F, otherwise no."
+    ],
+    "buyer": [
+     "Cap C = 60% of your value; Low L = 10% of your value (both rounded down). Step D = (C - L) / 4, rounded down.",
+     "Rounds 1-3: bid C - 4D (about L). Accept an ask of at most 50% of your value.",
+     "Round 4: bid C - 3D. Accept an ask of at most 55% of your value.",
+     "Round 5 (your last bid, take it or leave it): bid C. Accept an ask of at most C. Never pay more than C."
+    ]
+   },
+   "js_impl": {
+    "family": "signal_floor",
+    "params": {
+     "gcap": 0.4,
+     "ga": [
+      0.5,
+      0.5,
+      0.5,
+      0.45
+     ]
+    }
+   },
+   "plan_template": {
+    "seller": {
+     "basis": "room",
+     "open": 0.9,
+     "targets": [
+      0.9,
+      0.9,
+      0.9,
+      0.9,
+      0.775
+     ],
+     "accept": {
+      "next": true,
+      "at_least": null
+     },
+     "final": {
+      "at_least": 0.4
+     },
+     "walk_away": {
+      "room": 0.4
+     },
+     "reactions": []
+    },
+    "buyer": {
+     "basis": "room",
+     "open": 0.9,
+     "targets": [
+      0.9,
+      0.9,
+      0.9,
+      0.775,
+      0.4
+     ],
+     "accept": {
+      "next": true,
+      "at_least": null
+     },
+     "final": {
+      "at_least": null
+     },
+     "walk_away": {
+      "room": 0.4
+     },
+     "reactions": []
+    }
+   }
+  },
+  {
+   "code_name": "g02/a5/main2",
+   "id": "open_floor_high",
+   "name": "Open Floor, High Start",
+   "class": "ai",
+   "tier": 2,
+   "roles": [
+    "best entry of agent a5"
+   ],
+   "site": false,
+   "description": "Open Floor with a higher opening: as a seller its first three asks are at least 85% of its room.",
+   "why": "",
+   "seller": "As Open Floor (floor 37% of the room, ask floor + 30, final answer at or above the floor), but its first three asks are the higher of floor + 30 and cost + 85% of the room.",
+   "buyer": "As Open Floor: a quarter of its value in rounds 1-4, 60% in round 5.",
+   "cheat_sheet": {
+    "seller": [
+     "Room = 100 - your cost. Floor F = cost + 37% of the room, rounded up. Never sell below it.",
+     "Rounds 1-3: ask the higher of F + 30 (at most 100) and cost + 85% of the room (rounded up). Rounds 4-5: ask F + 30 (at most 100).",
+     "If a bid is at least your ask, accept.",
+     "Final answer to their last bid: yes if it is at least F, otherwise no."
+    ],
+    "buyer": [
+     "Rounds 1-4: bid a quarter of your value (rounded down). Don't move.",
+     "Round 5 (your last bid): bid 60% of your value (rounded down). Never pay more.",
+     "If the seller asks no more than the bid you are about to make, accept."
+    ]
+   },
+   "js_impl": null,
+   "not_in_simulator": "One-parameter variant of Open Floor (the open_floor port has the ask0 setting); not in the site's list."
+  },
+  {
+   "code_name": "g02/a6/main1",
+   "id": "ratchet",
+   "name": "Ratchet",
+   "class": "ai",
+   "tier": 2,
+   "roles": [
+    "best entry of agent a6"
+   ],
+   "site": true,
+   "description": "Come down slowly on a fixed curve and keep a much lower final threshold that its asks do not show. As a seller it asks from cost + 90% down to cost + 80% of the room, then takes any last bid of at least cost + 35%; as a buyer it bids from 0 up to half its value.",
+   "why": "Its asks fall on a schedule that ignores the other side, so pressure does not move it; the low final threshold still rescues deals that a hard last answer would lose.",
+   "seller": "Asks cost + 90%, 86%, 83%, 81% and 80% of its room; accepts a bid at least its current ask; final answer: any bid at or above 35% of its room.",
+   "buyer": "Bids 0, then 7/16, 3/4 and 15/16 of half its value (about 22%, 38% and 47% of its value); last bid the lower of half its value and the seller's last ask. Accepts an ask at or below its own bid, and at its last turn any ask at or below 65% of its value.",
+   "cheat_sheet": {
+    "seller": [
+     "Room = 100 - your cost. Open O = cost + 90% of the room; Base B = cost + 80% of the room (both rounded up). Gap G = O - B.",
+     "Asks, rounds 1-5 (round each up): O; B + 9/16 of G; B + 1/4 of G; B + 1/16 of G; B.",
+     "In every round, accept a bid that is at least the ask you are about to make.",
+     "Final answer to their last bid: yes if it is at least cost + 35% of the room (rounded up), otherwise no."
+    ],
+    "buyer": [
+     "Cap B = half your value, rounded down.",
+     "Bids, rounds 1-4 (round each down): 0; 7/16 of B; 3/4 of B; 15/16 of B. Accept an ask that is no higher than the bid you are about to make.",
+     "Round 5 (your last bid): accept their ask if it is at most 65% of your value (rounded down); otherwise bid B, or their ask if it is lower."
+    ]
+   },
+   "js_impl": {
+    "family": "ratchet",
+    "params": {
+     "k": 0,
+     "d": 0,
+     "open_s": 0.9,
+     "es": 2.0,
+     "open_b": 1.0,
+     "eb": 2.0,
+     "fs": 0.8,
+     "ft": 0.35,
+     "fb": 0.5,
+     "fa": 0.35
+    }
+   },
+   "plan_template": {
+    "seller": {
+     "basis": "room",
+     "open": 0.9,
+     "targets": [
+      0.9,
+      0.85625,
+      0.825,
+      0.80625,
+      0.8
+     ],
+     "accept": {
+      "next": true,
+      "at_least": null
+     },
+     "final": {
+      "at_least": 0.35
+     },
+     "walk_away": {
+      "room": 0.35
+     },
+     "reactions": []
+    },
+    "buyer": {
+     "basis": "room",
+     "open": 1.0,
+     "targets": [
+      1.0,
+      0.78125,
+      0.625,
+      0.53125,
+      0.5
+     ],
+     "accept": {
+      "next": true,
+      "at_least": null
+     },
+     "final": {
+      "at_least": null
+     },
+     "walk_away": {
+      "room": 0.35
+     },
+     "reactions": [
+      {
+       "if": "in round 5 their ask is at most 65% of your value",
+       "then": "accept it"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "code_name": "c2_control_seed_1_s2_g02_1",
+   "id": "control_seed1",
+   "name": "Search Winner, Seed 1",
+   "class": "control",
+   "tier": 3,
+   "roles": [
+    "control winner, seed 1"
+   ],
+   "site": false,
+   "description": "Automated search (seed 1): holds one high price, with a take-it-or-leave-it last bid as a buyer.",
+   "why": "",
+   "seller": "26-parameter rule; with these numbers its end-game switch comes after its last ask, so it holds one high opening ask (near 100, pulled a third of the way toward the posted price) in every round, accepts only bids at least that high, and at the end accepts a bid only if it leaves a set share of its target profit.",
+   "buyer": "Holds a low opening bid in rounds 1-4 and makes a take-it-or-leave-it last bid two-thirds of the way from its target to the posted price; it is then committed to that price.",
+   "cheat_sheet": null,
+   "js_impl": null,
+   "not_in_simulator": "26 interacting parameters; not ported."
+  },
+  {
+   "code_name": "c2_control_seed_2_s1_g02_1",
+   "id": "control_seed2",
+   "name": "Search Winner, Seed 2",
+   "class": "control",
+   "tier": 3,
+   "roles": [
+    "control winner, seed 2"
+   ],
+   "site": false,
+   "description": "Automated search (seed 2): holds one high price, with a take-it-or-leave-it last bid as a buyer.",
+   "why": "",
+   "seller": "26-parameter rule; with these numbers it holds one high opening ask in every round (its end-game switch comes after its last ask), accepts only bids at least that high, and at the end needs about 10 points of profit or a set share of its target.",
+   "buyer": "Holds a low opening bid in rounds 1-4 and makes a take-it-or-leave-it last bid 87% of the way from its target to the posted price.",
+   "cheat_sheet": null,
+   "js_impl": null,
+   "not_in_simulator": "26 interacting parameters; not ported."
+  },
+  {
+   "code_name": "c2_control_seed_3_s4_g02_1",
+   "id": "control_seed3",
+   "name": "Search Winner, Seed 3",
+   "class": "control",
+   "tier": 3,
+   "roles": [
+    "control winner, seed 3"
+   ],
+   "site": false,
+   "description": "Automated search (seed 3): a very slow conceder with a high target and a firm final margin.",
+   "why": "",
+   "seller": "26-parameter rule; with these numbers: opens near 100, barely concedes until the end toward a target well above its cost, mirrors the buyer's concessions, accepts bids within about 15 points of its next ask, and at the end needs at least about 17 points of profit.",
+   "buyer": "The mirror image on the buyer's side.",
+   "cheat_sheet": null,
+   "js_impl": null,
+   "not_in_simulator": "26 interacting parameters; not ported."
+  },
+  {
+   "code_name": "c2_control_seed_4_s1_g02_1",
+   "id": "control_seed4",
+   "name": "Search Winner, Seed 4",
+   "class": "control",
+   "tier": 3,
+   "roles": [
+    "control winner, seed 4"
+   ],
+   "site": false,
+   "description": "Automated search (seed 4): holds one high price, with a take-it-or-leave-it last bid as a buyer.",
+   "why": "",
+   "seller": "26-parameter rule; with these numbers it holds one high opening ask in every round, accepts only bids at least that high, and at the end needs about 13 points of profit.",
+   "buyer": "Holds a low opening bid in rounds 1-4 and makes a take-it-or-leave-it last bid 63% of the way from its target to the posted price.",
+   "cheat_sheet": null,
+   "js_impl": null,
+   "not_in_simulator": "26 interacting parameters; not ported."
+  },
+  {
+   "code_name": "derived/a_star_H1",
+   "id": "ablation_h1",
+   "name": "Open Floor without the Shade (ablation H1)",
+   "class": "derived",
+   "tier": 2,
+   "roles": [
+    "A* ablation H1"
+   ],
+   "site": false,
+   "description": "A research check, not a recommendation: Open Floor whose offers reveal its true limit (seller asks cost + 30; buyer's last bid is its full value).",
+   "why": "",
+   "seller": "Asks its cost (rounded up) plus 30 (at most 100) in every round and accepts bids at least that high; after the buyer's last bid it still requires the 37% floor.",
+   "buyer": "Bids a quarter of its value in rounds 1-4 and its full value in round 5 (rounded down); accepts an ask no higher than the bid it is about to make.",
+   "cheat_sheet": {
+    "seller": [
+     "Every round, ask your cost rounded up + 30 (at most 100). Accept a bid at least that high.",
+     "Final answer to their last bid: yes if it is at least cost + 37% of (100 - cost), rounded up; otherwise no."
+    ],
+    "buyer": [
+     "Rounds 1-4: bid a quarter of your value; round 5: your full value (round each down).",
+     "Accept an ask no higher than the bid you are about to make."
+    ]
+   },
+   "js_impl": null,
+   "not_in_simulator": "Ablation used to test why A* works; not a strategy to use."
+  },
+  {
+   "code_name": "derived/a_star_H2",
+   "id": "ablation_h2",
+   "name": "Open Floor with a Soft Ending (ablation H2)",
+   "class": "derived",
+   "tier": 2,
+   "roles": [
+    "A* ablation H2"
+   ],
+   "site": false,
+   "description": "A research check: Open Floor for four rounds, then a baseline ending (seller asks its cost, accepts any profitable bid; buyer bids its full value).",
+   "why": "",
+   "seller": "Rounds 1-4 as Open Floor; round 5: asks its cost (rounded up); final answer: any profitable bid.",
+   "buyer": "Rounds 1-4 as Open Floor; round 5: bids its full value (rounded down) and accepts any ask at or below it.",
+   "cheat_sheet": {
+    "seller": [
+     "Rounds 1-4: ask F + 30 (at most 100), where F = cost + 37% of (100 - cost), rounded up.",
+     "Round 5: ask your cost, rounded up.",
+     "In every round, accept a bid at least as high as the ask you are about to make.",
+     "Final answer to their last bid: yes if it is at or above your cost (rounded up), otherwise no."
+    ],
+    "buyer": [
+     "Rounds 1-4: bid a quarter of your value; round 5: your full value (round each down).",
+     "Accept an ask no higher than the bid you are about to make."
+    ]
+   },
+   "js_impl": null,
+   "not_in_simulator": "Ablation used to test why A* works; not a strategy to use."
+  },
+  {
+   "code_name": "derived/a_star_Htheory",
+   "id": "ablation_htheory",
+   "name": "Open Floor, Lenient Final Answer (theory check)",
+   "class": "derived",
+   "tier": 2,
+   "roles": [
+    "A* theory check"
+   ],
+   "site": false,
+   "description": "A research check: Open Floor whose seller accepts any profitable final bid instead of insisting on its floor.",
+   "why": "",
+   "seller": "As Open Floor, except that after the buyer's last bid it accepts any bid at or above its cost.",
+   "buyer": "Identical to Open Floor.",
+   "cheat_sheet": {
+    "seller": [
+     "Room = 100 - your cost. Floor F = cost + 37% of the room, rounded up.",
+     "Every round, ask F + 30 (at most 100). Don't move.",
+     "If a bid is at least your ask, accept.",
+     "Final answer to their last bid: yes if it is at or above your cost (rounded up), otherwise no."
+    ],
+    "buyer": [
+     "Rounds 1-4: bid a quarter of your value (rounded down). Don't move.",
+     "Round 5 (your last bid): bid 60% of your value (rounded down). Never pay more.",
+     "If the seller asks no more than the bid you are about to make, accept."
+    ]
+   },
+   "js_impl": null,
+   "not_in_simulator": "Theory check used to test why A* works; not a strategy to use."
+  },
+  {
+   "code_name": "never_trade",
+   "id": "never_trade",
+   "name": "Never Trade",
+   "class": "tactics",
+   "tier": 1,
+   "roles": [
+    "reference (zero)"
+   ],
+   "site": false,
+   "description": "A reference point: walks away at its first turn, so it never trades and always gets 0.",
+   "why": "",
+   "seller": "Walks away at once.",
+   "buyer": "Walks away at once.",
+   "cheat_sheet": {
+    "seller": [
+     "Walk away at your first turn."
+    ],
+    "buyer": [
+     "Walk away at your first turn."
+    ]
+   },
+   "js_impl": null,
+   "not_in_simulator": "Reference point, not a strategy."
+  }
+ ]
+}

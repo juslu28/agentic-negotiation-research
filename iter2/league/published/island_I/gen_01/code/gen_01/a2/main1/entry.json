@@ -1,0 +1,13 @@
+{
+ "agent": "a2",
+ "island": "I",
+ "slot": "main",
+ "generation": 1,
+ "entry_id": "main1",
+ "file": "om2.py",
+ "class": "Channel",
+ "params": {
+  "fh_b": 0.45
+ },
+ "source_sha256": "e2028886faad8bf959218ecdaa095717570d505e4a3ee9971f6db286b24b0e91"
+}

@@ -5,109 +5,228 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="color-scheme" content="light dark">
-<title>Agentic Negotiation Research</title>
-<meta name="description" content="Demo site: haggling delegates designed by AI research agents, tournaments, challenger rounds and the frozen final results.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232c5fb3'/%3E%3Cpath d='M7 12h14l-4-4M25 20H11l4 4' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css">
+<title>HaggleLab: get your haggling game plan</title>
+<meta name="description" content="Tell HaggleLab what you are haggling over and get a five-round game plan in your own numbers, tested in simulated haggling tournaments between computer programs. Then practise it against haggling bots.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/hagglelab.css">
+<script src="js/theme-init.js"></script>
 </head>
-<body>
-<header class="top">
-  <div class="wrap top-in">
-    <div class="brand">Agentic Negotiation Research</div>
-    <nav aria-label="Sections">
-      <a href="#how">How it works</a>
-      <a href="#final" class="nav-formal">Final results</a>
-      <a href="#replay">Replay</a>
-      <a href="#leaderboard">Leaderboard</a>
-      <a href="#evolution">Evolution</a>
-      <a href="#challengers">Challengers</a>
+<body data-page="home">
+<a class="skip" href="#main">Skip to content</a>
+<header class="hl-header">
+  <div class="hl-wrap">
+    <a class="hl-logo" href="./" aria-label="HaggleLab home"><svg aria-hidden="true"><use href="img/icons.svg#i-logo"/></svg><span>Haggle<b>Lab</b></span></a>
+    <nav class="hl-nav" aria-label="Main">
+      <a href="guide.html"><span class="long">Strategy guide</span><span class="short">Guide</span></a>
+      <a href="study.html">Research</a>
     </nav>
-    <button id="theme" class="btn small" type="button" aria-label="Switch colour theme">Theme: auto</button>
+    <button id="theme" class="theme-btn" type="button" aria-label="Colour theme"><svg aria-hidden="true"><use href="img/icons.svg#i-auto"/></svg></button>
   </div>
 </header>
 
-<main class="wrap">
-  <section class="hero">
-    <h1>Can AI-invented haggling bots beat what automated search and bargaining theory already give us?</h1>
-    <p class="lead">AI research agents wrote negotiation delegates and tested them against each other in tournaments. The delegate they picked is then compared, once, with the best delegate built without AI designers, against opponents nobody had seen. Payoffs are in the game's own price points.</p>
-    <p class="note" id="build-note">Loading data...</p>
-  </section>
-
-  <section id="how" class="panel" aria-labelledby="how-h">
-    <div class="tag tag-process">Design</div>
-    <h2 id="how-h">(f) How the experiment works</h2>
-    <div id="how-body"></div>
-  </section>
-
-  <section id="final" class="panel formal" aria-labelledby="final-h">
-    <div class="tag tag-formal">Formal result</div>
-    <h2 id="final-h">(e) Frozen final results</h2>
-    <p class="muted small">Built only from the final evaluation's result files (final/), plus t9/results.json for the AI-attacker add-on. This is the one pre-specified test; everything below it is process or exploratory.</p>
-    <div id="final-body"></div>
-  </section>
-
-  <div class="divider"><span>Process and exploratory views (development data, not the test)</span></div>
-
-  <section id="replay" class="panel" aria-labelledby="replay-h">
-    <div class="tag tag-demo">Illustrative demo games, not results</div>
-    <h2 id="replay-h">(a) Replay a haggle</h2>
-    <p class="muted small">Pick a seller and a buyer. The moves were played by the project's Python engine; the words come from original message templates. Prices are in price points.</p>
-    <div class="controls">
-      <label>Seller <select id="sel-seller"></select></label>
-      <label>Buyer <select id="sel-buyer"></select></label>
-      <label>Game <select id="sel-game"></select></label>
+<main id="main" class="hl-wrap">
+  <section class="hero" aria-labelledby="hero-h">
+    <div>
+      <div class="eyebrow"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#i-spark"/></svg>Free haggling coach</div>
+      <h1 id="hero-h">Get your <span class="hl">haggling</span> game plan</h1>
+      <p class="lede">Tell us what you're haggling over. We'll hand you a five-round plan in your own numbers, picked from strategies tested in millions of simulated haggles between computer programs. Then practise it against bots before it counts.</p>
+      <div class="trust">
+        <span><svg class="icon" aria-hidden="true"><use href="img/icons.svg#i-check"/></svg>Free, no sign-up</span>
+        <span><svg class="icon" aria-hidden="true"><use href="img/icons.svg#i-shield"/></svg>Nothing leaves your browser</span>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <svg viewBox="0 0 440 250">
+          <ellipse class="art-ground" cx="220" cy="232" rx="200" ry="12"/>
+          <g class="art-seller"><rect x="40" y="120" width="96" height="104" rx="40"/><circle cx="88" cy="90" r="38"/></g>
+          <circle class="art-eye" cx="78" cy="86" r="4.5"/><circle class="art-eye" cx="100" cy="86" r="4.5"/>
+          <path class="art-smile" d="M80 102 q9 8 18 0"/>
+          <g class="art-buyer"><rect x="304" y="120" width="96" height="104" rx="40"/><circle cx="352" cy="90" r="38"/></g>
+          <circle class="art-eye" cx="340" cy="86" r="4.5"/><circle class="art-eye" cx="362" cy="86" r="4.5"/>
+          <path class="art-smile" d="M342 102 q9 8 18 0"/>
+          <g class="art-bubble"><rect x="132" y="22" width="92" height="50" rx="18"/><path d="M150 70 l-10 16 22-14z"/></g>
+          <text class="art-text" x="178" y="54" text-anchor="middle">120?</text>
+          <g class="art-bubble2"><rect x="222" y="62" width="92" height="50" rx="18"/><path d="M296 110 l12 16-24-14z"/></g>
+          <text class="art-text2" x="268" y="94" text-anchor="middle">95!</text>
+          <g class="art-tag"><path d="M196 150 h44 l18 18 -18 18 h-44 a8 8 0 0 1 -8 -8 v-20 a8 8 0 0 1 8 -8z"/><circle cx="242" cy="168" r="4" class="art-hole"/></g>
+          <text class="art-text3" x="214" y="174" text-anchor="middle">108</text>
+          <path class="art-arc" d="M150 180 q70 40 140 0"/>
+        </svg>
+      </div>
     </div>
-    <div class="small" id="replay-about"></div>
-    <div id="replay-desc"></div>
-    <div class="chat" id="chat" role="log" aria-live="polite"></div>
-    <div class="controls">
-      <button class="btn" id="btn-next" type="button">Next message</button>
-      <button class="btn" id="btn-all" type="button">Play all</button>
-      <button class="btn ghost" id="btn-reset" type="button">Reset</button>
-    </div>
-    <div id="outcome" class="outcome" hidden></div>
-    <p class="fine" id="replay-fine"></p>
+
+    <form id="tool" class="card tool" novalidate aria-labelledby="tool-h">
+      <h2 id="tool-h">Your situation</h2>
+      <fieldset>
+        <legend>Are you buying or selling?</legend>
+        <div class="seg">
+          <input type="radio" name="role" id="role-buy" value="buy" checked><label for="role-buy"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#i-bag"/></svg>I'm buying</label>
+          <input type="radio" name="role" id="role-sell" value="sell"><label for="role-sell"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#i-tag"/></svg>I'm selling</label>
+        </div>
+      </fieldset>
+
+      <div class="field">
+        <label for="walk" id="walk-label">Your walk-away price</label>
+        <div class="money"><span class="cur" aria-hidden="true">$</span><input class="input" id="walk" name="walk" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 9500" aria-describedby="walk-hint walk-err" required></div>
+        <p class="hint" id="walk-hint">The most you would pay. Above this, you'd rather walk away.</p>
+        <p class="err-text" id="walk-err" hidden></p>
+      </div>
+
+      <div class="field" role="group" aria-labelledby="range-label">
+        <div class="label" id="range-label">Likely price range</div>
+        <div class="pair">
+          <div class="money"><span class="cur" aria-hidden="true">$</span><input class="input" id="low" name="low" type="number" inputmode="decimal" min="0" step="any" placeholder="Low" aria-label="Low end of the likely price range" aria-describedby="range-hint range-err" required></div>
+          <span class="to" aria-hidden="true">to</span>
+          <div class="money"><span class="cur" aria-hidden="true">$</span><input class="input" id="high" name="high" type="number" inputmode="decimal" min="0" step="any" placeholder="High" aria-label="High end of the likely price range" aria-describedby="range-hint range-err" required></div>
+        </div>
+        <p class="hint" id="range-hint">Where you expect the final price to land, from a bargain to a stretch.</p>
+        <p class="err-text" id="range-err" hidden></p>
+      </div>
+
+      <div class="field">
+        <label for="cur">Currency</label>
+        <select class="input" id="cur" name="cur">
+          <option value="$">$ dollar</option><option value="€">€ euro</option><option value="£">£ pound</option>
+          <option value="¥">¥ yen or yuan</option><option value="₹">₹ rupee</option><option value="">No symbol</option>
+        </select>
+      </div>
+
+      <fieldset>
+        <legend>Who is on the other side?</legend>
+        <div class="chips">
+          <input type="radio" name="opp" id="opp-people" value="people"><label for="opp-people"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#i-person"/></svg>A typical person</label>
+          <input type="radio" name="opp" id="opp-pro" value="pro"><label for="opp-pro"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#i-briefcase"/></svg>A pro or software agent</label>
+          <input type="radio" name="opp" id="opp-ai" value="ai"><label for="opp-ai"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#i-robot"/></svg>An AI negotiator</label>
+          <input type="radio" name="opp" id="opp-all" value="all" checked><label for="opp-all"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#i-question"/></svg>Not sure</label>
+        </div>
+      </fieldset>
+
+      <div class="field">
+        <label for="prio">What matters more to you?</label>
+        <input class="slider" id="prio" name="prio" type="range" min="0" max="100" step="10" value="50" aria-describedby="prio-say">
+        <div class="slider-ends" aria-hidden="true"><span>Best price</span><span>Hard to take advantage of</span></div>
+        <div class="slider-say" id="prio-say" aria-live="polite">Balanced</div>
+      </div>
+
+      <fieldset>
+        <legend>How should we pick your plan?</legend>
+        <div class="picks">
+          <input type="radio" name="pick" id="pick-rule" value="rule" checked><label for="pick-rule"><b>Best balance</b><span>The simplest plan that is within 10% of the best. Our recommendation.</span></label>
+          <input type="radio" name="pick" id="pick-simple" value="simple"><label for="pick-simple"><b>Easiest to remember</b><span>A rule of thumb you can keep in your head.</span></label>
+          <input type="radio" name="pick" id="pick-max" value="max"><label for="pick-max"><b>Maximum performance</b><span>The top scorer, even if it needs a computer.</span></label>
+        </div>
+      </fieldset>
+
+      <button class="btn big" type="submit" id="go">Get my plan <svg class="icon" aria-hidden="true"><use href="img/icons.svg#i-arrow"/></svg></button>
+
+      <div class="howgame" aria-labelledby="howgame-h">
+        <h3 id="howgame-h"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#i-clock"/></svg>How this game works</h3>
+        <ul>
+          <li>There are up to <b>5 rounds</b>. In each round, each side names a price once.</li>
+          <li>Either side may <b>walk away</b> at any time, and then there's no deal.</li>
+          <li>In this simplified game, waiting costs nothing, so many strategies make their big move in the last round. Real haggling adds time pressure; studying that is future work.</li>
+        </ul>
+      </div>
+    </form>
   </section>
 
-  <section id="leaderboard" class="panel" aria-labelledby="lb-h">
-    <div class="tag tag-process">Process view</div>
-    <h2 id="lb-h">(b) Leaderboard and meta-game</h2>
-    <div class="controls">
-      <label>View <select id="sel-lb"></select></label>
+  <section class="section" id="what" aria-labelledby="what-h">
+    <div class="section-head">
+      <div class="eyebrow">What this is</div>
+      <h2 id="what-h">A pocket coach for the moment someone names a price</h2>
+      <p>Tell HaggleLab your walk-away price and the likely range. It hands you a plan for every round: what to say, when to say yes, and when to walk. Then you can practise it on bots.</p>
     </div>
-    <p class="muted small" id="lb-desc"></p>
-    <div id="lb-chart" class="scroll"></div>
-    <h3>Who beats whom</h3>
-    <div class="controls">
-      <label>Heatmap <select id="sel-hm"><option value="diff">Row minus column (who beats whom)</option><option value="pay">Payoff to the row delegate</option></select></label>
+    <div class="grid three">
+      <div class="card"><span class="bubble-icon"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#i-list"/></svg></span><h3>A plan in your numbers</h3><p class="muted">Five rounds, each with a price to name and a rule for when to accept.</p></div>
+      <div class="card"><span class="bubble-icon coral"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#i-shield"/></svg></span><h3>Know what beats it</h3><p class="muted">Every plan comes with the opponents it struggles against and how to handle them.</p></div>
+      <div class="card"><span class="bubble-icon sun"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#i-chat"/></svg></span><h3>Practise first</h3><p class="muted">Haggle against <span data-count="bots">a set of</span> bots, from a pushover to a last-minute ultimatum, with a coach at your side.</p></div>
     </div>
-    <div class="scroll" id="hm-chart"></div>
-    <p class="muted small" id="hm-desc"></p>
   </section>
 
-  <section id="evolution" class="panel" aria-labelledby="ev-h">
-    <div class="tag tag-process">Process view</div>
-    <h2 id="ev-h">(c) Evolution across generations</h2>
-    <p class="muted small">Selection score S on the development pool (higher is better), AI arm against five automated-search replicates.</p>
-    <div id="ev-chart" class="scroll"></div>
-    <div id="ev-legend" class="legend"></div>
-    <div id="ev-table" class="scroll"></div>
-    <p class="muted small" id="ev-note"></p>
+  <section class="section" id="uses" aria-labelledby="uses-h">
+    <div class="section-head">
+      <div class="eyebrow">When it helps</div>
+      <h2 id="uses-h">Good for one-price haggles</h2>
+      <p>Pick an example to fill in the tool, then change the numbers to yours.</p>
+    </div>
+    <div class="grid three" id="usecases">
+      <button type="button" class="card usecase" data-ex="car"><span class="bubble-icon"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#i-car"/></svg></span><h3>Buying a used car</h3><span class="muted small">Walk away above $9,500; expect $8,000 to $11,000.</span><span class="try">Try it <svg class="icon" aria-hidden="true"><use href="img/icons.svg#i-arrow"/></svg></span></button>
+      <button type="button" class="card usecase" data-ex="market"><span class="bubble-icon coral"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#i-store"/></svg></span><h3>Selling on a marketplace</h3><span class="muted small">A bike: take no less than $150; expect $140 to $260.</span><span class="try">Try it <svg class="icon" aria-hidden="true"><use href="img/icons.svg#i-arrow"/></svg></span></button>
+      <button type="button" class="card usecase" data-ex="vintage"><span class="bubble-icon plum"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#i-gem"/></svg></span><h3>Flea markets and vintage</h3><span class="muted small">A lamp: spend at most $70; stalls ask $40 to $90.</span><span class="try">Try it <svg class="icon" aria-hidden="true"><use href="img/icons.svg#i-arrow"/></svg></span></button>
+    </div>
+    <div class="grid two fit">
+      <div class="card"><h3><svg class="icon" aria-hidden="true"><use href="img/icons.svg#i-check"/></svg>A good fit</h3>
+        <ul class="ticks">
+          <li>One thing changes hands, and only the price is open.</li>
+          <li>You know your walk-away price and roughly where the price will land.</li>
+          <li>A short back-and-forth: a few offers each, then yes or no.</li>
+          <li>You want to stay calm and not get talked down (or up).</li>
+        </ul></div>
+      <div class="card"><h3><svg class="icon" aria-hidden="true"><use href="img/icons.svg#i-walk"/></svg>Not a good fit</h3>
+        <ul class="ticks no">
+          <li>Deals with many parts (salary plus perks, delivery, warranty): the plans only know the price.</li>
+          <li>When waiting costs you, or a deadline bites one side harder: the game has no cost of waiting.</li>
+          <li>Long relationships where trust matters more than one price.</li>
+          <li>When there may be no deal at all: the tests assumed a deal was always possible.</li>
+        </ul></div>
+    </div>
+    <div class="card rules-of-game">
+      <h3><svg class="icon" aria-hidden="true"><use href="img/icons.svg#i-clock"/></svg>The game the plans were tested in</h3>
+      <ul>
+        <li><b>One price, two sides:</b> a seller and a buyer haggle over a single price.</li>
+        <li><b>At most 5 rounds each:</b> the seller names a price, the buyer answers; after the buyer's fifth price the seller can only say yes or no.</li>
+        <li><b>A deal is always possible:</b> the buyer's walk-away price is above the seller's, but neither side knows the other's.</li>
+        <li><b>Waiting is free,</b> so many plans make their big move in the last round.</li>
+      </ul>
+    </div>
   </section>
 
-  <section id="challengers" class="panel" aria-labelledby="ch-h">
-    <div class="tag tag-process">Process view</div>
-    <h2 id="ch-h">(d) Challenger rounds and exploitability</h2>
-    <p class="muted small">After each generation a search (O_dev) tries to build a delegate that exploits the current leader. The gap between what the leader earns normally and what it earns against that challenger is X_dev: how much surplus an exploiter could take.</p>
-    <div id="ch-chart" class="scroll"></div>
-    <div id="ch-legend" class="legend"></div>
-    <div id="ch-table" class="scroll"></div>
+  <section class="section" id="why" aria-labelledby="why-h">
+    <div class="section-head">
+      <div class="eyebrow">Why we did this</div>
+      <h2 id="why-h">Soon, AI assistants will haggle for us</h2>
+      <p>If an AI is going to bargain on your behalf, how should it play? We asked whether AI research agents, left to invent and test strategies themselves, find better haggling plans than plain automated search.</p>
+    </div>
+    <div class="grid three steps3">
+      <div class="card"><span class="num">1</span><h3>AI agents invent strategies</h3><p class="muted">AI agents write haggling strategies as code, learn from each other's results and try to beat the leaders. In parallel, an automated search tunes a flexible rule.</p></div>
+      <div class="card"><span class="num">2</span><h3>A fair final test</h3><p class="muted">The picks from both sides then play once against opponents they never met: common tactics, published negotiation agents, AI-written strategies and synthetic models of human hagglers (not people).</p></div>
+      <div class="card"><span class="num">3</span><h3>Stress-tested</h3><p class="muted">For every plan, an automated attacker searches for the opponent that takes the most from it. A plan that keeps a good share even then is hard to take advantage of.</p></div>
+    </div>
+  </section>
+
+  <section class="section" id="found" aria-labelledby="found-h">
+    <div class="section-head">
+      <div class="eyebrow">What we found</div>
+      <h2 id="found-h">The honest results</h2>
+      <p id="found-summary">Loading the results...</p>
+    </div>
+    <div class="grid two" id="found-cards"></div>
+    <div class="card limits" id="limits">
+      <h3><svg class="icon" aria-hidden="true"><use href="img/icons.svg#i-flag"/></svg>The limits</h3>
+      <ul>
+        <li><b>It is a simulation.</b> Every opponent is a computer program; nothing here was tested on real haggles.</li>
+        <li><b>The "typical person" opponents are models, not people.</b> They are synthetic models fitted to online bargaining chats.</li>
+        <li><b>One run.</b> The AI league and the automated search each ran once, so we cannot say how much a second run would differ.</li>
+        <li><b>A simple game.</b> One price, five rounds, no cost of waiting.</li>
+      </ul>
+      <p><a class="btn ghost" href="study.html">Read the research <svg class="icon" aria-hidden="true"><use href="img/icons.svg#i-arrow"/></svg></a></p>
+    </div>
   </section>
 </main>
 
-<footer class="wrap foot">
-  <p>Payoffs are in price points (the game's own units). Human-calibrated opponents are models fitted to CraigslistBargain data (He, Chen, Balakrishnan and Liang, EMNLP 2018), not people. Chat wording comes from original templates informed only by aggregate patterns in that data set; no utterance is copied. Development-pool numbers carry simulation standard errors only; uncertainty at the opponent level appears in the formal panel.</p>
+<footer class="hl-footer">
+  <div class="hl-wrap">
+    <div>
+      <p><b>HaggleLab</b> is the public side of the Agentic Negotiation Research project: AI research agents discover haggling strategies through agent-versus-agent tournaments.</p>
+      <p>Scores are a share of the pie: the gap between the buyer's and the seller's walk-away prices, and how much of it you keep. 50% is an even split. All opponents are simulated.</p>
+    </div>
+    <div class="links"><a href="./">Home</a><a href="guide.html">Strategy guide</a><a href="study.html">Research</a></div>
+  </div>
 </footer>
-<script src="app.js"></script>
+<script src="js/site.js" defer></script>
+<script src="js/hagglelab/model.js" defer></script>
+<script src="js/hagglelab/bots.js" defer></script>
+<script src="js/hagglelab/recommend.js" defer></script>
+<script src="js/hagglelab/simulate.js" defer></script>
+<script src="js/hagglelab/ui.js" defer></script>
 </body>
 </html>

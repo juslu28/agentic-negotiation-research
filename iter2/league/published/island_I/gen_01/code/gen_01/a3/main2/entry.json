@@ -1,0 +1,24 @@
+{
+ "agent": "a3",
+ "island": "I",
+ "slot": "main",
+ "generation": 1,
+ "entry_id": "main2",
+ "file": "evo3.py",
+ "class": "Evo3",
+ "params": {
+  "s_open": 0.954,
+  "s_floor": 0.686,
+  "s_exp": 0.301,
+  "s_early": 0.458,
+  "s_acc": 0.294,
+  "s_soft": 0.084,
+  "s_p": 0.407,
+  "b_open": 0.859,
+  "b_floor": 0.818,
+  "b_exp": 0.696,
+  "b_early": 0.536,
+  "b_ult": 0.403
+ },
+ "source_sha256": "d209a10316cd5cc3d810f53449535132144ccc0164e9805a7b0790c3cf92b902"
+}

@@ -1,0 +1,31 @@
+{
+ "agent": "a2",
+ "island": "I",
+ "slot": "explore",
+ "generation": 1,
+ "entry_id": "explore",
+ "file": "om2.py",
+ "class": "Channel",
+ "params": {
+  "fh_s": 0.35,
+  "fr_s": 0.35,
+  "d_s": 0,
+  "fh_b": 0.35,
+  "fr_b": 0.35,
+  "d_b": 0,
+  "g": 0.35,
+  "s_acc": [
+   0.35,
+   0.35,
+   0.35,
+   0.35
+  ],
+  "b_acc": [
+   0.35,
+   0.35,
+   0.35,
+   0.35
+  ]
+ },
+ "source_sha256": "e2028886faad8bf959218ecdaa095717570d505e4a3ee9971f6db286b24b0e91"
+}

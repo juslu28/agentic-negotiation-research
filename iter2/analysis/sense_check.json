@@ -1,0 +1,1754 @@
+{
+ "format": "iter2-sense-check/v1",
+ "label": "EXPLORATORY, after the fact",
+ "seed": 20261218,
+ "n_sim": 2000,
+ "A1_budget": {
+  "per_generation": [
+   {
+    "gen": 0,
+    "league_agents_total": 66608000,
+    "max_single_agent": 11504000,
+    "close_games": 48468664,
+    "control_budget_per_lineage": 28769166,
+    "control_one_seed_games": 113186240,
+    "control_all_seeds_games": 565931200,
+    "league_agents_plus_close": 115076664,
+    "control_evals_one_seed": 1752,
+    "control_evals_all_seeds": 8760,
+    "control_evals_per_lineage": 438
+   },
+   {
+    "gen": 1,
+    "league_agents_total": 66312400,
+    "max_single_agent": 13696000,
+    "close_games": 53010014,
+    "control_budget_per_lineage": 29830604,
+    "control_one_seed_games": 119116800,
+    "control_all_seeds_games": 595584000,
+    "league_agents_plus_close": 119322414,
+    "control_evals_one_seed": 1692,
+    "control_evals_all_seeds": 8460,
+    "control_evals_per_lineage": 423
+   },
+   {
+    "gen": 2,
+    "league_agents_total": 48849600,
+    "max_single_agent": 14811200,
+    "close_games": 46020764,
+    "control_budget_per_lineage": 26316391,
+    "control_one_seed_games": 104979200,
+    "control_all_seeds_games": 524896000,
+    "league_agents_plus_close": 94870364,
+    "control_evals_one_seed": 1396,
+    "control_evals_all_seeds": 6980,
+    "control_evals_per_lineage": 349
+   }
+  ],
+  "totals": {
+   "league_agents": 181770000,
+   "league_closes": 147499442,
+   "league_agents_plus_closes": 329269442,
+   "league_allowed": 270000000,
+   "league_used_share": 0.6732222222222223,
+   "control_all_seeds": 1686411200,
+   "control_one_seed_mean": 337282240.0,
+   "control_over_agents": 9.2777201958519,
+   "control_over_agents_plus_closes": 5.121675396771256,
+   "control_evals_total": 24200,
+   "max_agent_spend_any_generation": 14811200,
+   "per_agent_cap": 15000000,
+   "note": "pocket search (50 M games x 3 seeds) and selection/oracle games not included"
+  }
+ },
+ "A2_agent_search": {
+  "per_agent": {
+   "a1": {
+    "generations": [
+     {
+      "gen": 0,
+      "evaluations": 61,
+      "distinct_candidates": 40,
+      "games": 10792000,
+      "n_counts": {
+       "500": 31,
+       "2000": 21,
+       "10000": 9
+      },
+      "first_utc": "2026-12-15T23:20:57",
+      "last_utc": "2026-12-16T03:48:56",
+      "classes": [
+       "Gate"
+      ]
+     },
+     {
+      "gen": 1,
+      "evaluations": 69,
+      "distinct_candidates": 42,
+      "games": 13260000,
+      "n_counts": {
+       "500": 31,
+       "2000": 26,
+       "10000": 12
+      },
+      "first_utc": "2026-12-16T03:54:34",
+      "last_utc": "2026-12-16T04:02:04",
+      "classes": [
+       "Gate",
+       "Gate2"
+      ]
+     },
+     {
+      "gen": 2,
+      "evaluations": 21,
+      "distinct_candidates": 13,
+      "games": 4576000,
+      "n_counts": {
+       "500": 9,
+       "2000": 8,
+       "10000": 4
+      },
+      "first_utc": "2026-12-16T04:12:27",
+      "last_utc": "2026-12-16T04:14:36",
+      "classes": [
+       "Gate2"
+      ]
+     }
+    ],
+    "helper_scripts": 9,
+    "scripts_importing_cmaes_or_parametric": [],
+    "scripts_with_evaluation_loops": [
+     "workspace2/a1/att.py",
+     "workspace2/a1/ev.py",
+     "workspace2/a1/s2run.py"
+    ],
+    "notes_optimizer_mentions": 0,
+    "notes_search_words": {}
+   },
+   "a2": {
+    "generations": [
+     {
+      "gen": 0,
+      "evaluations": 117,
+      "distinct_candidates": 103,
+      "games": 11504000,
+      "n_counts": {
+       "300": 95,
+       "2000": 14,
+       "10000": 6,
+       "500": 2
+      },
+      "first_utc": "2026-12-15T23:23:26",
+      "last_utc": "2026-12-16T03:51:22",
+      "classes": [
+       "FloorRead"
+      ]
+     },
+     {
+      "gen": 1,
+      "evaluations": 53,
+      "distinct_candidates": 23,
+      "games": 12880000,
+      "n_counts": {
+       "2000": 34,
+       "10000": 15,
+       "500": 4
+      },
+      "first_utc": "2026-12-16T03:56:42",
+      "last_utc": "2026-12-16T04:04:25",
+      "classes": [
+       "Channel",
+       "Evo2",
+       "FloorRead",
+       "Gate",
+       "RoomSniper",
+       "ValueUltimatum"
+      ]
+     },
+     {
+      "gen": 2,
+      "evaluations": 83,
+      "distinct_candidates": 77,
+      "games": 10408000,
+      "n_counts": {
+       "500": 77,
+       "2000": 4,
+       "10000": 2
+      },
+      "first_utc": "2026-12-16T04:11:49",
+      "last_utc": "2026-12-16T04:13:50",
+      "classes": [
+       "Gate2"
+      ]
+     }
+    ],
+    "helper_scripts": 15,
+    "scripts_importing_cmaes_or_parametric": [],
+    "scripts_with_evaluation_loops": [
+     "workspace2/a2/atk.py",
+     "workspace2/a2/cmp.py",
+     "workspace2/a2/run.py",
+     "workspace2/a2/s2b.py",
+     "workspace2/a2/search.py",
+     "workspace2/a2/search2.py",
+     "workspace2/a2/t3.py",
+     "workspace2/a2/vs.py"
+    ],
+    "notes_optimizer_mentions": 0,
+    "notes_search_words": {
+     "coordinate": 2
+    }
+   },
+   "a3": {
+    "generations": [
+     {
+      "gen": 0,
+      "evaluations": 178,
+      "distinct_candidates": 164,
+      "games": 11372000,
+      "n_counts": {
+       "200": 169,
+       "2000": 7,
+       "10000": 2
+      },
+      "first_utc": "2026-12-15T23:19:46",
+      "last_utc": "2026-12-16T03:48:24",
+      "classes": [
+       "Evo",
+       "Evo2"
+      ]
+     },
+     {
+      "gen": 1,
+      "evaluations": 137,
+      "distinct_candidates": 124,
+      "games": 13696000,
+      "n_counts": {
+       "200": 123,
+       "2000": 9,
+       "10000": 4,
+       "1000": 1
+      },
+      "first_utc": "2026-12-16T03:56:00",
+      "last_utc": "2026-12-16T03:59:07",
+      "classes": [
+       "Evo2",
+       "Evo3"
+      ]
+     },
+     {
+      "gen": 2,
+      "evaluations": 146,
+      "distinct_candidates": 59,
+      "games": 14811200,
+      "n_counts": {
+       "300": 100,
+       "2000": 36,
+       "1000": 10
+      },
+      "first_utc": "2026-12-16T04:11:57",
+      "last_utc": "2026-12-16T04:15:37",
+      "classes": [
+       "Evo3",
+       "Gate2"
+      ]
+     }
+    ],
+    "helper_scripts": 15,
+    "scripts_importing_cmaes_or_parametric": [],
+    "scripts_with_evaluation_loops": [
+     "workspace2/a3/strategies/fresh.py",
+     "workspace2/a3/strategies/refine3.py",
+     "workspace2/a3/strategies/search2.py",
+     "workspace2/a3/strategies/search4.py"
+    ],
+    "notes_optimizer_mentions": 0,
+    "notes_search_words": {
+     "sweep": 1
+    }
+   },
+   "a4": {
+    "generations": [
+     {
+      "gen": 0,
+      "evaluations": 131,
+      "distinct_candidates": 102,
+      "games": 10064000,
+      "n_counts": {
+       "300": 95,
+       "500": 16,
+       "10000": 10,
+       "2000": 10
+      },
+      "first_utc": "2026-12-15T23:20:45",
+      "last_utc": "2026-12-16T03:50:59",
+      "classes": [
+       "Prober"
+      ]
+     },
+     {
+      "gen": 1,
+      "evaluations": 57,
+      "distinct_candidates": 26,
+      "games": 8486800,
+      "n_counts": {
+       "2000": 16,
+       "10000": 12,
+       "1000": 12,
+       "300": 9,
+       "500": 8
+      },
+      "first_utc": "2026-12-16T03:54:41",
+      "last_utc": "2026-12-16T04:01:40",
+      "classes": [
+       "HoldFloor",
+       "Prober",
+       "Ratchet",
+       "SignalFloor"
+      ]
+     },
+     {
+      "gen": 2,
+      "evaluations": 14,
+      "distinct_candidates": 10,
+      "games": 3576000,
+      "n_counts": {
+       "1000": 8,
+       "2000": 4,
+       "10000": 2
+      },
+      "first_utc": "2026-12-16T04:11:40",
+      "last_utc": "2026-12-16T04:12:11",
+      "classes": [
+       "SignalFloor"
+      ]
+     }
+    ],
+    "helper_scripts": 8,
+    "scripts_importing_cmaes_or_parametric": [],
+    "scripts_with_evaluation_loops": [
+     "workspace2/a4/tools/att.py",
+     "workspace2/a4/tools/ev.py",
+     "workspace2/a4/tools/s2scan.py",
+     "workspace2/a4/tools/scan.py"
+    ],
+    "notes_optimizer_mentions": 0,
+    "notes_search_words": {}
+   },
+   "a5": {
+    "generations": [
+     {
+      "gen": 0,
+      "evaluations": 185,
+      "distinct_candidates": 87,
+      "games": 11472000,
+      "n_counts": {
+       "300": 85,
+       "2000": 51,
+       "500": 47,
+       "10000": 2
+      },
+      "first_utc": "2026-12-15T23:18:35",
+      "last_utc": "2026-12-16T03:50:43",
+      "classes": [
+       "Floor2",
+       "FloorConceder",
+       "HoldFloor"
+      ]
+     },
+     {
+      "gen": 1,
+      "evaluations": 57,
+      "distinct_candidates": 21,
+      "games": 7111600,
+      "n_counts": {
+       "2000": 27,
+       "300": 13,
+       "500": 11,
+       "10000": 6
+      },
+      "first_utc": "2026-12-16T03:54:33",
+      "last_utc": "2026-12-16T03:59:38",
+      "classes": [
+       "AskInverter",
+       "FloorConceder",
+       "HoldFloor",
+       "HoldFloor2"
+      ]
+     },
+     {
+      "gen": 2,
+      "evaluations": 30,
+      "distinct_candidates": 18,
+      "games": 4714400,
+      "n_counts": {
+       "300": 17,
+       "2000": 9,
+       "10000": 4
+      },
+      "first_utc": "2026-12-16T04:12:15",
+      "last_utc": "2026-12-16T04:14:25",
+      "classes": [
+       "DeepUltimatum",
+       "HoldFloor2",
+       "OpenFloor"
+      ]
+     }
+    ],
+    "helper_scripts": 15,
+    "scripts_importing_cmaes_or_parametric": [],
+    "scripts_with_evaluation_loops": [
+     "workspace2/a5/tools/ev.py",
+     "workspace2/a5/tools/top.py",
+     "workspace2/a5/tools/u.py",
+     "workspace2/a5/tools/vs.py"
+    ],
+    "notes_optimizer_mentions": 0,
+    "notes_search_words": {
+     "scan": 4
+    }
+   },
+   "a6": {
+    "generations": [
+     {
+      "gen": 0,
+      "evaluations": 99,
+      "distinct_candidates": 78,
+      "games": 11404000,
+      "n_counts": {
+       "500": 89,
+       "2000": 6,
+       "10000": 3,
+       "1000": 1
+      },
+      "first_utc": "2026-12-15T23:19:40",
+      "last_utc": "2026-12-16T03:49:27",
+      "classes": [
+       "Ratchet",
+       "ScaledHoldout"
+      ]
+     },
+     {
+      "gen": 1,
+      "evaluations": 104,
+      "distinct_candidates": 55,
+      "games": 10878000,
+      "n_counts": {
+       "500": 92,
+       "2000": 10,
+       "10000": 2
+      },
+      "first_utc": "2026-12-16T03:55:02",
+      "last_utc": "2026-12-16T03:58:40",
+      "classes": [
+       "FloorReader",
+       "Ratchet"
+      ]
+     },
+     {
+      "gen": 2,
+      "evaluations": 26,
+      "distinct_candidates": 12,
+      "games": 10764000,
+      "n_counts": {
+       "300": 12,
+       "500": 11,
+       "2000": 2,
+       "10000": 1
+      },
+      "first_utc": "2026-12-16T04:12:13",
+      "last_utc": "2026-12-16T04:14:15",
+      "classes": [
+       "Ratchet"
+      ]
+     }
+    ],
+    "helper_scripts": 11,
+    "scripts_importing_cmaes_or_parametric": [],
+    "scripts_with_evaluation_loops": [
+     "workspace2/a6/ev.py"
+    ],
+    "notes_optimizer_mentions": 0,
+    "notes_search_words": {
+     "sweep": 1
+    }
+   }
+  },
+  "control_evals_per_lineage_per_gen": [
+   438,
+   423,
+   349
+  ],
+  "generation_wall_clock": [
+   {
+    "gen": 0,
+    "first_eval": "2026-12-15T23:18:35",
+    "last_eval": "2026-12-16T03:51:22",
+    "close": "2026-12-16T03:52:51"
+   },
+   {
+    "gen": 1,
+    "first_eval": "2026-12-16T03:54:33",
+    "last_eval": "2026-12-16T04:04:25",
+    "close": "2026-12-16T04:06:08"
+   },
+   {
+    "gen": 2,
+    "first_eval": "2026-12-16T04:11:40",
+    "last_eval": "2026-12-16T04:15:37",
+    "close": "2026-12-16T04:17:40"
+   }
+  ]
+ },
+ "A3_information_flow": {
+  "control_modules_absent_from_clones": [
+   "control.py",
+   "control2.py",
+   "final2.py",
+   "oracle.py",
+   "oracle_lite.py",
+   "selection.py"
+  ],
+  "optimizer_modules_present_in_clones": [
+   "attackers.py",
+   "cmaes.py",
+   "parametric.py"
+  ],
+  "files_in_clones_or_published_mentioning_control_entries": {},
+  "close_files_mentioning_control_entries": 0,
+  "league_attackers_in_attackers_json": 32,
+  "league_attackers_by_generation": {
+   "0": 12,
+   "1": 12,
+   "2": 8
+  },
+  "control_attacker_set_size_by_generation": {
+   "0": 52,
+   "1": 64,
+   "2": 76
+  },
+  "agents_told_about_control": false,
+  "agents_told_generations": "RULES_E2.md section 7: 'Generation 0 plus at least 6 more, about 2.25 h each'",
+  "off_ledger_simulation": "forbidden (RULES_E2.md section 6)"
+ },
+ "A4_feedback": {
+  "mains_dev": [
+   {
+    "gen": 0,
+    "U_median": 54.19424303836634,
+    "U_best": 55.96459375000001,
+    "S_adv_close_median": 47.65373762376238,
+    "S_adv_fresh_median": 43.707345297029704,
+    "S2_robust_median": 48.65829757116337,
+    "S2_close_best": 55.216708539603964,
+    "U_median_I": 53.74399040841584,
+    "U_median_II": 54.674133663366334
+   },
+   {
+    "gen": 1,
+    "U_median": 54.745834158415846,
+    "U_best": 57.28642728960397,
+    "S_adv_close_median": 51.45675742574258,
+    "S_adv_fresh_median": 42.1920297029703,
+    "S2_robust_median": 48.227229811262376,
+    "S2_close_best": 55.296774597772284,
+    "U_median_I": 55.455936417079215,
+    "U_median_II": 54.745834158415846
+   },
+   {
+    "gen": 2,
+    "U_median": 54.284312345297025,
+    "U_best": 57.19975061881189,
+    "S_adv_close_median": 47.46003712871287,
+    "S_adv_fresh_median": 43.66269801980199,
+    "S2_robust_median": 49.09940586324258,
+    "S2_close_best": 52.496144183168326,
+    "U_median_I": 56.715370049504955,
+    "U_median_II": 53.44246612004952
+   }
+  ],
+  "leaders": [
+   {
+    "leader": "g00/a3/main1",
+    "U_R2": 49.166684251237626,
+    "U_stratum": {
+     "C_R": 55.77803836633664,
+     "L_R": 37.53174504950495,
+     "A_R": 39.586214108910895,
+     "H_R": 63.77073948019804
+    },
+    "dev": {
+     "generation": 0,
+     "island": "I",
+     "name": "g00/a3/main1",
+     "S2": 50.6193818069307,
+     "U": 51.81339232673268,
+     "S_adv": 49.42537128712871,
+     "S_adv_fixed": 47.94022277227723,
+     "S_adv_fresh": 46.1535891089109,
+     "S2_robust": 48.983490717821795
+    }
+   },
+   {
+    "leader": "g00/a4/main2",
+    "U_R2": 46.42142914603961,
+    "U_stratum": {
+     "C_R": 55.50639232673268,
+     "L_R": 35.252060643564356,
+     "A_R": 32.56530816831683,
+     "H_R": 62.36195544554457
+    },
+    "dev": {
+     "generation": 0,
+     "island": "II",
+     "name": "g00/a4/main2",
+     "S2": 55.216708539603964,
+     "U": 53.29188242574258,
+     "S_adv": 57.14153465346535,
+     "S_adv_fixed": 61.729158415841596,
+     "S_adv_fresh": 46.48882425742575,
+     "S2_robust": 49.89035334158416
+    }
+   },
+   {
+    "leader": "g01/a3/main1",
+    "U_R2": 53.540778774752475,
+    "U_stratum": {
+     "C_R": 60.70426361386139,
+     "L_R": 42.27389851485149,
+     "A_R": 48.74214356435645,
+     "H_R": 62.4428094059406
+    },
+    "dev": {
+     "generation": 1,
+     "island": "I",
+     "name": "g01/a3/main1",
+     "S2": 55.296774597772284,
+     "U": 57.00931652227724,
+     "S_adv": 53.58423267326733,
+     "S_adv_fixed": 52.33136138613862,
+     "S_adv_fresh": 36.51668316831683,
+     "S2_robust": 46.76299984529703
+    }
+   },
+   {
+    "leader": "g01/a4/main1",
+    "U_R2": 51.34900928217822,
+    "U_stratum": {
+     "C_R": 58.43060024752475,
+     "L_R": 36.264554455445555,
+     "A_R": 44.58451485148515,
+     "H_R": 66.11636757425742
+    },
+    "dev": {
+     "generation": 1,
+     "island": "II",
+     "name": "g01/a4/main1",
+     "S2": 53.14062592821783,
+     "U": 54.91701918316832,
+     "S_adv": 51.36423267326733,
+     "S_adv_fixed": 63.19084158415841,
+     "S_adv_fresh": 43.44850247524752,
+     "S2_robust": 49.18276082920792
+    }
+   },
+   {
+    "leader": "g02/a3/main2",
+    "U_R2": 49.67781280940594,
+    "U_stratum": {
+     "C_R": 61.67044554455447,
+     "L_R": 39.83254331683168,
+     "A_R": 35.07624504950495,
+     "H_R": 62.13201732673269
+    },
+    "dev": {
+     "generation": 2,
+     "island": "I",
+     "name": "g02/a3/main2",
+     "S2": 52.496144183168326,
+     "U": 56.68642202970298,
+     "S_adv": 48.30586633663367,
+     "S_adv_fixed": 39.80420792079208,
+     "S_adv_fresh": 44.97790841584159,
+     "S2_robust": 50.83216522277229
+    }
+   },
+   {
+    "leader": "g02/a5/main2",
+    "U_R2": 46.99375711633664,
+    "U_stratum": {
+     "C_R": 61.115204207920804,
+     "L_R": 36.72420173267327,
+     "A_R": 36.95838861386139,
+     "H_R": 53.1772339108911
+    },
+    "dev": {
+     "generation": 2,
+     "island": "II",
+     "name": "g02/a5/main2",
+     "S2": 51.02757626856436,
+     "U": 53.91799907178217,
+     "S_adv": 48.13715346534654,
+     "S_adv_fixed": 53.3469801980198,
+     "S_adv_fresh": 42.175173267326734,
+     "S2_robust": 48.04658616955445
+    }
+   }
+  ]
+ },
+ "A5_ai_vs_control_winners": {
+  "control_winners": {
+   "c2_control_seed_1_s2_g02_1": {
+    "U": 51.90586625928218,
+    "S_adv": 40.88992574257426,
+    "S2": 46.39789600092822
+   },
+   "c2_control_seed_2_s1_g02_1": {
+    "U": 50.67202568069307,
+    "S_adv": 38.716589108910895,
+    "S2": 44.69430739480198
+   },
+   "c2_control_seed_3_s4_g02_1": {
+    "U": 47.18319604733911,
+    "S_adv": 39.24426237623763,
+    "S2": 43.21372921178837
+   },
+   "c2_control_seed_4_s1_g02_1": {
+    "U": 51.802443224009906,
+    "S_adv": 40.044757425742574,
+    "S2": 45.92360032487624
+   },
+   "c2_control_seed_5_s2_g02_1": {
+    "U": 53.513400758044554,
+    "S_adv": 51.20288613861386,
+    "S2": 52.35814344832921
+   }
+  },
+  "ai": {
+   "g02/a4/main2": {
+    "U": 49.790925278465345,
+    "S_adv": 48.124945544554464,
+    "S2": 48.95793541150991,
+    "beats_on_U": 1,
+    "beats_on_S_adv": 4,
+    "beats_on_S2": 4,
+    "gap_to_Cstar": {
+     "U": -3.7224754795792094,
+     "S_adv": -3.077940594059399,
+     "S2": -3.4002080368193006
+    }
+   },
+   "g02/a6/main1": {
+    "U": 50.19121828589109,
+    "S_adv": 47.57694059405941,
+    "S2": 48.88407943997525,
+    "beats_on_U": 1,
+    "beats_on_S_adv": 4,
+    "beats_on_S2": 4,
+    "gap_to_Cstar": {
+     "U": -3.3221824721534645,
+     "S_adv": -3.6259455445544546,
+     "S2": -3.474064008353956
+    }
+   },
+   "g02/a2/main1": {
+    "U": 50.56417230043317,
+    "S_adv": 44.691579207920796,
+    "S2": 47.62787575417698,
+    "beats_on_U": 1,
+    "beats_on_S_adv": 4,
+    "beats_on_S2": 4,
+    "gap_to_Cstar": {
+     "U": -2.949228457611383,
+     "S_adv": -6.511306930693067,
+     "S2": -4.730267694152225
+    }
+   },
+   "g02/a2/main2": {
+    "U": 49.64091027227723,
+    "S_adv": 45.43805940594059,
+    "S2": 47.53948483910891,
+    "beats_on_U": 1,
+    "beats_on_S_adv": 4,
+    "beats_on_S2": 4,
+    "gap_to_Cstar": {
+     "U": -3.8724904857673224,
+     "S_adv": -5.764826732673271,
+     "S2": -4.8186586092203
+    }
+   },
+   "g02/a1/main2": {
+    "U": 49.8143708230198,
+    "S_adv": 44.691579207920796,
+    "S2": 47.2529750154703,
+    "beats_on_U": 1,
+    "beats_on_S_adv": 4,
+    "beats_on_S2": 4,
+    "gap_to_Cstar": {
+     "U": -3.699029935024754,
+     "S_adv": -6.511306930693067,
+     "S2": -5.10516843285891
+    }
+   },
+   "g02/a3/main2": {
+    "U": 49.72433427444307,
+    "S_adv": 42.97452475247525,
+    "S2": 46.34942951345916,
+    "beats_on_U": 1,
+    "beats_on_S_adv": 4,
+    "beats_on_S2": 3,
+    "gap_to_Cstar": {
+     "U": -3.7890664836014807,
+     "S_adv": -8.228361386138616,
+     "S2": -6.008713934870052
+    }
+   },
+   "g02/a5/main2": {
+    "U": 46.992555306311885,
+    "S_adv": 44.896886138613866,
+    "S2": 45.944720722462876,
+    "beats_on_U": 0,
+    "beats_on_S_adv": 4,
+    "beats_on_S2": 3,
+    "gap_to_Cstar": {
+     "U": -6.520845451732669,
+     "S_adv": -6.305999999999997,
+     "S2": -6.413422725866333
+    }
+   },
+   "g02/a5/main1": {
+    "U": 46.706600866336636,
+    "S_adv": 44.896886138613866,
+    "S2": 45.80174350247525,
+    "beats_on_U": 0,
+    "beats_on_S_adv": 4,
+    "beats_on_S2": 2,
+    "gap_to_Cstar": {
+     "U": -6.806799891707918,
+     "S_adv": -6.305999999999997,
+     "S2": -6.556399945853961
+    }
+   }
+  }
+ },
+ "A6_transfer": {
+  "rows": {
+   "g02/a5/main1": {
+    "class": "ai",
+    "dev_U_F2": 53.488203125,
+    "dev_S_adv_Afinal": 48.29042079207921,
+    "dev_S_adv_sel": 53.82497524752476,
+    "dev_odev_fresh": 52.270581683168324,
+    "oracle_S_adv_i": 44.896886138613866,
+    "oracle_whitebox": 47.06322772277228,
+    "drop_Afinal_to_oracle": -3.3935346534653448,
+    "drop_sel_to_oracle": -8.928089108910896
+   },
+   "g02/a2/main1": {
+    "class": "ai",
+    "dev_U_F2": 55.90044662747525,
+    "dev_S_adv_Afinal": 44.84186881188119,
+    "dev_S_adv_sel": 53.73954207920792,
+    "dev_odev_fresh": 44.54717821782179,
+    "oracle_S_adv_i": 44.691579207920796,
+    "oracle_whitebox": 46.506267326732676,
+    "drop_Afinal_to_oracle": -0.15028960396039537,
+    "drop_sel_to_oracle": -9.047962871287126
+   },
+   "g02/a1/main2": {
+    "class": "ai",
+    "dev_U_F2": 54.654165377475245,
+    "dev_S_adv_Afinal": 44.84186881188119,
+    "dev_S_adv_sel": 53.73954207920792,
+    "dev_odev_fresh": 44.42706683168316,
+    "oracle_S_adv_i": 44.691579207920796,
+    "oracle_whitebox": 46.506267326732676,
+    "drop_Afinal_to_oracle": -0.15028960396039537,
+    "drop_sel_to_oracle": -9.047962871287126
+   },
+   "g02/a2/main2": {
+    "class": "ai",
+    "dev_U_F2": 57.21972749071783,
+    "dev_S_adv_Afinal": 45.443391089108914,
+    "dev_S_adv_sel": 45.737153465346545,
+    "dev_odev_fresh": 44.86195544554456,
+    "oracle_S_adv_i": 45.43805940594059,
+    "oracle_whitebox": 45.833123762376246,
+    "drop_Afinal_to_oracle": -0.005331683168321888,
+    "drop_sel_to_oracle": -0.29909405940595235
+   },
+   "g02/a3/main2": {
+    "class": "ai",
+    "dev_U_F2": 56.697926825495045,
+    "dev_S_adv_Afinal": 48.58570544554455,
+    "dev_S_adv_sel": 44.135309405940596,
+    "dev_odev_fresh": 43.99678217821783,
+    "oracle_S_adv_i": 42.97452475247525,
+    "oracle_whitebox": 47.19032673267327,
+    "drop_Afinal_to_oracle": -5.611180693069301,
+    "drop_sel_to_oracle": -1.160784653465349
+   },
+   "g02/a4/main2": {
+    "class": "ai",
+    "dev_U_F2": 53.535034576113866,
+    "dev_S_adv_Afinal": 48.18931930693069,
+    "dev_S_adv_sel": 48.411163366336645,
+    "dev_odev_fresh": 44.35904702970297,
+    "oracle_S_adv_i": 48.124945544554464,
+    "oracle_whitebox": 48.12494554455446,
+    "drop_Afinal_to_oracle": -0.06437376237622772,
+    "drop_sel_to_oracle": -0.2862178217821807
+   },
+   "g02/a5/main2": {
+    "class": "ai",
+    "dev_U_F2": 53.98667968750001,
+    "dev_S_adv_Afinal": 48.29042079207921,
+    "dev_S_adv_sel": 46.2320792079208,
+    "dev_odev_fresh": 45.903527227722776,
+    "oracle_S_adv_i": 44.896886138613866,
+    "oracle_whitebox": 47.06322772277228,
+    "drop_Afinal_to_oracle": -3.3935346534653448,
+    "drop_sel_to_oracle": -1.335193069306932
+   },
+   "g02/a6/main1": {
+    "class": "ai",
+    "dev_U_F2": 53.47138134282178,
+    "dev_S_adv_Afinal": 47.985853960396035,
+    "dev_S_adv_sel": 51.17565594059406,
+    "dev_odev_fresh": 50.48840346534654,
+    "oracle_S_adv_i": 47.57694059405941,
+    "oracle_whitebox": 46.171188118811884,
+    "drop_Afinal_to_oracle": -0.4089133663366269,
+    "drop_sel_to_oracle": -3.5987153465346537
+   },
+   "c2_control_seed_1_s2_g02_1": {
+    "class": "control",
+    "dev_U_F2": 58.622132503094065,
+    "dev_S_adv_Afinal": 44.151349009901,
+    "dev_S_adv_sel": 40.337710396039604,
+    "dev_odev_fresh": 40.16253712871287,
+    "oracle_S_adv_i": 40.88992574257426,
+    "oracle_whitebox": 38.97218316831683,
+    "drop_Afinal_to_oracle": -3.261423267326734,
+    "drop_sel_to_oracle": 0.5522153465346591
+   },
+   "c2_control_seed_2_s1_g02_1": {
+    "class": "control",
+    "dev_U_F2": 57.701469678217826,
+    "dev_S_adv_Afinal": 35.30116336633663,
+    "dev_S_adv_sel": 39.464183168316836,
+    "dev_odev_fresh": 39.69724009900991,
+    "oracle_S_adv_i": 38.716589108910895,
+    "oracle_whitebox": 41.36007920792079,
+    "drop_Afinal_to_oracle": 3.4154257425742642,
+    "drop_sel_to_oracle": -0.7475940594059409
+   },
+   "c2_control_seed_3_s4_g02_1": {
+    "class": "control",
+    "dev_U_F2": 51.108864634900996,
+    "dev_S_adv_Afinal": 64.84199257425743,
+    "dev_S_adv_sel": 36.039913366336634,
+    "dev_odev_fresh": 35.98288366336634,
+    "oracle_S_adv_i": 39.24426237623763,
+    "oracle_whitebox": 42.20492079207921,
+    "drop_Afinal_to_oracle": -25.597730198019804,
+    "drop_sel_to_oracle": 3.2043490099009944
+   },
+   "c2_control_seed_4_s1_g02_1": {
+    "class": "control",
+    "dev_U_F2": 58.49824450804455,
+    "dev_S_adv_Afinal": 42.55113861386139,
+    "dev_S_adv_sel": 41.20195544554456,
+    "dev_odev_fresh": 40.41397277227723,
+    "oracle_S_adv_i": 40.044757425742574,
+    "oracle_whitebox": 40.00339603960396,
+    "drop_Afinal_to_oracle": -2.506381188118816,
+    "drop_sel_to_oracle": -1.1571980198019887
+   },
+   "c2_control_seed_5_s2_g02_1": {
+    "class": "control",
+    "dev_U_F2": 57.75556079826732,
+    "dev_S_adv_Afinal": 51.892611386138626,
+    "dev_S_adv_sel": 50.29607673267327,
+    "dev_odev_fresh": 42.26454207920792,
+    "oracle_S_adv_i": 51.20288613861386,
+    "oracle_whitebox": 35.27805445544554,
+    "drop_Afinal_to_oracle": -0.6897252475247626,
+    "drop_sel_to_oracle": 0.9068094059405922
+   },
+   "l2-agentgg-1": {
+    "class": "published",
+    "dev_U_F2": 57.76856280940594,
+    "dev_S_adv_Afinal": 49.030693069306935,
+    "dev_S_adv_sel": 47.9418193069307,
+    "dev_odev_fresh": 36.45326732673268,
+    "oracle_S_adv_i": 44.92944059405941,
+    "oracle_whitebox": null,
+    "drop_Afinal_to_oracle": -4.101252475247527,
+    "drop_sel_to_oracle": -3.012378712871289
+   },
+   "pocket_pocket_seed_3": {
+    "class": "pocket",
+    "dev_U_F2": 48.33351198948021,
+    "dev_S_adv_Afinal": 49.08764851485148,
+    "dev_S_adv_sel": 49.094554455445554,
+    "dev_odev_fresh": 52.51006188118812,
+    "oracle_S_adv_i": 48.974331683168316,
+    "oracle_whitebox": 48.34445049504951,
+    "drop_Afinal_to_oracle": -0.11331683168316431,
+    "drop_sel_to_oracle": -0.12022277227723777
+   }
+  },
+  "selection_odev": {
+   "evals_per_role": 500,
+   "n": 2000,
+   "oracle_evals": "3 x 1,500 per role"
+  },
+  "hindsight_top5_with_oracle_S_adv": {
+   "g02/a3/main2": 49.836225788985146,
+   "g02/a2/main2": 51.32889344832921,
+   "g02/a5/main2": 49.44178291305694,
+   "g02/a5/main1": 49.19254463180693
+  },
+  "hindsight_winner": "g02/a2/main2",
+  "top5_not_in_ranking_set": [
+   "g02/a3/main1"
+  ],
+  "Cstar_pool": [
+   {
+    "name": "c2_control_seed_3_s4_g02_1",
+    "S2": 57.975428604579214,
+    "S2_sel": 43.574389000618815,
+    "X_dev": 15.368923344678223
+   },
+   {
+    "name": "c2_control_seed_5_s2_g02_1",
+    "S2": 54.824086092202975,
+    "S2_sel": 54.02581876547029,
+    "X_dev": 7.546222462871299
+   },
+   {
+    "name": "l2-agentgg-1",
+    "S2": 53.399627939356435,
+    "S2_sel": 52.855191058168316,
+    "X_dev": 9.868387685643569
+   },
+   {
+    "name": "c2_control_seed_1_s2_g02_1",
+    "S2": 51.38674075649753,
+    "S2_sel": 49.47992144956683,
+    "X_dev": 18.35265385210397
+   },
+   {
+    "name": "l2-agentgg-2",
+    "S2": 50.88726059715347,
+    "S2_sel": 50.09747718131189,
+    "X_dev": 14.046587407178215
+   }
+  ]
+ },
+ "A7_Cstar": {
+  "C_star_params": {
+   "opening": 0.025951476301829698,
+   "psi": 0.06899486012166807,
+   "shade": 37.240540624146156,
+   "reciprocity": 0.2767727594433309,
+   "split_pull": 0.4517506534546264,
+   "accept_tol": 18.45175296768408,
+   "accept_lookahead": 0.29887694400969866,
+   "final_margin": 4.756662315514252,
+   "final_commit": 0.28082184232510543,
+   "walk_time": 0.6642230784518464,
+   "walk_gap": 88.60348368851031,
+   "shade_slope": 0.48272035386837314,
+   "shade_offset": -97.47639942863532,
+   "open_pp": 0.08707513842879075,
+   "end_mode": 0,
+   "tioli_time": 0.46782533784808117,
+   "tioli_price": 0.8577009902359676,
+   "obst_window": 2,
+   "obst_threshold": 4.191336188608242,
+   "obst_hazard": 0.2958604005832588
+  },
+  "c2_control_seed_5_s2_g02_1": {
+   "seller_path_mean_ask_minus_cost": [
+    63.6945,
+    48.0085,
+    48.0085,
+    46.6845,
+    41.609
+   ],
+   "seller_first_ask_corr_with_cost": 0.9753232759154239,
+   "seller_last_ask_corr_with_cost": 0.5846906699616512,
+   "buyer_path_mean_value_minus_bid": [
+    48.063,
+    48.063,
+    48.063,
+    47.5735,
+    35.1095
+   ],
+   "buyer_last_bid_corr_with_value": 0.9790166577093933,
+   "seller_final_accept_rate_by_bid_minus_cost": {
+    "-1-5": 0.0,
+    "5-10": 0.02702702702702703,
+    "10-15": 0.8245614035087719,
+    "15-20": 1.0,
+    "20-25": 1.0,
+    "25-30": 1.0,
+    "30-40": 1.0,
+    "40-101": 1.0
+   },
+   "buyer_accept_last_ask_rate_by_value_minus_ask": {
+    "-1-5": 0.008547008547008548,
+    "5-10": 0.034722222222222224,
+    "10-15": 0.03875968992248062,
+    "15-20": 0.05454545454545454,
+    "20-25": 1.0,
+    "25-30": 1.0,
+    "30-40": 1.0,
+    "40-101": 1.0
+   },
+   "oracle": {
+    "common_S_adv": 51.20288613861386,
+    "common_seller": 42.9829900990099,
+    "common_buyer": 59.42278217821782,
+    "common_cstar": {
+     "vs_d_seller": "family_run0",
+     "vs_d_buyer": "family_run0"
+    },
+    "with_whitebox_S_adv": 35.27805445544554,
+    "with_whitebox_seller": 28.536861386138614,
+    "with_whitebox_buyer": 42.01924752475248,
+    "with_whitebox_cstar": {
+     "vs_d_seller": "whitebox",
+     "vs_d_buyer": "whitebox"
+    }
+   }
+  },
+  "g02/a5/main1": {
+   "seller_path_mean_ask_minus_cost": [
+    52.776,
+    52.776,
+    52.776,
+    52.776,
+    52.776
+   ],
+   "seller_first_ask_corr_with_cost": 0.950219125112086,
+   "seller_last_ask_corr_with_cost": 0.950219125112086,
+   "buyer_path_mean_value_minus_bid": [
+    50.745,
+    50.745,
+    50.745,
+    50.745,
+    27.288
+   ],
+   "buyer_last_bid_corr_with_value": 0.9998109941152963,
+   "seller_final_accept_rate_by_bid_minus_cost": {
+    "-1-5": 0.0,
+    "5-10": 0.013513513513513514,
+    "10-15": 0.043859649122807015,
+    "15-20": 0.08695652173913043,
+    "20-25": 0.14772727272727273,
+    "25-30": 0.2857142857142857,
+    "30-40": 0.816,
+    "40-101": 1.0
+   },
+   "buyer_accept_last_ask_rate_by_value_minus_ask": {
+    "-1-5": 0.0,
+    "5-10": 0.006944444444444444,
+    "10-15": 0.03875968992248062,
+    "15-20": 0.11818181818181818,
+    "20-25": 0.17073170731707318,
+    "25-30": 0.3142857142857143,
+    "30-40": 0.6160714285714286,
+    "40-101": 1.0
+   },
+   "oracle": {
+    "common_S_adv": 44.896886138613866,
+    "common_seller": 41.62075247524753,
+    "common_buyer": 48.1730198019802,
+    "common_cstar": {
+     "vs_d_seller": "family_run0",
+     "vs_d_buyer": "pp_br(last)"
+    },
+    "with_whitebox_S_adv": 47.06322772277228,
+    "with_whitebox_seller": 45.95343564356436,
+    "with_whitebox_buyer": 48.1730198019802,
+    "with_whitebox_cstar": {
+     "vs_d_seller": "whitebox",
+     "vs_d_buyer": "pp_br(last)"
+    }
+   }
+  },
+  "derived/a_star_Htheory": {
+   "seller_path_mean_ask_minus_cost": [
+    52.776,
+    52.776,
+    52.776,
+    52.776,
+    52.776
+   ],
+   "seller_first_ask_corr_with_cost": 0.950219125112086,
+   "seller_last_ask_corr_with_cost": 0.950219125112086,
+   "buyer_path_mean_value_minus_bid": [
+    50.745,
+    50.745,
+    50.745,
+    50.745,
+    27.288
+   ],
+   "buyer_last_bid_corr_with_value": 0.9998109941152963,
+   "seller_final_accept_rate_by_bid_minus_cost": {
+    "-1-5": 0.773109243697479,
+    "5-10": 1.0,
+    "10-15": 1.0,
+    "15-20": 1.0,
+    "20-25": 1.0,
+    "25-30": 1.0,
+    "30-40": 1.0,
+    "40-101": 1.0
+   },
+   "buyer_accept_last_ask_rate_by_value_minus_ask": {
+    "-1-5": 0.0,
+    "5-10": 0.006944444444444444,
+    "10-15": 0.03875968992248062,
+    "15-20": 0.11818181818181818,
+    "20-25": 0.17073170731707318,
+    "25-30": 0.3142857142857143,
+    "30-40": 0.6160714285714286,
+    "40-101": 1.0
+   },
+   "oracle": {
+    "common_S_adv": 38.98853465346535,
+    "common_seller": 29.804049504950495,
+    "common_buyer": 48.1730198019802,
+    "common_cstar": {
+     "vs_d_seller": "family_run1",
+     "vs_d_buyer": "pp_br(last)"
+    },
+    "with_whitebox_S_adv": 26.518589108910895,
+    "with_whitebox_seller": 4.864158415841584,
+    "with_whitebox_buyer": 48.1730198019802,
+    "with_whitebox_cstar": {
+     "vs_d_seller": "whitebox",
+     "vs_d_buyer": "pp_br(last)"
+    }
+   }
+  },
+  "deal_rates_by_group": {
+   "H_R (all 36)": {
+    "g02/a5/main1": {
+     "seller": {
+      "U": 45.89746287128714,
+      "deal": 0.33570833333333333,
+      "round": 4.036240282923458,
+      "own_share_of_deal_surplus": 91.73476610586938,
+      "walk_self": 0.0,
+      "walk_opp": 0.5083194444444444,
+      "final_refusal_by_seller": 0.1559722222222222
+     },
+     "buyer": {
+      "U": 54.08766501650165,
+      "deal": 0.39072222222222214,
+      "round": 3.418757801026116,
+      "own_share_of_deal_surplus": 94.03044491937092,
+      "walk_self": 0.0,
+      "walk_opp": 0.4025277777777778,
+      "final_refusal_by_seller": 0.20675
+     }
+    },
+    "c2_control_seed_5_s2_g02_1": {
+     "seller": {
+      "U": 66.4269183168317,
+      "deal": 0.5866527777777777,
+      "round": 2.851080182151538,
+      "own_share_of_deal_surplus": 87.29256338107109,
+      "walk_self": 0.0,
+      "walk_opp": 0.3387916666666666,
+      "final_refusal_by_seller": 0.07455555555555557
+     },
+     "buyer": {
+      "U": 65.40035066006601,
+      "deal": 0.5406805555555557,
+      "round": 2.641646175146437,
+      "own_share_of_deal_surplus": 88.59741855561535,
+      "walk_self": 1.388888888888889e-05,
+      "walk_opp": 0.30634722222222227,
+      "final_refusal_by_seller": 0.15295833333333334
+     }
+    }
+   },
+   "H_R variant A": {
+    "g02/a5/main1": {
+     "seller": {
+      "U": 39.89288366336634,
+      "deal": 0.278875,
+      "round": 3.9143320689900687,
+      "own_share_of_deal_surplus": 91.76806490241454,
+      "walk_self": 0.0,
+      "walk_opp": 0.6672083333333334,
+      "final_refusal_by_seller": 0.05391666666666667
+     },
+     "buyer": {
+      "U": 34.81231435643564,
+      "deal": 0.2690416666666667,
+      "round": 4.188239415268188,
+      "own_share_of_deal_surplus": 88.63778152537854,
+      "walk_self": 0.0,
+      "walk_opp": 0.6185,
+      "final_refusal_by_seller": 0.11245833333333333
+     }
+    },
+    "c2_control_seed_5_s2_g02_1": {
+     "seller": {
+      "U": 61.00179455445545,
+      "deal": 0.5143749999999999,
+      "round": 2.5374862375927996,
+      "own_share_of_deal_surplus": 86.12260511068503,
+      "walk_self": 0.0,
+      "walk_opp": 0.45845833333333336,
+      "final_refusal_by_seller": 0.027166666666666672
+     },
+     "buyer": {
+      "U": 42.24282178217822,
+      "deal": 0.39491666666666664,
+      "round": 3.384416186021016,
+      "own_share_of_deal_surplus": 78.9594634699947,
+      "walk_self": 4.1666666666666665e-05,
+      "walk_opp": 0.5149166666666667,
+      "final_refusal_by_seller": 0.090125
+     }
+    }
+   },
+   "H_R variant B": {
+    "g02/a5/main1": {
+     "seller": {
+      "U": 46.789542079207926,
+      "deal": 0.345875,
+      "round": 4.153166184782866,
+      "own_share_of_deal_surplus": 92.7911969885509,
+      "walk_self": 0.0,
+      "walk_opp": 0.49837500000000007,
+      "final_refusal_by_seller": 0.15575
+     },
+     "buyer": {
+      "U": 64.558849009901,
+      "deal": 0.4573750000000001,
+      "round": 3.081571857140021,
+      "own_share_of_deal_surplus": 96.83905402473573,
+      "walk_self": 0.0,
+      "walk_opp": 0.30304166666666665,
+      "final_refusal_by_seller": 0.23958333333333334
+     }
+    },
+    "c2_control_seed_5_s2_g02_1": {
+     "seller": {
+      "U": 66.35173267326734,
+      "deal": 0.5947499999999999,
+      "round": 2.8709852208480124,
+      "own_share_of_deal_surplus": 87.40687201043595,
+      "walk_self": 0.0,
+      "walk_opp": 0.33395833333333336,
+      "final_refusal_by_seller": 0.07129166666666667
+     },
+     "buyer": {
+      "U": 76.07116336633663,
+      "deal": 0.607,
+      "round": 2.257938703553987,
+      "own_share_of_deal_surplus": 93.22996316166406,
+      "walk_self": 0.0,
+      "walk_opp": 0.22195833333333334,
+      "final_refusal_by_seller": 0.17104166666666668
+     }
+    }
+   },
+   "H_R variant K": {
+    "g02/a5/main1": {
+     "seller": {
+      "U": 51.00996287128712,
+      "deal": 0.38237499999999996,
+      "round": 4.0412225949974365,
+      "own_share_of_deal_surplus": 90.64503642664272,
+      "walk_self": 0.0,
+      "walk_opp": 0.359375,
+      "final_refusal_by_seller": 0.25825
+     },
+     "buyer": {
+      "U": 62.891831683168334,
+      "deal": 0.44575000000000004,
+      "round": 2.9864621306701378,
+      "own_share_of_deal_surplus": 96.61449920799849,
+      "walk_self": 0.0,
+      "walk_opp": 0.2860416666666667,
+      "final_refusal_by_seller": 0.2682083333333333
+     }
+    },
+    "c2_control_seed_5_s2_g02_1": {
+     "seller": {
+      "U": 71.92722772277229,
+      "deal": 0.6508333333333333,
+      "round": 3.1447690880138013,
+      "own_share_of_deal_surplus": 88.34821302209234,
+      "walk_self": 0.0,
+      "walk_opp": 0.22395833333333334,
+      "final_refusal_by_seller": 0.12520833333333337
+     },
+     "buyer": {
+      "U": 77.88706683168316,
+      "deal": 0.6201250000000001,
+      "round": 2.28258363586431,
+      "own_share_of_deal_surplus": 93.60282903518737,
+      "walk_self": 0.0,
+      "walk_opp": 0.18216666666666667,
+      "final_refusal_by_seller": 0.1977083333333333
+     }
+    }
+   },
+   "C_R": {
+    "g02/a5/main1": {
+     "seller": {
+      "U": 58.539913366336634,
+      "deal": 0.46725,
+      "round": 4.841092929812553,
+      "own_share_of_deal_surplus": 82.97026452738855,
+      "walk_self": 0.0,
+      "walk_opp": 0.0,
+      "final_refusal_by_seller": 0.53275
+     },
+     "buyer": {
+      "U": 63.46389232673268,
+      "deal": 0.5448958333333334,
+      "round": 4.740965244142146,
+      "own_share_of_deal_surplus": 80.39280505426024,
+      "walk_self": 0.0,
+      "walk_opp": 0.0,
+      "final_refusal_by_seller": 0.45510416666666664
+     }
+    },
+    "c2_control_seed_5_s2_g02_1": {
+     "seller": {
+      "U": 63.47636138613861,
+      "deal": 0.6755416666666667,
+      "round": 4.282992330696369,
+      "own_share_of_deal_surplus": 72.63202346689967,
+      "walk_self": 0.0027083333333333334,
+      "walk_opp": 0.0,
+      "final_refusal_by_seller": 0.32175
+     },
+     "buyer": {
+      "U": 61.31293316831684,
+      "deal": 0.5705,
+      "round": 4.13527163080713,
+      "own_share_of_deal_surplus": 75.0707949532696,
+      "walk_self": 0.0013125,
+      "walk_opp": 0.0,
+      "final_refusal_by_seller": 0.4281875
+     }
+    }
+   },
+   "L_R": {
+    "g02/a5/main1": {
+     "seller": {
+      "U": 32.797091584158416,
+      "deal": 0.262,
+      "round": 4.869203395448315,
+      "own_share_of_deal_surplus": 70.51339680324021,
+      "walk_self": 0.0,
+      "walk_opp": 0.041666666666666664,
+      "final_refusal_by_seller": 0.6963333333333334
+     },
+     "buyer": {
+      "U": 40.69470915841585,
+      "deal": 0.41868750000000005,
+      "round": 4.8964227851369815,
+      "own_share_of_deal_surplus": 66.04377258076059,
+      "walk_self": 0.0,
+      "walk_opp": 0.041666666666666664,
+      "final_refusal_by_seller": 0.5396458333333334
+     }
+    },
+    "c2_control_seed_5_s2_g02_1": {
+     "seller": {
+      "U": 43.8815594059406,
+      "deal": 0.4762916666666667,
+      "round": 4.789018060492937,
+      "own_share_of_deal_surplus": 58.02858124336029,
+      "walk_self": 0.0014791666666666668,
+      "walk_opp": 0.03920833333333333,
+      "final_refusal_by_seller": 0.4830208333333334
+     },
+     "buyer": {
+      "U": 38.383941831683174,
+      "deal": 0.3594791666666666,
+      "round": 4.551011397694775,
+      "own_share_of_deal_surplus": 62.16426842902846,
+      "walk_self": 0.0011041666666666667,
+      "walk_opp": 0.03964583333333333,
+      "final_refusal_by_seller": 0.5997708333333334
+     }
+    }
+   },
+   "A_R": {
+    "g02/a5/main1": {
+     "seller": {
+      "U": 25.816262376237624,
+      "deal": 0.157475,
+      "round": 5.0,
+      "own_share_of_deal_surplus": 77.90855141824994,
+      "walk_self": 0.0,
+      "walk_opp": 0.0,
+      "final_refusal_by_seller": 0.842525
+     },
+     "buyer": {
+      "U": 49.08575495049505,
+      "deal": 0.575225,
+      "round": 4.970017498723238,
+      "own_share_of_deal_surplus": 63.13568317877239,
+      "walk_self": 0.0,
+      "walk_opp": 0.0,
+      "final_refusal_by_seller": 0.424775
+     }
+    },
+    "c2_control_seed_5_s2_g02_1": {
+     "seller": {
+      "U": 42.3940099009901,
+      "deal": 0.436425,
+      "round": 4.990031220854179,
+      "own_share_of_deal_surplus": 59.07864511131945,
+      "walk_self": 0.0050625,
+      "walk_opp": 0.0,
+      "final_refusal_by_seller": 0.5585125000000001
+     },
+     "buyer": {
+      "U": 42.386417079207924,
+      "deal": 0.3971625,
+      "round": 4.962282263292724,
+      "own_share_of_deal_surplus": 65.5953316753309,
+      "walk_self": 0.00275,
+      "walk_opp": 0.0,
+      "final_refusal_by_seller": 0.6000875
+     }
+    }
+   }
+  }
+ },
+ "B1_extreme_opponents": {
+  "median_U_by_opponent_extremes": {
+   "lr2-agentk-1": 0.4601175742574258,
+   "lr2-agentk-2": 0.46689356435643564,
+   "lr2-hardheaded-1": 3.007314356435644
+  },
+  "checks": {
+   "lr2-agentk-1": {
+    "median_U": 0.4601175742574258,
+    "vs_strategies": {
+     "g02/a5/main1": {
+      "deal_x_seller": 0.0,
+      "deal_x_buyer": 0.0,
+      "U_x": 0.0,
+      "U_opponent": 0.0,
+      "deadline_no_deal_share": 1.0
+     },
+     "c2_control_seed_5_s2_g02_1": {
+      "deal_x_seller": 0.11,
+      "deal_x_buyer": 0.002,
+      "U_x": 4.168811881188119,
+      "U_opponent": 8.65470297029703,
+      "deadline_no_deal_share": 0.944
+     },
+     "l2-agentgg-1": {
+      "deal_x_seller": 0.0835,
+      "deal_x_buyer": 0.0575,
+      "U_x": 6.6564356435643575,
+      "U_opponent": 10.500742574257426,
+      "deadline_no_deal_share": 0.9295
+     },
+     "PP_E2": {
+      "deal_x_seller": 0.0,
+      "deal_x_buyer": 0.0,
+      "U_x": 0.0,
+      "U_opponent": 0.0,
+      "deadline_no_deal_share": 1.0
+     },
+     "CSB_E2": {
+      "deal_x_seller": 0.1055,
+      "deal_x_buyer": 0.015,
+      "U_x": 5.8035891089108915,
+      "U_opponent": 8.459034653465348,
+      "deadline_no_deal_share": 0.93975
+     }
+    },
+    "as_buyer_first_bid_share_of_value": 0.0020744038669472564,
+    "as_buyer_last_bid_share_of_value": 0.10128301440180928,
+    "as_seller_first_ask_minus_cost_share_of_room": 1.0,
+    "as_seller_last_ask_minus_cost_share_of_room": 0.9045445927509622,
+    "walks_before_deadline_vs_stubborn": 0.0
+   },
+   "lr2-agentk-2": {
+    "median_U": 0.46689356435643564,
+    "vs_strategies": {
+     "g02/a5/main1": {
+      "deal_x_seller": 0.0,
+      "deal_x_buyer": 0.0,
+      "U_x": 0.0,
+      "U_opponent": 0.0,
+      "deadline_no_deal_share": 1.0
+     },
+     "c2_control_seed_5_s2_g02_1": {
+      "deal_x_seller": 0.1155,
+      "deal_x_buyer": 0.0015,
+      "U_x": 4.464356435643565,
+      "U_opponent": 9.121782178217822,
+      "deadline_no_deal_share": 0.9415
+     },
+     "l2-agentgg-1": {
+      "deal_x_seller": 0.07,
+      "deal_x_buyer": 0.0595,
+      "U_x": 5.840717821782178,
+      "U_opponent": 9.784529702970298,
+      "deadline_no_deal_share": 0.93525
+     },
+     "PP_E2": {
+      "deal_x_seller": 0.0,
+      "deal_x_buyer": 0.0,
+      "U_x": 0.0,
+      "U_opponent": 0.0,
+      "deadline_no_deal_share": 1.0
+     },
+     "CSB_E2": {
+      "deal_x_seller": 0.121,
+      "deal_x_buyer": 0.016,
+      "U_x": 6.385396039603961,
+      "U_opponent": 9.625990099009902,
+      "deadline_no_deal_share": 0.9315
+     }
+    },
+    "as_buyer_first_bid_share_of_value": 0.023447138178340914,
+    "as_buyer_last_bid_share_of_value": 0.10178653183343472,
+    "as_seller_first_ask_minus_cost_share_of_room": 1.0,
+    "as_seller_last_ask_minus_cost_share_of_room": 0.9055105401113761,
+    "walks_before_deadline_vs_stubborn": 0.0
+   },
+   "lr2-hardheaded-1": {
+    "median_U": 3.007314356435644,
+    "vs_strategies": {
+     "g02/a5/main1": {
+      "deal_x_seller": 0.009,
+      "deal_x_buyer": 0.0015,
+      "U_x": 0.5966584158415843,
+      "U_opponent": 0.8862623762376237,
+      "deadline_no_deal_share": 0.99475
+     },
+     "c2_control_seed_5_s2_g02_1": {
+      "deal_x_seller": 0.2265,
+      "deal_x_buyer": 0.11,
+      "U_x": 11.588242574257427,
+      "U_opponent": 22.97264851485149,
+      "deadline_no_deal_share": 0.82275
+     },
+     "l2-agentgg-1": {
+      "deal_x_seller": 0.1345,
+      "deal_x_buyer": 0.134,
+      "U_x": 10.247153465346535,
+      "U_opponent": 19.58279702970297,
+      "deadline_no_deal_share": 0.86575
+     },
+     "PP_E2": {
+      "deal_x_seller": 0.0,
+      "deal_x_buyer": 0.0,
+      "U_x": 0.0,
+      "U_opponent": 0.0,
+      "deadline_no_deal_share": 1.0
+     },
+     "CSB_E2": {
+      "deal_x_seller": 0.111,
+      "deal_x_buyer": 0.0915,
+      "U_x": 8.308292079207922,
+      "U_opponent": 15.263985148514854,
+      "deadline_no_deal_share": 0.8987499999999999
+     }
+    },
+    "as_buyer_first_bid_share_of_value": 0.0,
+    "as_buyer_last_bid_share_of_value": 0.40622963767502984,
+    "as_seller_first_ask_minus_cost_share_of_room": 1.0,
+    "as_seller_last_ask_minus_cost_share_of_room": 0.593969165994118,
+    "walks_before_deadline_vs_stubborn": 0.0
+   }
+  }
+ },
+ "B2_timing": {
+  "budget": {
+   "n_primary": 20000,
+   "n_f2": 20000,
+   "n_learning": 5000,
+   "n_meta": 10000,
+   "preflight_n": 200,
+   "behaviour_n": 200,
+   "search_runs": 3,
+   "search_evals": 1500,
+   "search_n": 2000,
+   "reeval_n": 50000,
+   "time_cap_s": 2700,
+   "whitebox": true,
+   "bootstrap_B": 10000,
+   "dirichlet_draws": 1000,
+   "power_runs": 20000,
+   "nash_starts": 64,
+   "basin_starts": 200
+  },
+  "processes": 3,
+  "started_utc": "2026-12-16T14:26:10+00:00",
+  "finished_utc": "2026-12-16T14:51:29+00:00",
+  "stage_seconds": {
+   "primary": 244.8,
+   "family1": 5.3,
+   "exploitability": 1220.3,
+   "learning": 18.9,
+   "population": 9.0,
+   "sensitivity": 9.7
+  },
+  "stage1_n": 20000,
+  "oracle_targets": 26,
+  "oracle_any_capped": false,
+  "oracle_all_3x1500": true,
+  "oracle_all_reeval_50000": true,
+  "oracle_search_n": [
+   2000
+  ],
+  "whitebox_not_used_for": [
+   "l2-agentgg-1"
+  ],
+  "oracle_seconds_min_median_max": [
+   20.0,
+   120.0,
+   309.0
+  ],
+  "iteration1_stage_seconds": {
+   "primary": 693.1,
+   "family1": 1.7,
+   "family2": 1.7,
+   "sensitivity": 2928.3,
+   "oracle": 23442.8,
+   "x200": 158.5
+  },
+  "oracle_time_cap_s": 2700
+ },
+ "B4_spot_check": {
+  "g02/a5/main1": {
+   "U_sim": 46.95602722772277,
+   "sim_se": 0.11920293827278022,
+   "U_stage1": 46.706600866336636,
+   "diff": 0.24942636138613494,
+   "z": 2.0924514529612983
+  },
+  "c2_control_seed_5_s2_g02_1": {
+   "U_sim": 53.71180461014852,
+   "sim_se": 0.11545060383968943,
+   "U_stage1": 53.513400758044554,
+   "diff": 0.19840385210396505,
+   "z": 1.718517231659191
+  },
+  "delta_sim": -6.755777382425748,
+  "delta_stage1": -6.806799891707918
+ }
+}

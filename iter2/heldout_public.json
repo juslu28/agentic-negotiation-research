@@ -1,0 +1,7 @@
+{
+ "format": "iter2-heldout-public/v1",
+ "heldout_authors_iter2_md_sha256": "b707f61818089e6b2db5c09e583bacb2319cd621922e7b9543801f1e18dcffa1",
+ "note": "Sealed personas and verbatim prompts of the 10 held-out AI authors and the held-out literature implementer prompt; revealed after the freeze.",
+ "SPECS_R2_new_md_sha256": "44c452a185b62a452803316feb1d0c4789e55e7e236dccbf01b515019fba017f",
+ "note_2": "Re-sealed on 2026-12-15 before the protocol was fixed: the author prompt now states that walking away is legal (design amendment A1)."
+}

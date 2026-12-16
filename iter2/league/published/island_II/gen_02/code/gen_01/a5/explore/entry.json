@@ -1,0 +1,14 @@
+{
+ "agent": "a5",
+ "island": "II",
+ "slot": "explore",
+ "generation": 1,
+ "entry_id": "explore",
+ "file": "floor.py",
+ "class": "FloorConceder",
+ "params": {
+  "f": 0.45,
+  "g": 0.45
+ },
+ "source_sha256": "5a83522022b8241fd8c61b35cfbbc3a47c5622c3291bb604828be765f189b8c4"
+}

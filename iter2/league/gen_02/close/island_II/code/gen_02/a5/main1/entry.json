@@ -1,0 +1,11 @@
+{
+ "agent": "a5",
+ "island": "II",
+ "slot": "main",
+ "generation": 2,
+ "entry_id": "main1",
+ "file": "open_floor.py",
+ "class": "OpenFloor",
+ "params": {},
+ "source_sha256": "1c5b9df264cc3f708aa5086c2bf525573e589eac4eb45e44daed76f275408711"
+}

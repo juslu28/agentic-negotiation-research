@@ -1,0 +1,22 @@
+{
+ "D_min": 15.430636759580668,
+ "percentile": 25.0,
+ "pairs": 264,
+ "families": [
+  "anchor_split",
+  "boulware",
+  "conceder",
+  "fair",
+  "hardliner",
+  "holdout",
+  "nibbler",
+  "pushover",
+  "rusher",
+  "split",
+  "steady",
+  "tft"
+ ],
+ "median_between": 21.74349386064148,
+ "probe_set_id": "ed224be491b37ea4df5ca442b66f380678dcba5b85c2be2a7d888702ffa930d7",
+ "probe_source": "negotiation.pools2:league_probes"
+}

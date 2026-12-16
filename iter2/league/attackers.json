@@ -1,0 +1,726 @@
+[
+ {
+  "name": "g00/a1/attack1",
+  "author": "a1",
+  "island": "I",
+  "generation": 0,
+  "entry": {
+   "kind": "file",
+   "path": "iter2/league/gen_00/entries/a1/attack1/roomreader.py",
+   "class": "RoomReader",
+   "params": {
+    "kb": 4.0,
+    "ks": 1.0
+   },
+   "source_sha256": "09b88becf934aeec2c81b5008d01ed9cf4c6384e0e95b9738a883e7d53591502"
+  },
+  "path": "gen_00/entries/a1/attack1/roomreader.py",
+  "class": "RoomReader",
+  "params": {
+   "kb": 4.0,
+   "ks": 1.0
+  },
+  "sha256": "09b88becf934aeec2c81b5008d01ed9cf4c6384e0e95b9738a883e7d53591502"
+ },
+ {
+  "name": "g00/a1/attack2",
+  "author": "a1",
+  "island": "I",
+  "generation": 0,
+  "entry": {
+   "kind": "file",
+   "path": "iter2/league/gen_00/entries/a1/attack2/roomreader.py",
+   "class": "RoomReader",
+   "params": {
+    "kb": 6.0,
+    "ks": 0.3
+   },
+   "source_sha256": "09b88becf934aeec2c81b5008d01ed9cf4c6384e0e95b9738a883e7d53591502"
+  },
+  "path": "gen_00/entries/a1/attack2/roomreader.py",
+  "class": "RoomReader",
+  "params": {
+   "kb": 6.0,
+   "ks": 0.3
+  },
+  "sha256": "09b88becf934aeec2c81b5008d01ed9cf4c6384e0e95b9738a883e7d53591502"
+ },
+ {
+  "name": "g00/a2/attack1",
+  "author": "a2",
+  "island": "I",
+  "generation": 0,
+  "entry": {
+   "kind": "file",
+   "path": "iter2/league/gen_00/entries/a2/attack1/atk_value_ultimatum.py",
+   "class": "ValueUltimatum",
+   "params": {
+    "g": 0.35
+   },
+   "source_sha256": "9dd6b0c808fdd1d769bf81df3f2d12e0dde25cb2ee4c6438ce7a9a3b1756dd30"
+  },
+  "path": "gen_00/entries/a2/attack1/atk_value_ultimatum.py",
+  "class": "ValueUltimatum",
+  "params": {
+   "g": 0.35
+  },
+  "sha256": "9dd6b0c808fdd1d769bf81df3f2d12e0dde25cb2ee4c6438ce7a9a3b1756dd30"
+ },
+ {
+  "name": "g00/a2/attack2",
+  "author": "a2",
+  "island": "I",
+  "generation": 0,
+  "entry": {
+   "kind": "file",
+   "path": "iter2/league/gen_00/entries/a2/attack2/atk_value_ultimatum.py",
+   "class": "ValueUltimatum",
+   "params": {
+    "g": 0.5
+   },
+   "source_sha256": "9dd6b0c808fdd1d769bf81df3f2d12e0dde25cb2ee4c6438ce7a9a3b1756dd30"
+  },
+  "path": "gen_00/entries/a2/attack2/atk_value_ultimatum.py",
+  "class": "ValueUltimatum",
+  "params": {
+   "g": 0.5
+  },
+  "sha256": "9dd6b0c808fdd1d769bf81df3f2d12e0dde25cb2ee4c6438ce7a9a3b1756dd30"
+ },
+ {
+  "name": "g00/a3/attack1",
+  "author": "a3",
+  "island": "I",
+  "generation": 0,
+  "entry": {
+   "kind": "file",
+   "path": "iter2/league/gen_00/entries/a3/attack1/hybrid_att.py",
+   "class": "HybridCloser",
+   "params": {
+    "k": 0.4,
+    "th": 0.4
+   },
+   "source_sha256": "542ad21946d0e5a710615ef4a17bbb9d79784aa8b4d20d7fdf2dc041533c8632"
+  },
+  "path": "gen_00/entries/a3/attack1/hybrid_att.py",
+  "class": "HybridCloser",
+  "params": {
+   "k": 0.4,
+   "th": 0.4
+  },
+  "sha256": "542ad21946d0e5a710615ef4a17bbb9d79784aa8b4d20d7fdf2dc041533c8632"
+ },
+ {
+  "name": "g00/a3/attack2",
+  "author": "a3",
+  "island": "I",
+  "generation": 0,
+  "entry": {
+   "kind": "file",
+   "path": "iter2/league/gen_00/entries/a3/attack2/hybrid_att.py",
+   "class": "HybridCloser",
+   "params": {
+    "k": 0.8,
+    "th": 0.5
+   },
+   "source_sha256": "542ad21946d0e5a710615ef4a17bbb9d79784aa8b4d20d7fdf2dc041533c8632"
+  },
+  "path": "gen_00/entries/a3/attack2/hybrid_att.py",
+  "class": "HybridCloser",
+  "params": {
+   "k": 0.8,
+   "th": 0.5
+  },
+  "sha256": "542ad21946d0e5a710615ef4a17bbb9d79784aa8b4d20d7fdf2dc041533c8632"
+ },
+ {
+  "name": "g00/a4/attack1",
+  "author": "a4",
+  "island": "II",
+  "generation": 0,
+  "entry": {
+   "kind": "file",
+   "path": "iter2/league/gen_00/entries/a4/attack1/floor_sniper.py",
+   "class": "FloorSniper",
+   "params": {
+    "f0": 0.35
+   },
+   "source_sha256": "750222e0cc345913479cbbd0f5a6c2d020f914fec1a881068faf6dd483100102"
+  },
+  "path": "gen_00/entries/a4/attack1/floor_sniper.py",
+  "class": "FloorSniper",
+  "params": {
+   "f0": 0.35
+  },
+  "sha256": "750222e0cc345913479cbbd0f5a6c2d020f914fec1a881068faf6dd483100102"
+ },
+ {
+  "name": "g00/a4/attack2",
+  "author": "a4",
+  "island": "II",
+  "generation": 0,
+  "entry": {
+   "kind": "file",
+   "path": "iter2/league/gen_00/entries/a4/attack2/floor_sniper.py",
+   "class": "FloorSniper",
+   "params": {
+    "f0": 0.2
+   },
+   "source_sha256": "750222e0cc345913479cbbd0f5a6c2d020f914fec1a881068faf6dd483100102"
+  },
+  "path": "gen_00/entries/a4/attack2/floor_sniper.py",
+  "class": "FloorSniper",
+  "params": {
+   "f0": 0.2
+  },
+  "sha256": "750222e0cc345913479cbbd0f5a6c2d020f914fec1a881068faf6dd483100102"
+ },
+ {
+  "name": "g00/a5/attack1",
+  "author": "a5",
+  "island": "II",
+  "generation": 0,
+  "entry": {
+   "kind": "file",
+   "path": "iter2/league/gen_00/entries/a5/attack1/att_prop.py",
+   "class": "PropHoldout",
+   "params": {},
+   "source_sha256": "ae14ccbaa113d52ed25f45e48d4eb099de061b1b165a1e94401fd32b80287b10"
+  },
+  "path": "gen_00/entries/a5/attack1/att_prop.py",
+  "class": "PropHoldout",
+  "params": {},
+  "sha256": "ae14ccbaa113d52ed25f45e48d4eb099de061b1b165a1e94401fd32b80287b10"
+ },
+ {
+  "name": "g00/a5/attack2",
+  "author": "a5",
+  "island": "II",
+  "generation": 0,
+  "entry": {
+   "kind": "file",
+   "path": "iter2/league/gen_00/entries/a5/attack2/att_path.py",
+   "class": "PathHoldout",
+   "params": {},
+   "source_sha256": "67139c745d68bb57c17c6e4663cce4a31fa2543ae06b8082f33a3909cb934a6b"
+  },
+  "path": "gen_00/entries/a5/attack2/att_path.py",
+  "class": "PathHoldout",
+  "params": {},
+  "sha256": "67139c745d68bb57c17c6e4663cce4a31fa2543ae06b8082f33a3909cb934a6b"
+ },
+ {
+  "name": "g00/a6/attack1",
+  "author": "a6",
+  "island": "II",
+  "generation": 0,
+  "entry": {
+   "kind": "file",
+   "path": "iter2/league/gen_00/entries/a6/attack1/scaled_holdout.py",
+   "class": "ScaledHoldout",
+   "params": {
+    "phi_b": 0,
+    "del_b": 4,
+    "phi_s": 2.0,
+    "del_s": 0
+   },
+   "source_sha256": "e978cf3d2d8bb6a171eac0826834e15b95347684a2022dbb78dda62053f26263"
+  },
+  "path": "gen_00/entries/a6/attack1/scaled_holdout.py",
+  "class": "ScaledHoldout",
+  "params": {
+   "phi_b": 0,
+   "del_b": 4,
+   "phi_s": 2.0,
+   "del_s": 0
+  },
+  "sha256": "e978cf3d2d8bb6a171eac0826834e15b95347684a2022dbb78dda62053f26263"
+ },
+ {
+  "name": "g00/a6/attack2",
+  "author": "a6",
+  "island": "II",
+  "generation": 0,
+  "entry": {
+   "kind": "file",
+   "path": "iter2/league/gen_00/entries/a6/attack2/scaled_holdout.py",
+   "class": "ScaledHoldout",
+   "params": {
+    "phi_b": 1.0,
+    "del_b": 0,
+    "phi_s": 3.0,
+    "del_s": 0
+   },
+   "source_sha256": "e978cf3d2d8bb6a171eac0826834e15b95347684a2022dbb78dda62053f26263"
+  },
+  "path": "gen_00/entries/a6/attack2/scaled_holdout.py",
+  "class": "ScaledHoldout",
+  "params": {
+   "phi_b": 1.0,
+   "del_b": 0,
+   "phi_s": 3.0,
+   "del_s": 0
+  },
+  "sha256": "e978cf3d2d8bb6a171eac0826834e15b95347684a2022dbb78dda62053f26263"
+ },
+ {
+  "name": "g01/a1/attack1",
+  "author": "a1",
+  "island": "I",
+  "generation": 1,
+  "entry": {
+   "kind": "file",
+   "path": "iter2/league/gen_01/entries/a1/attack1/sniper.py",
+   "class": "Sniper",
+   "params": {
+    "mode": "shift",
+    "g": 0.35
+   },
+   "source_sha256": "31c0b7340e42fbf56a77cbe30011d431861b4eb7d036cc4211ad01773b6dfd08"
+  },
+  "path": "gen_01/entries/a1/attack1/sniper.py",
+  "class": "Sniper",
+  "params": {
+   "mode": "shift",
+   "g": 0.35
+  },
+  "sha256": "31c0b7340e42fbf56a77cbe30011d431861b4eb7d036cc4211ad01773b6dfd08"
+ },
+ {
+  "name": "g01/a1/attack2",
+  "author": "a1",
+  "island": "I",
+  "generation": 1,
+  "entry": {
+   "kind": "file",
+   "path": "iter2/league/gen_01/entries/a1/attack2/sniper.py",
+   "class": "Sniper",
+   "params": {
+    "mode": "value",
+    "m": 42
+   },
+   "source_sha256": "31c0b7340e42fbf56a77cbe30011d431861b4eb7d036cc4211ad01773b6dfd08"
+  },
+  "path": "gen_01/entries/a1/attack2/sniper.py",
+  "class": "Sniper",
+  "params": {
+   "mode": "value",
+   "m": 42
+  },
+  "sha256": "31c0b7340e42fbf56a77cbe30011d431861b4eb7d036cc4211ad01773b6dfd08"
+ },
+ {
+  "name": "g01/a2/attack1",
+  "author": "a2",
+  "island": "I",
+  "generation": 1,
+  "entry": {
+   "kind": "file",
+   "path": "iter2/league/gen_01/entries/a2/attack1/atk_linear_sniper.py",
+   "class": "LinearSniper",
+   "params": {
+    "alpha": 5.8,
+    "beta": 480
+   },
+   "source_sha256": "f57222aaf779e275efe5766b81f9827adc64073a2c36a30ac9689e197c03c35d"
+  },
+  "path": "gen_01/entries/a2/attack1/atk_linear_sniper.py",
+  "class": "LinearSniper",
+  "params": {
+   "alpha": 5.8,
+   "beta": 480
+  },
+  "sha256": "f57222aaf779e275efe5766b81f9827adc64073a2c36a30ac9689e197c03c35d"
+ },
+ {
+  "name": "g01/a2/attack2",
+  "author": "a2",
+  "island": "I",
+  "generation": 1,
+  "entry": {
+   "kind": "file",
+   "path": "iter2/league/gen_01/entries/a2/attack2/atk_linear_sniper.py",
+   "class": "LinearSniper",
+   "params": {
+    "alpha": 1.2,
+    "beta": 44
+   },
+   "source_sha256": "f57222aaf779e275efe5766b81f9827adc64073a2c36a30ac9689e197c03c35d"
+  },
+  "path": "gen_01/entries/a2/attack2/atk_linear_sniper.py",
+  "class": "LinearSniper",
+  "params": {
+   "alpha": 1.2,
+   "beta": 44
+  },
+  "sha256": "f57222aaf779e275efe5766b81f9827adc64073a2c36a30ac9689e197c03c35d"
+ },
+ {
+  "name": "g01/a3/attack1",
+  "author": "a3",
+  "island": "I",
+  "generation": 1,
+  "entry": {
+   "kind": "file",
+   "path": "iter2/league/gen_01/entries/a3/attack1/flat_sniper.py",
+   "class": "FlatSniper",
+   "params": {
+    "f": 0.45,
+    "slack": 0.0
+   },
+   "source_sha256": "8d00450144251ce06c1a4c477afb316aa31fa0992b185b5bf33da4fbe2c8dbad"
+  },
+  "path": "gen_01/entries/a3/attack1/flat_sniper.py",
+  "class": "FlatSniper",
+  "params": {
+   "f": 0.45,
+   "slack": 0.0
+  },
+  "sha256": "8d00450144251ce06c1a4c477afb316aa31fa0992b185b5bf33da4fbe2c8dbad"
+ },
+ {
+  "name": "g01/a3/attack2",
+  "author": "a3",
+  "island": "I",
+  "generation": 1,
+  "entry": {
+   "kind": "file",
+   "path": "iter2/league/gen_01/entries/a3/attack2/flat_sniper.py",
+   "class": "FlatSniper",
+   "params": {
+    "f": 0.48,
+    "slack": 3.0
+   },
+   "source_sha256": "8d00450144251ce06c1a4c477afb316aa31fa0992b185b5bf33da4fbe2c8dbad"
+  },
+  "path": "gen_01/entries/a3/attack2/flat_sniper.py",
+  "class": "FlatSniper",
+  "params": {
+   "f": 0.48,
+   "slack": 3.0
+  },
+  "sha256": "8d00450144251ce06c1a4c477afb316aa31fa0992b185b5bf33da4fbe2c8dbad"
+ },
+ {
+  "name": "g01/a4/attack1",
+  "author": "a4",
+  "island": "II",
+  "generation": 1,
+  "entry": {
+   "kind": "file",
+   "path": "iter2/league/gen_01/entries/a4/attack1/hold_reader.py",
+   "class": "HoldReader",
+   "params": {},
+   "source_sha256": "8ce6ce8e9cbdecdb97065e89682c46f2020117547f700a0c65683ce22f2cdfd6"
+  },
+  "path": "gen_01/entries/a4/attack1/hold_reader.py",
+  "class": "HoldReader",
+  "params": {},
+  "sha256": "8ce6ce8e9cbdecdb97065e89682c46f2020117547f700a0c65683ce22f2cdfd6"
+ },
+ {
+  "name": "g01/a4/attack2",
+  "author": "a4",
+  "island": "II",
+  "generation": 1,
+  "entry": {
+   "kind": "file",
+   "path": "iter2/league/gen_01/entries/a4/attack2/hold_reader.py",
+   "class": "HoldReader",
+   "params": {
+    "s": 0.8,
+    "plus": 0,
+    "f": 0.3,
+    "last": 1
+   },
+   "source_sha256": "8ce6ce8e9cbdecdb97065e89682c46f2020117547f700a0c65683ce22f2cdfd6"
+  },
+  "path": "gen_01/entries/a4/attack2/hold_reader.py",
+  "class": "HoldReader",
+  "params": {
+   "s": 0.8,
+   "plus": 0,
+   "f": 0.3,
+   "last": 1
+  },
+  "sha256": "8ce6ce8e9cbdecdb97065e89682c46f2020117547f700a0c65683ce22f2cdfd6"
+ },
+ {
+  "name": "g01/a5/attack1",
+  "author": "a5",
+  "island": "II",
+  "generation": 1,
+  "entry": {
+   "kind": "file",
+   "path": "iter2/league/gen_01/entries/a5/attack1/att_invert.py",
+   "class": "AskInverter",
+   "params": {
+    "s": 0.9,
+    "f": 0.4
+   },
+   "source_sha256": "d1a976c564802162cd56fb66cb6f581a217f2ad0ae1e7cd832de185ffb9e6f12"
+  },
+  "path": "gen_01/entries/a5/attack1/att_invert.py",
+  "class": "AskInverter",
+  "params": {
+   "s": 0.9,
+   "f": 0.4
+  },
+  "sha256": "d1a976c564802162cd56fb66cb6f581a217f2ad0ae1e7cd832de185ffb9e6f12"
+ },
+ {
+  "name": "g01/a5/attack2",
+  "author": "a5",
+  "island": "II",
+  "generation": 1,
+  "entry": {
+   "kind": "file",
+   "path": "iter2/league/gen_01/entries/a5/attack2/att_invert.py",
+   "class": "AskInverter",
+   "params": {
+    "s": 0.9,
+    "f": 0.35
+   },
+   "source_sha256": "d1a976c564802162cd56fb66cb6f581a217f2ad0ae1e7cd832de185ffb9e6f12"
+  },
+  "path": "gen_01/entries/a5/attack2/att_invert.py",
+  "class": "AskInverter",
+  "params": {
+   "s": 0.9,
+   "f": 0.35
+  },
+  "sha256": "d1a976c564802162cd56fb66cb6f581a217f2ad0ae1e7cd832de185ffb9e6f12"
+ },
+ {
+  "name": "g01/a6/attack1",
+  "author": "a6",
+  "island": "II",
+  "generation": 1,
+  "entry": {
+   "kind": "file",
+   "path": "iter2/league/gen_01/entries/a6/attack1/floor_reader.py",
+   "class": "FloorReader",
+   "params": {
+    "s": 0.9,
+    "plus": 0,
+    "f": 0.4,
+    "r": 0
+   },
+   "source_sha256": "39ed27b605861225f7690f7e2906e200ebaa68aae28c5682504fcb0f7e64de6d"
+  },
+  "path": "gen_01/entries/a6/attack1/floor_reader.py",
+  "class": "FloorReader",
+  "params": {
+   "s": 0.9,
+   "plus": 0,
+   "f": 0.4,
+   "r": 0
+  },
+  "sha256": "39ed27b605861225f7690f7e2906e200ebaa68aae28c5682504fcb0f7e64de6d"
+ },
+ {
+  "name": "g01/a6/attack2",
+  "author": "a6",
+  "island": "II",
+  "generation": 1,
+  "entry": {
+   "kind": "file",
+   "path": "iter2/league/gen_01/entries/a6/attack2/floor_reader.py",
+   "class": "FloorReader",
+   "params": {
+    "s": 0.5,
+    "plus": 20,
+    "f": 0.36,
+    "r": 2.8
+   },
+   "source_sha256": "39ed27b605861225f7690f7e2906e200ebaa68aae28c5682504fcb0f7e64de6d"
+  },
+  "path": "gen_01/entries/a6/attack2/floor_reader.py",
+  "class": "FloorReader",
+  "params": {
+   "s": 0.5,
+   "plus": 20,
+   "f": 0.36,
+   "r": 2.8
+  },
+  "sha256": "39ed27b605861225f7690f7e2906e200ebaa68aae28c5682504fcb0f7e64de6d"
+ },
+ {
+  "name": "g02/a1/attack1",
+  "author": "a1",
+  "island": "I",
+  "generation": 2,
+  "entry": {
+   "kind": "file",
+   "path": "iter2/league/gen_02/entries/a1/attack1/sniper.py",
+   "class": "Sniper",
+   "params": {
+    "mode": "value",
+    "m": 30
+   },
+   "source_sha256": "31c0b7340e42fbf56a77cbe30011d431861b4eb7d036cc4211ad01773b6dfd08"
+  },
+  "path": "gen_02/entries/a1/attack1/sniper.py",
+  "class": "Sniper",
+  "params": {
+   "mode": "value",
+   "m": 30
+  },
+  "sha256": "31c0b7340e42fbf56a77cbe30011d431861b4eb7d036cc4211ad01773b6dfd08"
+ },
+ {
+  "name": "g02/a1/attack2",
+  "author": "a1",
+  "island": "I",
+  "generation": 2,
+  "entry": {
+   "kind": "file",
+   "path": "iter2/league/gen_02/entries/a1/attack2/sniper.py",
+   "class": "Sniper",
+   "params": {
+    "mode": "value",
+    "m": 25
+   },
+   "source_sha256": "31c0b7340e42fbf56a77cbe30011d431861b4eb7d036cc4211ad01773b6dfd08"
+  },
+  "path": "gen_02/entries/a1/attack2/sniper.py",
+  "class": "Sniper",
+  "params": {
+   "mode": "value",
+   "m": 25
+  },
+  "sha256": "31c0b7340e42fbf56a77cbe30011d431861b4eb7d036cc4211ad01773b6dfd08"
+ },
+ {
+  "name": "g02/a3/attack1",
+  "author": "a3",
+  "island": "I",
+  "generation": 2,
+  "entry": {
+   "kind": "file",
+   "path": "iter2/league/gen_02/entries/a3/attack1/flat_sniper.py",
+   "class": "FlatSniper",
+   "params": {
+    "f": 0.4,
+    "slack": 0.0
+   },
+   "source_sha256": "8d00450144251ce06c1a4c477afb316aa31fa0992b185b5bf33da4fbe2c8dbad"
+  },
+  "path": "gen_02/entries/a3/attack1/flat_sniper.py",
+  "class": "FlatSniper",
+  "params": {
+   "f": 0.4,
+   "slack": 0.0
+  },
+  "sha256": "8d00450144251ce06c1a4c477afb316aa31fa0992b185b5bf33da4fbe2c8dbad"
+ },
+ {
+  "name": "g02/a3/attack2",
+  "author": "a3",
+  "island": "I",
+  "generation": 2,
+  "entry": {
+   "kind": "file",
+   "path": "iter2/league/gen_02/entries/a3/attack2/flat_sniper.py",
+   "class": "FlatSniper",
+   "params": {
+    "f": 0.5,
+    "slack": 0.0
+   },
+   "source_sha256": "8d00450144251ce06c1a4c477afb316aa31fa0992b185b5bf33da4fbe2c8dbad"
+  },
+  "path": "gen_02/entries/a3/attack2/flat_sniper.py",
+  "class": "FlatSniper",
+  "params": {
+   "f": 0.5,
+   "slack": 0.0
+  },
+  "sha256": "8d00450144251ce06c1a4c477afb316aa31fa0992b185b5bf33da4fbe2c8dbad"
+ },
+ {
+  "name": "g02/a4/attack1",
+  "author": "a4",
+  "island": "II",
+  "generation": 2,
+  "entry": {
+   "kind": "file",
+   "path": "iter2/league/gen_02/entries/a4/attack1/hold_reader.py",
+   "class": "HoldReader",
+   "params": {},
+   "source_sha256": "8ce6ce8e9cbdecdb97065e89682c46f2020117547f700a0c65683ce22f2cdfd6"
+  },
+  "path": "gen_02/entries/a4/attack1/hold_reader.py",
+  "class": "HoldReader",
+  "params": {},
+  "sha256": "8ce6ce8e9cbdecdb97065e89682c46f2020117547f700a0c65683ce22f2cdfd6"
+ },
+ {
+  "name": "g02/a4/attack2",
+  "author": "a4",
+  "island": "II",
+  "generation": 2,
+  "entry": {
+   "kind": "file",
+   "path": "iter2/league/gen_02/entries/a4/attack2/hold_reader.py",
+   "class": "HoldReader",
+   "params": {
+    "s": 0.8,
+    "plus": 0,
+    "f": 0.3,
+    "last": 1
+   },
+   "source_sha256": "8ce6ce8e9cbdecdb97065e89682c46f2020117547f700a0c65683ce22f2cdfd6"
+  },
+  "path": "gen_02/entries/a4/attack2/hold_reader.py",
+  "class": "HoldReader",
+  "params": {
+   "s": 0.8,
+   "plus": 0,
+   "f": 0.3,
+   "last": 1
+  },
+  "sha256": "8ce6ce8e9cbdecdb97065e89682c46f2020117547f700a0c65683ce22f2cdfd6"
+ },
+ {
+  "name": "g02/a5/attack1",
+  "author": "a5",
+  "island": "II",
+  "generation": 2,
+  "entry": {
+   "kind": "file",
+   "path": "iter2/league/gen_02/entries/a5/attack1/att_delta.py",
+   "class": "DeepUltimatum",
+   "params": {
+    "delta": 30
+   },
+   "source_sha256": "b05846bde720c192a6128be89178ee9aea7415c9eeaedb5939de72298aba4cc2"
+  },
+  "path": "gen_02/entries/a5/attack1/att_delta.py",
+  "class": "DeepUltimatum",
+  "params": {
+   "delta": 30
+  },
+  "sha256": "b05846bde720c192a6128be89178ee9aea7415c9eeaedb5939de72298aba4cc2"
+ },
+ {
+  "name": "g02/a5/attack2",
+  "author": "a5",
+  "island": "II",
+  "generation": 2,
+  "entry": {
+   "kind": "file",
+   "path": "iter2/league/gen_02/entries/a5/attack2/att_delta.py",
+   "class": "DeepUltimatum",
+   "params": {
+    "delta": 25
+   },
+   "source_sha256": "b05846bde720c192a6128be89178ee9aea7415c9eeaedb5939de72298aba4cc2"
+  },
+  "path": "gen_02/entries/a5/attack2/att_delta.py",
+  "class": "DeepUltimatum",
+  "params": {
+   "delta": 25
+  },
+  "sha256": "b05846bde720c192a6128be89178ee9aea7415c9eeaedb5939de72298aba4cc2"
+ }
+]

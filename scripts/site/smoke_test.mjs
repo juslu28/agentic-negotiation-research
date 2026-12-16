@@ -1,11 +1,22 @@
-// Playwright smoke test of the demo site (a script, not part of pytest).
-//   node scripts/site/smoke_test.mjs [--shot PATH] [--dark] [--mobile]
-// Serves app/ over `python -m http.server`, loads the page in Chromium, exercises the replay and the selectors,
-// fails on any console error/warning or page error, and writes a full-page screenshot (deviceScaleFactor 1).
-// (The Python playwright package was not installed in this environment, so the script uses the preinstalled
-// Node playwright; the checks are the same.)
+// Playwright smoke test of the site (a script, not part of pytest).
+//   node scripts/site/smoke_test.mjs [--shots DIR] [--dark] [--only desktop|mobile] [--port N] [--final PATH] [--data PATH]
+// --data PATH serves PATH as data/hagglelab.json (e.g. a mock-built file in a temp directory; nothing is copied).
+// Serves app/ over `python -m http.server`, then, at desktop and mobile sizes:
+//  - HaggleLab home with the default settings: the plan page shows the 10% rule's pick (data.research.findings),
+//    the reasoning, the weaknesses and the cheat sheet; a full practice game against two different bots;
+//  - "maximum performance": the top scorer as the yardstick and the plan to follow by hand;
+//  - HaggleLab home: fills the tool, checks the "how this game works" note, submits "Get my plan" (easiest to remember);
+//  - plan page: checks the strategy and the five rounds, plays a practice game by following the coach to the end
+//    (debrief shown, user's share equals the plan's), then plays a second game and walks away;
+//  - home with status "final" (data rewritten in flight): the headline numbers render;
+//  - guide: every strategy and bot card, the tier filter;
+//  - study.html (iteration 2): the numbers, the strategy table and the three figures render;
+//  - research page (iteration 1, at /research/): data loads, replay plays, charts and the final panel render.
+// Fails on any console error or warning, page error or failed request, and writes JPEG screenshots of every
+// page to DIR (default report/hagglelab/screenshots).
 import { createRequire } from "node:module";
 import { spawn } from "node:child_process";
+import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -16,38 +27,184 @@ catch { ({ chromium } = createRequire("/opt/node-tools/package.json")("playwrigh
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
-const shot = arg("--shot", path.join(root, "site_smoke.png"));
+const shots = arg("--shots", path.join(root, "report/hagglelab/screenshots"));
 const port = +arg("--port", "8765");
-const finalJson = arg("--final", null);   // serve this file as data/final.json (to test the formal panel on a copy)
-const dark = process.argv.includes("--dark"), mobile = process.argv.includes("--mobile");
+const finalJson = arg("--final", null);   // serve this file as data/final.json (research page's formal panel)
+const dataJson = arg("--data", null);     // serve this file as data/hagglelab.json
+const hl = JSON.parse(fs.readFileSync(dataJson || path.join(root, "app/data/hagglelab.json"), "utf8"));
+const mergedBots = hl.bots.filter((b) => hl.strategies.some((s) => s.code_name === b.code_name)).length;
+const guideCards = hl.strategies.length + hl.bots.length - mergedBots;
+const dark = process.argv.includes("--dark");
+const only = arg("--only", null);
+fs.mkdirSync(shots, { recursive: true });
 
 const srv = spawn("python3", ["-m", "http.server", String(port), "--bind", "127.0.0.1"], { cwd: path.join(root, "app"), stdio: "ignore" });
 await new Promise(r => setTimeout(r, 1000));
+const base = `http://127.0.0.1:${port}`;
 const errors = [];
+const sizes = { desktop: { width: 1200, height: 900 }, mobile: { width: 390, height: 844 } };
+
+async function shot(page, name) {
+  await page.screenshot({ path: path.join(shots, `${name}${dark ? "-dark" : ""}.jpg`), fullPage: true, type: "jpeg", quality: 55 });
+}
+
+async function run(browser, size) {
+  const ctx = await browser.newContext({ viewport: sizes[size], deviceScaleFactor: 1, colorScheme: dark ? "dark" : "light" });
+  const page = await ctx.newPage();
+  const tag = (m) => `[${size}] ${m}`;
+  page.on("console", m => { if (["error", "warning"].includes(m.type())) errors.push(tag(`console.${m.type()}: ${m.text()}`)); });
+  page.on("pageerror", e => errors.push(tag(`pageerror: ${e}`)));
+  page.on("requestfailed", r => errors.push(tag(`request failed: ${r.url()}`)));
+  page.on("response", r => { if (r.status() >= 400) errors.push(tag(`HTTP ${r.status()}: ${r.url()}`)); });
+  const ready = () => page.waitForSelector("body[data-ready='1']", { timeout: 10000 });
+  if (dataJson) await page.route("**/data/hagglelab.json", r => r.fulfill({ path: dataJson, contentType: "application/json" }));
+
+  const F = (hl.research || {}).findings;
+  const playCoach = async () => {          // follow the coach until the game ends
+    for (let i = 0; i < 8 && await page.isHidden("#debrief"); i++) {
+      const say = (await page.innerText("#coach-body .say")).trim();
+      if (await page.locator("#coach-use").count()) { await page.click("#coach-use"); await page.click("#btn-offer"); }
+      else if (say.startsWith("Accept")) await page.click("#btn-accept");
+      else await page.click("#btn-walk");
+    }
+    if (await page.isHidden("#debrief")) errors.push(tag("practice game did not finish"));
+    else {
+      const vals = await page.locator("#debrief .score b").allInnerTexts();
+      if (vals.length !== 3 || vals[0] !== vals[1]) errors.push(tag(`following the coach should match the plan's result: ${vals}`));
+    }
+  };
+
+  // --- home with the default settings -> the recommendation -> plan page -> two practice games ---
+  await page.goto(`${base}/index.html`);
+  await ready();
+  if (hl.status === "final" && F) {
+    if ((await page.locator("#found-cards .result-card .value").count()) !== 4) errors.push(tag("the four 'what we found' cards did not render"));
+    const found = await page.innerText("#found");
+    for (const x of [F.primary.U_A, F.primary.U_C, F.rule10.ratio].map((v) => v.toFixed(1) + "%"))
+      if (!found.includes(x)) errors.push(tag(`'what we found' lacks ${x}`));
+  }
+  await page.fill("#walk", "9500"); await page.fill("#low", "8000"); await page.fill("#high", "11000");
+  await Promise.all([page.waitForURL(/plan\.html\?/), page.click("#go")]);
+  await ready();
+  const defName = (await page.innerText("#s-name")).trim();
+  if (hl.status === "final" && F && defName !== F.rule10.pick.name) errors.push(tag(`default recommendation is ${defName}, expected ${F.rule10.pick.name}`));
+  for (const sel of ["#s-reason", "#s-groups table", "#s-exploit", "#weak .card", "#cheat li", "#rounds li"])
+    if (!(await page.locator(sel).count())) errors.push(tag(`plan page lacks ${sel}`));
+  await shot(page, `plan-default-${size}`);
+  await page.click("#bots .bot-card >> nth=0");
+  await playCoach();
+  await shot(page, `practice1-${size}`);
+  await page.click("#bots .bot-card >> nth=7");
+  await playCoach();
+  await shot(page, `practice2-${size}`);
+
+  // --- maximum performance: the yardstick and the plan to follow by hand ---
+  await page.goto(`${base}/plan.html?role=sell&walk=150&low=140&high=260&opp=all&prio=50&pick=max`);
+  await ready();
+  if (hl.status === "final" && F) {
+    if ((await page.innerText("#s-name")).trim() !== F.rule10.best.name) errors.push(tag("maximum performance does not show the best strategy"));
+    if (await page.isHidden("#exec-note") || !(await page.innerText("#exec-note")).includes(F.rule10.pick.name)) errors.push(tag("maximum performance lacks the plan to follow by hand"));
+  }
+  await shot(page, `plan-max-${size}`);
+
+  // --- home: the tool ---
+  await page.goto(`${base}/index.html`);
+  await ready();
+  const note = await page.innerText(".howgame");
+  for (const w of ["5 rounds", "walk away", "waiting costs nothing", "time pressure"])
+    if (!note.toLowerCase().includes(w.toLowerCase())) errors.push(tag(`game note lacks "${w}"`));
+  await shot(page, `home-${size}`);
+  await page.click("label[for=role-sell]");
+  if (!(await page.innerText("#walk-label")).includes("least")) errors.push(tag("walk-away label did not switch to selling"));
+  await page.click("#go");                                         // empty form: errors, no navigation
+  if (await page.isHidden("#walk-err")) errors.push(tag("empty form was not flagged"));
+  await page.fill("#walk", "8000"); await page.fill("#low", "7000"); await page.fill("#high", "12000");
+  await page.click("label[for=opp-people]");
+  await page.locator("#prio").fill("30");
+  await page.click("label[for=pick-simple]");
+  await Promise.all([page.waitForURL(/plan\.html\?/), page.click("#go")]);
+  const url = new URL(page.url());
+  for (const [k, v] of [["role", "sell"], ["walk", "8000"], ["low", "7000"], ["high", "12000"], ["opp", "people"], ["prio", "30"], ["pick", "simple"]])
+    if (url.searchParams.get(k) !== v) errors.push(tag(`plan URL has ${k}=${url.searchParams.get(k)}, expected ${v}`));
+
+  // --- plan page ---
+  await ready();
+  const name = (await page.innerText("#s-name")).trim();
+  if (!name) errors.push(tag("no strategy name"));
+  if ((await page.locator("#rounds li").count()) !== 5) errors.push(tag("plan does not show five rounds"));
+  const tier = await page.innerText("#s-tier");
+  if (!tier.includes(hl.tiers.find((t) => t.tier === 1).name)) errors.push(tag("easiest to remember did not return a tier-1 strategy"));
+  if ((await page.locator("#weak .card").count()) < 1) errors.push(tag("no weaknesses shown"));
+  if ((await page.locator("#bots .bot-card").count()) < 6) errors.push(tag("fewer than 6 practice bots"));
+  await shot(page, `plan-${size}`);
+  // practice: follow the coach until the game ends
+  await page.click("#bots .bot-card >> nth=1");
+  await playCoach();
+  await shot(page, `practice-${size}`);
+  // a second game: walk away at once
+  await page.click("#btn-again");
+  await page.click("#btn-walk");
+  const dtxt = await page.innerText("#debrief");
+  if (!dtxt.includes("No deal") || !dtxt.includes("0%")) errors.push(tag("walking away should end with no deal and a 0% share"));
+
+  // --- home with final results (data rewritten in flight; no file is changed) ---
+  await page.route("**/data/hagglelab.json", async (route) => {
+    const resp = await route.fetch(); const d = dataJson ? JSON.parse(fs.readFileSync(dataJson, "utf8")) : await resp.json();
+    d.status = "final";
+    await route.fulfill({ response: resp, json: d });
+  });
+  await page.goto(`${base}/index.html`);
+  await ready();
+  if ((await page.locator("#found-cards .value").count()) !== (d0 => d0 && d0.findings ? 4 : 0)(hl.research)) errors.push(tag("final 'what we found' numbers did not render"));
+  await page.unroute("**/data/hagglelab.json");
+  if (dataJson) await page.route("**/data/hagglelab.json", r => r.fulfill({ path: dataJson, contentType: "application/json" }));
+
+  // --- guide ---
+  await page.goto(`${base}/guide.html`);
+  await ready();
+  const n = await page.locator("#guide .guide-card").count();
+  if (n !== guideCards || n < 12) errors.push(tag(`guide shows ${n} cards, expected ${guideCards}`));
+  await shot(page, `guide-${size}`);
+  await page.click(".filter[data-f=t2]");
+  const vis = await page.locator("#guide .guide-card:visible").count();
+  if (!(vis > 0 && vis < n)) errors.push(tag("tier filter did not filter"));
+
+  // --- study.html (iteration 2) ---
+  await page.goto(`${base}/study.html`);
+  await ready();
+  if (hl.status === "final" && F) {
+    if ((await page.locator("#r-table tbody tr").count()) !== hl.strategies.length) errors.push(tag("research: strategy table incomplete"));
+    const rt = await page.innerText("main");
+    for (const x of [F.primary.U_A, F.primary.U_C, F.rule10.ratio].map((v) => v.toFixed(1) + "%")) if (!rt.includes(x)) errors.push(tag(`research lacks ${x}`));
+  }
+  for (const img of await page.locator("main img").all()) {
+    await img.scrollIntoViewIfNeeded();
+    await page.waitForFunction((e) => e.complete, await img.elementHandle());
+    if (!(await img.evaluate((e) => e.naturalWidth > 0))) errors.push(tag(`research: figure did not load: ${await img.getAttribute("src")}`));
+  }
+  await shot(page, `research2-${size}`);
+
+  // --- research page (iteration 1) ---
+  if (finalJson) await page.route("**/data/final.json", r => r.fulfill({ path: finalJson, contentType: "application/json" }));
+  await page.goto(`${base}/research/`);
+  await page.waitForFunction(() => document.getElementById("build-note").textContent.startsWith("Data:"), null, { timeout: 15000 });
+  await page.click("#btn-all");
+  if (!(await page.locator("#outcome").isVisible())) errors.push(tag("research: outcome not shown after Play all"));
+  for (const [sel, idx] of [["#sel-seller", 3], ["#sel-buyer", 5], ["#sel-lb", 1], ["#sel-hm", 1]]) await page.selectOption(sel, { index: idx });
+  const nsvg = await page.locator("main svg").count();
+  if (nsvg < 4) errors.push(tag(`research: expected charts, found ${nsvg} svg`));
+  const ftxt = await page.innerText("#final-body");
+  if (!(ftxt.includes("Primary contrast") || ftxt.includes("Pending"))) errors.push(tag("research: final panel not as expected"));
+  await shot(page, `research-${size}`);
+  await ctx.close();
+}
+
 let code = 0;
 try {
   const browser = await chromium.launch();
-  const ctx = await browser.newContext({ viewport: { width: mobile ? 390 : 1100, height: 900 }, deviceScaleFactor: 1, colorScheme: dark ? "dark" : "light" });
-  const page = await ctx.newPage();
-  page.on("console", m => { if (["error", "warning"].includes(m.type())) errors.push(`console.${m.type()}: ${m.text()}`); });
-  page.on("pageerror", e => errors.push(`pageerror: ${e}`));
-  if (finalJson) await page.route("**/data/final.json", r => r.fulfill({ path: finalJson, contentType: "application/json" }));
-  await page.goto(`http://127.0.0.1:${port}/index.html`);
-  await page.waitForFunction(() => document.getElementById("build-note").textContent.startsWith("Data:"), null, { timeout: 10000 });
-  await page.click("#btn-all");
-  if (!(await page.locator("#outcome").isVisible())) errors.push("outcome not shown after Play all");
-  for (const [sel, idx] of [["#sel-seller", 3], ["#sel-buyer", 5], ["#sel-game", 1], ["#sel-lb", 1], ["#sel-lb", 5], ["#sel-hm", 1], ["#sel-lb", 4]])
-    await page.selectOption(sel, { index: idx });
-  await page.click("#btn-next");
-  const nsvg = await page.locator("svg").count();
-  if (nsvg < 4) errors.push(`expected charts, found ${nsvg} svg`);
-  const ftxt = await page.innerText("#final-body");
-  if (!(ftxt.includes("Primary contrast") || ftxt.includes("Pending"))) errors.push("final panel not as expected: " + ftxt.slice(0, 80));
-  await page.selectOption("#sel-seller", { index: 0 }); await page.selectOption("#sel-buyer", { index: 1 }); await page.selectOption("#sel-game", { index: 0 });
-  await page.click("#btn-all");
-  await page.screenshot({ path: shot, fullPage: true });
+  for (const size of Object.keys(sizes)) if (!only || only === size) await run(browser, size);
   await browser.close();
 } catch (e) { errors.push(String(e)); }
 finally { srv.kill(); }
-if (errors.length) { console.log(errors.join("\n")); code = 1; } else console.log("ok; screenshot:", shot);
+if (errors.length) { console.log(errors.join("\n")); code = 1; } else console.log("ok; screenshots in", shots);
 process.exit(code);

@@ -1,0 +1,42 @@
+{
+ "format": "iter2-reveal/v1",
+ "checks": {
+  "author_prompts_sha256": true,
+  "new_family_specs_sha256": true,
+  "salt_sha256": true,
+  "families_sha256": true,
+  "split_recomputed_F2_matches_public": true,
+  "split_recomputed_R2_matches_sealed": true
+ },
+ "R2_families_recomputed": [
+  "agentk",
+  "atlas3",
+  "bram",
+  "caduceus",
+  "gjerstad_dickhaut",
+  "hardheaded",
+  "iamhaggler2011",
+  "micro",
+  "optimal_stopping",
+  "rubinstein-stahl-spe-offerer",
+  "win_stay_lose_shift",
+  "zeuthen"
+ ],
+ "L_R_clusters_in_manifest": [
+  "agentk",
+  "atlas3",
+  "bram",
+  "caduceus",
+  "gjerstad_dickhaut",
+  "hardheaded",
+  "iamhaggler2011",
+  "micro",
+  "optimal_stopping",
+  "rubinstein-stahl-spe-offerer",
+  "win_stay_lose_shift",
+  "zeuthen"
+ ],
+ "members": 124,
+ "missing_files": [],
+ "hash_mismatches": []
+}

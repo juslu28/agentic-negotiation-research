@@ -1,0 +1,34 @@
+{
+ "agent": "a4",
+ "island": "II",
+ "slot": "main",
+ "generation": 0,
+ "entry_id": "main2",
+ "file": "prober.py",
+ "class": "Prober",
+ "params": {
+  "sa": [
+   0.9,
+   0.9,
+   0.9,
+   0.5,
+   0.4
+  ],
+  "sfin": 0.4,
+  "g": [
+   0.9,
+   0.9,
+   0.9,
+   0.9,
+   0.45
+  ],
+  "ga": [
+   0.5,
+   0.5,
+   0.5,
+   0.5,
+   0.45
+  ]
+ },
+ "source_sha256": "94320e678ac324fcd8487b32e06dff897c1d80a6a7e21f5d716651589950c13d"
+}

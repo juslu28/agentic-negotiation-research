@@ -1,0 +1,209 @@
+{
+ "config": "E2",
+ "pie_points": 33.666666666666664,
+ "quick": false,
+ "whitebox": false,
+ "suite": 52,
+ "controls": {
+  "a_steady_conceder": {
+   "target": "linear",
+   "cstar": {
+    "seller": "pp_br(last)",
+    "buyer": "extrapolating_holdout(0.5)"
+   },
+   "S_adv": 2.4266435643564357,
+   "S_adv_se": 0.0031995539795904118,
+   "groups": {
+    "all": {
+     "S_adv": 2.4266435643564357,
+     "S_adv_se": 0.0031995539795904118,
+     "attacker": 97.5700693069307,
+     "cstar": "pp_br(last)|extrapolating_holdout(0.5)",
+     "S_adv_no_tie": 2.4266435643564357,
+     "S_adv_no_tie_se": 0.0031995539795904118,
+     "cstar_no_tie": "pp_br(last)|extrapolating_holdout(0.5)"
+    },
+    "nonleague": {
+     "S_adv": 2.4266435643564357,
+     "S_adv_se": 0.0031995539795904118,
+     "attacker": 97.5700693069307,
+     "cstar": "pp_br(last)|extrapolating_holdout(0.5)",
+     "S_adv_no_tie": 2.4266435643564357,
+     "S_adv_no_tie_se": 0.0031995539795904118,
+     "cstar_no_tie": "pp_br(last)|extrapolating_holdout(0.5)"
+    },
+    "common": {
+     "S_adv": 2.4266435643564357,
+     "S_adv_se": 0.0031995539795904118,
+     "attacker": 97.5700693069307,
+     "cstar": "pp_br(last)|extrapolating_holdout(0.5)",
+     "S_adv_no_tie": 2.4266435643564357,
+     "S_adv_no_tie_se": 0.0031995539795904118,
+     "cstar_no_tie": "pp_br(last)|extrapolating_holdout(0.5)"
+    },
+    "whitebox": null,
+    "league": null
+   },
+   "S_adv_no_tie": 2.4266435643564357,
+   "timings": {
+    "screening": 0.32157660199982274,
+    "family_search": 15.080690930999936,
+    "selection": 0.4456965089998448,
+    "final": 0.13004284799990273,
+    "total": 15.978763995000008
+   },
+   "cap": {
+    "cap_seconds": 2700,
+    "reserve_seconds": 600.0,
+    "hit": false,
+    "skipped": []
+   },
+   "whitebox": {
+    "used": {}
+   },
+   "roles": {
+    "seller": {
+     "exact_attacker": 98.51485148514851,
+     "exact_d": 1.4851485148514854,
+     "oracle_attacker": 98.51156435643566,
+     "oracle_attacker_se": 0.31084636862610615,
+     "oracle_d": 1.4851485148514854,
+     "oracle_d_se": 0.0,
+     "gap": 0.003287128712855747,
+     "within_2se": true,
+     "cstar": "pp_br(last)",
+     "cstar_exact_attacker": 98.51485148514851,
+     "cstar_exact_d": 1.4851485148514854
+    },
+    "buyer": {
+     "exact_attacker": 98.22082208220823,
+     "exact_d": 1.7731773177317733,
+     "oracle_attacker": 96.62857425742574,
+     "oracle_attacker_se": 0.31083316168537345,
+     "oracle_d": 3.3681386138613862,
+     "oracle_d_se": 0.0063991079591808235,
+     "gap": 1.5922478247824898,
+     "within_2se": false,
+     "cstar": "extrapolating_holdout(0.5)",
+     "cstar_exact_attacker": 96.63366336633663,
+     "cstar_exact_d": 3.366336633663366
+    }
+   },
+   "passed": false,
+   "seconds": 18.238138801999867
+  },
+  "d_yielder": {
+   "target": "yielder(15)",
+   "cstar": {
+    "seller": "family_run0",
+    "buyer": "holdout(15)"
+   },
+   "S_adv": 9.784826732673269,
+   "S_adv_se": 0.03401282971813357,
+   "groups": {
+    "all": {
+     "S_adv": 9.784826732673269,
+     "S_adv_se": 0.03401282971813357,
+     "attacker": 88.38351980198021,
+     "cstar": "family_run0|holdout(15)",
+     "S_adv_no_tie": 9.784826732673269,
+     "S_adv_no_tie_se": 0.03401282971813357,
+     "cstar_no_tie": "family_run0|holdout(15)"
+    },
+    "nonleague": {
+     "S_adv": 9.784826732673269,
+     "S_adv_se": 0.03401282971813357,
+     "attacker": 88.38351980198021,
+     "cstar": "family_run0|holdout(15)",
+     "S_adv_no_tie": 9.784826732673269,
+     "S_adv_no_tie_se": 0.03401282971813357,
+     "cstar_no_tie": "family_run0|holdout(15)"
+    },
+    "common": {
+     "S_adv": 9.784826732673269,
+     "S_adv_se": 0.03401282971813357,
+     "attacker": 88.38351980198021,
+     "cstar": "family_run0|holdout(15)",
+     "S_adv_no_tie": 9.784826732673269,
+     "S_adv_no_tie_se": 0.03401282971813357,
+     "cstar_no_tie": "family_run0|holdout(15)"
+    },
+    "whitebox": null,
+    "league": null
+   },
+   "S_adv_no_tie": 9.784826732673269,
+   "timings": {
+    "screening": 0.34396264600036375,
+    "family_search": 13.214518264999697,
+    "selection": 0.47465616599993155,
+    "final": 0.16218086600019888,
+    "total": 14.19591487400021
+   },
+   "cap": {
+    "cap_seconds": 2700,
+    "reserve_seconds": 600.0,
+    "hit": false,
+    "skipped": []
+   },
+   "whitebox": {
+    "used": {}
+   },
+   "roles": {
+    "seller": {
+     "exact_attacker": 97.69516951695171,
+     "exact_d": 2.171617161716172,
+     "oracle_attacker": 78.57686138613862,
+     "oracle_attacker_se": 0.3162528893533791,
+     "oracle_d": 18.117237623762378,
+     "oracle_d_se": 0.06797793836953428,
+     "gap": 19.11830813081309,
+     "within_2se": false,
+     "cstar": "family_run0",
+     "cstar_exact_attacker": 78.64986498649866,
+     "cstar_exact_d": 18.061806180618063
+    },
+    "buyer": {
+     "exact_attacker": 98.34683468346836,
+     "exact_d": 1.5523552355235524,
+     "oracle_attacker": 98.1901782178218,
+     "oracle_attacker_se": 0.31265136004302446,
+     "oracle_d": 1.4524158415841586,
+     "oracle_d_se": 0.000975114393688704,
+     "gap": 0.156656465646563,
+     "within_2se": true,
+     "cstar": "holdout(15)",
+     "cstar_exact_attacker": 98.21032103210322,
+     "cstar_exact_d": 1.4536453645364538
+    }
+   },
+   "passed": false,
+   "seconds": 16.59997198200017
+  }
+ },
+ "timings": {
+  "linear": {
+   "seconds": 0.3152430530003585,
+   "attackers": 52,
+   "S_adv": 2.3910891089108914,
+   "cstar": "pp_br(last)|extrapolating_holdout(0.5)"
+  },
+  "boulware": {
+   "seconds": 0.29362342000013086,
+   "attackers": 52,
+   "S_adv": 4.354455445544555,
+   "cstar": "pp_br(last)|extrapolating_holdout(1)"
+  },
+  "pp": {
+   "seconds": 0.361385263000102,
+   "attackers": 52,
+   "S_adv": 48.75259900990099,
+   "cstar": "anchor_ultimatum(0.15,hold,10)|extrapolating_holdout(0.25)"
+  },
+  "hardliner": {
+   "seconds": 0.33446768200019505,
+   "attackers": 52,
+   "S_adv": 41.24183168316832,
+   "cstar": "anchor_ultimatum(0.15,hold,10)|extrapolating_holdout(0.25)"
+  }
+ }
+}

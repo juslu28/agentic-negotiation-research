@@ -1,0 +1,27 @@
+{
+ "agent": "a4",
+ "island": "II",
+ "slot": "explore",
+ "generation": 1,
+ "entry_id": "explore",
+ "file": "prober.py",
+ "class": "Prober",
+ "params": {
+  "s": [
+   0.5,
+   0.5,
+   0.5,
+   0.5,
+   0.5
+  ],
+  "sfin": 0.5,
+  "g": [
+   0.5,
+   0.5,
+   0.5,
+   0.5,
+   0.5
+  ]
+ },
+ "source_sha256": "94320e678ac324fcd8487b32e06dff897c1d80a6a7e21f5d716651589950c13d"
+}

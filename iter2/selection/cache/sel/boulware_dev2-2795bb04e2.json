@@ -1,0 +1,72 @@
+{
+ "name": "boulware_dev2",
+ "class": "tactics",
+ "S2": 41.04148766243812,
+ "U": 54.36115601794555,
+ "S_adv_sel": 17.95373762376238,
+ "S_adv_sel_se": 0.05667239146578135,
+ "S2_sel": 36.15744682085396,
+ "cstar_sel": "odev_vs_boulware_dev2|holdout(10)",
+ "cstar_sel_roles": {
+  "seller": "odev_vs_boulware_dev2",
+  "buyer": "holdout(10)"
+ },
+ "odev_is_cstar": true,
+ "S_adv_odev_fresh": 26.860767326732674,
+ "odev_own_fresh": 68.79289603960396,
+ "U_tie": 54.39418069306931,
+ "S_adv_tie": 17.93662128712871,
+ "X_dev": 36.4575594059406,
+ "odev": {
+  "name": "odev_vs_boulware_dev2",
+  "evals_per_role": 500,
+  "n": 2000,
+  "budget_games": 2000000,
+  "reeval_n": 20000,
+  "runs": {
+   "seller": {
+    "best_is_clone": false,
+    "best_theta": [
+     0.0,
+     0.5,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0,
+     0.125,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.6666666666666666,
+     0.0,
+     0.0,
+     0.5,
+     1.0,
+     1.0,
+     0.3,
+     0.1,
+     0.0
+    ],
+    "best_u_c": 22.7465,
+    "evals": 500
+   },
+   "buyer": {
+    "best_is_clone": true,
+    "best_theta": null,
+    "best_u_c": 23.22125,
+    "evals": 500
+   }
+  }
+ },
+ "games": 9680000,
+ "games_odev": 2040000,
+ "seconds": 24.64,
+ "cache_key": "afd0cd46269a5cea90546408b5a567925215b3d946da44c9c7cfb1010a90cec9"
+}

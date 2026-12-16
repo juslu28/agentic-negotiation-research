@@ -1,0 +1,931 @@
+{
+ "format": "final2-ranking-set/v1",
+ "members": [
+  {
+   "name": "g02/a5/main1",
+   "plain_name": "a5 main1 (generation 2, island II)",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/league/gen_02/entries/a5/main1/open_floor.py",
+    "class": "OpenFloor",
+    "params": {},
+    "source_sha256": "1c5b9df264cc3f708aa5086c2bf525573e589eac4eb45e44daed76f275408711"
+   },
+   "class": "ai",
+   "tier": 2,
+   "S2": 50.88931195853961,
+   "U_F2": 53.488203125,
+   "S_adv": 48.29042079207921,
+   "author": "a5",
+   "island": "II",
+   "S2_sel": 53.65658918626238,
+   "X_dev": -0.005061881188119344
+  },
+  {
+   "name": "g02/a2/main1",
+   "plain_name": "a2 main1 (generation 2, island I)",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/league/gen_02/entries/a2/main1/gate2_a1.py",
+    "class": "Gate2",
+    "params": {
+     "g": 0.35,
+     "sq": [
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "sa": [
+      2,
+      0.75,
+      0.45,
+      0.55,
+      0.9
+     ],
+     "h": 0.4,
+     "bq": [
+      1.0,
+      0.9,
+      0.85,
+      0.8
+     ],
+     "ba": [
+      0.7,
+      0.6,
+      0.4,
+      0.7
+     ],
+     "sl": 30
+    },
+    "source_sha256": "cdb87443c3d3651fcde557031841607e1c3fcdb5dff96aa5ea964f93a22ed65b"
+   },
+   "class": "ai",
+   "tier": 2,
+   "S2": 50.37115771967822,
+   "U_F2": 55.90044662747525,
+   "S_adv": 44.84186881188119,
+   "author": "a2",
+   "island": "I",
+   "S2_sel": 54.819994353341585,
+   "X_dev": 2.5689620204207912
+  },
+  {
+   "name": "g02/a1/main2",
+   "plain_name": "a1 main2 (generation 2, island I)",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/league/gen_02/entries/a1/main2/gate2.py",
+    "class": "Gate2",
+    "params": {
+     "g": 0.35,
+     "sq": [
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "sa": [
+      2,
+      0.75,
+      0.65,
+      0.55,
+      0.45
+     ],
+     "sl": 30,
+     "h": 0.4,
+     "bq": [
+      1.0,
+      0.9,
+      0.85,
+      0.8
+     ],
+     "ba": [
+      0.5,
+      0.5,
+      0.5,
+      0.45
+     ]
+    },
+    "source_sha256": "cdb87443c3d3651fcde557031841607e1c3fcdb5dff96aa5ea964f93a22ed65b"
+   },
+   "class": "ai",
+   "tier": 2,
+   "S2": 49.74801709467822,
+   "U_F2": 54.654165377475245,
+   "S_adv": 44.84186881188119,
+   "author": "a1",
+   "island": "I",
+   "S2_sel": 54.19685372834158,
+   "X_dev": 1.3308172957920945
+  },
+  {
+   "name": "g02/a2/main2",
+   "plain_name": "a2 main2 (generation 2, island I)",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/league/gen_02/entries/a2/main2/gate2_a1.py",
+    "class": "Gate2",
+    "params": {
+     "g": 0.35,
+     "sq": [
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "sa": [
+      2,
+      0.75,
+      0.45,
+      0.55,
+      0.9
+     ],
+     "h": 0.4,
+     "bq": [
+      1.0,
+      0.9,
+      0.85,
+      0.8
+     ],
+     "ba": [
+      0.7,
+      0.6,
+      0.4,
+      0.7
+     ]
+    },
+    "source_sha256": "cdb87443c3d3651fcde557031841607e1c3fcdb5dff96aa5ea964f93a22ed65b"
+   },
+   "class": "ai",
+   "tier": 2,
+   "S2": 51.33155928991337,
+   "U_F2": 57.21972749071783,
+   "S_adv": 45.443391089108914,
+   "author": "a2",
+   "island": "I",
+   "S2_sel": 51.478440478032184,
+   "X_dev": 12.084635597153458
+  },
+  {
+   "name": "g02/a3/main2",
+   "plain_name": "a3 main2 (generation 2, island I)",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/league/gen_02/entries/a3/main2/gate3.py",
+    "class": "Gate2",
+    "params": {
+     "g": 0.339,
+     "sq": [
+      0.901,
+      0.901,
+      0.901,
+      0.901,
+      0.901
+     ],
+     "sa": [
+      2.0,
+      0.728,
+      0.679,
+      0.63,
+      0.581
+     ],
+     "h": 0.39,
+     "bq": [
+      0.989,
+      0.95,
+      0.911,
+      0.871
+     ],
+     "ba": [
+      0.62,
+      0.596,
+      0.571,
+      0.547
+     ]
+    },
+    "source_sha256": "f089c4dbbb8cbb7a2b987307170db1b31dd26ede33306db27c962ccaeb027533"
+   },
+   "class": "ai",
+   "tier": 3,
+   "S2": 52.6418161355198,
+   "U_F2": 56.697926825495045,
+   "S_adv": 48.58570544554455,
+   "author": "a3",
+   "island": "I",
+   "S2_sel": 50.416618115717824,
+   "X_dev": 12.887760287747525
+  },
+  {
+   "name": "g02/a4/main2",
+   "plain_name": "a4 main2 (generation 2, island II)",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/league/gen_02/entries/a4/main2/signal_floor.py",
+    "class": "SignalFloor",
+    "params": {
+     "gcap": 0.4,
+     "ga": [
+      0.5,
+      0.5,
+      0.5,
+      0.45
+     ]
+    },
+    "source_sha256": "7a6c0a5a37bb8c740afe638f3e7ea53e158056cc3998132c48e07998e617d0ee"
+   },
+   "class": "ai",
+   "tier": 2,
+   "S2": 50.86217694152228,
+   "U_F2": 53.535034576113866,
+   "S_adv": 48.18931930693069,
+   "author": "a4",
+   "island": "II",
+   "S2_sel": 50.973098971225255,
+   "X_dev": 5.508686417079204
+  },
+  {
+   "name": "g02/a5/main2",
+   "plain_name": "a5 main2 (generation 2, island II)",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/league/gen_02/entries/a5/main2/open_floor.py",
+    "class": "OpenFloor",
+    "params": {
+     "ask0": 0.85
+    },
+    "source_sha256": "1c5b9df264cc3f708aa5086c2bf525573e589eac4eb45e44daed76f275408711"
+   },
+   "class": "ai",
+   "tier": 2,
+   "S2": 51.13855023978961,
+   "U_F2": 53.98667968750001,
+   "S_adv": 48.29042079207921,
+   "author": "a5",
+   "island": "II",
+   "S2_sel": 50.1093794477104,
+   "X_dev": 8.326243657178225
+  },
+  {
+   "name": "g02/a6/main1",
+   "plain_name": "a6 main1 (generation 2, island II)",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/league/gen_02/entries/a6/main1/ratchet.py",
+    "class": "Ratchet",
+    "params": {
+     "k": 0,
+     "d": 0,
+     "open_s": 0.9,
+     "es": 2.0,
+     "open_b": 1.0,
+     "eb": 2.0,
+     "fs": 0.8,
+     "ft": 0.35,
+     "fb": 0.5,
+     "fa": 0.35
+    },
+    "source_sha256": "9e01ce9fa1f3f83f15a1d782b9a2e28232819a27f4c38a84766bd29e92617e14"
+   },
+   "class": "ai",
+   "tier": 2,
+   "S2": 50.72861765160891,
+   "U_F2": 53.47138134282178,
+   "S_adv": 47.985853960396035,
+   "author": "a6",
+   "island": "II",
+   "S2_sel": 52.32351864170792,
+   "X_dev": 2.3555361231435654
+  },
+  {
+   "name": "c2_control_seed_5_s2_g02_1",
+   "plain_name": "matched-budget search, seed 5 (lineage s2, generation 2)",
+   "entry": {
+    "kind": "parametric",
+    "theta": [
+     0.025951476301829698,
+     0.053744623350835685,
+     0.7448108124829231,
+     0.13838637972166545,
+     0.4517506534546264,
+     0.9225876483842039,
+     0.29887694400969866,
+     0.09513324631028502,
+     0.6642230784518464,
+     0.8860348368851031,
+     0.5228707875149119,
+     0.4828890709268302,
+     0.4004870444719317,
+     0.5793983906120252,
+     0.6587505270264589,
+     0.5244021939683762,
+     0.48272035386837314,
+     0.016824003809097876,
+     0.28082184232510543,
+     0.08707513842879075,
+     0.211472221804214,
+     0.46782533784808117,
+     0.8577009902359676,
+     0.09051191325633279,
+     0.4191336188608241,
+     0.02958604005832588
+    ]
+   },
+   "class": "control",
+   "tier": 3,
+   "S2": 54.824086092202975,
+   "U_F2": 57.75556079826732,
+   "S_adv": 51.892611386138626,
+   "author": "control2-control_seed_5",
+   "island": null,
+   "seed": 5,
+   "S2_sel": 54.02581876547029,
+   "X_dev": 7.546222462871299
+  },
+  {
+   "name": "pocket_pocket_seed_3",
+   "plain_name": "pocket rule, seed 3",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.tactics",
+    "qualname": "pocket_spec",
+    "kwargs": {
+     "open_frac": 0.03,
+     "concede_frac": 0.18,
+     "margin": 1
+    }
+   },
+   "class": "pocket",
+   "tier": 1,
+   "S2": 48.71058025216584,
+   "U_F2": 48.33351198948021,
+   "S_adv": 49.08764851485148,
+   "author": "pocket",
+   "island": null,
+   "seed": 3,
+   "S2_sel": 48.71403322246288,
+   "X_dev": -0.6228093285891134
+  },
+  {
+   "name": "D_E2",
+   "plain_name": "last-offer deadline (theory, E2)",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.theory_delegates_e2",
+    "qualname": "d_e2_spec",
+    "kwargs": {}
+   },
+   "class": "theory",
+   "tier": 1,
+   "S2": 46.386141553217826,
+   "U_F2": 49.32842172029703,
+   "S_adv": 43.443861386138614,
+   "author": "theory",
+   "island": null,
+   "S2_sel": 47.9735239789604,
+   "X_dev": 2.9413234839108924
+  },
+  {
+   "name": "l2-agentgg-1",
+   "plain_name": "agentgg (published agent, instance 1)",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.literature.registry_e2",
+    "qualname": "_spec",
+    "kwargs": {
+     "family": "agentgg",
+     "instance": 1
+    }
+   },
+   "class": "published",
+   "tier": 3,
+   "S2": 53.399627939356435,
+   "U_F2": 57.76856280940594,
+   "S_adv": 49.030693069306935,
+   "author": "published",
+   "island": null,
+   "S2_sel": 52.855191058168316,
+   "X_dev": 9.868387685643569
+  },
+  {
+   "name": "tft_dev2",
+   "plain_name": "Tit-for-Tat (tft_dev2)",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.tactics",
+    "qualname": "tactic_spec",
+    "kwargs": {
+     "family": "tft",
+     "name": "tft_dev2",
+     "mode": "absolute",
+     "initial_frac": 0.141
+    }
+   },
+   "class": "tactics",
+   "tier": 3,
+   "S2": 43.74321584931931,
+   "U_F2": 44.17073862933169,
+   "S_adv": 43.31569306930694,
+   "author": "tactics",
+   "island": null,
+   "S2_sel": 42.68759084931931,
+   "X_dev": 3.158419631806936
+  },
+  {
+   "name": "c2_control_seed_1_s2_g02_1",
+   "plain_name": "matched-budget search, seed 1 (lineage s2, generation 2)",
+   "entry": {
+    "kind": "parametric",
+    "theta": [
+     0.0358762023672099,
+     0.39398900096526757,
+     0.19067249295800284,
+     0.2481014194982327,
+     0.5969873889722339,
+     0.6181316893649139,
+     0.3022072573804226,
+     0.061306842953209914,
+     0.9622768324568955,
+     0.8111558190718962,
+     0.7244065844035256,
+     0.38617839894307693,
+     0.3575638184178881,
+     0.623133272409786,
+     0.2689647276293826,
+     0.4334116873353726,
+     0.7260559069084777,
+     0.3990912503388078,
+     0.6076677756600855,
+     0.33191775089541087,
+     0.3721963880933278,
+     0.9183813691891933,
+     0.6672759290347914,
+     0.49634951041411723,
+     0.8118686341676691,
+     0.42086341106477465
+    ]
+   },
+   "class": "control",
+   "tier": 3,
+   "S2": 51.38674075649753,
+   "U_F2": 58.622132503094065,
+   "S_adv": 44.151349009901,
+   "author": "control2-control_seed_1",
+   "island": null,
+   "seed": 1,
+   "S2_sel": 49.47992144956683,
+   "X_dev": 18.35265385210397
+  },
+  {
+   "name": "c2_control_seed_2_s1_g02_1",
+   "plain_name": "matched-budget search, seed 2 (lineage s1, generation 2)",
+   "entry": {
+    "kind": "parametric",
+    "theta": [
+     0.026310614836461438,
+     0.5703362623102801,
+     0.1330960016916749,
+     0.27798227144418086,
+     0.44788700981695023,
+     0.16701508393693337,
+     0.028436454414683815,
+     0.19715773762692587,
+     0.2908977731253215,
+     0.740915870733686,
+     0.7762851158084415,
+     0.17454221210000959,
+     0.9080947687695338,
+     0.33265539672935274,
+     0.12649303298990294,
+     0.6077098481438964,
+     0.7906222384060104,
+     0.35231596027863654,
+     0.17842309058163366,
+     0.14922770568663904,
+     0.492641866009201,
+     0.976434941602125,
+     0.8736180039572627,
+     0.8250426412639215,
+     0.32397979183864245,
+     0.9277023448632522
+    ]
+   },
+   "class": "control",
+   "tier": 3,
+   "S2": 46.50131652227723,
+   "U_F2": 57.701469678217826,
+   "S_adv": 35.30116336633663,
+   "author": "control2-control_seed_2",
+   "island": null,
+   "seed": 2,
+   "S2_sel": 48.582826423267335,
+   "X_dev": 18.442475711633662
+  },
+  {
+   "name": "c2_control_seed_3_s4_g02_1",
+   "plain_name": "matched-budget search, seed 3 (lineage s4, generation 2)",
+   "entry": {
+    "kind": "parametric",
+    "theta": [
+     0.016863615934577157,
+     0.036746815285695344,
+     0.8457364120406826,
+     0.4823536870040844,
+     0.12178769022931328,
+     0.7255062188091462,
+     0.18504322849576782,
+     0.33923652739470234,
+     0.8365363826749915,
+     0.08662418281550707,
+     0.4195276857653549,
+     0.6994428267285829,
+     0.9497704410319056,
+     0.11339159074331483,
+     0.34553549670621364,
+     0.44948103882459056,
+     0.34569729501387175,
+     0.19241568014886984,
+     0.46686777445618155,
+     0.08443110671421594,
+     0.17308492537241274,
+     0.8843924945707575,
+     0.21865078913768826,
+     0.37342130426472503,
+     0.4677975063873707,
+     0.373958706022059
+    ]
+   },
+   "class": "control",
+   "tier": 3,
+   "S2": 57.975428604579214,
+   "U_F2": 51.108864634900996,
+   "S_adv": 64.84199257425743,
+   "author": "control2-control_seed_3",
+   "island": null,
+   "seed": 3,
+   "S2_sel": 43.574389000618815,
+   "X_dev": 15.368923344678223
+  },
+  {
+   "name": "c2_control_seed_4_s1_g02_1",
+   "plain_name": "matched-budget search, seed 4 (lineage s1, generation 2)",
+   "entry": {
+    "kind": "parametric",
+    "theta": [
+     0.11100902588725972,
+     0.8299848700230396,
+     0.10235735992836906,
+     0.28540416041006633,
+     0.9499301233272325,
+     0.7989488990406612,
+     0.2809579585527504,
+     0.2530482333966767,
+     0.8888520560856591,
+     0.9759845959035556,
+     0.4733905875151212,
+     0.19623356521047283,
+     0.5639578475662694,
+     0.48384934276795155,
+     0.9063458564007074,
+     0.079701944139864,
+     0.4199451165578017,
+     0.5020550936223475,
+     0.08987351216249634,
+     0.19402070734256943,
+     0.4543489213210693,
+     0.9859788359457832,
+     0.6278363269670453,
+     0.5072303803707596,
+     0.13799414927427506,
+     0.09797790669822579
+    ]
+   },
+   "class": "control",
+   "tier": 3,
+   "S2": 50.524691560952974,
+   "U_F2": 58.49824450804455,
+   "S_adv": 42.55113861386139,
+   "author": "control2-control_seed_4",
+   "island": null,
+   "seed": 4,
+   "S2_sel": 49.85009997679455,
+   "X_dev": 17.41531745049506
+  },
+  {
+   "name": "PP_E2",
+   "plain_name": "posted price (theory, E2)",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.theory_delegates_e2",
+    "qualname": "pp_e2_spec",
+    "kwargs": {}
+   },
+   "class": "theory",
+   "tier": 1,
+   "S2": 44.64013385674506,
+   "U_F2": 39.357928604579214,
+   "S_adv": 49.922339108910904,
+   "author": "theory",
+   "island": null,
+   "S2_sel": 44.8384383121906,
+   "X_dev": -10.30159375000001
+  },
+  {
+   "name": "CSB_E2",
+   "plain_name": "Chatterjee-Samuelson shaded Boulware (theory, E2)",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.theory_delegates_e2",
+    "qualname": "csb_e2_spec",
+    "kwargs": {}
+   },
+   "class": "theory",
+   "tier": 2,
+   "S2": 46.72446967821783,
+   "U_F2": 55.76314727722773,
+   "S_adv": 37.68579207920792,
+   "author": "theory",
+   "island": null,
+   "S2_sel": 45.613949876237626,
+   "X_dev": 20.50372168935644
+  },
+  {
+   "name": "AGD_E2",
+   "plain_name": "Abreu-Gul deadline (theory, E2)",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.theory_delegates_e2",
+    "qualname": "agd_e2_spec",
+    "kwargs": {}
+   },
+   "class": "theory",
+   "tier": 3,
+   "S2": 44.02964503403466,
+   "U_F2": 49.107186107673265,
+   "S_adv": 38.952103960396045,
+   "author": "theory",
+   "island": null,
+   "S2_sel": 41.869348004331684,
+   "X_dev": 14.662284266707921
+  },
+  {
+   "name": "derived/a_star_distilled",
+   "plain_name": "distilled A* (cheat sheet)",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/freeze/derived/a_star_distilled.py",
+    "class": "OpenFloorDistilled",
+    "params": {},
+    "source_sha256": "2d459ad601b9a714c6be7ddf36002ea3e20e9f742af62864dfc2e11bd85e821e"
+   },
+   "class": "derived",
+   "tier": 2,
+   "S2": 48.94495126856435,
+   "U_F2": 52.69159808168317,
+   "S_adv": 45.198304455445545,
+   "author": "auditor",
+   "island": null,
+   "derived_role": "distilled",
+   "S2_sel": 49.7695057240099,
+   "X_dev": 6.463808477722779
+  },
+  {
+   "name": "derived/a_star_H1",
+   "plain_name": "A* ablation H1 (truthful reservation on the offer path)",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/freeze/derived/a_star_h1.py",
+    "class": "OpenFloorH1",
+    "params": {},
+    "source_sha256": "e234aa8d03edf5cda0476470201be95797889859ace1cac631f1ce021793ff82"
+   },
+   "class": "derived",
+   "tier": 2,
+   "S2": 35.07334784962872,
+   "U_F2": 47.36485163985149,
+   "S_adv": 22.78184405940594,
+   "author": "auditor",
+   "island": null,
+   "derived_role": "H1"
+  },
+  {
+   "name": "derived/a_star_H2",
+   "plain_name": "A* ablation H2 (baseline end-game in the last round)",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/freeze/derived/a_star_h2.py",
+    "class": "OpenFloorH2",
+    "params": {},
+    "source_sha256": "202a2eb493c020868ded262c2b7cdd896578e94e8707f8b868b6f3a4a94743eb"
+   },
+   "class": "derived",
+   "tier": 2,
+   "S2": 27.735967048267327,
+   "U_F2": 53.986785581683165,
+   "S_adv": 1.4851485148514854,
+   "author": "auditor",
+   "island": null,
+   "derived_role": "H2"
+  },
+  {
+   "name": "derived/a_star_Htheory",
+   "plain_name": "A* theory check (final response accepts any individually rational bid)",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/freeze/derived/a_star_htheory.py",
+    "class": "OpenFloorHtheory",
+    "params": {},
+    "source_sha256": "cc31e8ec04bc204f4410d7d0cb04bb3d3afecb615c99e56a8fdb4206a42d0175"
+   },
+   "class": "derived",
+   "tier": 2,
+   "S2": 47.93426775216584,
+   "U_F2": 59.74834986076731,
+   "S_adv": 36.120185643564355,
+   "author": "auditor",
+   "island": null,
+   "derived_role": "Htheory"
+  },
+  {
+   "name": "holdout(20)",
+   "plain_name": "holdout, final offer 20 points from the opponent's last price",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.attackers",
+    "qualname": "holdout_spec",
+    "kwargs": {
+     "delta": 20
+    }
+   },
+   "class": "tactics",
+   "tier": 2,
+   "S2": 22.16955491955446,
+   "U_F2": 33.49448112623763,
+   "S_adv": 10.84462871287129,
+   "author": "tactics",
+   "island": null,
+   "holdout_variant": true,
+   "S2_sel": 22.02330491955446,
+   "X_dev": 22.919189279084165
+  },
+  {
+   "name": "never_trade",
+   "plain_name": "never trade",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.theory_delegates",
+    "qualname": "never_trade_spec",
+    "kwargs": {}
+   },
+   "class": "tactics",
+   "tier": 1,
+   "S2": 0.0,
+   "U_F2": 0.0,
+   "S_adv": 0.0,
+   "author": "tactics",
+   "island": null,
+   "never_trade": true
+  }
+ ],
+ "roles": {
+  "A_star": "g02/a5/main1",
+  "C_star": "c2_control_seed_5_s2_g02_1",
+  "island_champions": {
+   "I": "g02/a2/main1",
+   "II": "g02/a5/main1"
+  },
+  "class_best": {
+   "control": "c2_control_seed_5_s2_g02_1",
+   "pocket": "pocket_pocket_seed_3",
+   "theory": "D_E2",
+   "published": "l2-agentgg-1",
+   "tactics": "tft_dev2"
+  },
+  "control_winners": {
+   "1": "c2_control_seed_1_s2_g02_1",
+   "2": "c2_control_seed_2_s1_g02_1",
+   "3": "c2_control_seed_3_s4_g02_1",
+   "4": "c2_control_seed_4_s1_g02_1",
+   "5": "c2_control_seed_5_s2_g02_1"
+  },
+  "agent_best": {
+   "a1": "g02/a1/main2",
+   "a2": "g02/a2/main2",
+   "a3": "g02/a3/main2",
+   "a4": "g02/a4/main2",
+   "a5": "g02/a5/main2",
+   "a6": "g02/a6/main1"
+  },
+  "theory": [
+   "PP_E2",
+   "D_E2",
+   "CSB_E2",
+   "AGD_E2"
+  ],
+  "best_holdout": "holdout(20)",
+  "never_trade": "never_trade",
+  "T_star": "derived/a_star_distilled",
+  "distilled": "derived/a_star_distilled",
+  "ablations": {
+   "H1": "derived/a_star_H1",
+   "H2": "derived/a_star_H2",
+   "Htheory": "derived/a_star_Htheory"
+  }
+ },
+ "learning": "iter2/freeze/learning_leaders.json",
+ "attackers": "iter2/league/attackers.json",
+ "selection": {
+  "last_generation": 2,
+  "settings": {
+   "n_pool": 20000,
+   "n_screen": 20000,
+   "n_top": 20000,
+   "top_k_attackers": 3,
+   "top": 5,
+   "odev_n": 2000,
+   "odev_budget_games": 2000000,
+   "odev_reeval_n": 20000,
+   "tie_rule_se": 2.0,
+   "tie_n": 20000,
+   "behaviour_n": 200,
+   "unit": "share of the pie (%)"
+  },
+  "seed_keys": [
+   "selection_rescore",
+   "selection_tiebreak"
+  ],
+  "seed_file_sha256": "ef97f48575fd053a978fce4ac807fb8d6ba051445cd0b4fa9b7d4a35b30fa561",
+  "T_star": {
+   "pool_size": 26,
+   "top": [
+    "derived/a_star_distilled",
+    "pocket_pocket_seed_3",
+    "pocket_pocket_seed_1",
+    "pocket_pocket_seed_2",
+    "CSB_E2"
+   ],
+   "top_by_S2_sel": "derived/a_star_distilled",
+   "tied": [
+    "derived/a_star_distilled"
+   ],
+   "tie_break_used": false,
+   "tie_break_changed_winner": false,
+   "winner": "derived/a_star_distilled",
+   "table": [
+    {
+     "name": "derived/a_star_distilled",
+     "S2": 48.94495126856435,
+     "S2_sel": 49.7695057240099,
+     "gap_to_top": 0.0,
+     "paired_se": 0.0,
+     "tied_with_top": true,
+     "X_dev": 6.463808477722779
+    },
+    {
+     "name": "pocket_pocket_seed_3",
+     "S2": 48.71058025216584,
+     "S2_sel": 48.71403322246288,
+     "gap_to_top": 1.0554725015470225,
+     "paired_se": 0.07073757485399558,
+     "tied_with_top": false,
+     "X_dev": -0.6228093285891134
+    },
+    {
+     "name": "pocket_pocket_seed_1",
+     "S2": 48.59058570544555,
+     "S2_sel": 48.622349319306934,
+     "gap_to_top": 1.1471564047029688,
+     "paired_se": 0.07238319021965169,
+     "tied_with_top": false,
+     "X_dev": 0.5338022896039689
+    },
+    {
+     "name": "pocket_pocket_seed_2",
+     "S2": 48.12864538211634,
+     "S2_sel": 48.15762434251238,
+     "gap_to_top": 1.6118813814975255,
+     "paired_se": 0.07552722705488607,
+     "tied_with_top": false,
+     "X_dev": -1.5633724474009938
+    },
+    {
+     "name": "CSB_E2",
+     "S2": 46.72446967821783,
+     "S2_sel": 45.613949876237626,
+     "gap_to_top": 4.155555847772277,
+     "paired_se": 0.11753878976435018,
+     "tied_with_top": false,
+     "X_dev": 20.50372168935644
+    }
+   ]
+  },
+  "deduplicated": [],
+  "notes": [],
+  "games_this_run": 45800000,
+  "elapsed_seconds": 54.55,
+  "built_utc": "2026-12-16T14:15:34+00:00"
+ }
+}

@@ -1,0 +1,2391 @@
+{
+ "format": "iter2-league-report/v1",
+ "unit": "share of the pie (%)",
+ "D_min": 15.430636759580668,
+ "learning_curves": {
+  "0": {
+   "overall": {
+    "n": 12,
+    "S2": {
+     "best": 55.216708539603964,
+     "median": 50.5229771039604
+    },
+    "U": {
+     "best": 55.96459375000001,
+     "median": 54.19424303836634
+    },
+    "S_adv": {
+     "best": 57.14153465346535,
+     "median": 47.65373762376238
+    },
+    "S_adv_fixed": {
+     "best": 61.918886138613864,
+     "median": 58.11456683168318
+    },
+    "S_adv_fresh": {
+     "best": 48.02996287128714,
+     "median": 43.707345297029704
+    },
+    "S2_robust": {
+     "best": 50.395454517326726,
+     "median": 48.65829757116337
+    },
+    "best_robust_entry": "g00/a5/main1",
+    "gap_close_minus_fresh": {
+     "mean": 3.7440624999999987,
+     "median": 3.355377475247522,
+     "max": 10.652710396039602
+    },
+    "fresh_search_spread_median": 3.3909282178217843
+   },
+   "I": {
+    "n": 6,
+    "S2": {
+     "best": 50.6193818069307,
+     "median": 49.72548708230198
+    },
+    "U": {
+     "best": 55.39171379950496,
+     "median": 53.74399040841584
+    },
+    "S_adv": {
+     "best": 49.42537128712871,
+     "median": 47.062722772277226
+    },
+    "S_adv_fixed": {
+     "best": 59.088341584158414,
+     "median": 52.462685643564356
+    },
+    "S_adv_fresh": {
+     "best": 48.02996287128714,
+     "median": 43.707345297029704
+    },
+    "S2_robust": {
+     "best": 48.983490717821795,
+     "median": 48.53130700804456
+    },
+    "best_robust_entry": "g00/a3/main1",
+    "gap_close_minus_fresh": {
+     "mean": 1.8045915841584115,
+     "median": 2.3237004950495006,
+     "max": 3.4011014851485157
+    },
+    "fresh_search_spread_median": 2.7003341584158456
+   },
+   "II": {
+    "n": 6,
+    "S2": {
+     "best": 55.216708539603964,
+     "median": 52.23752753712871
+    },
+    "U": {
+     "best": 55.96459375000001,
+     "median": 54.674133663366334
+    },
+    "S_adv": {
+     "best": 57.14153465346535,
+     "median": 49.99763613861386
+    },
+    "S_adv_fixed": {
+     "best": 61.918886138613864,
+     "median": 61.307339108910895
+    },
+    "S_adv_fresh": {
+     "best": 46.48882425742575,
+     "median": 43.67420792079208
+    },
+    "S2_robust": {
+     "best": 50.395454517326726,
+     "median": 49.17417079207921
+    },
+    "best_robust_entry": "g00/a5/main1",
+    "gap_close_minus_fresh": {
+     "mean": 5.683533415841587,
+     "median": 6.036070544554459,
+     "max": 10.652710396039602
+    },
+    "fresh_search_spread_median": 3.660501237623766
+   }
+  },
+  "1": {
+   "overall": {
+    "n": 12,
+    "S2": {
+     "best": 55.296774597772284,
+     "median": 53.054474628712875
+    },
+    "U": {
+     "best": 57.28642728960397,
+     "median": 54.745834158415846
+    },
+    "S_adv": {
+     "best": 56.762301980198025,
+     "median": 51.45675742574258
+    },
+    "S_adv_fixed": {
+     "best": 63.19084158415841,
+     "median": 58.50954207920793
+    },
+    "S_adv_fresh": {
+     "best": 45.18025990099011,
+     "median": 42.1920297029703
+    },
+    "S2_robust": {
+     "best": 51.15266646039604,
+     "median": 48.227229811262376
+    },
+    "best_robust_entry": "g01/a1/main1",
+    "gap_close_minus_fresh": {
+     "mean": 9.154792698019804,
+     "median": 10.007933168316828,
+     "max": 17.0675495049505
+    },
+    "fresh_search_spread_median": 4.316509900990106
+   },
+   "I": {
+    "n": 6,
+    "S2": {
+     "best": 55.296774597772284,
+     "median": 53.839192605198015
+    },
+    "U": {
+     "best": 57.28642728960397,
+     "median": 55.455936417079215
+    },
+    "S_adv": {
+     "best": 56.762301980198025,
+     "median": 50.92251237623763
+    },
+    "S_adv_fixed": {
+     "best": 58.21240099009902,
+     "median": 52.48310643564357
+    },
+    "S_adv_fresh": {
+     "best": 45.18025990099011,
+     "median": 43.971905940594056
+    },
+    "S2_robust": {
+     "best": 51.15266646039604,
+     "median": 49.11649241955446
+    },
+    "best_robust_entry": "g01/a1/main1",
+    "gap_close_minus_fresh": {
+     "mean": 8.232537128712872,
+     "median": 7.163855198019796,
+     "max": 17.0675495049505
+    },
+    "fresh_search_spread_median": 4.445216584158416
+   },
+   "II": {
+    "n": 6,
+    "S2": {
+     "best": 53.14062592821783,
+     "median": 53.054474628712875
+    },
+    "U": {
+     "best": 56.10156497524753,
+     "median": 54.745834158415846
+    },
+    "S_adv": {
+     "best": 52.039900990099014,
+     "median": 51.45675742574258
+    },
+    "S_adv_fixed": {
+     "best": 63.19084158415841,
+     "median": 60.98216584158416
+    },
+    "S_adv_fresh": {
+     "best": 43.44850247524752,
+     "median": 40.7522896039604
+    },
+    "S2_robust": {
+     "best": 49.18276082920792,
+     "median": 47.93687940903466
+    },
+    "best_robust_entry": "g01/a4/main1",
+    "gap_close_minus_fresh": {
+     "mean": 10.077048267326733,
+     "median": 10.007933168316828,
+     "max": 12.42816831683168
+    },
+    "fresh_search_spread_median": 4.203137376237628
+   }
+  },
+  "2": {
+   "overall": {
+    "n": 12,
+    "S2": {
+     "best": 52.496144183168326,
+     "median": 50.750805383663376
+    },
+    "U": {
+     "best": 57.19975061881189,
+     "median": 54.284312345297025
+    },
+    "S_adv": {
+     "best": 48.459950495049505,
+     "median": 47.46003712871287
+    },
+    "S_adv_fixed": {
+     "best": 57.74539603960397,
+     "median": 48.1775495049505
+    },
+    "S_adv_fresh": {
+     "best": 47.93766089108911,
+     "median": 43.66269801980199
+    },
+    "S2_robust": {
+     "best": 50.994002784653475,
+     "median": 49.09940586324258
+    },
+    "best_robust_entry": "g02/a2/main2",
+    "gap_close_minus_fresh": {
+     "mean": 3.4596905940594063,
+     "median": 3.326287128712874,
+     "max": 12.370321782178216
+    },
+    "fresh_search_spread_median": 4.320074257425745
+   },
+   "I": {
+    "n": 6,
+    "S2": {
+     "best": 52.496144183168326,
+     "median": 51.11654316212872
+    },
+    "U": {
+     "best": 57.19975061881189,
+     "median": 56.715370049504955
+    },
+    "S_adv": {
+     "best": 48.30586633663367,
+     "median": 45.26105198019802
+    },
+    "S_adv_fixed": {
+     "best": 53.17826732673268,
+     "median": 40.83664603960396
+    },
+    "S_adv_fresh": {
+     "best": 44.97790841584159,
+     "median": 43.66269801980199
+    },
+    "S2_robust": {
+     "best": 50.994002784653475,
+     "median": 50.04248290532179
+    },
+    "best_robust_entry": "g02/a2/main2",
+    "gap_close_minus_fresh": {
+     "mean": 2.3382549504950476,
+     "median": 2.6756064356435623,
+     "max": 4.10706683168317
+    },
+    "fresh_search_spread_median": 3.2712995049504947
+   },
+   "II": {
+    "n": 6,
+    "S2": {
+     "best": 51.02757626856436,
+     "median": 50.626950417698026
+    },
+    "U": {
+     "best": 53.91799907178217,
+     "median": 53.44246612004952
+    },
+    "S_adv": {
+     "best": 48.459950495049505,
+     "median": 48.01615099009902
+    },
+    "S_adv_fixed": {
+     "best": 57.74539603960397,
+     "median": 50.90346534653465
+    },
+    "S_adv_fresh": {
+     "best": 47.93766089108911,
+     "median": 43.95282178217822
+    },
+    "S2_robust": {
+     "best": 50.2223296720297,
+     "median": 48.23016646039605
+    },
+    "best_robust_entry": "g02/a4/main1",
+    "gap_close_minus_fresh": {
+     "mean": 4.5811262376237645,
+     "median": 4.063329207920798,
+     "max": 12.370321782178216
+    },
+    "fresh_search_spread_median": 5.964764851485146
+   }
+  }
+ },
+ "leaders": [
+  {
+   "generation": 0,
+   "island": "I",
+   "name": "g00/a3/main1",
+   "S2": 50.6193818069307,
+   "U": 51.81339232673268,
+   "S_adv": 49.42537128712871,
+   "S_adv_fixed": 47.94022277227723,
+   "S_adv_fresh": 46.1535891089109,
+   "S2_robust": 48.983490717821795
+  },
+  {
+   "generation": 0,
+   "island": "II",
+   "name": "g00/a4/main2",
+   "S2": 55.216708539603964,
+   "U": 53.29188242574258,
+   "S_adv": 57.14153465346535,
+   "S_adv_fixed": 61.729158415841596,
+   "S_adv_fresh": 46.48882425742575,
+   "S2_robust": 49.89035334158416
+  },
+  {
+   "generation": 1,
+   "island": "I",
+   "name": "g01/a3/main1",
+   "S2": 55.296774597772284,
+   "U": 57.00931652227724,
+   "S_adv": 53.58423267326733,
+   "S_adv_fixed": 52.33136138613862,
+   "S_adv_fresh": 36.51668316831683,
+   "S2_robust": 46.76299984529703
+  },
+  {
+   "generation": 1,
+   "island": "II",
+   "name": "g01/a4/main1",
+   "S2": 53.14062592821783,
+   "U": 54.91701918316832,
+   "S_adv": 51.36423267326733,
+   "S_adv_fixed": 63.19084158415841,
+   "S_adv_fresh": 43.44850247524752,
+   "S2_robust": 49.18276082920792
+  },
+  {
+   "generation": 2,
+   "island": "I",
+   "name": "g02/a3/main2",
+   "S2": 52.496144183168326,
+   "U": 56.68642202970298,
+   "S_adv": 48.30586633663367,
+   "S_adv_fixed": 39.80420792079208,
+   "S_adv_fresh": 44.97790841584159,
+   "S2_robust": 50.83216522277229
+  },
+  {
+   "generation": 2,
+   "island": "II",
+   "name": "g02/a5/main2",
+   "S2": 51.02757626856436,
+   "U": 53.91799907178217,
+   "S_adv": 48.13715346534654,
+   "S_adv_fixed": 53.3469801980198,
+   "S_adv_fresh": 42.175173267326734,
+   "S2_robust": 48.04658616955445
+  }
+ ],
+ "agent_best_robust_S2": {
+  "a1": {
+   "0": 48.35571256188119,
+   "1": 51.15266646039604,
+   "2": 50.45440686881189
+  },
+  "a2": {
+   "0": 48.86303032178218,
+   "1": 48.923408415841585,
+   "2": 50.994002784653475
+  },
+  "a3": {
+   "0": 48.983490717821795,
+   "1": 49.811740872524766,
+   "2": 50.83216522277229
+  },
+  "a4": {
+   "0": 49.89035334158416,
+   "1": 49.18276082920792,
+   "2": 50.2223296720297
+  },
+  "a5": {
+   "0": 50.395454517326726,
+   "1": 48.386251392326734,
+   "2": 48.38794693688119
+  },
+  "a6": {
+   "0": 48.60969368811881,
+   "1": 47.512837561881184,
+   "2": 48.072385983910905
+  }
+ },
+ "learning_json_as_published": [
+  {
+   "generation": 0,
+   "overall": {
+    "S2": {
+     "n": 12,
+     "best": 55.216708539603964,
+     "median": 50.5229771039604
+    },
+    "U": {
+     "n": 12,
+     "best": 55.96459375000001,
+     "median": 54.19424303836634
+    },
+    "S_adv": {
+     "n": 12,
+     "best": 57.14153465346535,
+     "median": 47.65373762376238
+    },
+    "S_adv_fixed": {
+     "n": 12,
+     "best": 61.918886138613864,
+     "median": 58.11456683168318
+    }
+   },
+   "islands": {
+    "I": {
+     "S2": {
+      "n": 6,
+      "best": 50.6193818069307,
+      "median": 49.72548708230198
+     },
+     "U": {
+      "n": 6,
+      "best": 55.39171379950496,
+      "median": 53.74399040841584
+     },
+     "S_adv": {
+      "n": 6,
+      "best": 49.42537128712871,
+      "median": 47.062722772277226
+     },
+     "S_adv_fixed": {
+      "n": 6,
+      "best": 59.088341584158414,
+      "median": 52.462685643564356
+     }
+    },
+    "II": {
+     "S2": {
+      "n": 6,
+      "best": 55.216708539603964,
+      "median": 52.23752753712871
+     },
+     "U": {
+      "n": 6,
+      "best": 55.96459375000001,
+      "median": 54.674133663366334
+     },
+     "S_adv": {
+      "n": 6,
+      "best": 57.14153465346535,
+      "median": 49.99763613861386
+     },
+     "S_adv_fixed": {
+      "n": 6,
+      "best": 61.918886138613864,
+      "median": 61.307339108910895
+     }
+    }
+   },
+   "leaders": {
+    "I": {
+     "name": "g00/a3/main1",
+     "S2": 50.6193818069307,
+     "U": 51.81339232673268,
+     "S_adv": 49.42537128712871,
+     "S_adv_fixed": 47.94022277227723,
+     "cstar": "g00/a4/attack1|g00/a4/attack2",
+     "odev": {
+      "S_adv_odev": 47.60495049504951,
+      "S_adv_odev_se": 0.30449738371717316,
+      "odev_own": 36.216534653465345,
+      "evals_per_role": 500,
+      "n": 2000,
+      "budget_games": 2000000,
+      "reeval_n": 20000
+     }
+    },
+    "II": {
+     "name": "g00/a4/main2",
+     "S2": 55.216708539603964,
+     "U": 53.29188242574258,
+     "S_adv": 57.14153465346535,
+     "S_adv_fixed": 61.729158415841596,
+     "cstar": "g00/a2/attack1|mimic(conceder_dev1,k=4,d=4)",
+     "odev": {
+      "S_adv_odev": 47.522896039603964,
+      "S_adv_odev_se": 0.3661867027078141,
+      "odev_own": 26.978688118811885,
+      "evals_per_role": 500,
+      "n": 2000,
+      "budget_games": 2000000,
+      "reeval_n": 20000
+     }
+    }
+   },
+   "diversity": {
+    "D_min": 15.430636759580668,
+    "main": {
+     "n": 12,
+     "mean_distance_all": 9.89267616259367,
+     "mean_distance_between_islands": 10.422073050441147,
+     "mean_distance_within": {
+      "I": 10.087869755157138,
+      "II": 8.426930039196245
+     },
+     "n_clusters": 1,
+     "n_clusters_island": {
+      "I": 1,
+      "II": 1
+     }
+    },
+    "all": {
+     "n": 24,
+     "mean_distance_all": 10.913837701714964,
+     "mean_distance_between_islands": 10.985234119169421,
+     "mean_distance_within": {
+      "I": 11.270897030239137,
+      "II": 10.401004371471977
+     },
+     "n_clusters": 1,
+     "n_clusters_island": {
+      "I": 1,
+      "II": 1
+     }
+    }
+   },
+   "novelty": {
+    "submitted": 6,
+    "passed": 0,
+    "pass_rate": 0.0
+   },
+   "hall_of_fame": [],
+   "digest": "8b925c2b608acae611c47825f8ee89329d585959b618d827b51a031e0c162ddd"
+  },
+  {
+   "generation": 1,
+   "overall": {
+    "S2": {
+     "n": 13,
+     "best": 55.296774597772284,
+     "median": 53.04119152227723
+    },
+    "U": {
+     "n": 13,
+     "best": 57.28642728960397,
+     "median": 54.57464913366338
+    },
+    "S_adv": {
+     "n": 13,
+     "best": 56.762301980198025,
+     "median": 51.36423267326733
+    },
+    "S_adv_fixed": {
+     "n": 13,
+     "best": 63.19084158415841,
+     "median": 58.21240099009902
+    }
+   },
+   "islands": {
+    "I": {
+     "S2": {
+      "n": 6,
+      "best": 55.296774597772284,
+      "median": 53.839192605198015
+     },
+     "U": {
+      "n": 6,
+      "best": 57.28642728960397,
+      "median": 55.455936417079215
+     },
+     "S_adv": {
+      "n": 6,
+      "best": 56.762301980198025,
+      "median": 50.92251237623763
+     },
+     "S_adv_fixed": {
+      "n": 6,
+      "best": 58.21240099009902,
+      "median": 52.48310643564357
+     }
+    },
+    "II": {
+     "S2": {
+      "n": 7,
+      "best": 53.14062592821783,
+      "median": 53.04119152227723
+     },
+     "U": {
+      "n": 7,
+      "best": 56.10156497524753,
+      "median": 54.57464913366338
+     },
+     "S_adv": {
+      "n": 7,
+      "best": 52.039900990099014,
+      "median": 51.36423267326733
+     },
+     "S_adv_fixed": {
+      "n": 7,
+      "best": 63.19084158415841,
+      "median": 60.580915841584165
+     }
+    }
+   },
+   "leaders": {
+    "I": {
+     "name": "g01/a3/main1",
+     "S2": 55.296774597772284,
+     "U": 57.00931652227724,
+     "S_adv": 53.58423267326733,
+     "S_adv_fixed": 52.33136138613862,
+     "cstar": "g01/a1/attack1|g00/a6/attack2",
+     "odev": {
+      "S_adv_odev": 36.51668316831683,
+      "S_adv_odev_se": 0.2741569174902844,
+      "odev_own": 31.800668316831683,
+      "evals_per_role": 500,
+      "n": 2000,
+      "budget_games": 2000000,
+      "reeval_n": 20000
+     }
+    },
+    "II": {
+     "name": "g01/a4/main1",
+     "S2": 53.14062592821783,
+     "U": 54.91701918316832,
+     "S_adv": 51.36423267326733,
+     "S_adv_fixed": 63.19084158415841,
+     "cstar": "g01/a6/attack2|g01/a5/attack2",
+     "odev": {
+      "S_adv_odev": 47.91542079207921,
+      "S_adv_odev_se": 0.35323001541249877,
+      "odev_own": 28.885990099009902,
+      "evals_per_role": 500,
+      "n": 2000,
+      "budget_games": 2000000,
+      "reeval_n": 20000
+     }
+    }
+   },
+   "diversity": {
+    "D_min": 15.430636759580668,
+    "main": {
+     "n": 12,
+     "mean_distance_all": 8.444598278384985,
+     "mean_distance_between_islands": 8.972440311848068,
+     "mean_distance_within": {
+      "I": 7.592086086233646,
+      "II": 8.030289590224935
+     },
+     "n_clusters": 1,
+     "n_clusters_island": {
+      "I": 1,
+      "II": 1
+     }
+    },
+    "all": {
+     "n": 37,
+     "mean_distance_all": 9.999645192379129,
+     "mean_distance_between_islands": 9.988381817398938,
+     "mean_distance_within": {
+      "I": 9.005489236386307,
+      "II": 10.911679902964663
+     },
+     "n_clusters": 2,
+     "n_clusters_island": {
+      "I": 1,
+      "II": 2
+     }
+    }
+   },
+   "novelty": {
+    "submitted": 6,
+    "passed": 1,
+    "pass_rate": 0.16666666666666666
+   },
+   "hall_of_fame": [
+    {
+     "new_leader": "g01/a3/main1",
+     "island": "I",
+     "past_leader": "g00/a3/main1",
+     "past_generation": 0,
+     "past_island": "I",
+     "share": 25.12143564356436,
+     "past_share": 22.96529702970297,
+     "diff": 2.1561386138613905,
+     "diff_se": 0.11733823540016014
+    },
+    {
+     "new_leader": "g01/a3/main1",
+     "island": "I",
+     "past_leader": "g00/a4/main2",
+     "past_generation": 0,
+     "past_island": "II",
+     "share": 15.007871287128713,
+     "past_share": 17.940445544554457,
+     "diff": -2.9325742574257436,
+     "diff_se": 0.10631480906599594
+    },
+    {
+     "new_leader": "g01/a4/main1",
+     "island": "II",
+     "past_leader": "g00/a3/main1",
+     "past_generation": 0,
+     "past_island": "I",
+     "share": 21.58173267326733,
+     "past_share": 18.01440594059406,
+     "diff": 3.567326732673269,
+     "diff_se": 0.15143912183522584
+    },
+    {
+     "new_leader": "g01/a4/main1",
+     "island": "II",
+     "past_leader": "g00/a4/main2",
+     "past_generation": 0,
+     "past_island": "II",
+     "share": 7.814257425742575,
+     "past_share": 8.044158415841585,
+     "diff": -0.22990099009900966,
+     "diff_se": 0.05850500795889833
+    }
+   ],
+   "digest": "043d5144649f712db431326ad1523eefb7332db4d881bd93ca8a17da8cf4060c"
+  },
+  {
+   "generation": 2,
+   "overall": {
+    "S2": {
+     "n": 12,
+     "best": 52.496144183168326,
+     "median": 50.750805383663376
+    },
+    "U": {
+     "n": 12,
+     "best": 57.19975061881189,
+     "median": 54.284312345297025
+    },
+    "S_adv": {
+     "n": 12,
+     "best": 48.459950495049505,
+     "median": 47.46003712871287
+    },
+    "S_adv_fixed": {
+     "n": 12,
+     "best": 57.74539603960397,
+     "median": 48.1775495049505
+    }
+   },
+   "islands": {
+    "I": {
+     "S2": {
+      "n": 6,
+      "best": 52.496144183168326,
+      "median": 51.11654316212872
+     },
+     "U": {
+      "n": 6,
+      "best": 57.19975061881189,
+      "median": 56.715370049504955
+     },
+     "S_adv": {
+      "n": 6,
+      "best": 48.30586633663367,
+      "median": 45.26105198019802
+     },
+     "S_adv_fixed": {
+      "n": 6,
+      "best": 53.17826732673268,
+      "median": 40.83664603960396
+     }
+    },
+    "II": {
+     "S2": {
+      "n": 6,
+      "best": 51.02757626856436,
+      "median": 50.626950417698026
+     },
+     "U": {
+      "n": 6,
+      "best": 53.91799907178217,
+      "median": 53.44246612004952
+     },
+     "S_adv": {
+      "n": 6,
+      "best": 48.459950495049505,
+      "median": 48.01615099009902
+     },
+     "S_adv_fixed": {
+      "n": 6,
+      "best": 57.74539603960397,
+      "median": 50.90346534653465
+     }
+    }
+   },
+   "leaders": {
+    "I": {
+     "name": "g02/a3/main2",
+     "S2": 52.496144183168326,
+     "U": 56.68642202970298,
+     "S_adv": 48.30586633663367,
+     "S_adv_fixed": 39.80420792079208,
+     "cstar": "g01/a5/attack1|g01/a5/attack2",
+     "odev": {
+      "S_adv_odev": 46.10829207920792,
+      "S_adv_odev_se": 0.34650946871386074,
+      "odev_own": 29.524158415841587,
+      "evals_per_role": 500,
+      "n": 2000,
+      "budget_games": 2000000,
+      "reeval_n": 20000
+     }
+    },
+    "II": {
+     "name": "g02/a5/main2",
+     "S2": 51.02757626856436,
+     "U": 53.91799907178217,
+     "S_adv": 48.13715346534654,
+     "S_adv_fixed": 53.3469801980198,
+     "cstar": "g01/a2/attack2",
+     "odev": {
+      "S_adv_odev": 42.175173267326734,
+      "S_adv_odev_se": 0.31365321174167576,
+      "odev_own": 29.731485148514853,
+      "evals_per_role": 500,
+      "n": 2000,
+      "budget_games": 2000000,
+      "reeval_n": 20000
+     }
+    }
+   },
+   "diversity": {
+    "D_min": 15.430636759580668,
+    "main": {
+     "n": 12,
+     "mean_distance_all": 7.802053503496928,
+     "mean_distance_between_islands": 9.09398697317156,
+     "mean_distance_within": {
+      "I": 4.275125605936378,
+      "II": 8.228341073838356
+     },
+     "n_clusters": 1,
+     "n_clusters_island": {
+      "I": 1,
+      "II": 1
+     }
+    },
+    "all": {
+     "n": 44,
+     "mean_distance_all": 7.232279241863124,
+     "mean_distance_between_islands": 7.275540591467621,
+     "mean_distance_within": {
+      "I": 6.257226081939964,
+      "II": 8.116689574043527
+     },
+     "n_clusters": 1,
+     "n_clusters_island": {
+      "I": 1,
+      "II": 1
+     }
+    }
+   },
+   "novelty": {
+    "submitted": 3,
+    "passed": 0,
+    "pass_rate": 0.0
+   },
+   "hall_of_fame": [
+    {
+     "new_leader": "g02/a3/main2",
+     "island": "I",
+     "past_leader": "g00/a3/main1",
+     "past_generation": 0,
+     "past_island": "I",
+     "share": 22.456782178217825,
+     "past_share": 19.35430693069307,
+     "diff": 3.1024752475247546,
+     "diff_se": 0.13597645715296486
+    },
+    {
+     "new_leader": "g02/a3/main2",
+     "island": "I",
+     "past_leader": "g00/a4/main2",
+     "past_generation": 0,
+     "past_island": "II",
+     "share": 12.224405940594062,
+     "past_share": 13.868762376237626,
+     "diff": -1.644356435643564,
+     "diff_se": 0.07144543809414752
+    },
+    {
+     "new_leader": "g02/a3/main2",
+     "island": "I",
+     "past_leader": "g01/a3/main1",
+     "past_generation": 1,
+     "past_island": "I",
+     "share": 21.861089108910893,
+     "past_share": 21.34811881188119,
+     "diff": 0.5129702970297032,
+     "diff_se": 0.09171802223410544
+    },
+    {
+     "new_leader": "g02/a3/main2",
+     "island": "I",
+     "past_leader": "g01/a4/main1",
+     "past_generation": 1,
+     "past_island": "II",
+     "share": 12.198564356435643,
+     "past_share": 14.329158415841585,
+     "diff": -2.130594059405942,
+     "diff_se": 0.11736840018409125
+    },
+    {
+     "new_leader": "g02/a5/main2",
+     "island": "II",
+     "past_leader": "g00/a3/main1",
+     "past_generation": 0,
+     "past_island": "I",
+     "share": 20.77811881188119,
+     "past_share": 17.293663366336638,
+     "diff": 3.484455445544551,
+     "diff_se": 0.1378329184085258
+    },
+    {
+     "new_leader": "g02/a5/main2",
+     "island": "II",
+     "past_leader": "g00/a4/main2",
+     "past_generation": 0,
+     "past_island": "II",
+     "share": 10.63470297029703,
+     "past_share": 11.733712871287128,
+     "diff": -1.099009900990099,
+     "diff_se": 0.056358363117024524
+    },
+    {
+     "new_leader": "g02/a5/main2",
+     "island": "II",
+     "past_leader": "g01/a3/main1",
+     "past_generation": 1,
+     "past_island": "I",
+     "share": 20.216435643564356,
+     "past_share": 19.071386138613864,
+     "diff": 1.1450495049504923,
+     "diff_se": 0.09397543583096268
+    },
+    {
+     "new_leader": "g02/a5/main2",
+     "island": "II",
+     "past_leader": "g01/a4/main1",
+     "past_generation": 1,
+     "past_island": "II",
+     "share": 10.66960396039604,
+     "past_share": 11.978613861386139,
+     "diff": -1.3090099009900982,
+     "diff_se": 0.09606952320865557
+    }
+   ],
+   "digest": "bba63381298e60bd7e3ba0c11c3aa1ac931571a9bdfd8d61a8b329789566b39b"
+  }
+ ],
+ "repeat_loss": [
+  {
+   "generation": 0,
+   "name": "g00/a1/main1",
+   "island": "I",
+   "leader": false,
+   "S_adv_fixed": 40.31398514851486,
+   "S_adv_known": 40.31398514851486,
+   "S_adv_known_league": null,
+   "S_adv_new": 36.642326732673276,
+   "S_adv_screen_all": 40.31398514851486,
+   "S_adv_close": 36.80792079207921,
+   "cstar_close_roles": {
+    "seller": "g00/a4/attack1",
+    "buyer": "g00/a2/attack1"
+   },
+   "cstar_close_kinds": {
+    "seller": "new",
+    "buyer": "new"
+   }
+  },
+  {
+   "generation": 0,
+   "name": "g00/a1/main2",
+   "island": "I",
+   "leader": false,
+   "S_adv_fixed": 38.11930693069307,
+   "S_adv_known": 38.11930693069307,
+   "S_adv_known_league": null,
+   "S_adv_new": 34.56460396039604,
+   "S_adv_screen_all": 38.11930693069307,
+   "S_adv_close": 44.267524752475246,
+   "cstar_close_roles": {
+    "seller": "g00/a4/attack1",
+    "buyer": "g00/a4/attack1"
+   },
+   "cstar_close_kinds": {
+    "seller": "new",
+    "buyer": "new"
+   }
+  },
+  {
+   "generation": 0,
+   "name": "g00/a2/main1",
+   "island": "I",
+   "leader": false,
+   "S_adv_fixed": 39.97685643564357,
+   "S_adv_known": 39.97685643564357,
+   "S_adv_known_league": null,
+   "S_adv_new": 46.455816831683165,
+   "S_adv_screen_all": 46.455816831683165,
+   "S_adv_close": 46.758193069306934,
+   "cstar_close_roles": {
+    "seller": "g00/a4/attack1",
+    "buyer": "g00/a5/attack1"
+   },
+   "cstar_close_kinds": {
+    "seller": "new",
+    "buyer": "new"
+   }
+  },
+  {
+   "generation": 0,
+   "name": "g00/a2/main2",
+   "island": "I",
+   "leader": false,
+   "S_adv_fixed": 47.4315594059406,
+   "S_adv_known": 47.4315594059406,
+   "S_adv_known_league": null,
+   "S_adv_new": 44.31757425742575,
+   "S_adv_screen_all": 47.4315594059406,
+   "S_adv_close": 47.367252475247525,
+   "cstar_close_roles": {
+    "seller": "extrapolating_holdout(2)",
+    "buyer": "extrapolating_holdout(3)"
+   },
+   "cstar_close_kinds": {
+    "seller": "fixed",
+    "buyer": "fixed"
+   }
+  },
+  {
+   "generation": 0,
+   "name": "g00/a3/main1",
+   "island": "I",
+   "leader": true,
+   "S_adv_fixed": 48.35866336633664,
+   "S_adv_known": 48.35866336633664,
+   "S_adv_known_league": null,
+   "S_adv_new": 49.546782178217825,
+   "S_adv_screen_all": 49.546782178217825,
+   "S_adv_close": 49.42537128712871,
+   "cstar_close_roles": {
+    "seller": "g00/a4/attack1",
+    "buyer": "g00/a4/attack2"
+   },
+   "cstar_close_kinds": {
+    "seller": "new",
+    "buyer": "new"
+   }
+  },
+  {
+   "generation": 0,
+   "name": "g00/a3/main2",
+   "island": "I",
+   "leader": false,
+   "S_adv_fixed": 48.35866336633664,
+   "S_adv_known": 48.35866336633664,
+   "S_adv_known_league": null,
+   "S_adv_new": 48.35866336633664,
+   "S_adv_screen_all": 48.35866336633664,
+   "S_adv_close": 47.94022277227723,
+   "cstar_close_roles": {
+    "seller": "g00/a4/attack1",
+    "buyer": "g00/a4/attack1"
+   },
+   "cstar_close_kinds": {
+    "seller": "new",
+    "buyer": "new"
+   }
+  },
+  {
+   "generation": 0,
+   "name": "g00/a4/main1",
+   "island": "II",
+   "leader": false,
+   "S_adv_fixed": 56.03428217821783,
+   "S_adv_known": 56.03428217821783,
+   "S_adv_known_league": null,
+   "S_adv_new": 57.14071782178218,
+   "S_adv_screen_all": 56.03428217821783,
+   "S_adv_close": 48.78920792079208,
+   "cstar_close_roles": {
+    "seller": "g00/a2/attack2",
+    "buyer": "g00/a5/attack1"
+   },
+   "cstar_close_kinds": {
+    "seller": "new",
+    "buyer": "new"
+   }
+  },
+  {
+   "generation": 0,
+   "name": "g00/a4/main2",
+   "island": "II",
+   "leader": true,
+   "S_adv_fixed": 56.45717821782179,
+   "S_adv_known": 56.45717821782179,
+   "S_adv_known_league": null,
+   "S_adv_new": 55.38118811881188,
+   "S_adv_screen_all": 55.372277227722776,
+   "S_adv_close": 57.14153465346535,
+   "cstar_close_roles": {
+    "seller": "g00/a2/attack1",
+    "buyer": "mimic(conceder_dev1,k=4,d=4)"
+   },
+   "cstar_close_kinds": {
+    "seller": "new",
+    "buyer": "fixed"
+   }
+  },
+  {
+   "generation": 0,
+   "name": "g00/a5/main1",
+   "island": "II",
+   "leader": false,
+   "S_adv_fixed": 62.39331683168317,
+   "S_adv_known": 62.39331683168317,
+   "S_adv_known_league": null,
+   "S_adv_new": 43.421287128712876,
+   "S_adv_screen_all": 53.36361386138614,
+   "S_adv_close": 53.385000000000005,
+   "cstar_close_roles": {
+    "seller": "g00/a2/attack1",
+    "buyer": "holdout(20)"
+   },
+   "cstar_close_kinds": {
+    "seller": "new",
+    "buyer": "fixed"
+   }
+  },
+  {
+   "generation": 0,
+   "name": "g00/a5/main2",
+   "island": "II",
+   "leader": false,
+   "S_adv_fixed": 61.269059405940595,
+   "S_adv_known": 61.269059405940595,
+   "S_adv_known_league": null,
+   "S_adv_new": 54.1065594059406,
+   "S_adv_screen_all": 51.237623762376245,
+   "S_adv_close": 51.20606435643565,
+   "cstar_close_roles": {
+    "seller": "g00/a2/attack1",
+    "buyer": "holdout(20)"
+   },
+   "cstar_close_kinds": {
+    "seller": "new",
+    "buyer": "fixed"
+   }
+  },
+  {
+   "generation": 0,
+   "name": "g00/a6/main1",
+   "island": "II",
+   "leader": false,
+   "S_adv_fixed": 43.28985148514852,
+   "S_adv_known": 43.28985148514852,
+   "S_adv_known_league": null,
+   "S_adv_new": 39.82834158415842,
+   "S_adv_screen_all": 39.82834158415842,
+   "S_adv_close": 39.80042079207921,
+   "cstar_close_roles": {
+    "seller": "g00/a5/attack1",
+    "buyer": "g00/a2/attack1"
+   },
+   "cstar_close_kinds": {
+    "seller": "new",
+    "buyer": "new"
+   }
+  },
+  {
+   "generation": 0,
+   "name": "g00/a6/main2",
+   "island": "II",
+   "leader": false,
+   "S_adv_fixed": 41.584158415841586,
+   "S_adv_known": 41.584158415841586,
+   "S_adv_known_league": null,
+   "S_adv_new": 46.413490099009906,
+   "S_adv_screen_all": 46.413490099009906,
+   "S_adv_close": 46.3309900990099,
+   "cstar_close_roles": {
+    "seller": "g00/a5/attack1",
+    "buyer": "g00/a5/attack1"
+   },
+   "cstar_close_kinds": {
+    "seller": "new",
+    "buyer": "new"
+   }
+  },
+  {
+   "generation": 1,
+   "name": "g01/a1/main1",
+   "island": "I",
+   "leader": false,
+   "S_adv_fixed": 40.676732673267324,
+   "S_adv_known": 46.4019801980198,
+   "S_adv_known_league": 46.4019801980198,
+   "S_adv_new": 46.720544554455444,
+   "S_adv_screen_all": 46.4019801980198,
+   "S_adv_close": 48.72430693069307,
+   "cstar_close_roles": {
+    "seller": "g00/a4/attack1",
+    "buyer": "g00/a4/attack1"
+   },
+   "cstar_close_kinds": {
+    "seller": "known league",
+    "buyer": "known league"
+   }
+  },
+  {
+   "generation": 1,
+   "name": "g01/a1/main2",
+   "island": "I",
+   "leader": false,
+   "S_adv_fixed": 44.91571782178218,
+   "S_adv_known": 44.91571782178218,
+   "S_adv_known_league": 47.20284653465347,
+   "S_adv_new": 44.91571782178218,
+   "S_adv_screen_all": 44.91571782178218,
+   "S_adv_close": 46.91584158415842,
+   "cstar_close_roles": {
+    "seller": "g01/a3/attack1",
+    "buyer": "g01/a3/attack1"
+   },
+   "cstar_close_kinds": {
+    "seller": "new",
+    "buyer": "new"
+   }
+  },
+  {
+   "generation": 1,
+   "name": "g01/a2/main1",
+   "island": "I",
+   "leader": false,
+   "S_adv_fixed": 55.53564356435645,
+   "S_adv_known": 55.53564356435645,
+   "S_adv_known_league": 40.837500000000006,
+   "S_adv_new": 45.11992574257427,
+   "S_adv_screen_all": 47.44938118811882,
+   "S_adv_close": 46.990990099009906,
+   "cstar_close_roles": {
+    "seller": "g01/a1/attack1",
+    "buyer": "g01/a1/attack1"
+   },
+   "cstar_close_kinds": {
+    "seller": "new",
+    "buyer": "new"
+   }
+  },
+  {
+   "generation": 1,
+   "name": "g01/a2/main2",
+   "island": "I",
+   "leader": false,
+   "S_adv_fixed": 54.17153465346535,
+   "S_adv_known": 54.17153465346535,
+   "S_adv_known_league": 53.41262376237624,
+   "S_adv_new": 44.255569306930695,
+   "S_adv_screen_all": 54.17153465346535,
+   "S_adv_close": 56.762301980198025,
+   "cstar_close_roles": {
+    "seller": "holdout(20)",
+    "buyer": "holdout(20)"
+   },
+   "cstar_close_kinds": {
+    "seller": "fixed",
+    "buyer": "fixed"
+   }
+  },
+  {
+   "generation": 1,
+   "name": "g01/a3/main1",
+   "island": "I",
+   "leader": true,
+   "S_adv_fixed": 50.73564356435644,
+   "S_adv_known": 52.27277227722773,
+   "S_adv_known_league": 52.27277227722773,
+   "S_adv_new": 42.3519801980198,
+   "S_adv_screen_all": 52.27277227722773,
+   "S_adv_close": 53.58423267326733,
+   "cstar_close_roles": {
+    "seller": "g01/a1/attack1",
+    "buyer": "g00/a6/attack2"
+   },
+   "cstar_close_kinds": {
+    "seller": "new",
+    "buyer": "known league"
+   }
+  },
+  {
+   "generation": 1,
+   "name": "g01/a3/main2",
+   "island": "I",
+   "leader": false,
+   "S_adv_fixed": 51.133663366336634,
+   "S_adv_known": 51.97871287128713,
+   "S_adv_known_league": 51.97871287128713,
+   "S_adv_new": 42.996534653465346,
+   "S_adv_screen_all": 51.97871287128713,
+   "S_adv_close": 53.120717821782186,
+   "cstar_close_roles": {
+    "seller": "g01/a1/attack1",
+    "buyer": "g00/a6/attack2"
+   },
+   "cstar_close_kinds": {
+    "seller": "new",
+    "buyer": "known league"
+   }
+  },
+  {
+   "generation": 1,
+   "name": "g01/a4/main1",
+   "island": "II",
+   "leader": true,
+   "S_adv_fixed": 54.40136138613862,
+   "S_adv_known": 55.03886138613862,
+   "S_adv_known_league": 43.14542079207921,
+   "S_adv_new": 49.78626237623763,
+   "S_adv_screen_all": 47.739356435643565,
+   "S_adv_close": 51.36423267326733,
+   "cstar_close_roles": {
+    "seller": "g01/a6/attack2",
+    "buyer": "g01/a5/attack2"
+   },
+   "cstar_close_kinds": {
+    "seller": "new",
+    "buyer": "new"
+   }
+  },
+  {
+   "generation": 1,
+   "name": "g01/a4/main2",
+   "island": "II",
+   "leader": false,
+   "S_adv_fixed": 52.591336633663374,
+   "S_adv_known": 53.22883663366337,
+   "S_adv_known_league": 56.60049504950495,
+   "S_adv_new": 50.21992574257426,
+   "S_adv_screen_all": 48.1730198019802,
+   "S_adv_close": 52.039900990099014,
+   "cstar_close_roles": {
+    "seller": "g01/a6/attack2",
+    "buyer": "g01/a5/attack1"
+   },
+   "cstar_close_kinds": {
+    "seller": "new",
+    "buyer": "new"
+   }
+  },
+  {
+   "generation": 1,
+   "name": "g01/a5/main1",
+   "island": "II",
+   "leader": false,
+   "S_adv_fixed": 53.85631188118812,
+   "S_adv_known": 53.85631188118812,
+   "S_adv_known_league": 44.61980198019802,
+   "S_adv_new": 47.716336633663374,
+   "S_adv_screen_all": 47.716336633663374,
+   "S_adv_close": 50.057821782178216,
+   "cstar_close_roles": {
+    "seller": "g01/a2/attack2",
+    "buyer": "g01/a2/attack2"
+   },
+   "cstar_close_kinds": {
+    "seller": "new",
+    "buyer": "new"
+   }
+  },
+  {
+   "generation": 1,
+   "name": "g01/a5/main2",
+   "island": "II",
+   "leader": false,
+   "S_adv_fixed": 53.85631188118812,
+   "S_adv_known": 53.85631188118812,
+   "S_adv_known_league": 36.535767326732675,
+   "S_adv_new": 47.716336633663374,
+   "S_adv_screen_all": 47.716336633663374,
+   "S_adv_close": 50.057821782178216,
+   "cstar_close_roles": {
+    "seller": "g01/a2/attack2",
+    "buyer": "g01/a2/attack2"
+   },
+   "cstar_close_kinds": {
+    "seller": "new",
+    "buyer": "new"
+   }
+  },
+  {
+   "generation": 1,
+   "name": "g01/a6/main1",
+   "island": "II",
+   "leader": false,
+   "S_adv_fixed": 41.57227722772277,
+   "S_adv_known": 42.81980198019802,
+   "S_adv_known_league": 42.81980198019802,
+   "S_adv_new": 49.434653465346535,
+   "S_adv_screen_all": 48.78044554455446,
+   "S_adv_close": 51.560866336633666,
+   "cstar_close_roles": {
+    "seller": "g01/a2/attack2",
+    "buyer": "g01/a5/attack2"
+   },
+   "cstar_close_kinds": {
+    "seller": "new",
+    "buyer": "new"
+   }
+  },
+  {
+   "generation": 1,
+   "name": "g01/a6/main2",
+   "island": "II",
+   "leader": false,
+   "S_adv_fixed": 49.81039603960396,
+   "S_adv_known": 48.90074257425743,
+   "S_adv_known_league": 54.75779702970298,
+   "S_adv_new": 49.434653465346535,
+   "S_adv_screen_all": 48.78044554455446,
+   "S_adv_close": 51.54928217821783,
+   "cstar_close_roles": {
+    "seller": "anchor_ultimatum(0.15,hold,10)",
+    "buyer": "g01/a5/attack2"
+   },
+   "cstar_close_kinds": {
+    "seller": "fixed",
+    "buyer": "new"
+   }
+  },
+  {
+   "generation": 2,
+   "name": "g02/a1/main1",
+   "island": "I",
+   "leader": false,
+   "S_adv_fixed": 42.08391089108911,
+   "S_adv_known": 48.008910891089116,
+   "S_adv_known_league": 48.008910891089116,
+   "S_adv_new": 58.233044554455454,
+   "S_adv_screen_all": 48.008910891089116,
+   "S_adv_close": 47.28170792079208,
+   "cstar_close_roles": {
+    "seller": "g00/a4/attack1",
+    "buyer": "g00/a4/attack1"
+   },
+   "cstar_close_kinds": {
+    "seller": "known league",
+    "buyer": "known league"
+   }
+  },
+  {
+   "generation": 2,
+   "name": "g02/a1/main2",
+   "island": "I",
+   "leader": false,
+   "S_adv_fixed": 54.04715346534654,
+   "S_adv_known": 48.37574257425743,
+   "S_adv_known_league": 48.37574257425743,
+   "S_adv_new": 45.16707920792079,
+   "S_adv_screen_all": 45.16707920792079,
+   "S_adv_close": 44.540792079207925,
+   "cstar_close_roles": {
+    "seller": "g01/a2/attack2",
+    "buyer": "g02/a5/attack1"
+   },
+   "cstar_close_kinds": {
+    "seller": "known league",
+    "buyer": "new"
+   }
+  },
+  {
+   "generation": 2,
+   "name": "g02/a2/main1",
+   "island": "I",
+   "leader": false,
+   "S_adv_fixed": 54.04715346534654,
+   "S_adv_known": 54.04715346534654,
+   "S_adv_known_league": 54.04715346534654,
+   "S_adv_new": 45.16707920792079,
+   "S_adv_screen_all": 45.16707920792079,
+   "S_adv_close": 44.540792079207925,
+   "cstar_close_roles": {
+    "seller": "g01/a3/attack1",
+    "buyer": "g02/a5/attack1"
+   },
+   "cstar_close_kinds": {
+    "seller": "known league",
+    "buyer": "new"
+   }
+  },
+  {
+   "generation": 2,
+   "name": "g02/a2/main2",
+   "island": "I",
+   "leader": false,
+   "S_adv_fixed": 39.42289603960396,
+   "S_adv_known": 45.66831683168317,
+   "S_adv_known_league": 45.66831683168317,
+   "S_adv_new": 41.147153465346534,
+   "S_adv_screen_all": 45.66831683168317,
+   "S_adv_close": 44.86240099009901,
+   "cstar_close_roles": {
+    "seller": "g00/a4/attack1",
+    "buyer": "g00/a4/attack1"
+   },
+   "cstar_close_kinds": {
+    "seller": "known league",
+    "buyer": "known league"
+   }
+  },
+  {
+   "generation": 2,
+   "name": "g02/a3/main1",
+   "island": "I",
+   "leader": false,
+   "S_adv_fixed": 40.50891089108911,
+   "S_adv_known": 46.56274752475248,
+   "S_adv_known_league": 46.56274752475248,
+   "S_adv_new": 53.39591584158416,
+   "S_adv_screen_all": 46.56274752475248,
+   "S_adv_close": 45.65970297029703,
+   "cstar_close_roles": {
+    "seller": "g00/a4/attack1",
+    "buyer": "g00/a4/attack1"
+   },
+   "cstar_close_kinds": {
+    "seller": "known league",
+    "buyer": "known league"
+   }
+  },
+  {
+   "generation": 2,
+   "name": "g02/a3/main2",
+   "island": "I",
+   "leader": true,
+   "S_adv_fixed": 40.07784653465347,
+   "S_adv_known": 49.135024752475246,
+   "S_adv_known_league": 49.135024752475246,
+   "S_adv_new": 41.65767326732673,
+   "S_adv_screen_all": 49.135024752475246,
+   "S_adv_close": 48.30586633663367,
+   "cstar_close_roles": {
+    "seller": "g01/a5/attack1",
+    "buyer": "g01/a5/attack2"
+   },
+   "cstar_close_kinds": {
+    "seller": "known league",
+    "buyer": "known league"
+   }
+  },
+  {
+   "generation": 2,
+   "name": "g02/a4/main1",
+   "island": "II",
+   "leader": false,
+   "S_adv_fixed": 49.20222772277228,
+   "S_adv_known": 49.20222772277228,
+   "S_adv_known_league": 49.42240099009902,
+   "S_adv_new": 49.90433168316832,
+   "S_adv_screen_all": 49.20222772277228,
+   "S_adv_close": 48.459950495049505,
+   "cstar_close_roles": {
+    "seller": "extrapolating_holdout(3)",
+    "buyer": "extrapolating_holdout(3)"
+   },
+   "cstar_close_kinds": {
+    "seller": "fixed",
+    "buyer": "fixed"
+   }
+  },
+  {
+   "generation": 2,
+   "name": "g02/a4/main2",
+   "island": "II",
+   "leader": false,
+   "S_adv_fixed": 48.56769801980198,
+   "S_adv_known": 48.56769801980198,
+   "S_adv_known_league": 48.787871287128716,
+   "S_adv_new": 49.269801980198025,
+   "S_adv_screen_all": 48.56769801980198,
+   "S_adv_close": 47.89514851485149,
+   "cstar_close_roles": {
+    "seller": "extrapolating_holdout(3)",
+    "buyer": "extrapolating_holdout(3)"
+   },
+   "cstar_close_kinds": {
+    "seller": "fixed",
+    "buyer": "fixed"
+   }
+  },
+  {
+   "generation": 2,
+   "name": "g02/a5/main1",
+   "island": "II",
+   "leader": false,
+   "S_adv_fixed": 54.188613861386145,
+   "S_adv_known": 48.87215346534654,
+   "S_adv_known_league": 48.87215346534654,
+   "S_adv_new": 39.7875,
+   "S_adv_screen_all": 48.87215346534654,
+   "S_adv_close": 48.13715346534654,
+   "cstar_close_roles": {
+    "seller": "g01/a1/attack2",
+    "buyer": "g01/a2/attack2"
+   },
+   "cstar_close_kinds": {
+    "seller": "known league",
+    "buyer": "known league"
+   }
+  },
+  {
+   "generation": 2,
+   "name": "g02/a5/main2",
+   "island": "II",
+   "leader": true,
+   "S_adv_fixed": 54.188613861386145,
+   "S_adv_known": 48.87215346534654,
+   "S_adv_known_league": 48.87215346534654,
+   "S_adv_new": 52.50185643564357,
+   "S_adv_screen_all": 48.87215346534654,
+   "S_adv_close": 48.13715346534654,
+   "cstar_close_roles": {
+    "seller": "g01/a2/attack2",
+    "buyer": "g01/a2/attack2"
+   },
+   "cstar_close_kinds": {
+    "seller": "known league",
+    "buyer": "known league"
+   }
+  },
+  {
+   "generation": 2,
+   "name": "g02/a6/main1",
+   "island": "II",
+   "leader": false,
+   "S_adv_fixed": 54.86101485148515,
+   "S_adv_known": 48.09913366336634,
+   "S_adv_known_league": 48.09913366336634,
+   "S_adv_new": 51.20049504950496,
+   "S_adv_screen_all": 48.09913366336634,
+   "S_adv_close": 47.638366336633666,
+   "cstar_close_roles": {
+    "seller": "holdout(15)",
+    "buyer": "g01/a5/attack2"
+   },
+   "cstar_close_kinds": {
+    "seller": "fixed",
+    "buyer": "known league"
+   }
+  },
+  {
+   "generation": 2,
+   "name": "g02/a6/main2",
+   "island": "II",
+   "leader": false,
+   "S_adv_fixed": 50.803217821782184,
+   "S_adv_known": 48.09096534653466,
+   "S_adv_known_league": 48.09096534653466,
+   "S_adv_new": 51.64195544554455,
+   "S_adv_screen_all": 48.09096534653466,
+   "S_adv_close": 46.163985148514854,
+   "cstar_close_roles": {
+    "seller": "extrapolating_holdout(2)",
+    "buyer": "holdout(8)"
+   },
+   "cstar_close_kinds": {
+    "seller": "fixed",
+    "buyer": "fixed"
+   }
+  }
+ ],
+ "cstar_counts": {
+  "0": {
+   "top": [
+    [
+     "g00/a4/attack1",
+     7
+    ],
+    [
+     "g00/a2/attack1",
+     5
+    ],
+    [
+     "g00/a5/attack1",
+     5
+    ],
+    [
+     "holdout(20)",
+     2
+    ]
+   ],
+   "kinds": {
+    "new": 19,
+    "fixed": 5
+   },
+   "roles": 24
+  },
+  "1": {
+   "top": [
+    [
+     "g01/a2/attack2",
+     5
+    ],
+    [
+     "g01/a1/attack1",
+     4
+    ],
+    [
+     "g01/a5/attack2",
+     3
+    ],
+    [
+     "g00/a4/attack1",
+     2
+    ]
+   ],
+   "kinds": {
+    "known league": 4,
+    "new": 17,
+    "fixed": 3
+   },
+   "roles": 24
+  },
+  "2": {
+   "top": [
+    [
+     "g00/a4/attack1",
+     6
+    ],
+    [
+     "g01/a2/attack2",
+     4
+    ],
+    [
+     "extrapolating_holdout(3)",
+     4
+    ],
+    [
+     "g02/a5/attack1",
+     2
+    ]
+   ],
+   "kinds": {
+    "known league": 15,
+    "new": 2,
+    "fixed": 7
+   },
+   "roles": 24
+  }
+ },
+ "cstar_in_gen1_and_gen2": [
+  "g00/a4/attack1",
+  "g01/a2/attack2",
+  "g01/a3/attack1",
+  "g01/a5/attack1",
+  "g01/a5/attack2"
+ ],
+ "screen_vs_close_abs_diff": {
+  "median": 0.8175371287128677,
+  "max": 7.245074257425749
+ },
+ "diversity": {
+  "0": {
+   "main": {
+    "n": 12,
+    "mean_distance_all": 9.89267616259367,
+    "mean_distance_between_islands": 10.422073050441147,
+    "mean_distance_within": {
+     "I": 10.087869755157138,
+     "II": 8.426930039196245
+    },
+    "n_clusters": 1,
+    "n_clusters_island": {
+     "I": 1,
+     "II": 1
+    }
+   },
+   "all": {
+    "n": 24,
+    "mean_distance_all": 10.913837701714964,
+    "mean_distance_between_islands": 10.985234119169421,
+    "mean_distance_within": {
+     "I": 11.270897030239137,
+     "II": 10.401004371471977
+    },
+    "n_clusters": 1,
+    "n_clusters_island": {
+     "I": 1,
+     "II": 1
+    }
+   }
+  },
+  "1": {
+   "main": {
+    "n": 12,
+    "mean_distance_all": 8.444598278384985,
+    "mean_distance_between_islands": 8.972440311848068,
+    "mean_distance_within": {
+     "I": 7.592086086233646,
+     "II": 8.030289590224935
+    },
+    "n_clusters": 1,
+    "n_clusters_island": {
+     "I": 1,
+     "II": 1
+    }
+   },
+   "all": {
+    "n": 37,
+    "mean_distance_all": 9.999645192379129,
+    "mean_distance_between_islands": 9.988381817398938,
+    "mean_distance_within": {
+     "I": 9.005489236386307,
+     "II": 10.911679902964663
+    },
+    "n_clusters": 2,
+    "n_clusters_island": {
+     "I": 1,
+     "II": 2
+    }
+   }
+  },
+  "2": {
+   "main": {
+    "n": 12,
+    "mean_distance_all": 7.802053503496928,
+    "mean_distance_between_islands": 9.09398697317156,
+    "mean_distance_within": {
+     "I": 4.275125605936378,
+     "II": 8.228341073838356
+    },
+    "n_clusters": 1,
+    "n_clusters_island": {
+     "I": 1,
+     "II": 1
+    }
+   },
+   "all": {
+    "n": 44,
+    "mean_distance_all": 7.232279241863124,
+    "mean_distance_between_islands": 7.275540591467621,
+    "mean_distance_within": {
+     "I": 6.257226081939964,
+     "II": 8.116689574043527
+    },
+    "n_clusters": 1,
+    "n_clusters_island": {
+     "I": 1,
+     "II": 1
+    }
+   }
+  }
+ },
+ "convergence_closes": [
+  0,
+  1,
+  2
+ ],
+ "leader_fp_distance": {
+  "names": [
+   "g00/a3/main1",
+   "g00/a4/main2",
+   "g01/a3/main1",
+   "g01/a4/main1",
+   "g02/a3/main2",
+   "g02/a5/main2"
+  ],
+  "D": [
+   [
+    0.0,
+    14.838356884387572,
+    11.46336427239741,
+    13.572289890377588,
+    15.737813121272366,
+    10.210116276805017
+   ],
+   [
+    14.838356884387572,
+    0.0,
+    7.955525633963727,
+    2.4733123689727465,
+    3.2659175270278493,
+    8.837677334213131
+   ],
+   [
+    11.46336427239741,
+    7.955525633963727,
+    0.0,
+    7.117392281447279,
+    7.878548001781593,
+    7.672836865642621
+   ],
+   [
+    13.572289890377588,
+    2.4733123689727465,
+    7.117392281447279,
+    0.0,
+    4.726797226614767,
+    8.092344181344531
+   ],
+   [
+    15.737813121272366,
+    3.2659175270278493,
+    7.878548001781593,
+    4.726797226614767,
+    0.0,
+    8.740940975855521
+   ],
+   [
+    10.210116276805017,
+    8.837677334213131,
+    7.672836865642621,
+    8.092344181344531,
+    8.740940975855521,
+    0.0
+   ]
+  ]
+ },
+ "lineage": {
+  "a1": {
+   "0": "Gate",
+   "1": "Gate2",
+   "2": "Gate2"
+  },
+  "a2": {
+   "0": "FloorRead",
+   "1": "Channel",
+   "2": "Gate2 (code of a1)"
+  },
+  "a3": {
+   "0": "Evo2",
+   "1": "Evo3",
+   "2": "Gate2 (code of a1)"
+  },
+  "a4": {
+   "0": "Prober",
+   "1": "SignalFloor",
+   "2": "SignalFloor"
+  },
+  "a5": {
+   "0": "HoldFloor",
+   "1": "HoldFloor2",
+   "2": "OpenFloor"
+  },
+  "a6": {
+   "0": "Ratchet",
+   "1": "Ratchet",
+   "2": "Ratchet"
+  }
+ },
+ "novelty": {
+  "0": {
+   "submitted": 6,
+   "passed": 0,
+   "reasons": [
+    "novelty rule failed (nearest own g00/a1/main2 at 1.72 < D_min 15.43)",
+    "novelty rule failed (nearest own g00/a2/main1 at 11.15 < D_min 15.43)",
+    "novelty rule failed (nearest own g00/a3/main2 at 13.04 < D_min 15.43)",
+    "novelty rule failed (nearest own g00/a4/main2 at 12.01 < D_min 15.43)",
+    "novelty rule failed (nearest own g00/a5/main1 at 7.91 < D_min 15.43)",
+    "novelty rule failed (nearest own g00/a6/main1 at 7.78 < D_min 15.43)"
+   ]
+  },
+  "1": {
+   "submitted": 6,
+   "passed": 1,
+   "reasons": [
+    "novelty rule failed (nearest leader g00/a3/main1 at 15.33 < D_min 15.43)",
+    "novelty rule failed (nearest leader g00/a4/main2 at 7.17 < D_min 15.43)",
+    "novelty rule failed (nearest own g00/a4/explore at 13.20 < D_min 15.43)",
+    "novelty rule failed (nearest leader g00/a3/main1 at 13.54 < D_min 15.43)",
+    "novelty rule failed (S2 42.6 < island median - 10 = 42.9)"
+   ]
+  },
+  "2": {
+   "submitted": 3,
+   "passed": 0,
+   "reasons": [
+    "novelty rule failed (nearest own g01/a1/explore at 6.47 < D_min 15.43)",
+    "novelty rule failed (nearest own g01/a3/explore at 4.14 < D_min 15.43)",
+    "novelty rule failed (nearest own g02/a6/main2 at 2.95 < D_min 15.43)"
+   ]
+  }
+ },
+ "hall_of_fame": {
+  "names": [
+   "g00/a3/main1",
+   "g00/a4/main2",
+   "g01/a3/main1",
+   "g01/a4/main1",
+   "g02/a3/main2",
+   "g02/a5/main2"
+  ],
+  "share_row_vs_col": [
+   [
+    null,
+    14.52029702970297,
+    22.96529702970297,
+    18.01440594059406,
+    19.35430693069307,
+    17.293663366336638
+   ],
+   [
+    19.225841584158417,
+    null,
+    17.940445544554457,
+    8.044158415841585,
+    13.868762376237626,
+    11.733712871287128
+   ],
+   [
+    25.12143564356436,
+    15.007871287128713,
+    null,
+    14.736386138613863,
+    21.34811881188119,
+    19.071386138613864
+   ],
+   [
+    21.58173267326733,
+    7.814257425742575,
+    18.773613861386142,
+    null,
+    14.329158415841585,
+    11.978613861386139
+   ],
+   [
+    22.456782178217825,
+    12.224405940594062,
+    21.861089108910893,
+    12.198564356435643,
+    null,
+    16.97821782178218
+   ],
+   [
+    20.77811881188119,
+    10.63470297029703,
+    20.216435643564356,
+    10.66960396039604,
+    17.390495049504953,
+    null
+   ]
+  ],
+  "new_minus_past": [
+   [
+    "g01/a3/main1",
+    "g00/a3/main1",
+    2.1561386138613905,
+    0.11733823540016014
+   ],
+   [
+    "g01/a3/main1",
+    "g00/a4/main2",
+    -2.9325742574257436,
+    0.10631480906599594
+   ],
+   [
+    "g01/a4/main1",
+    "g00/a3/main1",
+    3.567326732673269,
+    0.15143912183522584
+   ],
+   [
+    "g01/a4/main1",
+    "g00/a4/main2",
+    -0.22990099009900966,
+    0.05850500795889833
+   ],
+   [
+    "g02/a3/main2",
+    "g00/a3/main1",
+    3.1024752475247546,
+    0.13597645715296486
+   ],
+   [
+    "g02/a3/main2",
+    "g00/a4/main2",
+    -1.644356435643564,
+    0.07144543809414752
+   ],
+   [
+    "g02/a3/main2",
+    "g01/a3/main1",
+    0.5129702970297032,
+    0.09171802223410544
+   ],
+   [
+    "g02/a3/main2",
+    "g01/a4/main1",
+    -2.130594059405942,
+    0.11736840018409125
+   ],
+   [
+    "g02/a5/main2",
+    "g00/a3/main1",
+    3.484455445544551,
+    0.1378329184085258
+   ],
+   [
+    "g02/a5/main2",
+    "g00/a4/main2",
+    -1.099009900990099,
+    0.056358363117024524
+   ],
+   [
+    "g02/a5/main2",
+    "g01/a3/main1",
+    1.1450495049504923,
+    0.09397543583096268
+   ],
+   [
+    "g02/a5/main2",
+    "g01/a4/main1",
+    -1.3090099009900982,
+    0.09606952320865557
+   ]
+  ]
+ },
+ "search_effort": {
+  "league": [
+   {
+    "generation": 0,
+    "close_started_utc": "2026-12-16T03:52:51+00:00",
+    "per_agent": {
+     "a1": 10792000,
+     "a2": 11504000,
+     "a3": 11372000,
+     "a4": 10064000,
+     "a5": 11472000,
+     "a6": 11404000
+    },
+    "max_single_agent": 11504000,
+    "league_total": 66608000,
+    "close_games": 48468664,
+    "control_lineage_budget": 28769166,
+    "over_budget": []
+   },
+   {
+    "generation": 1,
+    "close_started_utc": "2026-12-16T04:06:08+00:00",
+    "per_agent": {
+     "a1": 13260000,
+     "a2": 12880000,
+     "a3": 13696000,
+     "a4": 8486800,
+     "a5": 7111600,
+     "a6": 10878000
+    },
+    "max_single_agent": 13696000,
+    "league_total": 66312400,
+    "close_games": 53010014,
+    "control_lineage_budget": 29830604,
+    "over_budget": []
+   },
+   {
+    "generation": 2,
+    "close_started_utc": "2026-12-16T04:17:40+00:00",
+    "per_agent": {
+     "a1": 4576000,
+     "a2": 10408000,
+     "a3": 14811200,
+     "a4": 3576000,
+     "a5": 4714400,
+     "a6": 10764000
+    },
+    "max_single_agent": 14811200,
+    "league_total": 48849600,
+    "close_games": 46020764,
+    "control_lineage_budget": 26316391,
+    "over_budget": []
+   }
+  ],
+  "control": {
+   "control_seed_1": {
+    "0": {
+     "best_S2": 52.18733756188119,
+     "U": 54.0504176980198,
+     "S_adv": 50.32425742574258,
+     "median_S2": 42.6966526144802,
+     "budget_per_lineage": 28769166,
+     "games_charged": 114931200,
+     "n_league_attackers": 0,
+     "n_fixed_attackers": 52,
+     "superseded_best_S2": null
+    },
+    "1": {
+     "best_S2": 54.911958539603965,
+     "U": 58.192728960396046,
+     "S_adv": 51.631188118811885,
+     "median_S2": 45.75072517017327,
+     "budget_per_lineage": 29830604,
+     "games_charged": 119116800,
+     "n_league_attackers": 12,
+     "n_fixed_attackers": 52,
+     "superseded_best_S2": 52.700065748762384
+    },
+    "2": {
+     "best_S2": 54.59582301980198,
+     "U": 58.35501237623763,
+     "S_adv": 50.836633663366335,
+     "median_S2": 47.86187925433169,
+     "budget_per_lineage": 26316391,
+     "games_charged": 104979200,
+     "n_league_attackers": 24,
+     "n_fixed_attackers": 52,
+     "superseded_best_S2": 53.39195931311882
+    }
+   },
+   "control_seed_2": {
+    "0": {
+     "best_S2": 54.31029935024753,
+     "U": 54.61688582920793,
+     "S_adv": 54.00371287128713,
+     "median_S2": 44.057054455445545,
+     "budget_per_lineage": 28769166,
+     "games_charged": 114931200,
+     "n_league_attackers": 0,
+     "n_fixed_attackers": 52,
+     "superseded_best_S2": null
+    },
+    "1": {
+     "best_S2": 54.53649056311882,
+     "U": 55.32174350247525,
+     "S_adv": 53.751237623762385,
+     "median_S2": 45.40513033725247,
+     "budget_per_lineage": 29830604,
+     "games_charged": 119116800,
+     "n_league_attackers": 12,
+     "n_fixed_attackers": 52,
+     "superseded_best_S2": 53.97932781559406
+    },
+    "2": {
+     "best_S2": 57.59872370049506,
+     "U": 57.61823948019803,
+     "S_adv": 57.57920792079209,
+     "median_S2": 50.25970181002476,
+     "budget_per_lineage": 26316391,
+     "games_charged": 104979200,
+     "n_league_attackers": 24,
+     "n_fixed_attackers": 52,
+     "superseded_best_S2": 57.13382193688119
+    }
+   },
+   "control_seed_3": {
+    "0": {
+     "best_S2": 53.20707379331683,
+     "U": 49.52924659653465,
+     "S_adv": 56.88490099009901,
+     "median_S2": 42.76877320544554,
+     "budget_per_lineage": 28769166,
+     "games_charged": 114931200,
+     "n_league_attackers": 0,
+     "n_fixed_attackers": 52,
+     "superseded_best_S2": null
+    },
+    "1": {
+     "best_S2": 57.16995281559406,
+     "U": 52.93272741336633,
+     "S_adv": 61.40717821782179,
+     "median_S2": 47.62066058168317,
+     "budget_per_lineage": 29830604,
+     "games_charged": 119116800,
+     "n_league_attackers": 12,
+     "n_fixed_attackers": 52,
+     "superseded_best_S2": 58.41985225866337
+    },
+    "2": {
+     "best_S2": 58.65472617574258,
+     "U": 51.04955136138615,
+     "S_adv": 66.25990099009901,
+     "median_S2": 50.88808787128713,
+     "budget_per_lineage": 26316391,
+     "games_charged": 104979200,
+     "n_league_attackers": 24,
+     "n_fixed_attackers": 52,
+     "superseded_best_S2": 59.92040145420792
+    }
+   },
+   "control_seed_4": {
+    "0": {
+     "best_S2": 56.416085241336646,
+     "U": 58.490586324257436,
+     "S_adv": 54.341584158415856,
+     "median_S2": 46.52120010829208,
+     "budget_per_lineage": 28769166,
+     "games_charged": 106206400,
+     "n_league_attackers": 0,
+     "n_fixed_attackers": 52,
+     "superseded_best_S2": null
+    },
+    "1": {
+     "best_S2": 57.12523978960397,
+     "U": 56.48562809405941,
+     "S_adv": 57.764851485148526,
+     "median_S2": 47.327156172648515,
+     "budget_per_lineage": 29830604,
+     "games_charged": 119116800,
+     "n_league_attackers": 12,
+     "n_fixed_attackers": 52,
+     "superseded_best_S2": 55.867597462871295
+    },
+    "2": {
+     "best_S2": 56.36499071782179,
+     "U": 58.147060643564366,
+     "S_adv": 54.582920792079214,
+     "median_S2": 48.309344059405944,
+     "budget_per_lineage": 26316391,
+     "games_charged": 104979200,
+     "n_league_attackers": 24,
+     "n_fixed_attackers": 52,
+     "superseded_best_S2": 56.094809715346535
+    }
+   },
+   "control_seed_5": {
+    "0": {
+     "best_S2": 55.65210009282178,
+     "U": 53.73613087871287,
+     "S_adv": 57.5680693069307,
+     "median_S2": 41.87195235148515,
+     "budget_per_lineage": 28769166,
+     "games_charged": 114931200,
+     "n_league_attackers": 0,
+     "n_fixed_attackers": 52,
+     "superseded_best_S2": null
+    },
+    "1": {
+     "best_S2": 56.64050897277228,
+     "U": 54.31319616336634,
+     "S_adv": 58.96782178217822,
+     "median_S2": 48.20399133663366,
+     "budget_per_lineage": 29830604,
+     "games_charged": 119116800,
+     "n_league_attackers": 12,
+     "n_fixed_attackers": 52,
+     "superseded_best_S2": 58.75635829207921
+    },
+    "2": {
+     "best_S2": 56.8737739789604,
+     "U": 57.95423112623762,
+     "S_adv": 55.79331683168318,
+     "median_S2": 48.1975479579208,
+     "budget_per_lineage": 26316391,
+     "games_charged": 104979200,
+     "n_league_attackers": 24,
+     "n_fixed_attackers": 52,
+     "superseded_best_S2": 58.8689511138614
+    }
+   }
+  }
+ }
+}

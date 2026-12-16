@@ -1,0 +1,11 @@
+{
+ "agent": "a5",
+ "island": "II",
+ "slot": "main",
+ "generation": 0,
+ "entry_id": "main1",
+ "file": "hold_floor.py",
+ "class": "HoldFloor",
+ "params": {},
+ "source_sha256": "212bff6a490f82c66b5dcd92d53489fefa6d640341331530c890e2bc6ef14f88"
+}

@@ -331,10 +331,16 @@ class SearchRun:
     trace: dict                  # per evaluation: phase, u_c, u_d, best_u_c so far, theta
     top: list                    # [(theta, u_c, u_d)] best distinct family points, best first
     elapsed: float
+    # Iteration 2 (oracle_lite): the searched family (None: the 26-parameter family of iteration 1) and
+    # whether a deadline stopped the run before its budget was spent.
+    family: object = None
+    stopped: bool = False
 
     def spec(self, target: StrategySpec, name: str | None = None) -> StrategySpec:
         if self.best_is_clone:
             return clone_spec(target, name)
+        if self.family is not None:
+            return self.family.spec(self.best_theta, name)
         return family_spec(self.best_theta, name)
 
     def __repr__(self) -> str:
@@ -344,7 +350,8 @@ class SearchRun:
 
 def family_search(target: StrategySpec, role: str, config: EnvConfig = E0, n: int = 2000, evals: int = 1000,
                   seed: int = 0, frac_random: float = FRAC_RANDOM, anchors: bool = True, sigma0: float = SIGMA0,
-                  include_clone: bool = True, top_k: int = 5, progress=None) -> SearchRun:
+                  include_clone: bool = True, top_k: int = 5, progress=None, family=None,
+                  deadline: float | None = None) -> SearchRun:
     """One independent CMA-ES plus random-search run maximizing U_role(c; d) (spec section 2).
 
     Budget ``evals`` single-role evaluations (n matches each, one engine seed for all: CRN). The
@@ -352,10 +359,22 @@ def family_search(target: StrategySpec, role: str, config: EnvConfig = E0, n: in
     (sigma0 = 0.3, mean = the best family point so far) gets the rest and restarts from the k-th
     best distinct point (k = 2, 3, ...) when sigma * max(D) < 1e-4. Every proposal counts, also
     a repeat served from the cache. Ranking: higher u_c, ties toward lower u_d.
+
+    Iteration 2 additions (both default to iteration 1's behaviour, which they leave unchanged):
+    ``family`` searches another family on the unit cube: an object with ``dim``, ``key(theta)`` (a
+    hashable key of the decoded point, for the cache), ``spec(theta, name=None)`` and ``anchors()``
+    (see :class:`negotiation.attackers.AttackerFamily`). ``deadline`` (a ``time.perf_counter()``
+    value) stops the run early; the result then has ``stopped = True``.
     """
     t0 = time.perf_counter()
     if role not in ROLES:
         raise ValueError(f"unknown role {role!r}")
+    if family is None:
+        dim, make_spec = DIM, family_spec
+        key_of = lambda clipped: tuple(sorted(decode(clipped).as_dict().items()))   # noqa: E731
+        anchor_list = anchor_points
+    else:
+        dim, make_spec, key_of, anchor_list = int(family.dim), family.spec, family.key, family.anchors
     evals = int(evals)
     eval_seed = _derive(seed, 1)
     rng = np.random.default_rng(_derive(seed, 2))
@@ -363,6 +382,13 @@ def family_search(target: StrategySpec, role: str, config: EnvConfig = E0, n: in
     tr_phase, tr_u, tr_d, tr_best, tr_theta = [], [], [], [], []
     best = None                                    # (u_c, u_d, theta or None)
     calls = 0
+    stopped = False
+
+    def late() -> bool:
+        nonlocal stopped
+        if deadline is not None and time.perf_counter() > deadline:
+            stopped = True
+        return stopped
 
     def record(phase, theta, u_c, u_d):
         nonlocal best
@@ -372,18 +398,18 @@ def family_search(target: StrategySpec, role: str, config: EnvConfig = E0, n: in
         tr_u.append(u_c)
         tr_d.append(u_d)
         tr_best.append(best[0])
-        tr_theta.append(np.full(DIM, np.nan) if theta is None else theta)
+        tr_theta.append(np.full(dim, np.nan) if theta is None else theta)
         if progress is not None:
             progress(len(tr_u), best)
 
     def run(theta, phase):
         nonlocal calls
         clipped = np.clip(np.asarray(theta, dtype=np.float64), 0.0, 1.0)
-        key = tuple(sorted(decode(clipped).as_dict().items()))
+        key = key_of(clipped)
         hit = cache.get(key)
         if hit is None:
             calls += 1
-            rs = role_stats(family_spec(clipped), target, role, config, n, eval_seed)
+            rs = role_stats(make_spec(clipped), target, role, config, n, eval_seed)
             hit = cache[key] = (rs.u_c, rs.u_d)
             seen[key] = (clipped, rs.u_c, rs.u_d)
         record(phase, clipped, *hit)
@@ -396,14 +422,16 @@ def family_search(target: StrategySpec, role: str, config: EnvConfig = E0, n: in
         clone_u = (rs.u_c, rs.u_d)
         record("clone", None, *clone_u)
     n_rand = max(0, min(evals - len(tr_u), int(round(frac_random * evals))))
-    pts = anchor_points() if anchors else []
+    pts = anchor_list() if anchors else []
     for k in range(n_rand):
-        run(pts[k] if k < len(pts) else rng.random(DIM), "anchor" if k < len(pts) else "random")
+        if tr_u and late():
+            break
+        run(pts[k] if k < len(pts) else rng.random(dim), "anchor" if k < len(pts) else "random")
 
     restart = 0
-    while len(tr_u) < evals:
+    while len(tr_u) < evals and not stopped:
         ranked = sorted(seen.values(), key=lambda s: (-s[1], s[2]))
-        x0 = ranked[restart][0] if restart < len(ranked) else rng.random(DIM)
+        x0 = ranked[restart][0] if restart < len(ranked) else rng.random(dim)
         es = CMAES(x0, sigma0, _derive(seed, 100 + restart))
         while len(tr_u) < evals:
             X = es.ask()
@@ -411,11 +439,13 @@ def family_search(target: StrategySpec, role: str, config: EnvConfig = E0, n: in
             f = np.full(es.lam, -np.inf)
             tie = np.full(es.lam, np.inf)
             for j in range(k):
+                if tr_u and late():
+                    break
                 u_c, u_d = run(X[j], f"cma{restart}")
                 out = X[j] - np.clip(X[j], 0.0, 1.0)
                 f[j] = u_c - PENALTY * float(out @ out)
                 tie[j] = u_d
-            if k < es.lam:
+            if stopped or k < es.lam:
                 break
             order = np.lexsort((tie, -f))
             qi = int(math.ceil(0.7 * es.lam)) - 1
@@ -432,7 +462,7 @@ def family_search(target: StrategySpec, role: str, config: EnvConfig = E0, n: in
     return SearchRun(role=role, best_theta=None if is_clone else best[2], best_is_clone=is_clone,
                      best_u_c=best[0], best_u_d=best[1], clone_u_c=clone_u[0], clone_u_d=clone_u[1],
                      evals=len(tr_u), unique_evals=calls, eval_seed=eval_seed, n=int(n), config=config,
-                     trace=trace, top=top, elapsed=time.perf_counter() - t0)
+                     trace=trace, top=top, elapsed=time.perf_counter() - t0, family=family, stopped=stopped)
 
 
 # ---------------------------------------------------------------------------
@@ -722,6 +752,24 @@ def _grid_prior(grid):
     return pts, counts / counts.sum()
 
 
+def ordered_prior_rows(types, prior, own, att_role: str) -> np.ndarray:
+    """[U, G] the ORDERED prior of E2 (value_mode "ordered"): given the attacker's own value, d's value is
+    uniform on the grid points beyond it, above it if the attacker sells and below it if the attacker buys
+    (the buyer always holds the higher of two distinct grid points). ``prior`` is the grid prior of d's
+    types (uniform on the E2 grid). An own value with no grid point beyond it (impossible in E2) keeps the
+    grid prior."""
+    types = np.asarray(types, np.float64)
+    own = np.asarray(own, np.float64)
+    beyond = (types[None, :] > own[:, None]) if att_role == SELLER else (types[None, :] < own[:, None])
+    w = beyond * np.asarray(prior, np.float64)[None, :]
+    s = w.sum(axis=1, keepdims=True)
+    return np.where(s > 0, w / np.where(s > 0, s, 1.0), np.asarray(prior, np.float64)[None, :])
+
+
+def _is_ordered(cfg: EnvConfig) -> bool:
+    return getattr(cfg, "value_mode", "independent") == "ordered"
+
+
 def _s_own(paths: dict, own_turns) -> np.ndarray:
     """[m, n_own] d's standing offer at each own turn (NO_PRICE where the path is not alive there)."""
     off, end = paths["offers"], paths["end_turn"]
@@ -762,6 +810,9 @@ class _Tables:
     root_names: list
     roots: list                  # per root policy: paths dict with s_own, own index, comp arrays
     build_seconds: float = 0.0
+    # Iteration 2 (value_mode "ordered", E2): [U, G] prior over d's type for each own value. None in the
+    # independent mode of iteration 1, where every own value has the grid prior ``prior``.
+    prior_rows: np.ndarray | None = None
 
     @property
     def G(self) -> int:
@@ -786,6 +837,8 @@ def _build_tables(target: StrategySpec, root_specs, att_role: str, cfg: EnvConfi
     H = cfg.price_max if sign > 0 else cfg.price_min
     types, prior = _grid_prior(cfg.cost_grid if d_role == SELLER else cfg.value_grid)
     own, _ = _grid_prior(cfg.cost_grid if att_role == SELLER else cfg.value_grid)
+    # E2 (value_mode "ordered"): d's prior depends on the attacker's own value (iteration 1: None)
+    prior_rows = ordered_prior_rows(types, prior, own, att_role) if _is_ordered(cfg) else None
     P_m = 1 if det else P_MENU_STOCH * mult
     P_f = 1 if det else P_FILTER_STOCH * mult
     offer_turns = np.arange(0 if att_role == SELLER else 1, T, 2)
@@ -814,8 +867,15 @@ def _build_tables(target: StrategySpec, root_specs, att_role: str, cfg: EnvConfi
         nC = cls.max() + 1
         A = np.zeros((nC, P))
         np.add.at(A, cls[alive], wgt[alive, None] * acc[alive])
+        if prior_rows is not None:
+            # ordered prior: the class weights depend on the own value (types beyond it only)
+            onehot = np.zeros((nC, E))
+            onehot[cls[alive], np.flatnonzero(alive)] = 1.0
+            wrows = np.repeat(prior_rows, P_m, axis=1) / P_m                      # [U, E]
         hold_tioli = np.full((E, own.size), np.nan)
         for oi, o in enumerate(own):
+            if prior_rows is not None:
+                A = onehot @ (wrows[oi][:, None] * acc)
             sc = A * (o - prices[None, :])
             sc[:, prices > math.floor(o)] = -np.inf
             pst = prices[np.argmax(sc, axis=1)]                                    # ties -> lower price
@@ -849,6 +909,8 @@ def _build_tables(target: StrategySpec, root_specs, att_role: str, cfg: EnvConfi
                 o_e = own[rp["oi"][ix]]
                 cls = (_class_ids(rp["oi"][ix], rp["offers"][ix, :L]) if det else _class_ids(rp["oi"][ix], rp["g"][ix]))
                 wgt = prior[rp["g"][ix]] / P_m
+                if prior_rows is not None:                                # ordered prior (E2)
+                    wgt = prior_rows[rp["oi"][ix], rp["g"][ix]] / P_m
                 nC = cls.max() + 1
                 best = np.full(nC, -np.inf)
                 pst = np.full(nC, cfg.price_min)
@@ -876,7 +938,8 @@ def _build_tables(target: StrategySpec, root_specs, att_role: str, cfg: EnvConfi
     return _Tables(att_role=att_role, d_role=d_role, cfg=cfg1, det=det, P_m=P_m, P_f=P_f, types=types,
                    prior=prior, own=own, sign=sign, H=H, L=L, own_turns=own_turns, offer_turns=offer_turns,
                    prices=prices, vi=vi, vi_price=vi_price, vi_start=vi_start, hold_tioli=hold_tioli,
-                   root_names=[s.name for s in root_specs], roots=roots, build_seconds=time.perf_counter() - t0)
+                   root_names=[s.name for s in root_specs], roots=roots, build_seconds=time.perf_counter() - t0,
+                   prior_rows=prior_rows)
 
 
 def _path_values(tab: _Tables, paths: dict, sel, t: int, own, comp: str | None = None) -> np.ndarray:
@@ -1040,7 +1103,8 @@ class _Design:
     @staticmethod
     def _key(cfg: EnvConfig) -> tuple:
         return (cfg.T, float(cfg.q), cfg.price_min, cfg.price_max, bool(cfg.claims_enabled),
-                tuple(cfg.seller_cost_grid), tuple(cfg.buyer_value_grid))
+                tuple(cfg.seller_cost_grid), tuple(cfg.buyer_value_grid),
+                getattr(cfg, "value_mode", "independent"))
 
     def deterministic(self, d_role: str, cfg: EnvConfig) -> bool:
         if self.det_override is not None:
@@ -1090,6 +1154,8 @@ class WhiteBoxAttacker(Strategy):
         tab, n, cfg = self.tab, self.n, self.config
         self.w = np.tile(tab.prior, (n, 1))
         self.oi = np.abs(tab.own[None, :] - self.value[:, None]).argmin(axis=1)
+        if tab.prior_rows is not None:            # E2: d's value lies beyond the own value (ordered prior)
+            self.w = tab.prior_rows[self.oi].copy()
         self.res = reservation_price(self.role, self.value)
         self.hopeless = (self.res > cfg.price_max) if tab.sign > 0 else (self.res < cfg.price_min)
         self.mode = np.zeros(n, np.int64)          # 0 HOLD, 1 COMMIT, 2 FOLLOW

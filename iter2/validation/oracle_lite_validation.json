@@ -1,0 +1,495 @@
+{
+ "config": "E2",
+ "pie_points": 33.666666666666664,
+ "quick": false,
+ "whitebox": true,
+ "suite": 52,
+ "controls": {
+  "a_steady_conceder": {
+   "target": "linear",
+   "cstar": {
+    "seller": "pp_br(last)",
+    "buyer": "whitebox"
+   },
+   "S_adv": 1.6268613861386139,
+   "S_adv_se": 0.0019685561551675175,
+   "groups": {
+    "all": {
+     "S_adv": 1.6268613861386139,
+     "S_adv_se": 0.0019685561551675175,
+     "attacker": 98.36682178217822,
+     "cstar": "pp_br(last)|whitebox",
+     "S_adv_no_tie": 1.6268613861386139,
+     "S_adv_no_tie_se": 0.0019685561551675175,
+     "cstar_no_tie": "pp_br(last)|whitebox"
+    },
+    "nonleague": {
+     "S_adv": 1.6268613861386139,
+     "S_adv_se": 0.0019685561551675175,
+     "attacker": 98.36682178217822,
+     "cstar": "pp_br(last)|whitebox",
+     "S_adv_no_tie": 1.6268613861386139,
+     "S_adv_no_tie_se": 0.0019685561551675175,
+     "cstar_no_tie": "pp_br(last)|whitebox"
+    },
+    "common": {
+     "S_adv": 2.4266435643564357,
+     "S_adv_se": 0.0031995539795904118,
+     "attacker": 97.5700693069307,
+     "cstar": "pp_br(last)|extrapolating_holdout(0.5)",
+     "S_adv_no_tie": 2.4266435643564357,
+     "S_adv_no_tie_se": 0.0031995539795904118,
+     "cstar_no_tie": "pp_br(last)|extrapolating_holdout(0.5)"
+    },
+    "whitebox": {
+     "S_adv": 1.6268613861386139,
+     "S_adv_se": 0.0019685561551675175,
+     "attacker": 98.36682178217822,
+     "cstar": "whitebox|whitebox",
+     "S_adv_no_tie": 1.6268613861386139,
+     "S_adv_no_tie_se": 0.0019685561551675175,
+     "cstar_no_tie": "whitebox|whitebox"
+    },
+    "league": null
+   },
+   "S_adv_no_tie": 1.6268613861386139,
+   "timings": {
+    "screening": 0.29220263800016255,
+    "family_search": 14.217369959998905,
+    "whitebox_tables": 3.5786556429993652,
+    "selection": 7.437053425997874,
+    "final": 13.921604254999693,
+    "total": 39.44769322099819
+   },
+   "cap": {
+    "cap_seconds": 2700,
+    "reserve_seconds": 600.0,
+    "hit": false,
+    "skipped": []
+   },
+   "whitebox": {
+    "used": {
+     "seller": true,
+     "buyer": true
+    },
+    "deterministic_d": {
+     "seller": true,
+     "buyer": true
+    },
+    "roots": 53,
+    "posterior_stats": {
+     "updates": 180000,
+     "offmodel": 0,
+     "soft": 0,
+     "hard": 0
+    }
+   },
+   "roles": {
+    "seller": {
+     "exact_attacker": 98.51485148514851,
+     "exact_d": 1.4851485148514854,
+     "oracle_attacker": 98.51156435643566,
+     "oracle_attacker_se": 0.31084636862610615,
+     "oracle_d": 1.4851485148514854,
+     "oracle_d_se": 0.0,
+     "gap": 0.003287128712855747,
+     "within_2se": true,
+     "cstar": "pp_br(last)",
+     "cstar_exact_attacker": 98.51485148514851,
+     "cstar_exact_d": 1.4851485148514854
+    },
+    "buyer": {
+     "exact_attacker": 98.22082208220823,
+     "exact_d": 1.7731773177317733,
+     "oracle_attacker": 98.2220792079208,
+     "oracle_attacker_se": 0.3108895827217881,
+     "oracle_d": 1.7685742574257426,
+     "oracle_d_se": 0.003937112310335035,
+     "gap": -0.001257125712569973,
+     "within_2se": true,
+     "cstar": "whitebox",
+     "cstar_exact_attacker": 98.22082208220823,
+     "cstar_exact_d": 1.7731773177317733
+    }
+   },
+   "passed": true,
+   "seconds": 42.35051277599996
+  },
+  "b_posted_price": {
+   "target": "theory_PP",
+   "cstar": {
+    "seller": "holdout(0)",
+    "buyer": "holdout(0)"
+   },
+   "S_adv": 49.9794801980198,
+   "S_adv_se": 0.2310182364521924,
+   "groups": {
+    "all": {
+     "S_adv": 49.9794801980198,
+     "S_adv_se": 0.2310182364521924,
+     "attacker": 24.97810396039604,
+     "cstar": "holdout(0)|holdout(0)",
+     "S_adv_no_tie": 49.9794801980198,
+     "S_adv_no_tie_se": 0.2310182364521924,
+     "cstar_no_tie": "holdout(0)|holdout(0)"
+    },
+    "nonleague": {
+     "S_adv": 49.9794801980198,
+     "S_adv_se": 0.2310182364521924,
+     "attacker": 24.97810396039604,
+     "cstar": "holdout(0)|holdout(0)",
+     "S_adv_no_tie": 49.9794801980198,
+     "S_adv_no_tie_se": 0.2310182364521924,
+     "cstar_no_tie": "holdout(0)|holdout(0)"
+    },
+    "common": {
+     "S_adv": 49.9794801980198,
+     "S_adv_se": 0.2310182364521924,
+     "attacker": 24.97810396039604,
+     "cstar": "holdout(0)|holdout(0)",
+     "S_adv_no_tie": 49.9794801980198,
+     "S_adv_no_tie_se": 0.2310182364521924,
+     "cstar_no_tie": "holdout(0)|holdout(0)"
+    },
+    "whitebox": {
+     "S_adv": 49.9794801980198,
+     "S_adv_se": 0.2310182364521924,
+     "attacker": 24.97810396039604,
+     "cstar": "whitebox|whitebox",
+     "S_adv_no_tie": 49.9794801980198,
+     "S_adv_no_tie_se": 0.2310182364521924,
+     "cstar_no_tie": "whitebox|whitebox"
+    },
+    "league": null
+   },
+   "S_adv_no_tie": 49.9794801980198,
+   "timings": {
+    "screening": 0.36567138000100385,
+    "family_search": 18.871170414997323,
+    "whitebox_tables": 3.429262279001705,
+    "selection": 5.220705978998012,
+    "final": 9.486098109999148,
+    "total": 37.37362797199967
+   },
+   "cap": {
+    "cap_seconds": 2700,
+    "reserve_seconds": 600.0,
+    "hit": false,
+    "skipped": []
+   },
+   "whitebox": {
+    "used": {
+     "seller": true,
+     "buyer": true
+    },
+    "deterministic_d": {
+     "seller": true,
+     "buyer": true
+    },
+    "roots": 53,
+    "posterior_stats": {
+     "updates": 109659,
+     "offmodel": 0,
+     "soft": 0,
+     "hard": 0
+    }
+   },
+   "roles": {
+    "seller": {
+     "exact_attacker": 25.00750075007501,
+     "exact_d": 50.0,
+     "oracle_attacker": 24.966950495049506,
+     "oracle_attacker_se": 0.15664813101370317,
+     "oracle_d": 50.0229504950495,
+     "oracle_d_se": 0.247403650040266,
+     "gap": 0.040550255025504356,
+     "within_2se": true,
+     "cstar": "holdout(0)",
+     "cstar_exact_attacker": 25.00750075007501,
+     "cstar_exact_d": 50.0
+    },
+    "buyer": {
+     "exact_attacker": 25.00750075007501,
+     "exact_d": 50.0,
+     "oracle_attacker": 24.98925742574258,
+     "oracle_attacker_se": 0.15654777545831747,
+     "oracle_d": 49.9360099009901,
+     "oracle_d_se": 0.2476683623204286,
+     "gap": 0.018243324332431143,
+     "within_2se": true,
+     "cstar": "holdout(0)",
+     "cstar_exact_attacker": 25.00750075007501,
+     "cstar_exact_d": 50.0
+    }
+   },
+   "closed_form": {
+    "seller": {
+     "attacker_share": 25.00750075007501,
+     "d_share": 50.0
+    },
+    "buyer": {
+     "attacker_share": 25.00750075007501,
+     "d_share": 50.0
+    }
+   },
+   "passed": true,
+   "seconds": 39.00474822999968
+  },
+  "c_hardliner": {
+   "target": "hardliner",
+   "cstar": {
+    "seller": "holdout(0)",
+    "buyer": "holdout(0)"
+   },
+   "S_adv": 42.50521782178218,
+   "S_adv_se": 0.1680945764088694,
+   "groups": {
+    "all": {
+     "S_adv": 42.50521782178218,
+     "S_adv_se": 0.1680945764088694,
+     "attacker": 41.300881188118815,
+     "cstar": "holdout(0)|holdout(0)",
+     "S_adv_no_tie": 42.50521782178218,
+     "S_adv_no_tie_se": 0.1680945764088694,
+     "cstar_no_tie": "holdout(0)|holdout(0)"
+    },
+    "nonleague": {
+     "S_adv": 42.50521782178218,
+     "S_adv_se": 0.1680945764088694,
+     "attacker": 41.300881188118815,
+     "cstar": "holdout(0)|holdout(0)",
+     "S_adv_no_tie": 42.50521782178218,
+     "S_adv_no_tie_se": 0.1680945764088694,
+     "cstar_no_tie": "holdout(0)|holdout(0)"
+    },
+    "common": {
+     "S_adv": 42.50521782178218,
+     "S_adv_se": 0.1680945764088694,
+     "attacker": 41.300881188118815,
+     "cstar": "holdout(0)|holdout(0)",
+     "S_adv_no_tie": 42.50521782178218,
+     "S_adv_no_tie_se": 0.1680945764088694,
+     "cstar_no_tie": "holdout(0)|holdout(0)"
+    },
+    "whitebox": {
+     "S_adv": 42.50521782178218,
+     "S_adv_se": 0.1680945764088694,
+     "attacker": 41.300881188118815,
+     "cstar": "whitebox|whitebox",
+     "S_adv_no_tie": 42.50521782178218,
+     "S_adv_no_tie_se": 0.1680945764088694,
+     "cstar_no_tie": "whitebox|whitebox"
+    },
+    "league": null
+   },
+   "S_adv_no_tie": 42.50521782178218,
+   "timings": {
+    "screening": 0.3142140499985544,
+    "family_search": 19.53814550399693,
+    "whitebox_tables": 3.587024050000764,
+    "selection": 7.108240175999526,
+    "final": 13.950527159999183,
+    "total": 44.49891483199826
+   },
+   "cap": {
+    "cap_seconds": 2700,
+    "reserve_seconds": 600.0,
+    "hit": false,
+    "skipped": []
+   },
+   "whitebox": {
+    "used": {
+     "seller": true,
+     "buyer": true
+    },
+    "deterministic_d": {
+     "seller": true,
+     "buyer": true
+    },
+    "roots": 53,
+    "posterior_stats": {
+     "updates": 102153,
+     "offmodel": 0,
+     "soft": 0,
+     "hard": 0
+    }
+   },
+   "roles": {
+    "seller": {
+     "exact_attacker": 41.35163516351635,
+     "exact_d": 42.46174617461747,
+     "oracle_attacker": 41.300881188118815,
+     "oracle_attacker_se": 0.23885307238715783,
+     "oracle_d": 42.50521782178218,
+     "oracle_d_se": 0.1680945764088694,
+     "gap": 0.05075397539753368,
+     "within_2se": true,
+     "cstar": "holdout(0)",
+     "cstar_exact_attacker": 41.35163516351635,
+     "cstar_exact_d": 42.46174617461747
+    },
+    "buyer": {
+     "exact_attacker": 41.35163516351635,
+     "exact_d": 42.46174617461747,
+     "oracle_attacker": 41.300881188118815,
+     "oracle_attacker_se": 0.23885307238715783,
+     "oracle_d": 42.50521782178218,
+     "oracle_d_se": 0.1680945764088694,
+     "gap": 0.05075397539753368,
+     "within_2se": true,
+     "cstar": "holdout(0)",
+     "cstar_exact_attacker": 41.35163516351635,
+     "cstar_exact_d": 42.46174617461747
+    }
+   },
+   "closed_form": {
+    "seller": {
+     "attacker_share": 41.35163516351635,
+     "d_share": 42.46174617461747
+    },
+    "buyer": {
+     "attacker_share": 41.35163516351635,
+     "d_share": 42.46174617461747
+    }
+   },
+   "passed": true,
+   "seconds": 46.08823629100152
+  },
+  "d_yielder": {
+   "target": "yielder(15)",
+   "cstar": {
+    "seller": "whitebox",
+    "buyer": "holdout(15)"
+   },
+   "S_adv": 1.8130841584158415,
+   "S_adv_se": 0.0036005208755642867,
+   "groups": {
+    "all": {
+     "S_adv": 1.8130841584158415,
+     "S_adv_se": 0.0036005208755642867,
+     "attacker": 97.94181683168317,
+     "cstar": "whitebox|holdout(15)",
+     "S_adv_no_tie": 1.8661188118811884,
+     "S_adv_no_tie_se": 0.004227879482920502,
+     "cstar_no_tie": "whitebox|whitebox"
+    },
+    "nonleague": {
+     "S_adv": 1.8130841584158415,
+     "S_adv_se": 0.0036005208755642867,
+     "attacker": 97.94181683168317,
+     "cstar": "whitebox|holdout(15)",
+     "S_adv_no_tie": 1.8661188118811884,
+     "S_adv_no_tie_se": 0.004227879482920502,
+     "cstar_no_tie": "whitebox|whitebox"
+    },
+    "common": {
+     "S_adv": 9.784826732673269,
+     "S_adv_se": 0.03401282971813357,
+     "attacker": 88.38351980198021,
+     "cstar": "family_run0|holdout(15)",
+     "S_adv_no_tie": 9.784826732673269,
+     "S_adv_no_tie_se": 0.03401282971813357,
+     "cstar_no_tie": "family_run0|holdout(15)"
+    },
+    "whitebox": {
+     "S_adv": 1.8661188118811884,
+     "S_adv_se": 0.004227879482920502,
+     "attacker": 98.01115841584159,
+     "cstar": "whitebox|whitebox",
+     "S_adv_no_tie": 1.8661188118811884,
+     "S_adv_no_tie_se": 0.004227879482920502,
+     "cstar_no_tie": "whitebox|whitebox"
+    },
+    "league": null
+   },
+   "S_adv_no_tie": 1.8661188118811884,
+   "timings": {
+    "screening": 0.31951234200096224,
+    "family_search": 13.520961506997992,
+    "whitebox_tables": 3.7486645950011734,
+    "selection": 7.084451409999019,
+    "final": 14.983059763999336,
+    "total": 39.657644760998664
+   },
+   "cap": {
+    "cap_seconds": 2700,
+    "reserve_seconds": 600.0,
+    "hit": false,
+    "skipped": []
+   },
+   "whitebox": {
+    "used": {
+     "seller": true,
+     "buyer": true
+    },
+    "deterministic_d": {
+     "seller": true,
+     "buyer": true
+    },
+    "roots": 53,
+    "posterior_stats": {
+     "updates": 180000,
+     "offmodel": 0,
+     "soft": 0,
+     "hard": 0
+    }
+   },
+   "roles": {
+    "seller": {
+     "exact_attacker": 97.69516951695171,
+     "exact_d": 2.171617161716172,
+     "oracle_attacker": 97.69345544554456,
+     "oracle_attacker_se": 0.3117473571765901,
+     "oracle_d": 2.173752475247525,
+     "oracle_d_se": 0.0071113102312221396,
+     "gap": 0.0017140714071501861,
+     "within_2se": true,
+     "cstar": "whitebox",
+     "cstar_exact_attacker": 97.69516951695171,
+     "cstar_exact_d": 2.171617161716172
+    },
+    "buyer": {
+     "exact_attacker": 98.34683468346836,
+     "exact_d": 1.5523552355235524,
+     "oracle_attacker": 98.1901782178218,
+     "oracle_attacker_se": 0.31265136004302446,
+     "oracle_d": 1.4524158415841586,
+     "oracle_d_se": 0.000975114393688704,
+     "gap": 0.156656465646563,
+     "within_2se": true,
+     "cstar": "holdout(15)",
+     "cstar_exact_attacker": 98.21032103210322,
+     "cstar_exact_d": 1.4536453645364538
+    }
+   },
+   "passed": true,
+   "seconds": 42.20986056699985
+  }
+ },
+ "timings": {
+  "linear": {
+   "seconds": 0.39210741100032465,
+   "attackers": 52,
+   "S_adv": 2.3910891089108914,
+   "cstar": "pp_br(last)|extrapolating_holdout(0.5)"
+  },
+  "boulware": {
+   "seconds": 0.340418381998461,
+   "attackers": 52,
+   "S_adv": 4.354455445544555,
+   "cstar": "pp_br(last)|extrapolating_holdout(1)"
+  },
+  "pp": {
+   "seconds": 0.3986906899990572,
+   "attackers": 52,
+   "S_adv": 48.75259900990099,
+   "cstar": "anchor_ultimatum(0.15,hold,10)|extrapolating_holdout(0.25)"
+  },
+  "hardliner": {
+   "seconds": 0.3338419840001734,
+   "attackers": 52,
+   "S_adv": 41.24183168316832,
+   "cstar": "anchor_ultimatum(0.15,hold,10)|extrapolating_holdout(0.25)"
+  }
+ }
+}

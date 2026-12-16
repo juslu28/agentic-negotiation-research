@@ -1,0 +1,14 @@
+{
+ "agent": "a5",
+ "island": "II",
+ "slot": "attack",
+ "generation": 1,
+ "entry_id": "attack2",
+ "file": "att_invert.py",
+ "class": "AskInverter",
+ "params": {
+  "s": 0.9,
+  "f": 0.35
+ },
+ "source_sha256": "d1a976c564802162cd56fb66cb6f581a217f2ad0ae1e7cd832de185ffb9e6f12"
+}

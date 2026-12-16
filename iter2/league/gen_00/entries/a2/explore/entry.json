@@ -1,0 +1,44 @@
+{
+ "agent": "a2",
+ "island": "I",
+ "slot": "explore",
+ "generation": 0,
+ "entry_id": "explore",
+ "file": "om1.py",
+ "class": "FloorRead",
+ "params": {
+  "fs": 0.4,
+  "fb": 0.45,
+  "s_off": [
+   0.95,
+   0.8,
+   0.65,
+   0.5,
+   0.4
+  ],
+  "s_acc": [
+   0.6,
+   0.5,
+   0.45,
+   0.4
+  ],
+  "s_trk": 2.0,
+  "b_off": [
+   0.95,
+   0.8,
+   0.65,
+   0.5
+  ],
+  "b_acc": [
+   0.6,
+   0.55,
+   0.5,
+   0.45
+  ],
+  "b_u": 0.45,
+  "b_d0": 0.0,
+  "b_dk": 0.0,
+  "b_flat": 1
+ },
+ "source_sha256": "cd59f7d86f816718f490b263847cb04758851c0b551c1124231a9aeb2198f2dc"
+}

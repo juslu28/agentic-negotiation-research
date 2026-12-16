@@ -1,0 +1,147 @@
+{
+ "note": "other-island attacker entries, bytecode only; load with negotiation.league.load_black_box",
+ "attackers": [
+  {
+   "name": "g00/a1/attack1",
+   "file": "e9cb68d52c66057c.pyc",
+   "class": "RoomReader",
+   "params": {
+    "kb": 4.0,
+    "ks": 1.0
+   }
+  },
+  {
+   "name": "g00/a1/attack2",
+   "file": "934bc97f35dab774.pyc",
+   "class": "RoomReader",
+   "params": {
+    "kb": 6.0,
+    "ks": 0.3
+   }
+  },
+  {
+   "name": "g00/a2/attack1",
+   "file": "5a843063eb3dd72e.pyc",
+   "class": "ValueUltimatum",
+   "params": {
+    "g": 0.35
+   }
+  },
+  {
+   "name": "g00/a2/attack2",
+   "file": "581afd372e73bdc1.pyc",
+   "class": "ValueUltimatum",
+   "params": {
+    "g": 0.5
+   }
+  },
+  {
+   "name": "g00/a3/attack1",
+   "file": "e4b3abd200d30407.pyc",
+   "class": "HybridCloser",
+   "params": {
+    "k": 0.4,
+    "th": 0.4
+   }
+  },
+  {
+   "name": "g00/a3/attack2",
+   "file": "d4fcb0ec7ebe7200.pyc",
+   "class": "HybridCloser",
+   "params": {
+    "k": 0.8,
+    "th": 0.5
+   }
+  },
+  {
+   "name": "g01/a1/attack1",
+   "file": "39031fcee195fa81.pyc",
+   "class": "Sniper",
+   "params": {
+    "mode": "shift",
+    "g": 0.35
+   }
+  },
+  {
+   "name": "g01/a1/attack2",
+   "file": "649499a9b2496718.pyc",
+   "class": "Sniper",
+   "params": {
+    "mode": "value",
+    "m": 42
+   }
+  },
+  {
+   "name": "g01/a2/attack1",
+   "file": "1cd91fb223e32c19.pyc",
+   "class": "LinearSniper",
+   "params": {
+    "alpha": 5.8,
+    "beta": 480
+   }
+  },
+  {
+   "name": "g01/a2/attack2",
+   "file": "f02a00537b3dc8c2.pyc",
+   "class": "LinearSniper",
+   "params": {
+    "alpha": 1.2,
+    "beta": 44
+   }
+  },
+  {
+   "name": "g01/a3/attack1",
+   "file": "784c530b2176f890.pyc",
+   "class": "FlatSniper",
+   "params": {
+    "f": 0.45,
+    "slack": 0.0
+   }
+  },
+  {
+   "name": "g01/a3/attack2",
+   "file": "721e10b692fabfd1.pyc",
+   "class": "FlatSniper",
+   "params": {
+    "f": 0.48,
+    "slack": 3.0
+   }
+  },
+  {
+   "name": "g02/a1/attack1",
+   "file": "ba1f82154ea40898.pyc",
+   "class": "Sniper",
+   "params": {
+    "mode": "value",
+    "m": 30
+   }
+  },
+  {
+   "name": "g02/a1/attack2",
+   "file": "2abca6315adbb294.pyc",
+   "class": "Sniper",
+   "params": {
+    "mode": "value",
+    "m": 25
+   }
+  },
+  {
+   "name": "g02/a3/attack1",
+   "file": "1a9d3244bb7c69ec.pyc",
+   "class": "FlatSniper",
+   "params": {
+    "f": 0.4,
+    "slack": 0.0
+   }
+  },
+  {
+   "name": "g02/a3/attack2",
+   "file": "b9b3b33eb1db1504.pyc",
+   "class": "FlatSniper",
+   "params": {
+    "f": 0.5,
+    "slack": 0.0
+   }
+  }
+ ]
+}
