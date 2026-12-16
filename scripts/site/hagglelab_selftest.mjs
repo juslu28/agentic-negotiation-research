@@ -141,6 +141,38 @@ check(s2.game.history.length === 1, "the bot seller opens when the user buys");
 check(s2.act({ kind: "offer", price: 101 }) !== null, "out-of-range price is refused");
 check(s2.act({ kind: "walk" }) === null && s2.game.endReason === "buyer_walked", "the user can walk away");
 
+// --- the plan page (S.planOf) reads the coach's own code: its walk-away price holds in play, its round prices are the
+// coach's offers against an unmoving opponent, and its accept thresholds are what the coach accepts ---
+{
+  const prng = M.rng(20261216);
+  const randomFn = (pAcc) => (state) => {
+    const c = B.ctx(state), u = prng();
+    const ok = c.has && (c.seller ? c.st >= Math.ceil(c.value) : c.st <= Math.floor(c.value));
+    if (c.fin) return ok && u < 0.5 ? { kind: "accept" } : { kind: "walk" };
+    if (ok && u < pAcc) return { kind: "accept" };
+    const lo = c.seller ? Math.ceil(c.value) : 0, hi = c.seller ? 100 : Math.floor(c.value);
+    return { kind: "offer", price: lo + Math.floor(prng() * (hi - lo + 1)) };
+  };
+  let planGames = 0;
+  for (const s of data.strategies) {
+    if (!s.coach) continue;
+    const fn = S.strategyFn(s.js_impl, s.plan_template);
+    for (const role of [M.SELLER, M.BUYER]) for (let i = 0; i < 100; i += 3) {
+      const v = i + 0.5, pl = S.planOf(s, role, v), seller = role === M.SELLER;
+      check(pl.sched.length === M.ROUNDS && pl.walkAway != null, `${s.id} ${role} ${v}: plan has five prices`);
+      for (const pAcc of [0.15, 0]) for (let n = 0; n < 20; n++) {
+        const w = 0.5 + Math.floor(prng() * 100), other = randomFn(pAcc);
+        if (seller ? w <= v : w >= v) continue;
+        const g = seller ? M.playGame(fn, other, v, w) : M.playGame(other, fn, w, v);
+        planGames++;
+        if (g.deal) check(seller ? g.price >= pl.walkAway : g.price <= pl.walkAway,
+          `${s.id} ${role} at ${v}: dealt at ${g.price}, past the plan page's walk-away ${pl.walkAway}`);
+      }
+    }
+  }
+  games += planGames;
+}
+
 // --- scale ---
 const sc = M.makeScale(7000, 12000);
 check(sc.step === 50 && sc.toPrice(sc.toScale(9350)) === 9350 && sc.valueOf(5000) === 0.5, "scale mapping");

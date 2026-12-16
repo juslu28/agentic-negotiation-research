@@ -54,5 +54,41 @@
       coachShare: replay ? M.share(this.userRole, replay) : null, botValue: this.botValue };
   };
 
-  return { Session: Session, strategyFn: strategyFn };
+  /** What the plan page shows for strategy s (with a js_impl) in a role and at a value (0-100 scale), all read off
+      the coach's own code: sched[k], its price in round k (0..4) if the other side never moves from its end of the
+      range; acc[k], the worst price of the other side's that it accepts in round k (k = 5: the seller's final
+      answer), null if none, undefined if the accepted prices are not a simple threshold; walkAway, the worst price
+      it ever names or accepts there. */
+  function planOf(s, role, value) {
+    var fn = strategyFn(s.js_impl, s.plan_template), seller = role === M.SELLER;
+    var stub = seller ? M.PRICE_MIN : M.PRICE_MAX, hist = seller ? [] : [stub], sched = [];
+    for (var k = 0; k < M.ROUNDS; k++) {
+      var a = fn(M.makeState(role, value, hist), hist.slice());
+      if (!a || a.kind !== "offer") break;
+      sched.push(a.price); hist.push(a.price);
+      if (hist.length >= M.T) break;
+      hist.push(stub);
+    }
+    var acc = [];
+    for (k = 0; k <= M.ROUNDS && k < sched.length + (seller ? 1 : 0); k++) {
+      if (k === M.ROUNDS && !seller) break;
+      if (seller && k === 0) { acc.push(null); continue; }
+      var h0 = [];                      // the turns before the probe; the probe is the other side's latest price
+      for (var j = 0; j < k; j++) { if (seller) h0.push(sched[j], stub); else h0.push(stub, sched[j]); }
+      if (seller) h0.pop();
+      var ok = [];
+      for (var p = M.PRICE_MIN; p <= M.PRICE_MAX; p++) {
+        var h = h0.concat([p]), b = fn(M.makeState(role, value, h), h.slice());
+        if (b && b.kind === "accept") ok.push(p);
+      }
+      if (!ok.length) { acc.push(null); continue; }
+      var edge = seller ? ok[0] : ok[ok.length - 1], n = seller ? M.PRICE_MAX - edge + 1 : edge - M.PRICE_MIN + 1;
+      acc.push(ok.length === n ? edge : undefined);
+    }
+    var named = sched.concat(acc.filter(function (x) { return typeof x === "number"; }));
+    var walkAway = named.length ? (seller ? Math.min.apply(null, named) : Math.max.apply(null, named)) : null;
+    return { sched: sched, acc: acc, walkAway: walkAway };
+  }
+
+  return { Session: Session, strategyFn: strategyFn, planOf: planOf };
 });

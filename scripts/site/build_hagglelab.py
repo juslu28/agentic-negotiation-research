@@ -269,7 +269,7 @@ REAL_BOTS = [
          js_impl=dict(family="signal_floor", params=dict(gcap=0.4, ga=[0.5, 0.5, 0.5, 0.45])),
          python=dict(member="g02/a4/main2")),
     dict(id="bot_ai", name="Open Floor (the AI champion)", code_name="g02/a5/main1", difficulty="hard", kind="advanced",
-         description="The AI league's pick: one fixed price with a hidden floor, whatever you do.",
+         description="The AI league's pick: one fixed price, 30 points above a floor it never goes below, whatever you do.",
          tip="Its price never moves. If its ask (or bid) works for you, take it; waiting only matters in the last round.",
          js_impl=dict(family="open_floor", params=dict(floor_s=0.37, plus=30, bid=0.75, floor_b=0.4)),
          python=dict(member="g02/a5/main1")),
@@ -500,26 +500,44 @@ def exploitability(pt: dict, raw: dict) -> dict:
                 attackers={"vs_seller": cs.get("vs_d_seller"), "vs_buyer": cs.get("vs_d_buyer")})
 
 
-def weaknesses(s1: dict, s5: dict, member: str, opps: dict, keep: int = 3) -> list:
-    """Its lowest-share held-out opponents (stage 5's five lowest), one entry per cluster."""
+WEAK_BEST = 25.0   # below this share for the best ranked strategy, no plan we tested "does well" against an opponent
+
+
+def weaknesses(s1: dict, s5: dict, member: str, opps: dict, plain: dict, keep: int = 3) -> list:
+    """Its lowest-share held-out opponents (stage 5's five lowest), one entry per cluster. Each entry says what this
+    strategy kept against the opponent and which ranked strategy kept the most against it (stage 1's table; the
+    never-trade reference point is left out), and nothing else: no advice the data do not support."""
     low = (s5.get("lowest5_per_member") or {}).get(member) or []
-    i = s1["table"]["members"].index(member)
-    u = {o: float(row[i]) for o, row in zip(s1["table"]["opponents"], s1["table"]["u"])}
+    tab = s1["table"]
+    ranked = [m for m in tab["members"] if m != "never_trade"]
+    i = tab["members"].index(member)
+    u = {o: float(row[i]) for o, row in zip(tab["opponents"], tab["u"])}
     avg = s1["members"][member]["U_R2"]
     out, seen = [], set()
     for name in low:
         o = opps.get(name)
-        if not o:
+        if not o or name not in tab["opponents"]:
             continue
         key = (o["stratum"], o["cluster"])
         if key in seen:
             continue
         seen.add(key)
-        how, counter = opponent_texts(o)
-        out.append(dict(opponent_id=name, opponent_name=opponent_plain(o), stratum=o["stratum"], share=_r(u.get(name)),
-                        why=f"{how} Against it this strategy kept {u.get(name, float('nan')):.1f}% of the pie "
-                            f"(its average over all held-out opponents: {avg:.1f}%).",
-                        counter=counter))
+        row = dict(zip(tab["members"], tab["u"][tab["opponents"].index(name)]))
+        best = max(ranked, key=lambda m: float(row[m]))
+        bu = float(row[best])
+        how = TACTIC_TEXT[o["cluster"]][0] + " " if o["stratum"] == "C_R" and o["cluster"] in TACTIC_TEXT else ""
+        if o["stratum"] == "H_R":
+            how = "A model fitted to online haggling chats, not a person. "
+        why = f"{how}Against it this plan kept {u[name]:.1f}% of the pie (its average over all test opponents: {avg:.1f}%)."
+        bname = plain.get(best, best)
+        if best == member:
+            best_txt = f"This plan did best against it of the {len(ranked)} we tested."
+        elif bu < WEAK_BEST:
+            best_txt = f"No plan we tested does well against it; the best, {bname}, kept {bu:.1f}%."
+        else:
+            best_txt = f"The best plan we tested against it, {bname}, kept {bu:.1f}%."
+        out.append(dict(opponent_id=name, opponent_name=opponent_plain(o), stratum=o["stratum"], share=_r(u[name]),
+                        why=why, best_member=best, best_name=bname, best_share=_r(bu), counter=best_txt))
         if len(out) >= keep:
             break
     return out
@@ -535,7 +553,7 @@ def counters(ex: dict) -> list:
     return out
 
 
-def _site_strategy(n: dict, member: str, rs_m: dict, s1, s3, s5, opps) -> dict:
+def _site_strategy(n: dict, member: str, rs_m: dict, s1, s3, s5, opps, plain: dict) -> dict:
     pt = (s3.get("per_target") or {}).get(member)
     raw = (s3.get("raw") or {}).get(member)
     scores, strata = strategy_scores(s1, pt, member, opps)
@@ -549,7 +567,7 @@ def _site_strategy(n: dict, member: str, rs_m: dict, s1, s3, s5, opps) -> dict:
              plan_template=n.get("plan_template"), cheat_sheet=n.get("cheat_sheet"), scores=scores,
              U_strata=strata, U_R2=_r(m["U_R2"]), deal_rate=_r(0.5 * (m["deal_seller"] + m["deal_buyer"]), 4),
              mean_agreement_round=_r(m.get("mean_agreement_round")), exploitability=ex, counters=counters(ex),
-             weaknesses=weaknesses(s1, s5, member, opps), js_impl=n.get("js_impl") if coach else None, coach=coach,
+             weaknesses=weaknesses(s1, s5, member, opps, plain), js_impl=n.get("js_impl") if coach else None, coach=coach,
              member=member)
     if not coach:
         d["not_in_simulator"] = n.get("not_in_simulator") or "Not ported to the simulator."
@@ -709,6 +727,7 @@ def real(final_dir: Path = FINAL_DIR, mock: bool = False, names_path: Path = NAM
         raise ValueError(f"{len(missing)} R2 opponents of stage 1 are not in the R2 manifest (e.g. {missing[0]})")
     mapping = member_map(names, real_rs, rs, mock)
     strategies, names_by_member = [], {}
+    plain = {mapping[n["code_name"]]: n["name"] for n in names if mapping.get(n["code_name"])}
     for n in names:
         member = mapping.get(n["code_name"])
         if member is None or member not in s1["members"]:
@@ -719,7 +738,7 @@ def real(final_dir: Path = FINAL_DIR, mock: bool = False, names_path: Path = NAM
         rs_m = dict(rs_by[member])
         if mock:
             rs_m["tier"] = n["tier"]
-        strategies.append(_site_strategy(n, member, rs_m, s1, s3, s5, opps))
+        strategies.append(_site_strategy(n, member, rs_m, s1, s3, s5, opps, plain))
     for s in strategies:
         if mock:
             s["placeholder"] = True

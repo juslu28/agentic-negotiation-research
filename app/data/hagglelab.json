@@ -73,7 +73,7 @@
     "A*",
     "island II champion"
    ],
-   "description": "The AI league's pick: fixed prices with a hidden floor. As a seller it asks its floor plus 30 points every round and never sells below the floor; as a buyer it bids a quarter of its value, then 60% in the last round.",
+   "description": "The AI league's pick: fixed prices around a readable floor. As a seller it asks its floor plus 30 points every round (so its ask shows the floor) and never sells below the floor; as a buyer it bids a quarter of its value, then 60% in the last round.",
    "why": "Its prices never react to the other side, so stalling, bluffing or anchoring gets an opponent nothing below the floor. In the final test it kept 46.7% of the pie on average against the held-out opponents, and 44.9% against its toughest attacker.",
    "plan_template": {
     "seller": {
@@ -140,14 +140,14 @@
    },
    "cheat_sheet": {
     "seller": [
-     "Floor = cost + 37% of (100 - cost), rounded up. Never sell below it.",
-     "Every round, ask floor + 30 (at most 100). Don't move.",
+     "Room = 100 - your cost. Floor F = cost + 37% of the room, rounded up. Never sell below it.",
+     "Every round, ask F + 30 (at most 100). Don't move.",
      "If a bid is at least your ask, accept.",
-     "After the buyer's last bid: accept if it is at or above your floor, otherwise walk away."
+     "Final answer to their last bid: yes if it is at least F, otherwise no."
     ],
     "buyer": [
      "Rounds 1-4: bid a quarter of your value (rounded down). Don't move.",
-     "Round 5 (your last bid): bid 60% of your value. Never pay more.",
+     "Round 5 (your last bid): bid 60% of your value (rounded down). Never pay more.",
      "If the seller asks no more than the bid you are about to make, accept."
     ]
    },
@@ -266,24 +266,33 @@
      "opponent_name": "AgentK (published agent)",
      "stratum": "L_R",
      "share": 0.0,
-     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 0.0% of the pie (its average over all held-out opponents: 46.7%).",
-     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+     "why": "Against it this plan kept 0.0% of the pie (its average over all test opponents: 46.7%).",
+     "best_member": "l2-agentgg-1",
+     "best_name": "AgentGG (published agent)",
+     "best_share": 6.775,
+     "counter": "No plan we tested does well against it; the best, AgentGG (published agent), kept 6.8%."
     },
     {
      "opponent_id": "lr2-zeuthen-2",
      "opponent_name": "Zeuthen concession rule (published agent)",
      "stratum": "L_R",
      "share": 0.0,
-     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 0.0% of the pie (its average over all held-out opponents: 46.7%).",
-     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+     "why": "Against it this plan kept 0.0% of the pie (its average over all test opponents: 46.7%).",
+     "best_member": "pocket_pocket_seed_3",
+     "best_name": "Pocket Rule",
+     "best_share": 36.835,
+     "counter": "The best plan we tested against it, Pocket Rule, kept 36.8%."
     },
     {
      "opponent_id": "lr2-hardheaded-1",
      "opponent_name": "HardHeaded (published agent)",
      "stratum": "L_R",
      "share": 0.493,
-     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 0.5% of the pie (its average over all held-out opponents: 46.7%).",
-     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+     "why": "Against it this plan kept 0.5% of the pie (its average over all test opponents: 46.7%).",
+     "best_member": "c2_control_seed_5_s2_g02_1",
+     "best_name": "Search Champion",
+     "best_share": 11.664,
+     "counter": "No plan we tested does well against it; the best, Search Champion, kept 11.7%."
     }
    ],
    "js_impl": {
@@ -375,14 +384,14 @@
    },
    "cheat_sheet": {
     "seller": [
-     "Floor = cost + 40% of (100 - cost), rounded up. Never sell below it.",
-     "Every round, ask floor + 30 (at most 100). Don't move.",
+     "Room = 100 - your cost. Floor F = cost + 40% of the room, rounded up. Never sell below it.",
+     "Every round, ask F + 30 (at most 100). Don't move.",
      "If a bid is at least your ask, accept.",
-     "After the buyer's last bid: accept if it is at or above your floor, otherwise walk away."
+     "Final answer to their last bid: yes if it is at least F, otherwise no."
     ],
     "buyer": [
-     "Rounds 1-4: bid a quarter of your value (rounded down).",
-     "Round 5: bid 60% of your value. Never pay more.",
+     "Rounds 1-4: bid a quarter of your value (rounded down). Don't move.",
+     "Round 5 (your last bid): bid 60% of your value (rounded down). Never pay more.",
      "If the seller asks no more than the bid you are about to make, accept."
     ]
    },
@@ -501,24 +510,33 @@
      "opponent_name": "AgentK (published agent)",
      "stratum": "L_R",
      "share": 0.0,
-     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 0.0% of the pie (its average over all held-out opponents: 45.8%).",
-     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+     "why": "Against it this plan kept 0.0% of the pie (its average over all test opponents: 45.8%).",
+     "best_member": "l2-agentgg-1",
+     "best_name": "AgentGG (published agent)",
+     "best_share": 6.775,
+     "counter": "No plan we tested does well against it; the best, AgentGG (published agent), kept 6.8%."
     },
     {
      "opponent_id": "lr2-zeuthen-2",
      "opponent_name": "Zeuthen concession rule (published agent)",
      "stratum": "L_R",
      "share": 0.0,
-     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 0.0% of the pie (its average over all held-out opponents: 45.8%).",
-     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+     "why": "Against it this plan kept 0.0% of the pie (its average over all test opponents: 45.8%).",
+     "best_member": "pocket_pocket_seed_3",
+     "best_name": "Pocket Rule",
+     "best_share": 36.835,
+     "counter": "The best plan we tested against it, Pocket Rule, kept 36.8%."
     },
     {
      "opponent_id": "lr2-hardheaded-1",
      "opponent_name": "HardHeaded (published agent)",
      "stratum": "L_R",
      "share": 0.101,
-     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 0.1% of the pie (its average over all held-out opponents: 45.8%).",
-     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+     "why": "Against it this plan kept 0.1% of the pie (its average over all test opponents: 45.8%).",
+     "best_member": "c2_control_seed_5_s2_g02_1",
+     "best_name": "Search Champion",
+     "best_share": 11.664,
+     "counter": "No plan we tested does well against it; the best, Search Champion, kept 11.7%."
     }
    ],
    "js_impl": {
@@ -542,8 +560,8 @@
    "roles": [
     "island I champion"
    ],
-   "description": "The other island's champion: it asks the top price as a decoy, keeps a hidden floor, and accepts at round-by-round thresholds; as a buyer it lowballs, then makes one firm last bid.",
-   "why": "The decoy asks hide the floor until the last round, and the floor never moves. In the final test it kept 50.6% of the pie on average against the held-out opponents, and 44.7% against its toughest attacker.",
+   "description": "The other island's champion: it asks the top price as a decoy, keeps a fixed floor that its last ask reveals (the floor plus 30), and accepts at round-by-round thresholds; as a buyer it lowballs, then makes one firm last bid.",
+   "why": "The decoy asks hide the floor until its last ask, and the floor never moves. In the final test it kept 50.6% of the pie on average against the held-out opponents, and 44.7% against its toughest attacker.",
    "plan_template": {
     "seller": {
      "basis": "room",
@@ -609,15 +627,18 @@
    },
    "cheat_sheet": {
     "seller": [
-     "Floor = cost + 35% of (100 - cost). Never sell below it.",
-     "Rounds 1-4: ask 100. Round 5: ask floor + 30 (at most 100).",
-     "Accept a bid that leaves you at least 75% of your room in round 2, 45% in round 3, 55% in round 4.",
-     "After the buyer's last bid: accept if it is at or above your floor."
+     "Room = 100 - your cost. Floor F = cost + 35% of the room, rounded up. Never sell below it.",
+     "Rounds 1-4: ask 100. Round 5: ask F + 30 (at most 100).",
+     "Never ask less than the best bid so far: if it is higher than your planned ask, ask it instead.",
+     "Accept a bid of at least cost + 75% of the room in round 2, 45% in round 3, 55% in round 4 (rounded up).",
+     "Round 5: accept a bid of at least your ask or cost + 90% of the room (rounded up), whichever is lower.",
+     "Final answer to their last bid: yes if it is at least F, otherwise no."
     ],
     "buyer": [
-     "Bid 0, then 10%, 15%, 20% of your value; in round 5 bid 60% of your value.",
-     "Accept an ask at or below 30% of your value (round 1), 40% (round 2), 60% (round 3), 30% (round 4).",
-     "Round 5: accept an ask no higher than your last bid."
+     "Bids, rounds 1-5: 0; 10%, 15% and 20% of your value; then 60% of your value (round each down).",
+     "Never bid more than the lowest ask so far: if it is lower than your planned bid, bid it instead.",
+     "Rounds 1-4: accept an ask of at most 30%, 40%, 60% and 30% of your value.",
+     "Round 5: accept an ask no higher than the bid you are about to make."
     ]
    },
    "scores": {
@@ -735,24 +756,33 @@
      "opponent_name": "HardHeaded (published agent)",
      "stratum": "L_R",
      "share": 0.996,
-     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 1.0% of the pie (its average over all held-out opponents: 50.6%).",
-     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+     "why": "Against it this plan kept 1.0% of the pie (its average over all test opponents: 50.6%).",
+     "best_member": "c2_control_seed_5_s2_g02_1",
+     "best_name": "Search Champion",
+     "best_share": 11.664,
+     "counter": "No plan we tested does well against it; the best, Search Champion, kept 11.7%."
     },
     {
      "opponent_id": "lr2-agentk-1",
      "opponent_name": "AgentK (published agent)",
      "stratum": "L_R",
      "share": 1.851,
-     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 1.9% of the pie (its average over all held-out opponents: 50.6%).",
-     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+     "why": "Against it this plan kept 1.9% of the pie (its average over all test opponents: 50.6%).",
+     "best_member": "l2-agentgg-1",
+     "best_name": "AgentGG (published agent)",
+     "best_share": 6.775,
+     "counter": "No plan we tested does well against it; the best, AgentGG (published agent), kept 6.8%."
     },
     {
      "opponent_id": "lr2-bram-1",
      "opponent_name": "BRAM (published agent)",
      "stratum": "L_R",
      "share": 14.476,
-     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 14.5% of the pie (its average over all held-out opponents: 50.6%).",
-     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+     "why": "Against it this plan kept 14.5% of the pie (its average over all test opponents: 50.6%).",
+     "best_member": "CSB_E2",
+     "best_name": "Shaded Slow Conceder",
+     "best_share": 24.993,
+     "counter": "No plan we tested does well against it; the best, Shaded Slow Conceder, kept 25.0%."
     }
    ],
    "js_impl": {
@@ -922,24 +952,33 @@
      "opponent_name": "AgentK (published agent)",
      "stratum": "L_R",
      "share": 4.332,
-     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 4.3% of the pie (its average over all held-out opponents: 53.5%).",
-     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+     "why": "Against it this plan kept 4.3% of the pie (its average over all test opponents: 53.5%).",
+     "best_member": "l2-agentgg-1",
+     "best_name": "AgentGG (published agent)",
+     "best_share": 6.775,
+     "counter": "No plan we tested does well against it; the best, AgentGG (published agent), kept 6.8%."
     },
     {
      "opponent_id": "lr2-zeuthen-2",
      "opponent_name": "Zeuthen concession rule (published agent)",
      "stratum": "L_R",
      "share": 4.567,
-     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 4.6% of the pie (its average over all held-out opponents: 53.5%).",
-     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+     "why": "Against it this plan kept 4.6% of the pie (its average over all test opponents: 53.5%).",
+     "best_member": "pocket_pocket_seed_3",
+     "best_name": "Pocket Rule",
+     "best_share": 36.835,
+     "counter": "The best plan we tested against it, Pocket Rule, kept 36.8%."
     },
     {
      "opponent_id": "lr2-hardheaded-1",
      "opponent_name": "HardHeaded (published agent)",
      "stratum": "L_R",
      "share": 11.664,
-     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 11.7% of the pie (its average over all held-out opponents: 53.5%).",
-     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+     "why": "Against it this plan kept 11.7% of the pie (its average over all test opponents: 53.5%).",
+     "best_member": "c2_control_seed_5_s2_g02_1",
+     "best_name": "Search Champion",
+     "best_share": 11.664,
+     "counter": "This plan did best against it of the 25 we tested."
     }
    ],
    "js_impl": null,
@@ -956,7 +995,7 @@
    "roles": [
     "class best (pocket)"
    ],
-   "description": "Three numbers: open just inside your end of the range, give up 18% of the remaining gap to your floor every round, and keep 1 point beyond your walk-away price.",
+   "description": "Three numbers: open just inside your end of the range, move 18% of the remaining distance to your floor every round, and keep 1 point beyond your walk-away price.",
    "why": "Small, shrinking concessions keep most of the room without stalling the deal. In the final test it kept 48.1% of the pie on average against the held-out opponents, and 49.0% against its toughest attacker.",
    "plan_template": {
     "seller": {
@@ -1006,16 +1045,19 @@
    },
    "cheat_sheet": {
     "seller": [
-     "Floor = your cost (rounded up) + 1.",
-     "Open 3% of the way down from 100 toward your floor.",
-     "Each round, lower your ask by 18% of the gap that is left to your floor.",
-     "Accept any bid at least as good as the ask you would make next (also at the very end)."
+     "Walk-away W = your cost, rounded up. Floor F = W + 1.",
+     "Round 1: your figure is 3% of the way from 100 toward W: 100 - 3% of (100 - W).",
+     "Each later round: move your figure 18% of the remaining distance toward F, measured from your exact previous figure, not the rounded ask.",
+     "Ask your figure rounded up (never below F).",
+     "Accept any bid at least as good as the ask you are about to make.",
+     "Final answer to their last bid: yes if it is at least the ask you would make next (one more step), otherwise no."
     ],
     "buyer": [
-     "Floor = your value (rounded down) - 1.",
-     "Open 3% of the way up from 0 toward your floor.",
-     "Each round, raise your bid by 18% of the gap that is left to your floor.",
-     "Accept any ask at least as good as the bid you would make next."
+     "Walk-away W = your value, rounded down. Floor F = W - 1.",
+     "Round 1: your figure is 3% of the way from 0 toward W: 3% of W.",
+     "Each later round: move your figure 18% of the remaining distance toward F, measured from your exact previous figure, not the rounded bid.",
+     "Bid your figure rounded down (never above F).",
+     "Accept any ask at least as good as the bid you are about to make."
     ]
    },
    "scores": {
@@ -1133,24 +1175,33 @@
      "opponent_name": "AgentK (published agent)",
      "stratum": "L_R",
      "share": 0.0,
-     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 0.0% of the pie (its average over all held-out opponents: 48.1%).",
-     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+     "why": "Against it this plan kept 0.0% of the pie (its average over all test opponents: 48.1%).",
+     "best_member": "l2-agentgg-1",
+     "best_name": "AgentGG (published agent)",
+     "best_share": 6.775,
+     "counter": "No plan we tested does well against it; the best, AgentGG (published agent), kept 6.8%."
     },
     {
      "opponent_id": "lr2-hardheaded-1",
      "opponent_name": "HardHeaded (published agent)",
      "stratum": "L_R",
      "share": 0.443,
-     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 0.4% of the pie (its average over all held-out opponents: 48.1%).",
-     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+     "why": "Against it this plan kept 0.4% of the pie (its average over all test opponents: 48.1%).",
+     "best_member": "c2_control_seed_5_s2_g02_1",
+     "best_name": "Search Champion",
+     "best_share": 11.664,
+     "counter": "No plan we tested does well against it; the best, Search Champion, kept 11.7%."
     },
     {
      "opponent_id": "lr2-atlas3-1",
      "opponent_name": "Atlas3 (published agent)",
      "stratum": "L_R",
      "share": 10.002,
-     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 10.0% of the pie (its average over all held-out opponents: 48.1%).",
-     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+     "why": "Against it this plan kept 10.0% of the pie (its average over all test opponents: 48.1%).",
+     "best_member": "c2_control_seed_4_s1_g02_1",
+     "best_name": "Search Winner, Seed 4",
+     "best_share": 57.804,
+     "counter": "The best plan we tested against it, Search Winner, Seed 4, kept 57.8%."
     }
    ],
    "js_impl": {
@@ -1231,12 +1282,12 @@
     "seller": [
      "Every round ask halfway between your cost and 100 (rounded).",
      "Accept only bids at least that high.",
-     "After the buyer's last bid: accept only if it is at least 20 points above your cost."
+     "Final answer to their last bid: yes if it is at least 20 points above your cost, otherwise no."
     ],
     "buyer": [
      "Rounds 1-4: bid 0.",
      "Round 5: bid half your value (rounded).",
-     "Any time: accept an ask at or below half your value."
+     "Any time: accept an ask at or below your round-5 bid (half your value, rounded)."
     ]
    },
    "scores": {
@@ -1354,24 +1405,33 @@
      "opponent_name": "AgentK (published agent)",
      "stratum": "L_R",
      "share": 0.0,
-     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 0.0% of the pie (its average over all held-out opponents: 47.2%).",
-     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+     "why": "Against it this plan kept 0.0% of the pie (its average over all test opponents: 47.2%).",
+     "best_member": "l2-agentgg-1",
+     "best_name": "AgentGG (published agent)",
+     "best_share": 6.775,
+     "counter": "No plan we tested does well against it; the best, AgentGG (published agent), kept 6.8%."
     },
     {
      "opponent_id": "lr2-hardheaded-1",
      "opponent_name": "HardHeaded (published agent)",
      "stratum": "L_R",
      "share": 4.576,
-     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 4.6% of the pie (its average over all held-out opponents: 47.2%).",
-     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+     "why": "Against it this plan kept 4.6% of the pie (its average over all test opponents: 47.2%).",
+     "best_member": "c2_control_seed_5_s2_g02_1",
+     "best_name": "Search Champion",
+     "best_share": 11.664,
+     "counter": "No plan we tested does well against it; the best, Search Champion, kept 11.7%."
     },
     {
      "opponent_id": "lr2-zeuthen-2",
      "opponent_name": "Zeuthen concession rule (published agent)",
      "stratum": "L_R",
      "share": 5.759,
-     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 5.8% of the pie (its average over all held-out opponents: 47.2%).",
-     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+     "why": "Against it this plan kept 5.8% of the pie (its average over all test opponents: 47.2%).",
+     "best_member": "pocket_pocket_seed_3",
+     "best_name": "Pocket Rule",
+     "best_share": 36.835,
+     "counter": "The best plan we tested against it, Pocket Rule, kept 36.8%."
     }
    ],
    "js_impl": {
@@ -1565,24 +1625,33 @@
      "opponent_name": "HardHeaded (published agent)",
      "stratum": "L_R",
      "share": 0.0,
-     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 0.0% of the pie (its average over all held-out opponents: 39.0%).",
-     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+     "why": "Against it this plan kept 0.0% of the pie (its average over all test opponents: 39.0%).",
+     "best_member": "c2_control_seed_5_s2_g02_1",
+     "best_name": "Search Champion",
+     "best_share": 11.664,
+     "counter": "No plan we tested does well against it; the best, Search Champion, kept 11.7%."
     },
     {
      "opponent_id": "lr2-agentk-1",
      "opponent_name": "AgentK (published agent)",
      "stratum": "L_R",
      "share": 0.0,
-     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 0.0% of the pie (its average over all held-out opponents: 39.0%).",
-     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+     "why": "Against it this plan kept 0.0% of the pie (its average over all test opponents: 39.0%).",
+     "best_member": "l2-agentgg-1",
+     "best_name": "AgentGG (published agent)",
+     "best_share": 6.775,
+     "counter": "No plan we tested does well against it; the best, AgentGG (published agent), kept 6.8%."
     },
     {
      "opponent_id": "lr2-atlas3-2",
      "opponent_name": "Atlas3 (published agent)",
      "stratum": "L_R",
      "share": 1.403,
-     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 1.4% of the pie (its average over all held-out opponents: 39.0%).",
-     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+     "why": "Against it this plan kept 1.4% of the pie (its average over all test opponents: 39.0%).",
+     "best_member": "c2_control_seed_2_s1_g02_1",
+     "best_name": "Search Winner, Seed 2",
+     "best_share": 83.905,
+     "counter": "The best plan we tested against it, Search Winner, Seed 2, kept 83.9%."
     }
    ],
    "js_impl": {
@@ -1606,15 +1675,16 @@
    "plan_template": null,
    "cheat_sheet": {
     "seller": [
-     "Target = 2/3 of your cost + 25 (at least your cost).",
-     "Ask 100 in rounds 1-3; in round 4 come down 13% of the way to the target, in round 5 55% of the way.",
-     "Accept a bid at least as good as your next ask.",
-     "After the buyer's last bid: accept only if it is at or above your target."
+     "Target T = (2 x your cost + 75) / 3, rounded up (at least your cost, rounded up).",
+     "Asks: 100 in rounds 1-2; round 3: 99 if T is 42 or less, otherwise 100.",
+     "Round 4: 100 - 13.2% of (100 - T); round 5: 100 - 55.5% of (100 - T) (round each up). A calculator helps.",
+     "Accept a bid at least as high as the ask you are about to make.",
+     "Final answer to their last bid: yes if it is at least T, otherwise no."
     ],
     "buyer": [
-     "Target = 2/3 of your value + 8.3 (at most your value).",
-     "Bid 0 in rounds 1-2; round 3: 5% of the way to the target; round 4: 29%; round 5: the target.",
-     "Accept an ask at least as good as your next bid."
+     "Target T = (2 x your value + 25) / 3, rounded down (at most your value, rounded down).",
+     "Bids: 0 in rounds 1-2; round 3: 5.3% of T; round 4: 28.5% of T (round each down); round 5: T.",
+     "Accept an ask no higher than the bid you are about to make."
     ]
    },
    "scores": {
@@ -1732,30 +1802,39 @@
      "opponent_name": "AgentK (published agent)",
      "stratum": "L_R",
      "share": 6.098,
-     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 6.1% of the pie (its average over all held-out opponents: 51.2%).",
-     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+     "why": "Against it this plan kept 6.1% of the pie (its average over all test opponents: 51.2%).",
+     "best_member": "l2-agentgg-1",
+     "best_name": "AgentGG (published agent)",
+     "best_share": 6.775,
+     "counter": "No plan we tested does well against it; the best, AgentGG (published agent), kept 6.8%."
     },
     {
      "opponent_id": "lr2-hardheaded-1",
      "opponent_name": "HardHeaded (published agent)",
      "stratum": "L_R",
      "share": 8.365,
-     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 8.4% of the pie (its average over all held-out opponents: 51.2%).",
-     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+     "why": "Against it this plan kept 8.4% of the pie (its average over all test opponents: 51.2%).",
+     "best_member": "c2_control_seed_5_s2_g02_1",
+     "best_name": "Search Champion",
+     "best_share": 11.664,
+     "counter": "No plan we tested does well against it; the best, Search Champion, kept 11.7%."
     },
     {
      "opponent_id": "lr2-micro-1",
      "opponent_name": "MiCRO (published agent)",
      "stratum": "L_R",
      "share": 19.773,
-     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 19.8% of the pie (its average over all held-out opponents: 51.2%).",
-     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+     "why": "Against it this plan kept 19.8% of the pie (its average over all test opponents: 51.2%).",
+     "best_member": "l2-agentgg-1",
+     "best_name": "AgentGG (published agent)",
+     "best_share": 26.307,
+     "counter": "The best plan we tested against it, AgentGG (published agent), kept 26.3%."
     }
    ],
    "js_impl": null,
    "coach": false,
    "member": "CSB_E2",
-   "not_in_simulator": "Not in the practice simulator, to keep the list short; its cheat sheet is exact enough to play by hand."
+   "not_in_simulator": "Not in the practice simulator, to keep the list short; its cheat sheet is exact, but you need a calculator for the percentages."
   },
   {
    "id": "deadline_detector",
@@ -1885,24 +1964,33 @@
      "opponent_name": "AgentK (published agent)",
      "stratum": "L_R",
      "share": 2.937,
-     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 2.9% of the pie (its average over all held-out opponents: 46.0%).",
-     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+     "why": "Against it this plan kept 2.9% of the pie (its average over all test opponents: 46.0%).",
+     "best_member": "l2-agentgg-1",
+     "best_name": "AgentGG (published agent)",
+     "best_share": 6.775,
+     "counter": "No plan we tested does well against it; the best, AgentGG (published agent), kept 6.8%."
     },
     {
      "opponent_id": "lr2-hardheaded-1",
      "opponent_name": "HardHeaded (published agent)",
      "stratum": "L_R",
      "share": 8.343,
-     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 8.3% of the pie (its average over all held-out opponents: 46.0%).",
-     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+     "why": "Against it this plan kept 8.3% of the pie (its average over all test opponents: 46.0%).",
+     "best_member": "c2_control_seed_5_s2_g02_1",
+     "best_name": "Search Champion",
+     "best_share": 11.664,
+     "counter": "No plan we tested does well against it; the best, Search Champion, kept 11.7%."
     },
     {
      "opponent_id": "cr-holdout-2",
      "opponent_name": "Last-Minute Ultimatum (common tactic)",
      "stratum": "C_R",
      "share": 16.607,
-     "why": "It never moves, waits until your concessions are used up, then offers just enough to make saying no painful. Against it this strategy kept 16.6% of the pie (its average over all held-out opponents: 46.0%).",
-     "counter": "Keep your last-round price firm. An ultimatum only works on someone who has already given ground."
+     "why": "It never moves, waits until your concessions are used up, then offers just enough to make saying no painful. Against it this plan kept 16.6% of the pie (its average over all test opponents: 46.0%).",
+     "best_member": "tft_dev2",
+     "best_name": "Tit-for-Tat",
+     "best_share": 75.516,
+     "counter": "The best plan we tested against it, Tit-for-Tat, kept 75.5%."
     }
    ],
    "js_impl": null,
@@ -2038,24 +2126,33 @@
      "opponent_name": "AgentK (published agent)",
      "stratum": "L_R",
      "share": 6.775,
-     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 6.8% of the pie (its average over all held-out opponents: 52.9%).",
-     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+     "why": "Against it this plan kept 6.8% of the pie (its average over all test opponents: 52.9%).",
+     "best_member": "l2-agentgg-1",
+     "best_name": "AgentGG (published agent)",
+     "best_share": 6.775,
+     "counter": "This plan did best against it of the 25 we tested."
     },
     {
      "opponent_id": "lr2-hardheaded-1",
      "opponent_name": "HardHeaded (published agent)",
      "stratum": "L_R",
      "share": 10.243,
-     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 10.2% of the pie (its average over all held-out opponents: 52.9%).",
-     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+     "why": "Against it this plan kept 10.2% of the pie (its average over all test opponents: 52.9%).",
+     "best_member": "c2_control_seed_5_s2_g02_1",
+     "best_name": "Search Champion",
+     "best_share": 11.664,
+     "counter": "No plan we tested does well against it; the best, Search Champion, kept 11.7%."
     },
     {
      "opponent_id": "lr2-bram-1",
      "opponent_name": "BRAM (published agent)",
      "stratum": "L_R",
      "share": 23.611,
-     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 23.6% of the pie (its average over all held-out opponents: 52.9%).",
-     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+     "why": "Against it this plan kept 23.6% of the pie (its average over all test opponents: 52.9%).",
+     "best_member": "CSB_E2",
+     "best_name": "Shaded Slow Conceder",
+     "best_share": 24.993,
+     "counter": "No plan we tested does well against it; the best, Shaded Slow Conceder, kept 25.0%."
     }
    ],
    "js_impl": null,
@@ -2254,24 +2351,33 @@
      "opponent_name": "AgentK (published agent)",
      "stratum": "L_R",
      "share": 3.929,
-     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 3.9% of the pie (its average over all held-out opponents: 38.3%).",
-     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+     "why": "Against it this plan kept 3.9% of the pie (its average over all test opponents: 38.3%).",
+     "best_member": "l2-agentgg-1",
+     "best_name": "AgentGG (published agent)",
+     "best_share": 6.775,
+     "counter": "No plan we tested does well against it; the best, AgentGG (published agent), kept 6.8%."
     },
     {
      "opponent_id": "lr2-hardheaded-1",
      "opponent_name": "HardHeaded (published agent)",
      "stratum": "L_R",
      "share": 8.564,
-     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 8.6% of the pie (its average over all held-out opponents: 38.3%).",
-     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+     "why": "Against it this plan kept 8.6% of the pie (its average over all test opponents: 38.3%).",
+     "best_member": "c2_control_seed_5_s2_g02_1",
+     "best_name": "Search Champion",
+     "best_share": 11.664,
+     "counter": "No plan we tested does well against it; the best, Search Champion, kept 11.7%."
     },
     {
      "opponent_id": "lr2-rubinstein-stahl-spe-offerer-2",
      "opponent_name": "Rubinstein-Stahl equilibrium offerer (published agent)",
      "stratum": "L_R",
      "share": 12.092,
-     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 12.1% of the pie (its average over all held-out opponents: 38.3%).",
-     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+     "why": "Against it this plan kept 12.1% of the pie (its average over all test opponents: 38.3%).",
+     "best_member": "derived/a_star_H2",
+     "best_name": "Open Floor with a Soft Ending (ablation H2)",
+     "best_share": 60.518,
+     "counter": "The best plan we tested against it, Open Floor with a Soft Ending (ablation H2), kept 60.5%."
     }
    ],
    "js_impl": {
@@ -2353,14 +2459,13 @@
    },
    "cheat_sheet": {
     "seller": [
-     "Rounds 1-4: ask 100.",
-     "Round 5: ask their latest bid + 20 (never below your cost).",
-     "After their last bid: accept anything that makes you a profit."
+     "Rounds 1-4: ask 100. Accept only a bid of 100.",
+     "Round 5 (your last ask): their latest bid + 20, but never below your cost rounded up (at most 100). Don't accept in this round.",
+     "Final answer to their last bid: yes if it is at or above your cost (rounded up), otherwise no."
     ],
     "buyer": [
-     "Rounds 1-4: bid 0.",
-     "Round 5 (your last bid): their latest ask - 20 (never above your value).",
-     "Don't accept earlier unless the ask is already at least that good."
+     "Rounds 1-4: bid 0. Accept only an ask of 0.",
+     "Round 5 (your last bid, take it or leave it): their latest ask - 20, but never above your value rounded down (at least 0). Don't accept in this round."
     ]
    },
    "scores": {
@@ -2478,24 +2583,33 @@
      "opponent_name": "Zeuthen concession rule (published agent)",
      "stratum": "L_R",
      "share": 0.0,
-     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 0.0% of the pie (its average over all held-out opponents: 29.8%).",
-     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+     "why": "Against it this plan kept 0.0% of the pie (its average over all test opponents: 29.8%).",
+     "best_member": "pocket_pocket_seed_3",
+     "best_name": "Pocket Rule",
+     "best_share": 36.835,
+     "counter": "The best plan we tested against it, Pocket Rule, kept 36.8%."
     },
     {
      "opponent_id": "ar-q07-3",
      "opponent_name": "AI-written opponent, author q07",
      "stratum": "A_R",
      "share": 0.0,
-     "why": "A strategy written by an AI author that none of the strategies met before the final test. Against it this strategy kept 0.0% of the pie (its average over all held-out opponents: 29.8%).",
-     "counter": "Judge it by its offers, not its opening, and keep your walk-away rule."
+     "why": "Against it this plan kept 0.0% of the pie (its average over all test opponents: 29.8%).",
+     "best_member": "derived/a_star_Htheory",
+     "best_name": "Open Floor, Lenient Final Answer (theory check)",
+     "best_share": 28.92,
+     "counter": "The best plan we tested against it, Open Floor, Lenient Final Answer (theory check), kept 28.9%."
     },
     {
      "opponent_id": "cr-holdout-2",
      "opponent_name": "Last-Minute Ultimatum (common tactic)",
      "stratum": "C_R",
      "share": 0.015,
-     "why": "It never moves, waits until your concessions are used up, then offers just enough to make saying no painful. Against it this strategy kept 0.0% of the pie (its average over all held-out opponents: 29.8%).",
-     "counter": "Keep your last-round price firm. An ultimatum only works on someone who has already given ground."
+     "why": "It never moves, waits until your concessions are used up, then offers just enough to make saying no painful. Against it this plan kept 0.0% of the pie (its average over all test opponents: 29.8%).",
+     "best_member": "tft_dev2",
+     "best_name": "Tit-for-Tat",
+     "best_share": 75.516,
+     "counter": "The best plan we tested against it, Tit-for-Tat, kept 75.5%."
     }
    ],
    "js_impl": {
@@ -2694,24 +2808,33 @@
      "opponent_name": "AgentK (published agent)",
      "stratum": "L_R",
      "share": 0.0,
-     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 0.0% of the pie (its average over all held-out opponents: 49.8%).",
-     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+     "why": "Against it this plan kept 0.0% of the pie (its average over all test opponents: 49.8%).",
+     "best_member": "l2-agentgg-1",
+     "best_name": "AgentGG (published agent)",
+     "best_share": 6.775,
+     "counter": "No plan we tested does well against it; the best, AgentGG (published agent), kept 6.8%."
     },
     {
      "opponent_id": "lr2-hardheaded-1",
      "opponent_name": "HardHeaded (published agent)",
      "stratum": "L_R",
      "share": 0.101,
-     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 0.1% of the pie (its average over all held-out opponents: 49.8%).",
-     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+     "why": "Against it this plan kept 0.1% of the pie (its average over all test opponents: 49.8%).",
+     "best_member": "c2_control_seed_5_s2_g02_1",
+     "best_name": "Search Champion",
+     "best_share": 11.664,
+     "counter": "No plan we tested does well against it; the best, Search Champion, kept 11.7%."
     },
     {
      "opponent_id": "lr2-zeuthen-2",
      "opponent_name": "Zeuthen concession rule (published agent)",
      "stratum": "L_R",
      "share": 0.485,
-     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 0.5% of the pie (its average over all held-out opponents: 49.8%).",
-     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+     "why": "Against it this plan kept 0.5% of the pie (its average over all test opponents: 49.8%).",
+     "best_member": "pocket_pocket_seed_3",
+     "best_name": "Pocket Rule",
+     "best_share": 36.835,
+     "counter": "The best plan we tested against it, Pocket Rule, kept 36.8%."
     }
    ],
    "js_impl": {
@@ -2738,8 +2861,8 @@
    "roles": [
     "best entry of agent a6"
    ],
-   "description": "Come down slowly on a fixed curve and keep a much lower hidden floor for the very end. As a seller it asks from cost + 90% down to cost + 80% of the room, then takes any last bid of at least cost + 35%; as a buyer it bids from 0 up to half its value.",
-   "why": "Its asks fall on a schedule that ignores the other side, so pressure does not move it; the low hidden final floor still rescues deals that a hard last answer would lose. In the final test it kept 50.2% of the pie on average against the held-out opponents, and 47.6% against its toughest attacker.",
+   "description": "Come down slowly on a fixed curve and keep a much lower final threshold that its asks do not show. As a seller it asks from cost + 90% down to cost + 80% of the room, then takes any last bid of at least cost + 35%; as a buyer it bids from 0 up to half its value.",
+   "why": "Its asks fall on a schedule that ignores the other side, so pressure does not move it; the low final threshold still rescues deals that a hard last answer would lose. In the final test it kept 50.2% of the pie on average against the held-out opponents, and 47.6% against its toughest attacker.",
    "plan_template": {
     "seller": {
      "basis": "room",
@@ -2794,13 +2917,13 @@
    "cheat_sheet": {
     "seller": [
      "Room = 100 - your cost. Open O = cost + 90% of the room; Base B = cost + 80% of the room (both rounded up). Gap G = O - B.",
-     "Asks, rounds 1-5 (round each up): O; B + 56% of G; B + 25% of G; B + 6% of G; B.",
+     "Asks, rounds 1-5 (round each up): O; B + 9/16 of G; B + 1/4 of G; B + 1/16 of G; B.",
      "In every round, accept a bid that is at least the ask you are about to make.",
      "Final answer to their last bid: yes if it is at least cost + 35% of the room (rounded up), otherwise no."
     ],
     "buyer": [
      "Cap B = half your value, rounded down.",
-     "Bids, rounds 1-4 (round each down): 0; 44% of B; 75% of B; 94% of B. Accept an ask that is no higher than the bid you are about to make.",
+     "Bids, rounds 1-4 (round each down): 0; 7/16 of B; 3/4 of B; 15/16 of B. Accept an ask that is no higher than the bid you are about to make.",
      "Round 5 (your last bid): accept their ask if it is at most 65% of your value (rounded down); otherwise bid B, or their ask if it is lower."
     ]
    },
@@ -2919,24 +3042,33 @@
      "opponent_name": "AgentK (published agent)",
      "stratum": "L_R",
      "share": 0.971,
-     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 1.0% of the pie (its average over all held-out opponents: 50.2%).",
-     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+     "why": "Against it this plan kept 1.0% of the pie (its average over all test opponents: 50.2%).",
+     "best_member": "l2-agentgg-1",
+     "best_name": "AgentGG (published agent)",
+     "best_share": 6.775,
+     "counter": "No plan we tested does well against it; the best, AgentGG (published agent), kept 6.8%."
     },
     {
      "opponent_id": "lr2-hardheaded-1",
      "opponent_name": "HardHeaded (published agent)",
      "stratum": "L_R",
      "share": 1.857,
-     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 1.9% of the pie (its average over all held-out opponents: 50.2%).",
-     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+     "why": "Against it this plan kept 1.9% of the pie (its average over all test opponents: 50.2%).",
+     "best_member": "c2_control_seed_5_s2_g02_1",
+     "best_name": "Search Champion",
+     "best_share": 11.664,
+     "counter": "No plan we tested does well against it; the best, Search Champion, kept 11.7%."
     },
     {
      "opponent_id": "lr2-bram-1",
      "opponent_name": "BRAM (published agent)",
      "stratum": "L_R",
      "share": 12.578,
-     "why": "A published negotiation agent with its own concession timetable and acceptance rule. Against it this strategy kept 12.6% of the pie (its average over all held-out opponents: 50.2%).",
-     "counter": "Keep your walk-away rule and some room for the last round; its concessions follow the clock, not you."
+     "why": "Against it this plan kept 12.6% of the pie (its average over all test opponents: 50.2%).",
+     "best_member": "CSB_E2",
+     "best_name": "Shaded Slow Conceder",
+     "best_share": 24.993,
+     "counter": "No plan we tested does well against it; the best, Shaded Slow Conceder, kept 25.0%."
     }
    ],
    "js_impl": {
@@ -3095,7 +3227,7 @@
    "code_name": "g02/a5/main1",
    "difficulty": "hard",
    "kind": "advanced",
-   "description": "The AI league's pick: one fixed price with a hidden floor, whatever you do.",
+   "description": "The AI league's pick: one fixed price, 30 points above a floor it never goes below, whatever you do.",
    "tip": "Its price never moves. If its ask (or bid) works for you, take it; waiting only matters in the last round.",
    "js_impl": {
     "family": "open_floor",

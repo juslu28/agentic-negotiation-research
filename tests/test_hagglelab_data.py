@@ -80,6 +80,12 @@ def test_mock_build_follows_the_contract(tmp_path):
             assert abs(st[k] - v) < 1e-9
         for w in s["weaknesses"]:
             assert "person" not in w["opponent_name"] or "not a person" in w["opponent_name"]
+            # "what the best ranked strategy kept against it" comes from stage 1's table
+            row = dict(zip(s1["table"]["members"], s1["table"]["u"][s1["table"]["opponents"].index(w["opponent_id"])]))
+            best = max((m for m in row if m != "never_trade"), key=lambda m: row[m])
+            assert w["best_member"] == best and abs(w["best_share"] - row[best]) < 1e-3
+            assert abs(w["share"] - row[s["member"]]) < 1e-3
+            assert best == s["member"] or w["best_name"] in w["counter"]
 
 
 def test_guide_lists_every_ranking_set_member():

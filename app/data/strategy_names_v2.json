@@ -13,20 +13,20 @@
     "island II champion"
    ],
    "site": true,
-   "description": "The AI league's pick: fixed prices with a hidden floor. As a seller it asks its floor plus 30 points every round and never sells below the floor; as a buyer it bids a quarter of its value, then 60% in the last round.",
+   "description": "The AI league's pick: fixed prices around a readable floor. As a seller it asks its floor plus 30 points every round (so its ask shows the floor) and never sells below the floor; as a buyer it bids a quarter of its value, then 60% in the last round.",
    "why": "Its prices never react to the other side, so stalling, bluffing or anchoring gets an opponent nothing below the floor.",
    "seller": "Sets a floor 37% of the way from its cost to 100 (rounded up) and asks the floor plus 30 points (at most 100) in every round, without moving. It accepts a bid at least as high as that ask at once; after the buyer's last bid it accepts anything at or above the floor and otherwise walks away.",
-   "buyer": "Bids a quarter of its value (rounded down) in rounds 1 to 4 and 60% of its value in round 5, and never pays more. It accepts an ask that is no higher than the bid it is about to make.",
+   "buyer": "Bids a quarter of its value (rounded down) in rounds 1 to 4 and 60% of its value (rounded down) in round 5, and never pays more. It accepts an ask that is no higher than the bid it is about to make.",
    "cheat_sheet": {
     "seller": [
-     "Floor = cost + 37% of (100 - cost), rounded up. Never sell below it.",
-     "Every round, ask floor + 30 (at most 100). Don't move.",
+     "Room = 100 - your cost. Floor F = cost + 37% of the room, rounded up. Never sell below it.",
+     "Every round, ask F + 30 (at most 100). Don't move.",
      "If a bid is at least your ask, accept.",
-     "After the buyer's last bid: accept if it is at or above your floor, otherwise walk away."
+     "Final answer to their last bid: yes if it is at least F, otherwise no."
     ],
     "buyer": [
      "Rounds 1-4: bid a quarter of your value (rounded down). Don't move.",
-     "Round 5 (your last bid): bid 60% of your value. Never pay more.",
+     "Round 5 (your last bid): bid 60% of your value (rounded down). Never pay more.",
      "If the seller asks no more than the bid you are about to make, accept."
     ]
    },
@@ -117,17 +117,17 @@
    "description": "The AI league's pick with round numbers you can remember: as a seller the floor is 40% of the way from your cost to 100 (the original uses 37%); everything else is the same.",
    "why": "It keeps the champion's fixed-price logic, with one easier number.",
    "seller": "Floor = cost + 40% of (100 - cost), rounded up. Asks the floor plus 30 points (at most 100) in every round; accepts a bid at least that high; after the buyer's last bid accepts anything at or above the floor, otherwise walks away.",
-   "buyer": "Identical to Open Floor: bids a quarter of its value in rounds 1 to 4 and 60% of its value in round 5; accepts an ask no higher than the bid it is about to make.",
+   "buyer": "Identical to Open Floor: bids a quarter of its value in rounds 1 to 4 and 60% of its value in round 5 (rounded down); accepts an ask no higher than the bid it is about to make.",
    "cheat_sheet": {
     "seller": [
-     "Floor = cost + 40% of (100 - cost), rounded up. Never sell below it.",
-     "Every round, ask floor + 30 (at most 100). Don't move.",
+     "Room = 100 - your cost. Floor F = cost + 40% of the room, rounded up. Never sell below it.",
+     "Every round, ask F + 30 (at most 100). Don't move.",
      "If a bid is at least your ask, accept.",
-     "After the buyer's last bid: accept if it is at or above your floor, otherwise walk away."
+     "Final answer to their last bid: yes if it is at least F, otherwise no."
     ],
     "buyer": [
-     "Rounds 1-4: bid a quarter of your value (rounded down).",
-     "Round 5: bid 60% of your value. Never pay more.",
+     "Rounds 1-4: bid a quarter of your value (rounded down). Don't move.",
+     "Round 5 (your last bid): bid 60% of your value (rounded down). Never pay more.",
      "If the seller asks no more than the bid you are about to make, accept."
     ]
    },
@@ -214,21 +214,24 @@
     "island I champion"
    ],
    "site": true,
-   "description": "The other island's champion: it asks the top price as a decoy, keeps a hidden floor, and accepts at round-by-round thresholds; as a buyer it lowballs, then makes one firm last bid.",
-   "why": "The decoy asks hide the floor until the last round, and the floor never moves.",
-   "seller": "Asks 100 in rounds 1 to 4 and its floor plus 30 points in round 5, where the floor is 35% of the way from its cost to 100. It accepts bids that leave it at least 75%, 45% and 55% of its room in rounds 2 to 4 (and its round-5 ask, or 90% of the room, in round 5); after the buyer's last bid it accepts anything at or above the floor. It never asks less than the best bid so far.",
-   "buyer": "Bids 0, then 10%, 15% and 20% of its value, and 60% of its value in round 5. It accepts asks at or below 30%, 40%, 60% and 30% of its value in rounds 1 to 4 and at or below its last bid in round 5. It never bids more than the lowest ask so far.",
+   "description": "The other island's champion: it asks the top price as a decoy, keeps a fixed floor that its last ask reveals (the floor plus 30), and accepts at round-by-round thresholds; as a buyer it lowballs, then makes one firm last bid.",
+   "why": "The decoy asks hide the floor until its last ask, and the floor never moves.",
+   "seller": "Asks 100 in rounds 1 to 4 and its floor plus 30 points in round 5, where the floor is 35% of the way from its cost to 100; it never asks less than the best bid so far. It accepts bids of at least cost + 75%, 45% and 55% of its room in rounds 2 to 4, and in round 5 a bid of at least its ask or cost + 90% of the room, whichever is lower; after the buyer's last bid it accepts anything at or above the floor.",
+   "buyer": "Bids 0, then 10%, 15% and 20% of its value, and 60% of its value in round 5, but never more than the lowest ask so far. It accepts asks at or below 30%, 40%, 60% and 30% of its value in rounds 1 to 4 and at or below its own bid in round 5.",
    "cheat_sheet": {
     "seller": [
-     "Floor = cost + 35% of (100 - cost). Never sell below it.",
-     "Rounds 1-4: ask 100. Round 5: ask floor + 30 (at most 100).",
-     "Accept a bid that leaves you at least 75% of your room in round 2, 45% in round 3, 55% in round 4.",
-     "After the buyer's last bid: accept if it is at or above your floor."
+     "Room = 100 - your cost. Floor F = cost + 35% of the room, rounded up. Never sell below it.",
+     "Rounds 1-4: ask 100. Round 5: ask F + 30 (at most 100).",
+     "Never ask less than the best bid so far: if it is higher than your planned ask, ask it instead.",
+     "Accept a bid of at least cost + 75% of the room in round 2, 45% in round 3, 55% in round 4 (rounded up).",
+     "Round 5: accept a bid of at least your ask or cost + 90% of the room (rounded up), whichever is lower.",
+     "Final answer to their last bid: yes if it is at least F, otherwise no."
     ],
     "buyer": [
-     "Bid 0, then 10%, 15%, 20% of your value; in round 5 bid 60% of your value.",
-     "Accept an ask at or below 30% of your value (round 1), 40% (round 2), 60% (round 3), 30% (round 4).",
-     "Round 5: accept an ask no higher than your last bid."
+     "Bids, rounds 1-5: 0; 10%, 15% and 20% of your value; then 60% of your value (round each down).",
+     "Never bid more than the lowest ask so far: if it is lower than your planned bid, bid it instead.",
+     "Rounds 1-4: accept an ask of at most 30%, 40%, 60% and 30% of your value.",
+     "Round 5: accept an ask no higher than the bid you are about to make."
     ]
    },
    "js_impl": {
@@ -359,22 +362,25 @@
     "class best (pocket)"
    ],
    "site": true,
-   "description": "Three numbers: open just inside your end of the range, give up 18% of the remaining gap to your floor every round, and keep 1 point beyond your walk-away price.",
+   "description": "Three numbers: open just inside your end of the range, move 18% of the remaining distance to your floor every round, and keep 1 point beyond your walk-away price.",
    "why": "Small, shrinking concessions keep most of the room without stalling the deal.",
-   "seller": "Opens 3% of the way from 100 toward its cost; each round it lowers the ask by 18% of the remaining gap to its floor (cost rounded up, plus 1 point). Its asks do not depend on the buyer. It accepts any bid at least as good as the ask it would make next, also at the very end.",
-   "buyer": "Opens 3% of the way from 0 toward its value; each round it raises the bid by 18% of the remaining gap to its floor (value rounded down, minus 1 point). It accepts any ask at least as good as its next bid.",
+   "seller": "Its walk-away price is its cost rounded up and its floor one point higher. It opens 3% of the way from 100 toward its walk-away price; each round it moves 18% of the remaining distance toward its floor, measured from its exact previous figure (not the rounded ask), and rounds each ask up. Its asks do not depend on the buyer. It accepts any bid at least as good as the ask it would make next, also at the very end.",
+   "buyer": "Its walk-away price is its value rounded down and its floor one point lower. It opens 3% of the way from 0 toward its walk-away price; each round it moves 18% of the remaining distance toward its floor from its exact previous figure and rounds each bid down. It accepts any ask at least as good as its next bid.",
    "cheat_sheet": {
     "seller": [
-     "Floor = your cost (rounded up) + 1.",
-     "Open 3% of the way down from 100 toward your floor.",
-     "Each round, lower your ask by 18% of the gap that is left to your floor.",
-     "Accept any bid at least as good as the ask you would make next (also at the very end)."
+     "Walk-away W = your cost, rounded up. Floor F = W + 1.",
+     "Round 1: your figure is 3% of the way from 100 toward W: 100 - 3% of (100 - W).",
+     "Each later round: move your figure 18% of the remaining distance toward F, measured from your exact previous figure, not the rounded ask.",
+     "Ask your figure rounded up (never below F).",
+     "Accept any bid at least as good as the ask you are about to make.",
+     "Final answer to their last bid: yes if it is at least the ask you would make next (one more step), otherwise no."
     ],
     "buyer": [
-     "Floor = your value (rounded down) - 1.",
-     "Open 3% of the way up from 0 toward your floor.",
-     "Each round, raise your bid by 18% of the gap that is left to your floor.",
-     "Accept any ask at least as good as the bid you would make next."
+     "Walk-away W = your value, rounded down. Floor F = W - 1.",
+     "Round 1: your figure is 3% of the way from 0 toward W: 3% of W.",
+     "Each later round: move your figure 18% of the remaining distance toward F, measured from your exact previous figure, not the rounded bid.",
+     "Bid your figure rounded down (never above F).",
+     "Accept any ask at least as good as the bid you are about to make."
     ]
    },
    "js_impl": {
@@ -445,17 +451,17 @@
    "description": "Game theory's answer: as a buyer, bid nothing until your last bid, then offer half your value; as a seller, post the theory-optimal price every round and insist on at least 20 points of profit at the end.",
    "why": "With no cost to waiting, the last offer decides the deal, so it saves its one real offer for the end.",
    "seller": "Asks the optimal posted price (about halfway between its cost and 100) in every round and accepts only bids at least that high. After the buyer's last bid it accepts only bids at least 20 points above its cost (the commitment margin that pays best against a buyer who best responds).",
-   "buyer": "Bids 0 in rounds 1 to 4 and, in round 5, the optimal take-it-or-leave-it bid (about half its value). It accepts any ask at or below that bid at any time.",
+   "buyer": "Bids 0 in rounds 1 to 4 and, in round 5, the optimal take-it-or-leave-it bid (half its value, rounded). It accepts any ask at or below that bid at any time.",
    "cheat_sheet": {
     "seller": [
      "Every round ask halfway between your cost and 100 (rounded).",
      "Accept only bids at least that high.",
-     "After the buyer's last bid: accept only if it is at least 20 points above your cost."
+     "Final answer to their last bid: yes if it is at least 20 points above your cost, otherwise no."
     ],
     "buyer": [
      "Rounds 1-4: bid 0.",
      "Round 5: bid half your value (rounded).",
-     "Any time: accept an ask at or below half your value."
+     "Any time: accept an ask at or below your round-5 bid (half your value, rounded)."
     ]
    },
    "js_impl": {
@@ -604,23 +610,24 @@
    "site": true,
    "description": "Hold at the extreme price, then concede late to a theory-based target (two-thirds of your walk-away price plus a fixed shade), and never accept less than the target at the end.",
    "why": "It combines slow concessions with a firm, theory-derived final threshold.",
-   "seller": "Target = two-thirds of its cost plus 25 (never below its cost). Asks 100 for about three rounds, then drops along a slow (Boulware) curve to about 55% of the way to the target in round 5. Accepts any bid at least as good as its next ask; after the buyer's last bid, only bids at or above the target.",
-   "buyer": "Target = two-thirds of its value plus 8.3 (never above its value). Bids 0, then rises along the same slow curve, reaching the target with its last bid. Accepts any ask at least as good as its next bid.",
+   "seller": "Target = (2 x cost + 75) / 3, rounded up (never below its cost). Asks 100 for about three rounds, then drops along a slow (Boulware) curve to 55.5% of the way to the target in round 5. Accepts any bid at least as good as its next ask; after the buyer's last bid, only bids at or above the target.",
+   "buyer": "Target = (2 x value + 25) / 3, rounded down (never above its value). Bids 0, then rises along the same slow curve, reaching the target with its last bid. Accepts any ask at least as good as its next bid.",
    "cheat_sheet": {
     "seller": [
-     "Target = 2/3 of your cost + 25 (at least your cost).",
-     "Ask 100 in rounds 1-3; in round 4 come down 13% of the way to the target, in round 5 55% of the way.",
-     "Accept a bid at least as good as your next ask.",
-     "After the buyer's last bid: accept only if it is at or above your target."
+     "Target T = (2 x your cost + 75) / 3, rounded up (at least your cost, rounded up).",
+     "Asks: 100 in rounds 1-2; round 3: 99 if T is 42 or less, otherwise 100.",
+     "Round 4: 100 - 13.2% of (100 - T); round 5: 100 - 55.5% of (100 - T) (round each up). A calculator helps.",
+     "Accept a bid at least as high as the ask you are about to make.",
+     "Final answer to their last bid: yes if it is at least T, otherwise no."
     ],
     "buyer": [
-     "Target = 2/3 of your value + 8.3 (at most your value).",
-     "Bid 0 in rounds 1-2; round 3: 5% of the way to the target; round 4: 29%; round 5: the target.",
-     "Accept an ask at least as good as your next bid."
+     "Target T = (2 x your value + 25) / 3, rounded down (at most your value, rounded down).",
+     "Bids: 0 in rounds 1-2; round 3: 5.3% of T; round 4: 28.5% of T (round each down); round 5: T.",
+     "Accept an ask no higher than the bid you are about to make."
     ]
    },
    "js_impl": null,
-   "not_in_simulator": "Not in the practice simulator, to keep the list short; its cheat sheet is exact enough to play by hand."
+   "not_in_simulator": "Not in the practice simulator, to keep the list short; its cheat sheet is exact, but you need a calculator for the percentages."
   },
   {
    "code_name": "AGD_E2",
@@ -757,18 +764,17 @@
    "site": true,
    "description": "Name your best price every round, then in your last offer take the other side's latest price and push it 20 points your way: take it or leave it.",
    "why": "It lets the other side do all the conceding and keeps the final say.",
-   "seller": "Asks 100 in rounds 1 to 4. In round 5 it asks the buyer's latest bid plus 20 points (never below its cost). It accepts nothing earlier (unless a bid is already at least that ultimatum) and, after the buyer's last bid, any bid that makes a profit.",
-   "buyer": "Bids 0 in rounds 1 to 4. In round 5 it bids the seller's latest ask minus 20 points (never above its value); it accepts nothing earlier unless an ask is already at least as good as that ultimatum.",
+   "seller": "Asks 100 in rounds 1 to 4 and accepts only a bid of 100. In round 5 it asks the buyer's latest bid plus 20 points (never below its cost, at most 100) and accepts nothing. After the buyer's last bid it accepts any bid that makes a profit.",
+   "buyer": "Bids 0 in rounds 1 to 4 and accepts only an ask of 0. In round 5 it bids the seller's latest ask minus 20 points (never above its value), take it or leave it.",
    "cheat_sheet": {
     "seller": [
-     "Rounds 1-4: ask 100.",
-     "Round 5: ask their latest bid + 20 (never below your cost).",
-     "After their last bid: accept anything that makes you a profit."
+     "Rounds 1-4: ask 100. Accept only a bid of 100.",
+     "Round 5 (your last ask): their latest bid + 20, but never below your cost rounded up (at most 100). Don't accept in this round.",
+     "Final answer to their last bid: yes if it is at or above your cost (rounded up), otherwise no."
     ],
     "buyer": [
-     "Rounds 1-4: bid 0.",
-     "Round 5 (your last bid): their latest ask - 20 (never above your value).",
-     "Don't accept earlier unless the ask is already at least that good."
+     "Rounds 1-4: bid 0. Accept only an ask of 0.",
+     "Round 5 (your last bid, take it or leave it): their latest ask - 20, but never above your value rounded down (at least 0). Don't accept in this round."
     ]
    },
    "js_impl": {
@@ -844,20 +850,23 @@
     "best entry of agent a1"
    ],
    "site": false,
-   "description": "Agent a1's Gate2: decoy asks of 100, a hidden floor at 35% of the room revealed as the last ask minus 30.",
+   "description": "Agent a1's Decoy Gate: decoy asks of 100 and a fixed floor at 35% of the room that its last ask reveals (the last ask is the floor plus 30).",
    "why": "",
-   "seller": "Asks 100 for four asks, then its floor plus 30 points (floor = cost + 35% of the room). Accepts bids that leave it at least 75%, 65%, 55%, 45% of its room at its 2nd to 5th asks; after the buyer's last bid, any bid at or above the floor.",
-   "buyer": "Bids 0, 10%, 15%, 20% of its value, then 60%. Accepts asks at or below 50% of its value in rounds 1-3, 55% in round 4 and 60% at its last bid.",
+   "seller": "Asks 100 for four asks, then its floor plus 30 points (floor = cost + 35% of the room), never less than the best bid so far. Accepts bids that leave it at least 75%, 65%, 55%, 45% of its room in rounds 2 to 5; after the buyer's last bid, any bid at or above the floor.",
+   "buyer": "Bids 0, 10%, 15%, 20% of its value, then 60%, but never more than the lowest ask so far. Accepts asks at or below 50% of its value in rounds 1-3, 55% in round 4 and its own bid in round 5.",
    "cheat_sheet": {
     "seller": [
-     "Floor = cost + 35% of (100 - cost).",
-     "Rounds 1-4: ask 100; round 5: floor + 30.",
-     "Accept bids leaving you 75%, 65%, 55%, 45% of your room in rounds 2-5.",
-     "Final answer: accept at or above the floor."
+     "Room = 100 - your cost. Floor F = cost + 35% of the room, rounded up. Never sell below it.",
+     "Rounds 1-4: ask 100. Round 5: ask F + 30 (at most 100).",
+     "Never ask less than the best bid so far: if it is higher than your planned ask, ask it instead.",
+     "Accept a bid of at least cost + 75%, 65%, 55%, 45% of the room in rounds 2, 3, 4, 5 (rounded up).",
+     "Final answer to their last bid: yes if it is at least F, otherwise no."
     ],
     "buyer": [
-     "Bid 0, 10%, 15%, 20% of your value, then 60% in round 5.",
-     "Accept asks at or below 50% of your value (rounds 1-3), 55% (round 4), 60% (round 5)."
+     "Bids, rounds 1-5: 0; 10%, 15% and 20% of your value; then 60% of your value (round each down).",
+     "Never bid more than the lowest ask so far: if it is lower than your planned bid, bid it instead.",
+     "Rounds 1-3: accept an ask of at most 50% of your value; round 4: at most 55%.",
+     "Round 5: accept an ask no higher than the bid you are about to make."
     ]
    },
    "js_impl": null,
@@ -875,18 +884,20 @@
    "site": false,
    "description": "Agent a2's second entry: the island-I champion's rules, but it asks 100 in all five rounds.",
    "why": "",
-   "seller": "Asks 100 in all five rounds (if the buyer's best bid is very far below its cost it posts the floor instead in round 5). Same round-by-round acceptance thresholds as the champion; final answer: bids at or above 35% of its room.",
-   "buyer": "As the island-I champion: bids 0, 10%, 15%, 20%, then 60% of its value; accepts asks at or below 30%, 40%, 60%, 30% of its value in rounds 1-4.",
+   "seller": "Asks 100 in all five rounds; in round 5 it asks its floor instead if every bid so far is more than 1.65 times its room below its cost. Accepts bids that leave it at least 75%, 45%, 55% and 90% of its room in rounds 2 to 5; final answer: bids at or above the floor (cost + 35% of its room).",
+   "buyer": "As Decoy Gate: bids 0, 10%, 15%, 20%, then 60% of its value, never more than the lowest ask so far; accepts asks at or below 30%, 40%, 60%, 30% of its value in rounds 1-4 and at or below its own bid in round 5.",
    "cheat_sheet": {
     "seller": [
-     "Floor = cost + 35% of (100 - cost).",
-     "Ask 100 every round.",
-     "Accept bids leaving you 75%, 45%, 55% of your room in rounds 2-4.",
-     "Final answer: accept at or above the floor."
+     "Room = 100 - your cost. Floor F = cost + 35% of the room, rounded up. Never sell below it.",
+     "Ask 100 every round. Exception, round 5: if every bid so far is below cost - 1.65 x room, ask F.",
+     "Accept a bid of at least cost + 75%, 45%, 55%, 90% of the room in rounds 2, 3, 4, 5 (rounded up).",
+     "Final answer to their last bid: yes if it is at least F, otherwise no."
     ],
     "buyer": [
-     "Bid 0, 10%, 15%, 20% of your value, then 60%.",
-     "Accept asks at or below 30%, 40%, 60%, 30% of your value in rounds 1-4; in round 5 at or below your bid."
+     "Bids, rounds 1-5: 0; 10%, 15% and 20% of your value; then 60% of your value (round each down).",
+     "Never bid more than the lowest ask so far: if it is lower than your planned bid, bid it instead.",
+     "Rounds 1-4: accept an ask of at most 30%, 40%, 60% and 30% of your value.",
+     "Round 5: accept an ask no higher than the bid you are about to make."
     ]
    },
    "js_impl": null,
@@ -1014,13 +1025,15 @@
    "buyer": "As Open Floor: a quarter of its value in rounds 1-4, 60% in round 5.",
    "cheat_sheet": {
     "seller": [
-     "Floor = cost + 37% of (100 - cost).",
-     "Rounds 1-3: ask the higher of floor + 30 and cost + 85% of the room; rounds 4-5: floor + 30.",
-     "Accept a bid at least your ask; final answer: at or above the floor."
+     "Room = 100 - your cost. Floor F = cost + 37% of the room, rounded up. Never sell below it.",
+     "Rounds 1-3: ask the higher of F + 30 (at most 100) and cost + 85% of the room (rounded up). Rounds 4-5: ask F + 30 (at most 100).",
+     "If a bid is at least your ask, accept.",
+     "Final answer to their last bid: yes if it is at least F, otherwise no."
     ],
     "buyer": [
-     "Rounds 1-4: a quarter of your value; round 5: 60% of your value.",
-     "Accept an ask no higher than the bid you are about to make."
+     "Rounds 1-4: bid a quarter of your value (rounded down). Don't move.",
+     "Round 5 (your last bid): bid 60% of your value (rounded down). Never pay more.",
+     "If the seller asks no more than the bid you are about to make, accept."
     ]
    },
    "js_impl": null,
@@ -1036,20 +1049,20 @@
     "best entry of agent a6"
    ],
    "site": true,
-   "description": "Come down slowly on a fixed curve and keep a much lower hidden floor for the very end. As a seller it asks from cost + 90% down to cost + 80% of the room, then takes any last bid of at least cost + 35%; as a buyer it bids from 0 up to half its value.",
-   "why": "Its asks fall on a schedule that ignores the other side, so pressure does not move it; the low hidden final floor still rescues deals that a hard last answer would lose.",
+   "description": "Come down slowly on a fixed curve and keep a much lower final threshold that its asks do not show. As a seller it asks from cost + 90% down to cost + 80% of the room, then takes any last bid of at least cost + 35%; as a buyer it bids from 0 up to half its value.",
+   "why": "Its asks fall on a schedule that ignores the other side, so pressure does not move it; the low final threshold still rescues deals that a hard last answer would lose.",
    "seller": "Asks cost + 90%, 86%, 83%, 81% and 80% of its room; accepts a bid at least its current ask; final answer: any bid at or above 35% of its room.",
-   "buyer": "Bids 0, then about 22%, 38% and 47% of its value; last bid the lower of half its value and the seller's last ask. Accepts an ask at or below its own bid, and at its last turn any ask at or below 65% of its value.",
+   "buyer": "Bids 0, then 7/16, 3/4 and 15/16 of half its value (about 22%, 38% and 47% of its value); last bid the lower of half its value and the seller's last ask. Accepts an ask at or below its own bid, and at its last turn any ask at or below 65% of its value.",
    "cheat_sheet": {
     "seller": [
      "Room = 100 - your cost. Open O = cost + 90% of the room; Base B = cost + 80% of the room (both rounded up). Gap G = O - B.",
-     "Asks, rounds 1-5 (round each up): O; B + 56% of G; B + 25% of G; B + 6% of G; B.",
+     "Asks, rounds 1-5 (round each up): O; B + 9/16 of G; B + 1/4 of G; B + 1/16 of G; B.",
      "In every round, accept a bid that is at least the ask you are about to make.",
      "Final answer to their last bid: yes if it is at least cost + 35% of the room (rounded up), otherwise no."
     ],
     "buyer": [
      "Cap B = half your value, rounded down.",
-     "Bids, rounds 1-4 (round each down): 0; 44% of B; 75% of B; 94% of B. Accept an ask that is no higher than the bid you are about to make.",
+     "Bids, rounds 1-4 (round each down): 0; 7/16 of B; 3/4 of B; 15/16 of B. Accept an ask that is no higher than the bid you are about to make.",
      "Round 5 (your last bid): accept their ask if it is at most 65% of your value (rounded down); otherwise bid B, or their ask if it is lower."
     ]
    },
@@ -1204,15 +1217,16 @@
    "site": false,
    "description": "A research check, not a recommendation: Open Floor whose offers reveal its true limit (seller asks cost + 30; buyer's last bid is its full value).",
    "why": "",
-   "seller": "Asks its cost (rounded up) plus 30 in every round and accepts bids at least that high; after the buyer's last bid it still requires the 37% floor.",
-   "buyer": "Bids a quarter of its value in rounds 1-4 and its full value (rounded down) in round 5.",
+   "seller": "Asks its cost (rounded up) plus 30 (at most 100) in every round and accepts bids at least that high; after the buyer's last bid it still requires the 37% floor.",
+   "buyer": "Bids a quarter of its value in rounds 1-4 and its full value in round 5 (rounded down); accepts an ask no higher than the bid it is about to make.",
    "cheat_sheet": {
     "seller": [
-     "Ask cost + 30 every round; accept bids at least that.",
-     "Final answer: accept at or above cost + 37% of the room."
+     "Every round, ask your cost rounded up + 30 (at most 100). Accept a bid at least that high.",
+     "Final answer to their last bid: yes if it is at least cost + 37% of (100 - cost), rounded up; otherwise no."
     ],
     "buyer": [
-     "Rounds 1-4: a quarter of your value; round 5: your full value."
+     "Rounds 1-4: bid a quarter of your value; round 5: your full value (round each down).",
+     "Accept an ask no higher than the bid you are about to make."
     ]
    },
    "js_impl": null,
@@ -1234,11 +1248,14 @@
    "buyer": "Rounds 1-4 as Open Floor; round 5: bids its full value (rounded down) and accepts any ask at or below it.",
    "cheat_sheet": {
     "seller": [
-     "Rounds 1-4: ask floor + 30 (floor = cost + 37% of the room).",
-     "Round 5: ask your cost; final answer: any profitable bid."
+     "Rounds 1-4: ask F + 30 (at most 100), where F = cost + 37% of (100 - cost), rounded up.",
+     "Round 5: ask your cost, rounded up.",
+     "In every round, accept a bid at least as high as the ask you are about to make.",
+     "Final answer to their last bid: yes if it is at or above your cost (rounded up), otherwise no."
     ],
     "buyer": [
-     "Rounds 1-4: a quarter of your value; round 5: your full value."
+     "Rounds 1-4: bid a quarter of your value; round 5: your full value (round each down).",
+     "Accept an ask no higher than the bid you are about to make."
     ]
    },
    "js_impl": null,
@@ -1260,10 +1277,15 @@
    "buyer": "Identical to Open Floor.",
    "cheat_sheet": {
     "seller": [
-     "As Open Floor, but final answer: accept any bid at or above your cost."
+     "Room = 100 - your cost. Floor F = cost + 37% of the room, rounded up.",
+     "Every round, ask F + 30 (at most 100). Don't move.",
+     "If a bid is at least your ask, accept.",
+     "Final answer to their last bid: yes if it is at or above your cost (rounded up), otherwise no."
     ],
     "buyer": [
-     "As Open Floor."
+     "Rounds 1-4: bid a quarter of your value (rounded down). Don't move.",
+     "Round 5 (your last bid): bid 60% of your value (rounded down). Never pay more.",
+     "If the seller asks no more than the bid you are about to make, accept."
     ]
    },
    "js_impl": null,
@@ -1285,10 +1307,10 @@
    "buyer": "Walks away at once.",
    "cheat_sheet": {
     "seller": [
-     "Walk away."
+     "Walk away at your first turn."
     ],
     "buyer": [
-     "Walk away."
+     "Walk away at your first turn."
     ]
    },
    "js_impl": null,

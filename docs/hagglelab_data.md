@@ -32,7 +32,7 @@ All scores are a **share of the pie** in percent, role-averaged unless `by_role`
 | `description`, `why` | One plain sentence each: what it does, why it works (shown as "Strengths" in the guide) |
 | `plan_template` | `{seller: T, buyer: T}`, each a template (below) |
 | `scores` | `{people|pro|ai|all: {U, S_adv, deal_rate, by_role?: {seller: {...}, buyer: {...}}}}`. U is the surplus share against that group; S_adv the share against the strategy's best attacker. |
-| `weaknesses` | `[{opponent_id, opponent_name, why, counter}]`: the opponents that beat it, why, and how a user handles them |
+| `weaknesses` | `[{opponent_id, opponent_name, why, counter}]`: the test opponents it did worst against; `why` is what it kept against each, `counter` names the ranked strategy that kept the most against that opponent (no advice beyond what the data show) |
 | `js_impl` | `null` or `{family, params}` naming a family in `app/js/hagglelab/bots.js`. With `null` the coach plays the template. |
 | `recommendable` | optional; `false` keeps a strategy in the guide but out of the recommender |
 | `placeholder` | `true` on every strategy of a placeholder file |
@@ -91,7 +91,7 @@ exit 2, while `results.json` is missing). Extra fields beyond the table above:
   `not_in_simulator` says why), `cheat_sheet`, `U_strata` (C_R, L_R, A_R, H_R), `U_R2`, `exploitability`
   (S_adv version (i) with the tie rule, per role, no-tie, with league attackers (ii), white-box, X, the attackers),
   `counters` (the attacker that beats it per role, in plain words), `member` (ranking-set name);
-  `weaknesses[]` gain `share` and `stratum`. `scores[g].S_adv` is null where stage 3 did not run the target.
+  `weaknesses[]` gain `share`, `stratum`, `best_member`, `best_name` and `best_share` (stage 1's table, never-trade left out). `scores[g].S_adv` is null where stage 3 did not run the target.
 - plan templates may carry `offsets` (5 whole-point additions to the basis price) and `final.plus` (whole points
   beyond the walk-away price). The plan page's round table plays the strategy's own `js_impl` against a side that
   never moves, so the table and the coach agree.

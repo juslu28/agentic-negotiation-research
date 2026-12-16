@@ -339,50 +339,11 @@
       grid.appendChild(el("div", { class: "card weak" }, [
         el("h3", {}, [icon("shield"), w.opponent_name]),
         el("div", { class: "share" }, [el("b", { text: pc(w.share) }), " of the pie"]),
-        el("dl", {}, [el("dt", { text: "Why it hurts" }), el("dd", { text: w.why }), el("dt", { text: "How to handle it" }), el("dd", { text: w.counter })])]));
+        el("dl", {}, [el("dt", { text: "What it cost" }), el("dd", { text: w.why }), el("dt", { text: "Best plan against it" }), el("dd", { text: w.counter })])]));
     });
     if (!(s.weaknesses || []).length) grid.appendChild(el("p", { class: "muted", text: "No standout weakness found." }));
   }
 
-  /** The strategy's own prices in rounds 1-5 if the other side never moves from its end of the range: the coach
-      (js_impl) itself where there is one, so the table and the coach agree; the template otherwise. */
-  function scheduleOf(s, sit, tpl, c) {
-    var out = [0, 1, 2, 3, 4].map(function (k) { return B.planOffer(tpl, c, k); });
-    if (!s.js_impl) return out;
-    var fn = B.make(s.js_impl.family, s.js_impl.params || {}), stub = sit.role === M.SELLER ? M.PRICE_MIN : M.PRICE_MAX, hist = [];
-    if (sit.role === M.BUYER) hist.push(stub);
-    for (var k = 0; k < M.ROUNDS; k++) {
-      var a = fn(M.makeState(sit.role, sit.value, hist), hist.slice());
-      if (!a || a.kind !== "offer") break;
-      out[k] = a.price; hist.push(a.price);
-      if (hist.length >= M.T) break;
-      hist.push(stub);
-    }
-    return out;
-  }
-  /** Per round k (0..4, and 5 = the seller's final answer): the worst price for the other side's offer that the
-      plan still accepts, found by asking the coach itself (other side unmoved until then). null: accepts nothing;
-      undefined: not a simple threshold. */
-  function acceptOf(s, sit, sched) {
-    var fn = S.strategyFn(s.js_impl, s.plan_template), seller = sit.role === M.SELLER, stub = seller ? M.PRICE_MIN : M.PRICE_MAX, out = [];
-    for (var k = 0; k <= M.ROUNDS; k++) {
-      if (k === M.ROUNDS && !seller) break;
-      if (seller && k === 0) { out.push(null); continue; }
-      var hist = [];                    // the turns before the probe; the probe is the other side's latest price
-      for (var j = 0; j < k; j++) { if (seller) hist.push(sched[j], stub); else hist.push(stub, sched[j]); }
-      if (seller) hist.pop();
-      var ok = [];
-      for (var p = M.PRICE_MIN; p <= M.PRICE_MAX; p++) {
-        var h = hist.concat([p]);
-        var a = fn(M.makeState(sit.role, sit.value, h), h.slice());
-        if (a && a.kind === "accept") ok.push(p);
-      }
-      if (!ok.length) { out.push(null); continue; }
-      var edge = seller ? ok[0] : ok[ok.length - 1], n = seller ? M.PRICE_MAX - edge + 1 : edge - M.PRICE_MIN + 1;
-      out.push(ok.length === n ? edge : undefined);
-    }
-    return out;
-  }
   function roundText(sit, k, price, last, thr) {
     var take = thr == null ? "" : (sit.role === M.SELLER ? " Accept any offer of " + thr + " or more." : "");
     if (sit.role === M.SELLER) {
@@ -411,7 +372,7 @@
       $("cheat").appendChild(el("p", { class: "muted small", text: "The cheat sheet works on a 0 to 100 scale: 0 is the low end of your range, 100 the high end. The five rounds below are the same plan in your own money." }));
     }
     var tpl = s.plan_template[sit.role], c = B.ctx(M.makeState(sit.role, sit.value, [])), ol = $("rounds");
-    var sched = scheduleOf(s, sit, tpl, c), acc = acceptOf(s, sit, sched);
+    var pl = S.planOf(s, sit.role, sit.value), sched = pl.sched, acc = pl.acc;
     $("rounds-intro").textContent = (sit.role === M.SELLER ? "As the seller you name a price first in each round." : "As the buyer you answer the seller's price in each round, and you name the last price.") +
       " These are your prices if the other side doesn't budge; the coach in the practice games adjusts them live.";
     for (var k = 0; k < M.ROUNDS; k++) {
@@ -423,7 +384,8 @@
         el("div", { class: "px", text: fmt.price(x) }),
         el("p", { class: "do", text: roundText(sit, k, fmt.price(x), last, thr) }), bar]));
     }
-    var floor = M.betterOf(sit.role, B.planFloor(tpl, c), c.res), rules = $("rules");
+    // the walk-away price: the worst price the plan above names or accepts (the coach's own code), never past the limit
+    var floor = M.betterOf(sit.role, pl.walkAway, c.res), rules = $("rules");
     function rule(ic, cls, title, text, list) {
       var body = [el("h3", { text: title }), el("p", { class: "muted", text: text })];
       if (list && list.length) body.push(el("ul", { class: "reactions" }, list.map(function (r) { return el("li", { text: "If " + r["if"] + ": " + r.then + "." }); })));
@@ -433,7 +395,7 @@
       var fin = acc[M.ROUNDS];
       rule("check", "", "Your final answer", "After their last offer you can only say yes or no. " + (fin == null ? "Say no to anything." :
         "Say yes to " + fmt.price(fin) + " or more, otherwise no."));
-    } else rule("check", "", "Your last word", "Your fifth price is final: the seller can only accept it or walk away. Don't go above it.");
+    } else rule("check", "", "Your last word", "Your fifth price is final: the seller can only accept it or walk away.");
     rule("walk", "coral", "Walk-away rule", "Never agree to " + (sit.role === M.SELLER ? "less than " : "more than ") + fmt.price(floor) +
       ". If that's the best on offer at the end, walk away: no deal beats a bad deal.");
     if ((tpl.reactions || []).length) rule("chat", "sun", "If-then reactions", "Things to watch for:", tpl.reactions);
