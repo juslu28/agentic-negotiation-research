@@ -2,9 +2,10 @@
  "format": "iter2-selection/v1",
  "step": "candidates",
  "last_generation": 2,
- "generated_utc": "2026-12-16T11:51:57+00:00",
+ "generated_utc": "2026-12-16T12:03:57+00:00",
  "counts": {
   "ai": 12,
+  "pocket": 1,
   "theory": 4,
   "published": 24,
   "tactics": 24,
@@ -17,10 +18,8 @@
   "control_seed_3: not finished (completed generations [0]; needs 0..2); not a candidate",
   "control_seed_4: not finished (completed generations [0]; needs 0..2); not a candidate",
   "control_seed_5: not finished (completed generations [0]; needs 0..2); not a candidate",
-  "pocket_seed_1: no pocket run (iter2/control/pocket/pocket_seed_1/best.json missing); not a candidate",
   "pocket_seed_2: no pocket run (iter2/control/pocket/pocket_seed_2/best.json missing); not a candidate",
   "pocket_seed_3: no pocket run (iter2/control/pocket/pocket_seed_3/best.json missing); not a candidate",
-  "pocket runs are missing: class (c) has no candidate",
   "only 0 of 5 control seeds finished generations 0..2"
  ],
  "candidates": [
@@ -447,6 +446,24 @@
    "carried_over": false,
    "identity": "b51fc75d8e83d30ab7a53bb893032e0a99f3d2b249bc75613f60252311fbd46f",
    "plain_name": "a6 main2 (generation 2, island II)"
+  },
+  {
+   "name": "pocket_pocket_seed_1",
+   "class": "pocket",
+   "seed": 1,
+   "author": "pocket",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.tactics",
+    "qualname": "pocket_spec",
+    "kwargs": {
+     "open_frac": 0.0,
+     "concede_frac": 0.19,
+     "margin": 1
+    }
+   },
+   "S2_search": 48.37450495049506,
+   "plain_name": "pocket rule, seed 1"
   },
   {
    "name": "PP_E2",
