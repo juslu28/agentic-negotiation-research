@@ -19,6 +19,23 @@
    "close_games": 48468664,
    "control_lineage_budget": 28769166,
    "over_budget": []
+  },
+  {
+   "generation": 1,
+   "close_started_utc": "2026-12-16T04:06:08+00:00",
+   "per_agent": {
+    "a1": 13260000,
+    "a2": 12880000,
+    "a3": 13696000,
+    "a4": 8486800,
+    "a5": 7111600,
+    "a6": 10878000
+   },
+   "max_single_agent": 13696000,
+   "league_total": 66312400,
+   "close_games": 53010014,
+   "control_lineage_budget": 29830604,
+   "over_budget": []
   }
  ],
  "unassigned_games_after_last_close": {

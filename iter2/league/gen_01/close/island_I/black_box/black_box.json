@@ -1,0 +1,112 @@
+{
+ "note": "other-island attacker entries, bytecode only; load with negotiation.league.load_black_box",
+ "attackers": [
+  {
+   "name": "g00/a4/attack1",
+   "file": "4363b0a338cc5e61.pyc",
+   "class": "FloorSniper",
+   "params": {
+    "f0": 0.35
+   }
+  },
+  {
+   "name": "g00/a4/attack2",
+   "file": "13e848130b235ffc.pyc",
+   "class": "FloorSniper",
+   "params": {
+    "f0": 0.2
+   }
+  },
+  {
+   "name": "g00/a5/attack1",
+   "file": "b9a6183aadf7372e.pyc",
+   "class": "PropHoldout",
+   "params": {}
+  },
+  {
+   "name": "g00/a5/attack2",
+   "file": "af006c8cbe1bdb80.pyc",
+   "class": "PathHoldout",
+   "params": {}
+  },
+  {
+   "name": "g00/a6/attack1",
+   "file": "d5423d348fe70a21.pyc",
+   "class": "ScaledHoldout",
+   "params": {
+    "phi_b": 0,
+    "del_b": 4,
+    "phi_s": 2.0,
+    "del_s": 0
+   }
+  },
+  {
+   "name": "g00/a6/attack2",
+   "file": "0e180359112732a5.pyc",
+   "class": "ScaledHoldout",
+   "params": {
+    "phi_b": 1.0,
+    "del_b": 0,
+    "phi_s": 3.0,
+    "del_s": 0
+   }
+  },
+  {
+   "name": "g01/a4/attack1",
+   "file": "58b3cd041e9347c2.pyc",
+   "class": "HoldReader",
+   "params": {}
+  },
+  {
+   "name": "g01/a4/attack2",
+   "file": "f5e5149ce7b7ce29.pyc",
+   "class": "HoldReader",
+   "params": {
+    "s": 0.8,
+    "plus": 0,
+    "f": 0.3,
+    "last": 1
+   }
+  },
+  {
+   "name": "g01/a5/attack1",
+   "file": "aa12d446bc924837.pyc",
+   "class": "AskInverter",
+   "params": {
+    "s": 0.9,
+    "f": 0.4
+   }
+  },
+  {
+   "name": "g01/a5/attack2",
+   "file": "f7d04cbe12ed594b.pyc",
+   "class": "AskInverter",
+   "params": {
+    "s": 0.9,
+    "f": 0.35
+   }
+  },
+  {
+   "name": "g01/a6/attack1",
+   "file": "6d2e605deb2986d1.pyc",
+   "class": "FloorReader",
+   "params": {
+    "s": 0.9,
+    "plus": 0,
+    "f": 0.4,
+    "r": 0
+   }
+  },
+  {
+   "name": "g01/a6/attack2",
+   "file": "2905d8d81d83735e.pyc",
+   "class": "FloorReader",
+   "params": {
+    "s": 0.5,
+    "plus": 20,
+    "f": 0.36,
+    "r": 2.8
+   }
+  }
+ ]
+}

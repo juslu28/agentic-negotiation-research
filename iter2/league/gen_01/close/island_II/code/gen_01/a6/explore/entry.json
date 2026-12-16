@@ -1,0 +1,20 @@
+{
+ "agent": "a6",
+ "island": "II",
+ "slot": "explore",
+ "generation": 1,
+ "entry_id": "explore",
+ "file": "ratchet.py",
+ "class": "Ratchet",
+ "params": {
+  "k": 0,
+  "d": 0,
+  "open_s": 0.5,
+  "fs": 0.5,
+  "ft": 0.5,
+  "fb": 0.5,
+  "fa": 0.5,
+  "open_b": 0.5
+ },
+ "source_sha256": "9e01ce9fa1f3f83f15a1d782b9a2e28232819a27f4c38a84766bd29e92617e14"
+}

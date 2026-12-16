@@ -34,7 +34,7 @@ TAG_ALL = 77   # distinct from the close's own O_dev tag
 
 def _one(args):
     entry, seed = args
-    spec = L.entry_spec(entry)
+    spec = L.entry_spec(L._entry_from_public(ROOT / "iter2" / "league", entry))
     r = dev_challenger(spec, config=E2, n=L.ODEV_N, budget_games=L.ODEV_BUDGET, seed=seed,
                        reeval_n=L.ODEV_REEVAL_N, processes=1)
     fr = r.fresh
@@ -48,6 +48,7 @@ def main():
     ap.add_argument("--gen", type=int, required=True)
     ap.add_argument("--seeds-file", required=True)
     ap.add_argument("--processes", type=int, default=2)
+    ap.add_argument("--reps", type=int, default=3, help="independent attacker searches per entry; the lowest counts")
     a = ap.parse_args()
     close = ROOT / "iter2" / "league" / f"gen_{a.gen:02d}" / "close"
     res = json.loads((close / "results.json").read_text())
@@ -56,7 +57,19 @@ def main():
     scores = {s["name"]: s for s in res["scores"]} if isinstance(res["scores"], list) else res["scores"]
     t0 = time.time()
     with ProcessPoolExecutor(a.processes) as ex:
-        rows = list(ex.map(_one, [(e, derive(base, i)) for i, e in enumerate(mains)]))
+        raw = list(ex.map(_one, [(e, derive(base, i * 100 + k)) for i, e in enumerate(mains) for k in range(a.reps)]))
+    rows = []
+    for i in range(len(mains)):
+        grp = raw[i * a.reps:(i + 1) * a.reps]
+        best = dict(min(grp, key=lambda r: r["S_adv_odev"]))
+        best["S_adv_odev_all"] = [r["S_adv_odev"] for r in grp]
+        rows.append(best)
+    lead = {v["name"]: res["odev"][isl]["S_adv_odev"] for isl, v in res.get("island_leaders", {}).items()
+            if isl in (res.get("odev") or {})}
+    for r in rows:   # the close's own search against an island leader counts as one more search
+        if r["name"] in lead:
+            r["S_adv_odev_all"].append(lead[r["name"]])
+            r["S_adv_odev"] = min(r["S_adv_odev"], lead[r["name"]])
     for r in rows:
         s = scores.get(r["name"], {})
         r["U"] = s.get("U")
@@ -65,12 +78,13 @@ def main():
         r["S2_odev"] = None if r["U"] is None else 0.5 * r["U"] + 0.5 * min(r["S_adv_odev"], r["S_adv_close"])
     rows.sort(key=lambda r: -(r["S2_odev"] or 0))
     out = {"format": "iter2-odev-all/v1", "generation": a.gen, "n": L.ODEV_N, "budget_games": L.ODEV_BUDGET,
-           "reeval_n": L.ODEV_REEVAL_N, "seconds": time.time() - t0, "rows": rows}
+           "reeval_n": L.ODEV_REEVAL_N, "reps": a.reps, "seconds": time.time() - t0, "rows": rows}
     (close / "odev_all.json").write_text(json.dumps(out, indent=1))
     md = [f"# Generation {a.gen}: every main entry against a fresh automated attacker (O_dev)", "",
-          "The coordinator ran a fresh attacker search against EVERY main entry (the same search the leaderboard",
-          "reports for island leaders). `S_adv (fresh)` is what the entry keeps against it. `S2 (robust)` uses the",
-          "lower of the close's S_adv and the fresh one. Final selection re-scores the top entries against a fresh",
+          f"The coordinator ran {a.reps} independent fresh attacker searches against EVERY main entry (the same search",
+          "the leaderboard reports for island leaders; the searches vary a lot from seed to seed). `S_adv (fresh)` is",
+          "the LOWEST share the entry keeps against any of them. `S2 (robust)` uses the lower of the close's S_adv",
+          "and the fresh one. (An island leader has one more search: the close's own.) Final selection re-scores the top entries against a fresh",
           "attacker search per entry, so an S_adv that depends on WHICH visible attacker earns the most will not",
           "survive. All numbers are shares of the pie (%).", "",
           "| entry | island | U | S_adv (close) | S_adv (fresh) | S2 (close) | S2 (robust) |", "|---|---|---|---|---|---|---|"]

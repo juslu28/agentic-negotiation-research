@@ -1,0 +1,14 @@
+{
+ "agent": "a2",
+ "island": "I",
+ "slot": "attack",
+ "generation": 1,
+ "entry_id": "attack2",
+ "file": "atk_linear_sniper.py",
+ "class": "LinearSniper",
+ "params": {
+  "alpha": 1.2,
+  "beta": 44
+ },
+ "source_sha256": "f57222aaf779e275efe5766b81f9827adc64073a2c36a30ac9689e197c03c35d"
+}

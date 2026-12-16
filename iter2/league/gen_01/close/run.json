@@ -1,0 +1,15 @@
+{
+ "started_utc": "2026-12-16T04:06:08+00:00",
+ "elapsed_seconds": 44.31,
+ "processes": 2,
+ "timing_seconds": {
+  "opponent_sets": 0.03,
+  "eligibility": 2.75,
+  "fingerprints": 0.97,
+  "scores": 28.56,
+  "league_matrix": 0.63,
+  "bounty_hof": 4.3,
+  "odev": 5.1,
+  "replays": 0.31
+ }
+}

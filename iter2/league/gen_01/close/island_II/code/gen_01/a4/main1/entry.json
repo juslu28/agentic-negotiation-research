@@ -1,0 +1,23 @@
+{
+ "agent": "a4",
+ "island": "II",
+ "slot": "main",
+ "generation": 1,
+ "entry_id": "main1",
+ "file": "signal_floor.py",
+ "class": "SignalFloor",
+ "params": {
+  "sig": 0.5,
+  "sfin": 0.35,
+  "sa": [
+   0.9,
+   0.9,
+   0.9,
+   0.45,
+   0.35
+  ],
+  "gcap": 0.5,
+  "gacc": 0.35
+ },
+ "source_sha256": "7a6c0a5a37bb8c740afe638f3e7ea53e158056cc3998132c48e07998e617d0ee"
+}

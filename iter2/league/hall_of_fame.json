@@ -17,9 +17,73 @@
    "U": 53.29188242574258,
    "S_adv": 57.14153465346535,
    "identity": "11ea4dfb4bdcea6487121ca52ad58e0d94d283acd847f9d8fe4e0d4b9365e841"
+  },
+  {
+   "generation": 1,
+   "island": "I",
+   "name": "g01/a3/main1",
+   "S2": 55.296774597772284,
+   "U": 57.00931652227724,
+   "S_adv": 53.58423267326733,
+   "identity": "27df3d6a30390a485769f31d2cdc8527c75aff1ec39c25f41d885575b04600c8"
+  },
+  {
+   "generation": 1,
+   "island": "II",
+   "name": "g01/a4/main1",
+   "S2": 53.14062592821783,
+   "U": 54.91701918316832,
+   "S_adv": 51.36423267326733,
+   "identity": "fdd60e4516ca746b2bb482e9caf2e1da384da772c539ba88d043be2356b055f8"
   }
  ],
  "matches": {
-  "gen_00": []
+  "gen_00": [],
+  "gen_01": [
+   {
+    "new_leader": "g01/a3/main1",
+    "island": "I",
+    "past_leader": "g00/a3/main1",
+    "past_generation": 0,
+    "past_island": "I",
+    "share": 25.12143564356436,
+    "past_share": 22.96529702970297,
+    "diff": 2.1561386138613905,
+    "diff_se": 0.11733823540016014
+   },
+   {
+    "new_leader": "g01/a3/main1",
+    "island": "I",
+    "past_leader": "g00/a4/main2",
+    "past_generation": 0,
+    "past_island": "II",
+    "share": 15.007871287128713,
+    "past_share": 17.940445544554457,
+    "diff": -2.9325742574257436,
+    "diff_se": 0.10631480906599594
+   },
+   {
+    "new_leader": "g01/a4/main1",
+    "island": "II",
+    "past_leader": "g00/a3/main1",
+    "past_generation": 0,
+    "past_island": "I",
+    "share": 21.58173267326733,
+    "past_share": 18.01440594059406,
+    "diff": 3.567326732673269,
+    "diff_se": 0.15143912183522584
+   },
+   {
+    "new_leader": "g01/a4/main1",
+    "island": "II",
+    "past_leader": "g00/a4/main2",
+    "past_generation": 0,
+    "past_island": "II",
+    "share": 7.814257425742575,
+    "past_share": 8.044158415841585,
+    "diff": -0.22990099009900966,
+    "diff_se": 0.05850500795889833
+   }
+  ]
  }
 }

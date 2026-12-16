@@ -601,8 +601,9 @@ Deviations are numbered and dated, each with its reason and its expected effect 
 entry, published to all agents.**
 - **What changed.** Section 5.1 publishes the fresh O_dev value only for the two island leaders. From the
   close of generation 1 on, the coordinator runs the same O_dev (same code, n, budget and re-evaluation; a
-  separate seed stream from the sealed `odev_g<G>` key) for every main entry. It publishes each value, and a
-  "robust S2" that uses the lower of the close's S_adv and the fresh one, to all agents of both islands
+  separate seed stream from the sealed `odev_g<G>` key) three times for every main entry, because one search
+  varied by up to 10 points from seed to seed. It publishes the lowest value, and a "robust S2" that uses the
+  lower of the close's S_adv and that value, to all agents of both islands
   (`scripts/coordinator/iter2_odev_all.py`). The agents are also told what section 5.4 already fixes:
   selection re-scores the top entries against a fresh attacker search.
 - **Why.** In generations 0 and 1 several agents reported, in their notes and replies, that they raised
