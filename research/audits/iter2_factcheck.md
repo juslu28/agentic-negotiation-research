@@ -113,3 +113,70 @@ Pocket Rule, the latter matching the code in under 10% of games as written; both
 strategy guide still has inexact cheat sheets for the Pocket Rule, Ratchet, Shaded Slow Conceder and the three
 Gate entries (S1–S7); they are left for the website agent because the guide is generated from files outside
 this check. With those fixes made there, the documents can be relied on.
+
+## Follow-up (after the website agent's commit 91b5f03)
+
+**Cheat sheets re-checked.** I encoded each sheet again from the text in `report/strategies_v2.md` (generated from
+`app/data/strategy_names_v2.json`) without reading the site agent's test: `research/audits/iter2_factcheck_cheatsim2.py`,
+2,000 games per role against each of 2 random opponents, same method as above. Results are given as the share of
+games matched and the share of decisions matched:
+
+| Sheet | Seller | Buyer |
+|---|---|---|
+| Signal Floor (`g02/a4/main2`) | 100% / 100% | 100% / 100% |
+| Open Floor (`g02/a5/main1`) | 100% / 100% | 100% / 100% |
+| Pocket Rule (`pocket_pocket_seed_3`) | 100% / 100% | 100% / 100% |
+| Ratchet (`g02/a6/main1`) | 100% / 100% | 100% / 100% |
+| Shaded Slow Conceder (`CSB_E2`) | 100% / 100% | 100% / 100% |
+| Decoy Gate (`g02/a2/main1`) | 100% / 100% | 100% / 100% |
+| Decoy Gate (a1) (`g02/a1/main2`) | 100% / 100% | 100% / 100% |
+| Decoy Gate (a2, no last-ask signal) (`g02/a2/main2`) | 100% / 100% | 100% / 100% |
+
+This closes items S1–S7. No change to `strategy_names_v2.json` or `tests/test_cheat_sheets.py` was needed.
+
+**Site text** (`index.html`, `plan.html`, `guide.html`, `study.html`, the strings in `ui.js` and `recommend.js`,
+and `research.findings` in `hagglelab.json`).
+
+All numbers match `final_report.md`/`.json` and the stage files:
+- U 46.7 against 53.5, Δ −6.8 (CI −8.4 to −5.3), 124 opponents, S_adv 44.9 against 51.2;
+- without H, −3.6 (CI −5.7 to −1.5);
+- the 10% rule at 7.5% (4.4% to 10.9%), labelled EXPLORATORY, and Pocket Rule at 11.1% (4.7% to 18.1%);
+- the hardest opponents, AgentK 0.5, HardHeaded 4.4 and Zeuthen 7.5;
+- Signal Floor's 49.8 / 48.1.
+
+The negative result is the first finding shown. The site contains no model names, no "pre-registered" and no money
+values for payoffs.
+
+Fixed:
+1. `index.html` lede and meta description: "tested in thousands of AI-versus-AI haggles" was wrong. The final test
+   alone was millions of simulated games, and the opponents are computer programs, only some of them AI-written.
+   It now reads "millions of simulated haggles between computer programs".
+2. `index.html` and the `study.html` caption: "models of human hagglers" now reads "synthetic models … (not people)".
+3. `ui.js`, the 10%-rule finding:
+   - The title now says "within about 10%".
+   - The text now says the interval reaches above 10%, so the margin is not certain.
+4. `ui.js`: "published negotiation agents from research competitions" was wrong, because Zeuthen is a classic
+   concession model, not a competition agent. It now says the first two won international competitions.
+5. `ui.js`: the robust score is now worded as in the analysis: half surplus, half the share kept against the
+   toughest attacker, freshly searched attackers included.
+6. `ui.js`: "is the best plan a person can follow by hand" was an overclaim. It now says "best balance … (worked
+   out after the test, exploratory)".
+7. `plan.html` had no "not advice" label. Its footer now says the plans come from a simulation of one simple game,
+   were not tested on people, and are not advice for real deals.
+
+**Playwright check** (local static server).
+- The default flow recommends **Signal Floor**: buyer, walk-away 9,500, range 8,000–11,000, every other control
+  left at its default.
+- The plan page's five rounds match the Python strategy, run through the engine against an opponent that never
+  moves, at the same scaled value:
+
+| Example | Scaled value | Python prices (0–100) | Site prices | Agreement |
+|---|---|---|---|---|
+| Signal Floor buyer | 50 | 6, 6, 6, 12, 30 | $8,180, 8,180, 8,180, 8,360, 8,900 | exact |
+| Signal Floor seller, bike example (walk-away 150, range 140–260) | 8.33 | 91, 91, 91, 89, 78 | $249, 249, 249, 247, 234 | exact |
+| Car example ("pro" opponents), which recommends Ratchet, buyer | 50 | 0, 10, 18, 23, 25 | $8,000, 8,300, 8,540, 8,690, 8,750 | exact |
+
+- `scripts/site/smoke_test.mjs` passes. Its screenshots were not committed.
+
+**Tests.** `pytest tests/test_hagglelab_data.py tests/test_hagglelab_js.py tests/test_vercel_config.py
+tests/test_cheat_sheets.py`: 55 passed.

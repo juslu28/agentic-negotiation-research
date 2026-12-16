@@ -159,21 +159,21 @@
       text: "Against " + P.opponents + " opponents it had never met, " + P.A + " (the AI league's pick) kept " + pc(P.U_A) +
         " of the pie and " + P.C + " (the automated search's pick) " + pc(P.U_C) + ". The difference is " + f1(P.delta) +
         " points (95% confidence interval " + f1(P.ci[0]) + " to " + f1(P.ci[1]) + "): the AI pick did worse, not better." });
-    if (Q && Q.best && Q.pick) out.push({ id: "rule10", icon: "trophy", cls: "sun", title: "The search pick needs a computer; an AI-written cheat sheet comes within 10%",
+    if (Q && Q.best && Q.pick) out.push({ id: "rule10", icon: "trophy", cls: "sun", title: "The search pick needs a computer; an AI-written cheat sheet comes within about 10%",
       value: Q.pick.name,
       text: Q.best.name + " kept the most of the pie (" + pc(Q.best.U) + ") and was the hardest to take advantage of (" + pc(Q.best.S_adv) +
         "), but it is a rule with many tuned numbers that you cannot follow by hand. " + Q.pick.name + ", a cheat sheet " +
         (CLASS_PHRASE[Q.pick.strategy_class] || "") + ", kept " + pc(Q.pick.U) + " (" + pc(Q.pick.S_adv) + " against its toughest attacker). " +
         Q.best.name + " earns " + pc(Q.ratio) + " more surplus (95% CI " + pc(Q.ci[0]) + " to " + pc(Q.ci[1]) +
-        "), under the 10% rule's limit on the estimate, so HaggleLab recommends " + Q.pick.name + ". Worked out after the test (exploratory)." });
+        "): the estimate is under the 10% rule's limit, but the interval reaches above it, so the margin is not certain. HaggleLab recommends " + Q.pick.name + " with that caveat. Worked out after the test (exploratory)." });
     if (L && L.robust_median && L.robust_median.length) out.push({ id: "learning", icon: "spark", cls: "plum", title: "More rounds of discovery did not make the agents more robust",
       value: L.robust_median.map(f1).join(" → "),
-      text: "The agents' robust score (half surplus, half the share kept against fresh attackers) stayed flat over " + L.generations +
+      text: "The agents' robust score (half surplus, half the share kept against the toughest attacker, freshly searched ones included) stayed flat over " + L.generations +
         " rounds of discovery: the median went " + L.robust_median.map(f1).join(", ") + " and the best " + L.robust_best.map(f1).join(", ") + "." });
     if (H.length) out.push({ id: "hardest", icon: "shield", cls: "coral", title: "A few opponents beat almost everyone",
       value: H.slice(0, 2).map(function (h) { return h.name.replace(/ \(published agent\)$/, ""); }).join(" and "),
       text: "Lowest median share across the ranked strategies: " + H.map(function (h) { return h.name + " (" + pc(h.median_share) + ")"; }).join("; ") +
-        ". The hardest ones are published negotiation agents from research competitions." });
+        ". All three are published negotiation agents; the first two won international agent-negotiation competitions." });
     return out;
   }
   function renderFound(data) {
@@ -188,7 +188,7 @@
     }
     var P = F.primary || {}, Q = F.rule10 || {};
     $("found-summary").textContent = "In short: " + P.A + ", the AI agents' own pick, did worse than " + P.C + ", the automated search's pick. " +
-      (Q.pick ? "But " + Q.pick.name + ", a cheat sheet " + (CLASS_PHRASE[Q.pick.strategy_class] || "") + ", is the best plan a person can follow by hand." : "");
+      (Q.pick ? "But " + Q.pick.name + ", a cheat sheet " + (CLASS_PHRASE[Q.pick.strategy_class] || "") + ", has the best balance of surplus and safety among the plans a person can follow by hand (worked out after the test, exploratory)." : "");
     cards.forEach(function (c) {
       box.appendChild(el("div", { class: "card result-card", "data-finding": c.id }, [el("span", { class: "bubble-icon " + c.cls }, [icon(c.icon)]),
         el("h3", { text: c.title }), el("div", { class: "value", text: c.value }), el("p", { class: "muted", text: c.text })]));
