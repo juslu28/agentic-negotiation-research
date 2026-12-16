@@ -633,7 +633,7 @@ where the strategy should be (pools2 rows have four fields), which would have br
 probe and the F2 stand-ins in production. One line was changed before the freeze and before any held-out
 result; `final2.py` is hashed again in Manifest 1. Found by the same independent builder.
 
-**Deviation 4 (2026-12-16 12:05 UTC): discovery ends after generation 2 (three completed generations).**
+**Deviation 4 (2026-12-16 12:00 UTC): discovery ends after generation 2 (three completed generations).**
 - **What changed.** Section 5.1 stops the league after 8 completed generations or at 2026-12-17 09:15 UTC.
   The league stops after generation 2. Generation 3 was opened at 04:21 UTC, but the usage limit stopped all
   six agents before any of them submitted; it has no entries and is not counted.
