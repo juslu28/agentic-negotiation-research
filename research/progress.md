@@ -2,33 +2,28 @@
 
 Newest entries first.
 
-## CURRENT STATE (2026-12-16 15:00 UTC): ITERATION 2, FINAL EVALUATION DONE; ANALYSIS, PAPER AND SITE REMAIN (deadline 2026-12-18 18:15 UTC)
+## CURRENT STATE (2026-12-16 15:45 UTC): ITERATION 2 IS COMPLETE (final merge to main: see the last line)
 
-- **Read first:** `research/brief_iteration2.md`, `research/protocol_v2.md` (FIXED at 59bcfc2; section 11
-  holds Deviations 1 to 5) and decisions D-010 to D-020.
-- **Usage is the binding constraint** (the owner reported 24% of the weekly allowance left at 08:50 UTC on
-  Dec 16). Few, batched turns; `model: "opus"` subagents for mechanical work; no workflows. The resume-check
-  trigger fires every 2 hours.
-- **Done:** discovery (league generations 0 to 2), control, pocket search, audits, selection, freeze
-  (commit da068bc), reveal, and **the guarded final evaluation** (14:26 to 14:51 UTC on Dec 16; commit
-  7e0c316; `iter2/final2/summary.md`). NEVER re-run it; never delete `iter2/final2/`.
-  - **Result:** Delta = U(A\*) - U(C\*) = -6.81 share points (95% CI -8.35 to -5.26; margin 3.0):
-    "no meaningful advantage (worse)". U: A\* 46.7, C\* 53.5. By stratum: C_R -1.4, L_R -4.4, A_R -5.0,
-    H_R -16.4. S_adv: A\* 44.9, C\* 51.2 (C\* alone on the frontier). 10% rule: A\* over the distilled
-    T\* = 2.1%.
-  - Seeds published (`iter2/freeze/seeds_revealed.json`); HaggleLab data built from the real results
-    (`PYTHONPATH=src python scripts/site/build_hagglelab.py`; commit after 9899a46).
-  - League discovery report: `iter2/analysis/league_report.md` (script `scripts/iter2/league_report.py`).
-- **Running (Opus agent):** the final results analysis: `scripts/iter2/final_analysis.py`,
-  `iter2/analysis/final_report.md`, figures in `report/figures/v2/`.
-- **Next:**
-  1. professor's review of the analysis; then the paper `report/report_v2.md` and the plain overview
-     (Opus agent; inputs: `final_report.md`, `league_report.md`, protocol section 11, `strategies_v2.md`);
-  2. site text under the tool (plain summary, use cases, motivation, results, link to the research),
-     checked against the real numbers; smoke test;
-  3. fact-checks (Opus, batched), README, final audit, PR to main with `gh api` REST (merge method
-     `merge`; check status first), fast-forward the branch, disable trigger
-     `trig_01X4ys51GVPA2dFVtPzxUwGR`, and mark the project complete here.
+- **The project is complete.** Nothing is running. Do not start new experiments; never re-run the guarded
+  final evaluation (`iter2/final2/`).
+- **Result:** Delta = U(A\*) - U(C\*) = -6.81 share points (95% CI -8.35 to -5.26; margin 3.0):
+  "no meaningful advantage (worse)". U: A\* 46.7, C\* 53.5. S_adv: A\* 44.9, C\* 51.2; white-box (reported
+  separately): C\* 35.3. 10% rule across the ranking set (exploratory): Signal Floor (`g02/a4/main2`,
+  tier 2) is the recommendation for a person. See D-021.
+- **Deliverables:**
+  - paper `report/report_v2.md` / `.pdf`; plain overview `report/overview_v2.md` / `.pdf`
+    (`bash report/build_v2.sh`); strategy guide `report/strategies_v2.md`;
+  - analysis: `iter2/analysis/final_report.md` (`scripts/iter2/final_analysis.py`),
+    `iter2/analysis/league_report.md` (`scripts/iter2/league_report.py`), figures `report/figures/v2/`;
+  - site HaggleLab in `app/` (home, plan, guide, `study.html`; the iteration-1 explorer stays at
+    `/research/`); data built by `PYTHONPATH=src python scripts/site/build_hagglelab.py`; cheat sheets
+    tested against the code (`tests/test_cheat_sheets.py`);
+  - audits: `research/audits/iter2_factcheck.md` (with follow-up), `iter2_code_audit.md`,
+    `iter2_transcript_audit.md`; protocol v2 section 11 holds Deviations 1 to 7; seeds published
+    (`iter2/freeze/seeds_revealed.json`).
+- **If anything remains after a reset:** check that the PR from `claude/magical-galileo-ju4w8p` to `main`
+  is merged (`gh api repos/juslu28/agentic-negotiation-research/pulls?state=all`), fast-forward the branch
+  to `origin/main`, and disable trigger `trig_01X4ys51GVPA2dFVtPzxUwGR`.
 - **Known stale test:** `tests/test_final2.py::test_verify_checks_stage_files` (fixture assumes an unfixed
   protocol).
 - (History) League generation 0 was launched at 23:20 UTC on Dec 15, stopped by the usage limit at about 23:35, and
