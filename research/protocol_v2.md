@@ -649,6 +649,14 @@ leaves the hashed `control2.py` and the pocket rule unchanged.
   best robust S2 was flat over the three generations (50.4, 51.2, 51.0), so the lost gain is probably small,
   but this is a judgement and not a measurement.
 
+**Deviation 5 (2026-12-16 12:20 UTC): the kin-recognition screen ran once, before the freeze.** Section 3
+asks for the automated screen at every close. The closes ran only the league's identical-copy check. The
+full screen (n = 2,000 per role, all same-island entries of generations 0 to 2, the F2 median condition) was
+run once for the 12 final candidates by the code auditor (`research/audits/iter2_kin_screen_full.json`).
+It flagged two entries of one agent against that agent's own attacker; the auditor's verdict is "not a
+handshake" (the entry never reads the opponent's offers, and the jitter makes the attacker miss the entry's
+floor by one point), so both stay eligible. Expected effect: none; no entry was removed late.
+
 ## 12. Drafter's open items: settled by the coordinator (2026-12-15)
 
 | # | Item | Decision |
