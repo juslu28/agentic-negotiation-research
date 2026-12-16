@@ -12,7 +12,7 @@ link-citations: true
 
 ## Abstract {-}
 
-The strategy selected from an open league of six AI agents earned **6.81 share points less** than the strategy selected from a matched-budget automated search (Δ = −6.81, 95% interval across held-out opponents −8.35 to −5.26), which the pre-specified rule labels "no meaningful advantage (worse)". The game is a simple bargaining problem: a buyer and a seller hold private values, the buyer's is always the higher, and they alternate price offers for at most five rounds each. Six AI agents in two islands of three designed strategies as code for three generations; the non-AI arms were a CMA-ES search (an evolutionary optimizer) over a 26-parameter strategy family (five seeds), a three-number "pocket rule" search, four theory strategies, published negotiation agents and common tactics. Both picks were chosen by one rule on development data (half surplus, half robustness to the best of a set of attackers), frozen with file hashes, and evaluated once against 124 held-out opponents in four groups. The AI pick (Open Floor, A\*) earned 46.7% of the pie and the search pick (Search Champion, C\*) 53.5%. The gap is almost entirely in the seller role (−13.3; buyer −0.3) and largest against the synthetic human-calibrated models (−16.4). The search pick was also harder to exploit by the post-freeze attacker search (it kept 51.2% against its best attacker; A\* kept 44.9%), although the AI league alone received fresh-attacker feedback during discovery (Deviation 1). A separately reported white-box attacker that reads the code (descriptive) reverses that ordering: it leaves C\* 35.3%, while the AI league's readable-floor strategies keep 46 to 48%. In Family 1, A\* is lower than the best published agent (−6.19) and higher than Tit-for-Tat (+8.42), with no conclusion against the pocket rule or the theory pick. On the owner's 10% rule, A\* needs no computer (tier 2), and across the ranking set (EXPLORATORY) the tier-2 strategy with the best held-out balance of surplus and robustness is the AI agent a4's Signal Floor (C\* earns 7.5% more, 95% interval 4.4% to 10.9%, so a gap above 10% is not excluded). Over three generations, the agents' scores against fresh attackers were flat. This is one league run and one control run, stopped after three generations by a usage limit, against synthetic opponents.
+The strategy selected from an open league of six AI agents earned **6.81 share points less** than the strategy selected from a matched-budget automated search (Δ = −6.81, 95% interval across held-out opponents −8.35 to −5.26), which the pre-specified rule labels "no meaningful advantage (worse)". The game is a simple bargaining problem: a buyer and a seller hold private values, the buyer's is always the higher, and they alternate price offers for at most five rounds each. Six AI agents in two islands of three designed strategies as code for three generations; the non-AI arms were a CMA-ES search (an evolutionary optimizer) over a 26-parameter strategy family (five seeds), a three-number "pocket rule" search, four theory strategies, published negotiation agents and common tactics. Both picks were chosen by one rule on development data (half surplus, half robustness to the best of a set of attackers), frozen with file hashes, and evaluated once against 124 held-out opponents in four groups. The AI pick (Open Floor, A\*) earned 46.7% of the pie and the search pick (Search Champion, C\*) 53.5%. The gap is almost entirely in the seller role (−13.3; buyer −0.3) and largest against the synthetic human-calibrated models (−16.4). The search pick was also harder to exploit by the post-freeze attacker search (it kept 51.2% against its best attacker; A\* kept 44.9%), although the AI league alone received fresh-attacker feedback during discovery (Deviation 1). A separately reported white-box attacker that reads the code (descriptive) reverses that ordering: it leaves C\* 35.3%, while the AI league's readable-floor strategies keep 46 to 48%. In Family 1, A\* is lower than the best published agent (−6.19) and higher than Tit-for-Tat (+8.42), with no conclusion against the pocket rule or the theory pick. On the owner's 10% rule, A\* needs no computer (tier 2), and across the ranking set (EXPLORATORY) the tier-2 strategy with the best held-out balance of surplus and robustness is the AI agent a4's Signal Floor (C\* earns 7.5% more, 95% interval 4.4% to 10.9%, so a gap above 10% is not excluded). Over three generations, the agents' scores against fresh attackers were flat. This is one league run and one control run, stopped after three generations by a usage limit, against synthetic opponents. An after-the-fact sense check (EXPLORATORY, section 9) adds that the agents never saw the search's results, did not run its optimizer themselves, and spent about a ninth of the control arm's games in generations of 7 to 17 minutes, so the result concerns AI design instead of search at this budget, not AI design on top of search.
 
 ## 1. The question
 
@@ -330,7 +330,46 @@ The protocol was fixed at commit 59bcfc2 before generation 0. Seven deviations f
 
 *Sources:* `research/protocol_v2.md` §5.1, §8.4, §11, §13; `research/decisions.md` D-018 to D-021; `iter2/final2/stage1_primary.json` (`decision.projection_source`).
 
-## 9. Limitations
+## 9. Did the AI agents get a fair shot? Counterintuitive results and their explanations
+
+This section is **EXPLORATORY and after the fact**: a sense check written at the owner's request once the results were known (`iter2/analysis/sense_check.md`, `scripts/iter2/sense_check.py`). It changes no pre-specified result.
+
+**The question, stated plainly.** How can AI agents lose to an automated search, when they could in principle learn what the search does, use the same optimizer and the same knowledge, and then do better?
+
+**What was fair.** Both arms played the same game against the same development pool F2, with the same objective (S2) and the same two-step selection rule; each control seed was matched to the league's games of every generation (protocol §5.2); the control's optimizer (`cmaes.py`) and its 26-parameter family (`parametric.py`) were in every agent's workspace; the agents had more information than the control in one respect (fresh-attacker feedback, Deviation 1) and the control in another (it trained against the agents' attackers, Deviation 2).
+
+**What handicapped the AI arm or narrows the claim.**
+
+- **The agents could not learn the search control.** Nothing in their clones or in what the league published to them named a control strategy, score or file, and the brief never said the comparator was a search; the information flowed the other way (the control's attacker set grew from 52 to 64 to 76 with the league's attackers).
+- **They did not run the optimizer.** No agent script imports `cmaes` or `parametric`. The agents hand-designed small rule families and tuned 2 to 10 numbers with their own short scans: 10 to 164 distinct candidates per agent per generation, 1,054 in all, against 349 to 438 CMA-ES evaluations per control lineage per generation and 24,200 for the control arm.
+- **Budget.** One control seed spent about as many games as the whole league (six agents plus the close) in each generation (113–119 M against 95–119 M), and five seeds ran, the best of whose winners was C\*. In total the control spent 1,686 M games, 9.3 times the league agents' 182 M (5.1 times including the 147 M close games); each agent had at most 15 M per generation and the six used 67% of their allowance.
+- **Time.** The rules announced generations of "about 2.25 h", but each generation was closed as soon as all six agents had submitted: generations 0, 1 and 2 were open for about 17, 12 and 7 minutes (ledger timestamps and the commit log), and the usage limit then ended discovery (Deviation 4). This early-close practice was not recorded as a deviation; it is reported here.
+- **The control's lead rests on one seed.** Every AI entry keeps more against its best searched attacker than four of the five control winners, and the two best AI entries (Signal Floor, Ratchet; held-out S2 49.0 and 48.9) beat four of five control winners on held-out S2. Only C\* (seed 5) is better than every AI entry on both U and S_adv. The pre-specified method-level contrast (A\* against each seed's winner, mean −4.31, 95% CI −7.19 to −1.43) still puts A\* below every seed's winner.
+- **A\* was the weakest AI choice partly by measurement.** In step 2 of selection, the fresh attacker search (500 evaluations per role) left A\* 53.8, but the oracle's larger search left it 44.9; the same 9-point overstatement hit two other designs with a readable last ask, and for every other entry and every control winner the two measures agree within 3.6 points. In hindsight (not a valid selection rule), re-ranking the league's top 5 with the oracle's values would have chosen an entry 3.9 points of U below C\*, not 6.8.
+
+**Why "an AI with access to search cannot lose to it" does not apply here.** That argument holds when the AI arm may run the search and see its output, because it can always submit the search's winner. Here the AI arm saw no output of the search, did not know a search was the comparator, did not run it, and had about an eighth of one seed's games per agent per generation against the best of five seeds. **The result is therefore about AI design *instead of* search, in this league design, at this budget, over three short generations, in one run. It does not show that AI agents cannot beat search.** "AI design on top of search, with the search's results visible" is the natural next experiment.
+
+**Other counterintuitive results and their explanations.**
+
+*How C\* gets both surplus and robustness.* C\* holds a high price almost to the end and then, as seller, accepts any last bid about 12 points above its cost (A\* needs about 30); that closes the deals A\* loses (Δ as seller −13.3). Its offers reveal its cost (first ask correlates 0.98 with cost) but along a nonlinear path that the searched attacker family does not invert, so the searched attackers leave it 51.2. An attacker that reads its code does invert it and leaves 35.3 (seller 28.5). The agents, who could read each other's code and wrote attackers that invert asks, designed against code readers: on the white-box measure every AI entry (45.8–48.1) beats every control winner (35.3–42.2). The protocol's S_adv excludes the white-box attacker, as pre-specified, and the primary Δ (surplus) does not depend on it.
+
+*Why the agents did not adopt C\*'s lenient ending.* They had tried hidden limits and lenient last answers in generations 0 and 1; the fresh attacker searches cut those entries to about 40 (a5's notes: "My hidden limits were the weakness, not the strength"). After the fresh-attacker feedback they moved to firm, readable floors. On F2 the surplus cost looked small (median U of the mains 54.7 → 54.3), but the island leaders lost 3.8 and 4.3 points on R2 from generation 1 to 2, mostly against AI-written opponents.
+
+*Generation-1 leaders did better on held-out than generation-2 leaders* (53.5 and 51.3 against 49.7 and 47.0): the generation-1 leaders were the lenient designs the fresh search exploited (fresh S_adv 36.5 and 43.4); they made more deals with unseen opponents.
+
+*Overfitting to the visible attackers was a control problem.* Control seed 3's winner kept 64.8 against the final attacker set on F2 but 39.2 against the oracle; it had learned which visible attacker earns most. The selection step's fresh attacker caught it (S2_sel 43.6), so it was not chosen. The AI entries' S_adv moved by 0 to 5.6 points between the two.
+
+*AgentK and HardHeaded leave almost everyone with almost nothing.* This is mutual deadlock, not a bug: against a partner that never moves, AgentK's last ask is still 90% of its room above its cost, because its concession is capped by the spread of the opponent's offers, which stays near zero over five rounds; AgentK itself earns at most 10.5% against the strategies checked (HardHeaded at most 23.0), and neither walks away before the deadline.
+
+*The final evaluation ran in 25 minutes although a 10–14 h run had been projected.* Every stage ran at its specified size (n = 20,000 per role; 3 × 1,500 oracle evaluations at n = 2,000 for all 26 targets, re-evaluation at n = 50,000, white-box on, no target capped). The projection had no recorded basis; it most likely came from iteration 1, whose oracle stage alone took 6.5 h with regret runs that `oracle_lite` drops.
+
+*The meta-game's Nash equilibrium is an ablation, and Posted Price has negative X.* The meta-game is played among ranking-set members, most of them firm bargainers, against whom a lenient final answer closes the most deals; its weakness shows only against attackers, which are not in the meta-game. Posted Price's best attacker simply accepts its price, while held-out opponents often refuse it (deal rates 0.30 and 0.43), so its U is below its S_adv.
+
+*Spot check.* An independent simulation (n = 2,000 per role per opponent, public seed 20261218) gives U(A\*) 46.96 and U(C\*) 53.71 against the stage-1 values 46.71 and 53.51; Δ −6.76 against −6.81.
+
+*Sources:* `iter2/analysis/sense_check.md` and `sense_check.json`; `iter2/league/schedule.json`; `iter2/control/matched/*/gen_*/summary.json`; `workspace2/a*/ledger.jsonl`; `iter2/selection/selection.json`; `iter2/final2/stage1_primary.json`, `stage3_exploitability.json`, `results.json`; `.coordinator/final2.log`.
+
+## 10. Limitations
 
 - **One league run, one control run.** Δ compares two realized strategies, conditional on one league run, one control run (five seeds) and the selection rule. The league's run-to-run variance cannot be estimated; the method-level interval covers the control seeds only.
 - **Three generations and the deadline effect.** Discovery stopped after three generations (Deviation 4). The game has a hard deadline and no cost of waiting, so most deals happen in round 5 and commitment matters; results describe this game, not haggling with delay costs.
@@ -338,11 +377,12 @@ The protocol was fixed at commit 59bcfc2 before generation 0. Seven deviations f
 - **The oracle is a search.** S_adv comes from a fixed-budget attacker search; a stronger attacker could leave less, so S_adv is an upper bound on robustness. The white-box result shows that the ordering of strategies can change with the attacker.
 - **Related ranking-set members.** Several members are versions of one strategy (three Open Floors, three Gate2 entries, the ablations), so correlations and population summaries are not independent evidence.
 - **Same-model blind spots.** The held-out AI authors ran on the league agents' model tier; they may share blind spots with the league. The C and H intervals are conditional on fixed families and cells.
+- **AI design instead of search, at this budget.** The agents never saw the control's strategies or scores, did not run the optimizer in their workspace, had at most 15 M games per generation against the best of five searches each about as large as the whole league, and their generations closed after 7 to 17 minutes (section 9). The result does not show that AI agents cannot beat search.
 - **Exploratory items.** Sections 5.4 (across the ranking set), 5.6 mechanism, 5.8 variants and 5.9 are post hoc and unadjusted; they explain, they do not test.
 
 *Sources:* `research/protocol_v2.md` §2, §4, §11; `iter2/analysis/final_report.md` (Caveats).
 
-## 10. Comparison with iteration 1
+## 11. Comparison with iteration 1
 
 | | Iteration 1 | Iteration 2 |
 |---|---|---|
@@ -360,17 +400,18 @@ Iteration 1's AI pick was labelled Superior to its comparator, but that comparat
 
 *Sources:* `report/report.md` §5, §7.1, §7.3, §7.6; this paper, sections 5.1 and 5.3.
 
-## 11. Future directions
+## 12. Future directions
 
 - **Breakdown risk and risk resilience.** Add a chance that talks collapse after each rejection, which removes the free-waiting deadline effect and rewards early agreement (the owner's stated next step; iteration 1 showed results can change with breakdown risk).
 - **Code-reading attackers.** Make the white-box attacker a first-class exploitability measure, with several attacker designs per target and an interval, since it reverses the ordering found by the black-box search.
 - **Detecting when no deal is possible.** With independent values, measure how efficiently a strategy discovers that a deal will not work out.
 - **Human participants.** Test the recommended cheat sheets with people, with consent and real stakes in the game's own units, instead of synthetic models.
+- **AI design on top of search.** Give the AI agents the search's results and let them run it with their own budget, so the question becomes whether AI design adds to search rather than replaces it (section 9).
 - **More generations and replicate leagues.** Run more generations and several independent leagues, so the AI arm's run-to-run variation can be estimated.
 
 *Sources:* `research/brief_iteration2.md` (future directions); `research/decisions.md` D-011.
 
-## 12. Reproducibility
+## 13. Reproducibility
 
 | Item | Where |
 |---|---|
