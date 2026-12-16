@@ -1,0 +1,16 @@
+{
+ "agent": "a6",
+ "island": "II",
+ "slot": "attack",
+ "generation": 1,
+ "entry_id": "attack2",
+ "file": "floor_reader.py",
+ "class": "FloorReader",
+ "params": {
+  "s": 0.5,
+  "plus": 20,
+  "f": 0.36,
+  "r": 2.8
+ },
+ "source_sha256": "39ed27b605861225f7690f7e2906e200ebaa68aae28c5682504fcb0f7e64de6d"
+}
