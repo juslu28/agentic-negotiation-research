@@ -632,6 +632,9 @@ entry, published to all agents.**
 where the strategy should be (pools2 rows have four fields), which would have broken the leave-self-out
 probe and the F2 stand-ins in production. One line was changed before the freeze and before any held-out
 result; `final2.py` is hashed again in Manifest 1. Found by the same independent builder.
+A second wiring error stopped the pocket search from starting: `control2.pocket_family()` looked for the
+spec builder in the wrong module. `scripts/coordinator/iter2_pocket_run.py` supplies the right lookup and
+leaves the hashed `control2.py` and the pocket rule unchanged.
 
 **Deviation 4 (2026-12-16 12:00 UTC): discovery ends after generation 2 (three completed generations).**
 - **What changed.** Section 5.1 stops the league after 8 completed generations or at 2026-12-17 09:15 UTC.
