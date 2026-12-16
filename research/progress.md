@@ -4,7 +4,13 @@ Newest entries first.
 
 ## CURRENT STATE (2026-12-16 17:40 UTC): THE PROJECT IS COMPLETE AND MERGED TO MAIN (PR #4, merge commit ce37d60)
 
-- **Nothing is running and nothing is scheduled.** The resume-check task `trig_01X4ys51GVPA2dFVtPzxUwGR` is
+- **In progress (started 17:50 UTC on Dec 16): the owner's final run-through.** Workflow `final-run-through`
+  (run id `wf_f9f4c41b-7b5`; four read-only auditors, then a documents fixer and a site fixer, then a
+  verifier; all on the cheaper model). If it was interrupted: resume it with the Workflow tool
+  (`scriptPath` under the session's `workflows/scripts/`, `resumeFromRunId`), or re-run the audit by hand.
+  When it is done: read its verdict, open a small PR to `main` with `gh api` REST (merge method `merge`),
+  fast-forward the branch, disable trigger `trig_01X4ys51GVPA2dFVtPzxUwGR`, and report to the owner.
+- **Otherwise nothing is running.** The resume-check task `trig_01X4ys51GVPA2dFVtPzxUwGR` is
   disabled. Never re-run the guarded final evaluation (`iter2/final2/`).
 - **Result:** Delta = U(A\*) - U(C\*) = -6.81 share points (95% CI -8.35 to -5.26; margin 3.0):
   "no meaningful advantage (worse)". U: A\* 46.7, C\* 53.5. S_adv: A\* 44.9, C\* 51.2; white-box (reported
