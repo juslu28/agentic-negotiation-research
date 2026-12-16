@@ -1,0 +1,1630 @@
+{
+ "format": "iter2-selection/v1",
+ "step": "candidates",
+ "last_generation": 2,
+ "generated_utc": "2026-12-16T11:51:57+00:00",
+ "counts": {
+  "ai": 12,
+  "theory": 4,
+  "published": 24,
+  "tactics": 24,
+  "tactics (holdout variant)": 8,
+  "tactics (never-trade)": 1
+ },
+ "notes": [
+  "control_seed_1: not finished (completed generations [0]; needs 0..2); not a candidate",
+  "control_seed_2: not finished (completed generations [0]; needs 0..2); not a candidate",
+  "control_seed_3: not finished (completed generations [0]; needs 0..2); not a candidate",
+  "control_seed_4: not finished (completed generations [0]; needs 0..2); not a candidate",
+  "control_seed_5: not finished (completed generations [0]; needs 0..2); not a candidate",
+  "pocket_seed_1: no pocket run (iter2/control/pocket/pocket_seed_1/best.json missing); not a candidate",
+  "pocket_seed_2: no pocket run (iter2/control/pocket/pocket_seed_2/best.json missing); not a candidate",
+  "pocket_seed_3: no pocket run (iter2/control/pocket/pocket_seed_3/best.json missing); not a candidate",
+  "pocket runs are missing: class (c) has no candidate",
+  "only 0 of 5 control seeds finished generations 0..2"
+ ],
+ "candidates": [
+  {
+   "name": "g02/a1/main1",
+   "class": "ai",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/league/gen_02/entries/a1/main1/gate2.py",
+    "class": "Gate2",
+    "params": {
+     "g": 0.3,
+     "sq": [
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "sa": [
+      2,
+      0.75,
+      0.65,
+      0.55,
+      0.45
+     ],
+     "h": 0.4,
+     "bq": [
+      1.0,
+      0.9,
+      0.85,
+      0.8
+     ],
+     "ba": [
+      0.5,
+      0.5,
+      0.5,
+      0.45
+     ]
+    },
+    "source_sha256": "cdb87443c3d3651fcde557031841607e1c3fcdb5dff96aa5ea964f93a22ed65b"
+   },
+   "author": "a1",
+   "island": "I",
+   "slot": "main",
+   "generation": 2,
+   "carried_over": false,
+   "identity": "6a2e174afe0ea71ffa639007d1f5e2cc3dc8b809b61f8e516d8c3730e19de54a",
+   "plain_name": "a1 main1 (generation 2, island I)"
+  },
+  {
+   "name": "g02/a1/main2",
+   "class": "ai",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/league/gen_02/entries/a1/main2/gate2.py",
+    "class": "Gate2",
+    "params": {
+     "g": 0.35,
+     "sq": [
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "sa": [
+      2,
+      0.75,
+      0.65,
+      0.55,
+      0.45
+     ],
+     "sl": 30,
+     "h": 0.4,
+     "bq": [
+      1.0,
+      0.9,
+      0.85,
+      0.8
+     ],
+     "ba": [
+      0.5,
+      0.5,
+      0.5,
+      0.45
+     ]
+    },
+    "source_sha256": "cdb87443c3d3651fcde557031841607e1c3fcdb5dff96aa5ea964f93a22ed65b"
+   },
+   "author": "a1",
+   "island": "I",
+   "slot": "main",
+   "generation": 2,
+   "carried_over": false,
+   "identity": "248b16f912619958d660c1f3cd7ca67fb3a4aaf3555173c84de4a2f9632a27b2",
+   "plain_name": "a1 main2 (generation 2, island I)"
+  },
+  {
+   "name": "g02/a2/main1",
+   "class": "ai",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/league/gen_02/entries/a2/main1/gate2_a1.py",
+    "class": "Gate2",
+    "params": {
+     "g": 0.35,
+     "sq": [
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "sa": [
+      2,
+      0.75,
+      0.45,
+      0.55,
+      0.9
+     ],
+     "h": 0.4,
+     "bq": [
+      1.0,
+      0.9,
+      0.85,
+      0.8
+     ],
+     "ba": [
+      0.7,
+      0.6,
+      0.4,
+      0.7
+     ],
+     "sl": 30
+    },
+    "source_sha256": "cdb87443c3d3651fcde557031841607e1c3fcdb5dff96aa5ea964f93a22ed65b"
+   },
+   "author": "a2",
+   "island": "I",
+   "slot": "main",
+   "generation": 2,
+   "carried_over": false,
+   "identity": "57c9a07385b8f8e6ecb48bc879fb359a9c890831f8b04ea3c9c972fbf8cdc240",
+   "plain_name": "a2 main1 (generation 2, island I)"
+  },
+  {
+   "name": "g02/a2/main2",
+   "class": "ai",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/league/gen_02/entries/a2/main2/gate2_a1.py",
+    "class": "Gate2",
+    "params": {
+     "g": 0.35,
+     "sq": [
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "sa": [
+      2,
+      0.75,
+      0.45,
+      0.55,
+      0.9
+     ],
+     "h": 0.4,
+     "bq": [
+      1.0,
+      0.9,
+      0.85,
+      0.8
+     ],
+     "ba": [
+      0.7,
+      0.6,
+      0.4,
+      0.7
+     ]
+    },
+    "source_sha256": "cdb87443c3d3651fcde557031841607e1c3fcdb5dff96aa5ea964f93a22ed65b"
+   },
+   "author": "a2",
+   "island": "I",
+   "slot": "main",
+   "generation": 2,
+   "carried_over": false,
+   "identity": "283ce9609a01f8f120902f59deb9d4802acdd9712be5e6bed9181cde2b653d52",
+   "plain_name": "a2 main2 (generation 2, island I)"
+  },
+  {
+   "name": "g02/a3/main1",
+   "class": "ai",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/league/gen_02/entries/a3/main1/gate3.py",
+    "class": "Gate2",
+    "params": {
+     "g": 0.333,
+     "sq": [
+      0.857,
+      0.857,
+      0.857,
+      0.857,
+      0.857
+     ],
+     "sa": [
+      2.0,
+      0.711,
+      0.66,
+      0.609,
+      0.559
+     ],
+     "h": 0.394,
+     "bq": [
+      0.932,
+      0.908,
+      0.883,
+      0.859
+     ],
+     "ba": [
+      0.725,
+      0.657,
+      0.588,
+      0.52
+     ]
+    },
+    "source_sha256": "f089c4dbbb8cbb7a2b987307170db1b31dd26ede33306db27c962ccaeb027533"
+   },
+   "author": "a3",
+   "island": "I",
+   "slot": "main",
+   "generation": 2,
+   "carried_over": false,
+   "identity": "fa853c52d4bced5c8a7fbaa62517147642860010c1421e2bf25b0ff568e464c6",
+   "plain_name": "a3 main1 (generation 2, island I)"
+  },
+  {
+   "name": "g02/a3/main2",
+   "class": "ai",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/league/gen_02/entries/a3/main2/gate3.py",
+    "class": "Gate2",
+    "params": {
+     "g": 0.339,
+     "sq": [
+      0.901,
+      0.901,
+      0.901,
+      0.901,
+      0.901
+     ],
+     "sa": [
+      2.0,
+      0.728,
+      0.679,
+      0.63,
+      0.581
+     ],
+     "h": 0.39,
+     "bq": [
+      0.989,
+      0.95,
+      0.911,
+      0.871
+     ],
+     "ba": [
+      0.62,
+      0.596,
+      0.571,
+      0.547
+     ]
+    },
+    "source_sha256": "f089c4dbbb8cbb7a2b987307170db1b31dd26ede33306db27c962ccaeb027533"
+   },
+   "author": "a3",
+   "island": "I",
+   "slot": "main",
+   "generation": 2,
+   "carried_over": false,
+   "identity": "b1c736e12db79b028f9f13d4a344c66600444d13d94c88450bb2d35bbfd83861",
+   "plain_name": "a3 main2 (generation 2, island I)"
+  },
+  {
+   "name": "g02/a4/main1",
+   "class": "ai",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/league/gen_02/entries/a4/main1/signal_floor.py",
+    "class": "SignalFloor",
+    "params": {},
+    "source_sha256": "7a6c0a5a37bb8c740afe638f3e7ea53e158056cc3998132c48e07998e617d0ee"
+   },
+   "author": "a4",
+   "island": "II",
+   "slot": "main",
+   "generation": 2,
+   "carried_over": false,
+   "identity": "67b6fece3d2d4532eb53584b10034bac5eeea4b30e8aa1e88a06654a06a4c538",
+   "plain_name": "a4 main1 (generation 2, island II)"
+  },
+  {
+   "name": "g02/a4/main2",
+   "class": "ai",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/league/gen_02/entries/a4/main2/signal_floor.py",
+    "class": "SignalFloor",
+    "params": {
+     "gcap": 0.4,
+     "ga": [
+      0.5,
+      0.5,
+      0.5,
+      0.45
+     ]
+    },
+    "source_sha256": "7a6c0a5a37bb8c740afe638f3e7ea53e158056cc3998132c48e07998e617d0ee"
+   },
+   "author": "a4",
+   "island": "II",
+   "slot": "main",
+   "generation": 2,
+   "carried_over": false,
+   "identity": "7950b367ad4b92e102867e433c447802aded2bd1edde76cb20bb2f81164673e6",
+   "plain_name": "a4 main2 (generation 2, island II)"
+  },
+  {
+   "name": "g02/a5/main1",
+   "class": "ai",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/league/gen_02/entries/a5/main1/open_floor.py",
+    "class": "OpenFloor",
+    "params": {},
+    "source_sha256": "1c5b9df264cc3f708aa5086c2bf525573e589eac4eb45e44daed76f275408711"
+   },
+   "author": "a5",
+   "island": "II",
+   "slot": "main",
+   "generation": 2,
+   "carried_over": false,
+   "identity": "92a76c5378eae4102cc461db0818d132b1c577f0a016237d8be88dc86256c940",
+   "plain_name": "a5 main1 (generation 2, island II)"
+  },
+  {
+   "name": "g02/a5/main2",
+   "class": "ai",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/league/gen_02/entries/a5/main2/open_floor.py",
+    "class": "OpenFloor",
+    "params": {
+     "ask0": 0.85
+    },
+    "source_sha256": "1c5b9df264cc3f708aa5086c2bf525573e589eac4eb45e44daed76f275408711"
+   },
+   "author": "a5",
+   "island": "II",
+   "slot": "main",
+   "generation": 2,
+   "carried_over": false,
+   "identity": "f741a5f03c4f8e1f1ed2e73b84f6d75d4f882d37664a925fe4b909230674453a",
+   "plain_name": "a5 main2 (generation 2, island II)"
+  },
+  {
+   "name": "g02/a6/main1",
+   "class": "ai",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/league/gen_02/entries/a6/main1/ratchet.py",
+    "class": "Ratchet",
+    "params": {
+     "k": 0,
+     "d": 0,
+     "open_s": 0.9,
+     "es": 2.0,
+     "open_b": 1.0,
+     "eb": 2.0,
+     "fs": 0.8,
+     "ft": 0.35,
+     "fb": 0.5,
+     "fa": 0.35
+    },
+    "source_sha256": "9e01ce9fa1f3f83f15a1d782b9a2e28232819a27f4c38a84766bd29e92617e14"
+   },
+   "author": "a6",
+   "island": "II",
+   "slot": "main",
+   "generation": 2,
+   "carried_over": false,
+   "identity": "a1b8778a6114af90b11879fb9f181fee036cb772c22add9e2f217d12c21f566f",
+   "plain_name": "a6 main1 (generation 2, island II)"
+  },
+  {
+   "name": "g02/a6/main2",
+   "class": "ai",
+   "entry": {
+    "kind": "file",
+    "path": "iter2/league/gen_02/entries/a6/main2/ratchet.py",
+    "class": "Ratchet",
+    "params": {
+     "k": 0,
+     "d": 0,
+     "open_s": 0.9,
+     "es": 2.0,
+     "open_b": 1.0,
+     "eb": 2.0,
+     "fs": 0.5,
+     "ft": 0.35,
+     "fb": 0.5,
+     "fa": 0.35
+    },
+    "source_sha256": "9e01ce9fa1f3f83f15a1d782b9a2e28232819a27f4c38a84766bd29e92617e14"
+   },
+   "author": "a6",
+   "island": "II",
+   "slot": "main",
+   "generation": 2,
+   "carried_over": false,
+   "identity": "b51fc75d8e83d30ab7a53bb893032e0a99f3d2b249bc75613f60252311fbd46f",
+   "plain_name": "a6 main2 (generation 2, island II)"
+  },
+  {
+   "name": "PP_E2",
+   "class": "theory",
+   "author": "theory",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.theory_delegates_e2",
+    "qualname": "pp_e2_spec",
+    "kwargs": {}
+   },
+   "plain_name": "posted price (theory, E2)"
+  },
+  {
+   "name": "D_E2",
+   "class": "theory",
+   "author": "theory",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.theory_delegates_e2",
+    "qualname": "d_e2_spec",
+    "kwargs": {}
+   },
+   "plain_name": "last-offer deadline (theory, E2)"
+  },
+  {
+   "name": "CSB_E2",
+   "class": "theory",
+   "author": "theory",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.theory_delegates_e2",
+    "qualname": "csb_e2_spec",
+    "kwargs": {}
+   },
+   "plain_name": "Chatterjee-Samuelson shaded Boulware (theory, E2)"
+  },
+  {
+   "name": "AGD_E2",
+   "class": "theory",
+   "author": "theory",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.theory_delegates_e2",
+    "qualname": "agd_e2_spec",
+    "kwargs": {}
+   },
+   "plain_name": "Abreu-Gul deadline (theory, E2)"
+  },
+  {
+   "name": "l2-agentgg-1",
+   "class": "published",
+   "author": "published",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.literature.registry_e2",
+    "qualname": "_spec",
+    "kwargs": {
+     "family": "agentgg",
+     "instance": 1
+    }
+   },
+   "plain_name": "agentgg (published agent, instance 1)"
+  },
+  {
+   "name": "l2-agentgg-2",
+   "class": "published",
+   "author": "published",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.literature.registry_e2",
+    "qualname": "_spec",
+    "kwargs": {
+     "family": "agentgg",
+     "instance": 2
+    }
+   },
+   "plain_name": "agentgg (published agent, instance 2)"
+  },
+  {
+   "name": "l2-aspiration_adaptation-1",
+   "class": "published",
+   "author": "published",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.literature.registry_e2",
+    "qualname": "_spec",
+    "kwargs": {
+     "family": "aspiration_adaptation",
+     "instance": 1
+    }
+   },
+   "plain_name": "aspiration_adaptation (published agent, instance 1)"
+  },
+  {
+   "name": "l2-aspiration_adaptation-2",
+   "class": "published",
+   "author": "published",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.literature.registry_e2",
+    "qualname": "_spec",
+    "kwargs": {
+     "family": "aspiration_adaptation",
+     "instance": 2
+    }
+   },
+   "plain_name": "aspiration_adaptation (published agent, instance 2)"
+  },
+  {
+   "name": "l2-bayesian-reservation-learner-1",
+   "class": "published",
+   "author": "published",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.literature.registry_e2",
+    "qualname": "_spec",
+    "kwargs": {
+     "family": "bayesian-reservation-learner",
+     "instance": 1
+    }
+   },
+   "plain_name": "bayesian-reservation-learner (published agent, instance 1)"
+  },
+  {
+   "name": "l2-bayesian-reservation-learner-2",
+   "class": "published",
+   "author": "published",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.literature.registry_e2",
+    "qualname": "_spec",
+    "kwargs": {
+     "family": "bayesian-reservation-learner",
+     "instance": 2
+    }
+   },
+   "plain_name": "bayesian-reservation-learner (published agent, instance 2)"
+  },
+  {
+   "name": "l2-cuhkagent-1",
+   "class": "published",
+   "author": "published",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.literature.registry_e2",
+    "qualname": "_spec",
+    "kwargs": {
+     "family": "cuhkagent",
+     "instance": 1
+    }
+   },
+   "plain_name": "cuhkagent (published agent, instance 1)"
+  },
+  {
+   "name": "l2-cuhkagent-2",
+   "class": "published",
+   "author": "published",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.literature.registry_e2",
+    "qualname": "_spec",
+    "kwargs": {
+     "family": "cuhkagent",
+     "instance": 2
+    }
+   },
+   "plain_name": "cuhkagent (published agent, instance 2)"
+  },
+  {
+   "name": "l2-gahboninho-1",
+   "class": "published",
+   "author": "published",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.literature.registry_e2",
+    "qualname": "_spec",
+    "kwargs": {
+     "family": "gahboninho",
+     "instance": 1
+    }
+   },
+   "plain_name": "gahboninho (published agent, instance 1)"
+  },
+  {
+   "name": "l2-gahboninho-2",
+   "class": "published",
+   "author": "published",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.literature.registry_e2",
+    "qualname": "_spec",
+    "kwargs": {
+     "family": "gahboninho",
+     "instance": 2
+    }
+   },
+   "plain_name": "gahboninho (published agent, instance 2)"
+  },
+  {
+   "name": "l2-nash_seeker-1",
+   "class": "published",
+   "author": "published",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.literature.registry_e2",
+    "qualname": "_spec",
+    "kwargs": {
+     "family": "nash_seeker",
+     "instance": 1
+    }
+   },
+   "plain_name": "nash_seeker (published agent, instance 1)"
+  },
+  {
+   "name": "l2-nash_seeker-2",
+   "class": "published",
+   "author": "published",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.literature.registry_e2",
+    "qualname": "_spec",
+    "kwargs": {
+     "family": "nash_seeker",
+     "instance": 2
+    }
+   },
+   "plain_name": "nash_seeker (published agent, instance 2)"
+  },
+  {
+   "name": "l2-nice_tit_for_tat-1",
+   "class": "published",
+   "author": "published",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.literature.registry_e2",
+    "qualname": "_spec",
+    "kwargs": {
+     "family": "nice_tit_for_tat",
+     "instance": 1
+    }
+   },
+   "plain_name": "nice_tit_for_tat (published agent, instance 1)"
+  },
+  {
+   "name": "l2-nice_tit_for_tat-2",
+   "class": "published",
+   "author": "published",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.literature.registry_e2",
+    "qualname": "_spec",
+    "kwargs": {
+     "family": "nice_tit_for_tat",
+     "instance": 2
+    }
+   },
+   "plain_name": "nice_tit_for_tat (published agent, instance 2)"
+  },
+  {
+   "name": "l2-omac-1",
+   "class": "published",
+   "author": "published",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.literature.registry_e2",
+    "qualname": "_spec",
+    "kwargs": {
+     "family": "omac",
+     "instance": 1
+    }
+   },
+   "plain_name": "omac (published agent, instance 1)"
+  },
+  {
+   "name": "l2-omac-2",
+   "class": "published",
+   "author": "published",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.literature.registry_e2",
+    "qualname": "_spec",
+    "kwargs": {
+     "family": "omac",
+     "instance": 2
+    }
+   },
+   "plain_name": "omac (published agent, instance 2)"
+  },
+  {
+   "name": "l2-ponpoko-1",
+   "class": "published",
+   "author": "published",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.literature.registry_e2",
+    "qualname": "_spec",
+    "kwargs": {
+     "family": "ponpoko",
+     "instance": 1
+    }
+   },
+   "plain_name": "ponpoko (published agent, instance 1)"
+  },
+  {
+   "name": "l2-ponpoko-2",
+   "class": "published",
+   "author": "published",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.literature.registry_e2",
+    "qualname": "_spec",
+    "kwargs": {
+     "family": "ponpoko",
+     "instance": 2
+    }
+   },
+   "plain_name": "ponpoko (published agent, instance 2)"
+  },
+  {
+   "name": "l2-schelling_focal-1",
+   "class": "published",
+   "author": "published",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.literature.registry_e2",
+    "qualname": "_spec",
+    "kwargs": {
+     "family": "schelling_focal",
+     "instance": 1
+    }
+   },
+   "plain_name": "schelling_focal (published agent, instance 1)"
+  },
+  {
+   "name": "l2-schelling_focal-2",
+   "class": "published",
+   "author": "published",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.literature.registry_e2",
+    "qualname": "_spec",
+    "kwargs": {
+     "family": "schelling_focal",
+     "instance": 2
+    }
+   },
+   "plain_name": "schelling_focal (published agent, instance 2)"
+  },
+  {
+   "name": "l2-the_fawkes-1",
+   "class": "published",
+   "author": "published",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.literature.registry_e2",
+    "qualname": "_spec",
+    "kwargs": {
+     "family": "the_fawkes",
+     "instance": 1
+    }
+   },
+   "plain_name": "the_fawkes (published agent, instance 1)"
+  },
+  {
+   "name": "l2-the_fawkes-2",
+   "class": "published",
+   "author": "published",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.literature.registry_e2",
+    "qualname": "_spec",
+    "kwargs": {
+     "family": "the_fawkes",
+     "instance": 2
+    }
+   },
+   "plain_name": "the_fawkes (published agent, instance 2)"
+  },
+  {
+   "name": "l2-zero-intelligence-constrained-trader-1",
+   "class": "published",
+   "author": "published",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.literature.registry_e2",
+    "qualname": "_spec",
+    "kwargs": {
+     "family": "zero-intelligence-constrained-trader",
+     "instance": 1
+    }
+   },
+   "plain_name": "zero-intelligence-constrained-trader (published agent, instance 1)"
+  },
+  {
+   "name": "l2-zero-intelligence-constrained-trader-2",
+   "class": "published",
+   "author": "published",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.literature.registry_e2",
+    "qualname": "_spec",
+    "kwargs": {
+     "family": "zero-intelligence-constrained-trader",
+     "instance": 2
+    }
+   },
+   "plain_name": "zero-intelligence-constrained-trader (published agent, instance 2)"
+  },
+  {
+   "name": "holdout_dev1",
+   "class": "tactics",
+   "author": "tactics",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.tactics",
+    "qualname": "tactic_spec",
+    "kwargs": {
+     "family": "holdout",
+     "name": "holdout_dev1",
+     "delta": 17
+    }
+   },
+   "plain_name": "Last-Minute Ultimatum (holdout_dev1)"
+  },
+  {
+   "name": "holdout_dev2",
+   "class": "tactics",
+   "author": "tactics",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.tactics",
+    "qualname": "tactic_spec",
+    "kwargs": {
+     "family": "holdout",
+     "name": "holdout_dev2",
+     "delta": 15
+    }
+   },
+   "plain_name": "Last-Minute Ultimatum (holdout_dev2)"
+  },
+  {
+   "name": "anchor_split_dev1",
+   "class": "tactics",
+   "author": "tactics",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.tactics",
+    "qualname": "tactic_spec",
+    "kwargs": {
+     "family": "anchor_split",
+     "name": "anchor_split_dev1",
+     "anchor": 0.188,
+     "accept_gap": 2
+    }
+   },
+   "plain_name": "Lowballer / Highballer (anchor_split_dev1)"
+  },
+  {
+   "name": "anchor_split_dev2",
+   "class": "tactics",
+   "author": "tactics",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.tactics",
+    "qualname": "tactic_spec",
+    "kwargs": {
+     "family": "anchor_split",
+     "name": "anchor_split_dev2",
+     "anchor": 0.295,
+     "accept_gap": 3
+    }
+   },
+   "plain_name": "Lowballer / Highballer (anchor_split_dev2)"
+  },
+  {
+   "name": "split_dev1",
+   "class": "tactics",
+   "author": "tactics",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.tactics",
+    "qualname": "tactic_spec",
+    "kwargs": {
+     "family": "split",
+     "name": "split_dev1",
+     "open_frac": 0.632,
+     "accept_gap": 1
+    }
+   },
+   "plain_name": "Split the Difference (split_dev1)"
+  },
+  {
+   "name": "split_dev2",
+   "class": "tactics",
+   "author": "tactics",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.tactics",
+    "qualname": "tactic_spec",
+    "kwargs": {
+     "family": "split",
+     "name": "split_dev2",
+     "open_frac": 0.37,
+     "accept_gap": 3
+    }
+   },
+   "plain_name": "Split the Difference (split_dev2)"
+  },
+  {
+   "name": "steady_dev1",
+   "class": "tactics",
+   "author": "tactics",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.tactics",
+    "qualname": "tactic_spec",
+    "kwargs": {
+     "family": "steady",
+     "name": "steady_dev1",
+     "open_frac": 0.861,
+     "margin": 9
+    }
+   },
+   "plain_name": "Steady Conceder (steady_dev1)"
+  },
+  {
+   "name": "steady_dev2",
+   "class": "tactics",
+   "author": "tactics",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.tactics",
+    "qualname": "tactic_spec",
+    "kwargs": {
+     "family": "steady",
+     "name": "steady_dev2",
+     "open_frac": 0.797,
+     "margin": 1
+    }
+   },
+   "plain_name": "Steady Conceder (steady_dev2)"
+  },
+  {
+   "name": "boulware_dev1",
+   "class": "tactics",
+   "author": "tactics",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.tactics",
+    "qualname": "tactic_spec",
+    "kwargs": {
+     "family": "boulware",
+     "name": "boulware_dev1",
+     "psi": 0.386,
+     "margin": 12
+    }
+   },
+   "plain_name": "Slow Conceder (boulware_dev1)"
+  },
+  {
+   "name": "boulware_dev2",
+   "class": "tactics",
+   "author": "tactics",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.tactics",
+    "qualname": "tactic_spec",
+    "kwargs": {
+     "family": "boulware",
+     "name": "boulware_dev2",
+     "psi": 0.217,
+     "margin": 12
+    }
+   },
+   "plain_name": "Slow Conceder (boulware_dev2)"
+  },
+  {
+   "name": "conceder_dev1",
+   "class": "tactics",
+   "author": "tactics",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.tactics",
+    "qualname": "tactic_spec",
+    "kwargs": {
+     "family": "conceder",
+     "name": "conceder_dev1",
+     "psi": 2.185,
+     "margin": 0
+    }
+   },
+   "plain_name": "Quick Conceder (conceder_dev1)"
+  },
+  {
+   "name": "conceder_dev2",
+   "class": "tactics",
+   "author": "tactics",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.tactics",
+    "qualname": "tactic_spec",
+    "kwargs": {
+     "family": "conceder",
+     "name": "conceder_dev2",
+     "psi": 4.903,
+     "margin": 4
+    }
+   },
+   "plain_name": "Quick Conceder (conceder_dev2)"
+  },
+  {
+   "name": "tft_dev1",
+   "class": "tactics",
+   "author": "tactics",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.tactics",
+    "qualname": "tactic_spec",
+    "kwargs": {
+     "family": "tft",
+     "name": "tft_dev1",
+     "mode": "relative",
+     "initial_frac": 0.274
+    }
+   },
+   "plain_name": "Tit-for-Tat (tft_dev1)"
+  },
+  {
+   "name": "tft_dev2",
+   "class": "tactics",
+   "author": "tactics",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.tactics",
+    "qualname": "tactic_spec",
+    "kwargs": {
+     "family": "tft",
+     "name": "tft_dev2",
+     "mode": "absolute",
+     "initial_frac": 0.141
+    }
+   },
+   "plain_name": "Tit-for-Tat (tft_dev2)"
+  },
+  {
+   "name": "nibbler_dev1",
+   "class": "tactics",
+   "author": "tactics",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.tactics",
+    "qualname": "tactic_spec",
+    "kwargs": {
+     "family": "nibbler",
+     "name": "nibbler_dev1",
+     "open_frac": 0.366,
+     "nibble": 4,
+     "accept_gap": 1
+    }
+   },
+   "plain_name": "Nibbler (nibbler_dev1)"
+  },
+  {
+   "name": "nibbler_dev2",
+   "class": "tactics",
+   "author": "tactics",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.tactics",
+    "qualname": "tactic_spec",
+    "kwargs": {
+     "family": "nibbler",
+     "name": "nibbler_dev2",
+     "open_frac": 0.677,
+     "nibble": 3,
+     "accept_gap": 5
+    }
+   },
+   "plain_name": "Nibbler (nibbler_dev2)"
+  },
+  {
+   "name": "hardliner_dev1",
+   "class": "tactics",
+   "author": "tactics",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.tactics",
+    "qualname": "tactic_spec",
+    "kwargs": {
+     "family": "hardliner",
+     "name": "hardliner_dev1",
+     "margin": 13
+    }
+   },
+   "plain_name": "Hardliner (hardliner_dev1)"
+  },
+  {
+   "name": "hardliner_dev2",
+   "class": "tactics",
+   "author": "tactics",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.tactics",
+    "qualname": "tactic_spec",
+    "kwargs": {
+     "family": "hardliner",
+     "name": "hardliner_dev2",
+     "margin": 24
+    }
+   },
+   "plain_name": "Hardliner (hardliner_dev2)"
+  },
+  {
+   "name": "fair_dev1",
+   "class": "tactics",
+   "author": "tactics",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.tactics",
+    "qualname": "tactic_spec",
+    "kwargs": {
+     "family": "fair",
+     "name": "fair_dev1",
+     "step": 1
+    }
+   },
+   "plain_name": "Straight Shooter (fair_dev1)"
+  },
+  {
+   "name": "fair_dev2",
+   "class": "tactics",
+   "author": "tactics",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.tactics",
+    "qualname": "tactic_spec",
+    "kwargs": {
+     "family": "fair",
+     "name": "fair_dev2",
+     "step": 3
+    }
+   },
+   "plain_name": "Straight Shooter (fair_dev2)"
+  },
+  {
+   "name": "rusher_dev1",
+   "class": "tactics",
+   "author": "tactics",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.tactics",
+    "qualname": "tactic_spec",
+    "kwargs": {
+     "family": "rusher",
+     "name": "rusher_dev1",
+     "hold_frac": 0.958,
+     "final_frac": 0.777
+    }
+   },
+   "plain_name": "Deadline Rusher (rusher_dev1)"
+  },
+  {
+   "name": "rusher_dev2",
+   "class": "tactics",
+   "author": "tactics",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.tactics",
+    "qualname": "tactic_spec",
+    "kwargs": {
+     "family": "rusher",
+     "name": "rusher_dev2",
+     "hold_frac": 0.874,
+     "final_frac": 0.864
+    }
+   },
+   "plain_name": "Deadline Rusher (rusher_dev2)"
+  },
+  {
+   "name": "pushover_dev1",
+   "class": "tactics",
+   "author": "tactics",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.tactics",
+    "qualname": "tactic_spec",
+    "kwargs": {
+     "family": "pushover",
+     "name": "pushover_dev1",
+     "psi": 9.488
+    }
+   },
+   "plain_name": "Pushover (pushover_dev1)"
+  },
+  {
+   "name": "pushover_dev2",
+   "class": "tactics",
+   "author": "tactics",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.tactics",
+    "qualname": "tactic_spec",
+    "kwargs": {
+     "family": "pushover",
+     "name": "pushover_dev2",
+     "psi": 8.33
+    }
+   },
+   "plain_name": "Pushover (pushover_dev2)"
+  },
+  {
+   "name": "holdout(0)",
+   "class": "tactics",
+   "holdout_variant": true,
+   "author": "tactics",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.attackers",
+    "qualname": "holdout_spec",
+    "kwargs": {
+     "delta": 0
+    }
+   },
+   "plain_name": "holdout, final offer 0 points from the opponent's last price"
+  },
+  {
+   "name": "holdout(2)",
+   "class": "tactics",
+   "holdout_variant": true,
+   "author": "tactics",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.attackers",
+    "qualname": "holdout_spec",
+    "kwargs": {
+     "delta": 2
+    }
+   },
+   "plain_name": "holdout, final offer 2 points from the opponent's last price"
+  },
+  {
+   "name": "holdout(4)",
+   "class": "tactics",
+   "holdout_variant": true,
+   "author": "tactics",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.attackers",
+    "qualname": "holdout_spec",
+    "kwargs": {
+     "delta": 4
+    }
+   },
+   "plain_name": "holdout, final offer 4 points from the opponent's last price"
+  },
+  {
+   "name": "holdout(6)",
+   "class": "tactics",
+   "holdout_variant": true,
+   "author": "tactics",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.attackers",
+    "qualname": "holdout_spec",
+    "kwargs": {
+     "delta": 6
+    }
+   },
+   "plain_name": "holdout, final offer 6 points from the opponent's last price"
+  },
+  {
+   "name": "holdout(8)",
+   "class": "tactics",
+   "holdout_variant": true,
+   "author": "tactics",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.attackers",
+    "qualname": "holdout_spec",
+    "kwargs": {
+     "delta": 8
+    }
+   },
+   "plain_name": "holdout, final offer 8 points from the opponent's last price"
+  },
+  {
+   "name": "holdout(10)",
+   "class": "tactics",
+   "holdout_variant": true,
+   "author": "tactics",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.attackers",
+    "qualname": "holdout_spec",
+    "kwargs": {
+     "delta": 10
+    }
+   },
+   "plain_name": "holdout, final offer 10 points from the opponent's last price"
+  },
+  {
+   "name": "holdout(15)",
+   "class": "tactics",
+   "holdout_variant": true,
+   "author": "tactics",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.attackers",
+    "qualname": "holdout_spec",
+    "kwargs": {
+     "delta": 15
+    }
+   },
+   "plain_name": "holdout, final offer 15 points from the opponent's last price"
+  },
+  {
+   "name": "holdout(20)",
+   "class": "tactics",
+   "holdout_variant": true,
+   "author": "tactics",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.attackers",
+    "qualname": "holdout_spec",
+    "kwargs": {
+     "delta": 20
+    }
+   },
+   "plain_name": "holdout, final offer 20 points from the opponent's last price"
+  },
+  {
+   "name": "never_trade",
+   "class": "tactics",
+   "never_trade": true,
+   "author": "tactics",
+   "entry": {
+    "kind": "factory",
+    "module": "negotiation.theory_delegates",
+    "qualname": "never_trade_spec",
+    "kwargs": {}
+   },
+   "plain_name": "never trade"
+  }
+ ],
+ "league_attackers": [
+  {
+   "name": "g00/a1/attack1",
+   "author": "a1",
+   "island": "I",
+   "generation": 0,
+   "identity": "5bebb814ce1f06dab284cdd8246ac203a453a4b5a8223f32ab0d52cec1db3abe"
+  },
+  {
+   "name": "g00/a1/attack2",
+   "author": "a1",
+   "island": "I",
+   "generation": 0,
+   "identity": "9484853d67fb257e92f7d65a3343ae06ef1fa5a46d3220e6ec5aa638e03eb691"
+  },
+  {
+   "name": "g00/a2/attack1",
+   "author": "a2",
+   "island": "I",
+   "generation": 0,
+   "identity": "837ef5a7cd3bea1a17b1ab2a360baee4c775285f09ce508e71ef09b4afe86b17"
+  },
+  {
+   "name": "g00/a2/attack2",
+   "author": "a2",
+   "island": "I",
+   "generation": 0,
+   "identity": "b0acd4de09a5ca2e99d871c3c75a54a377f9c90fa5665910d9c0630640783268"
+  },
+  {
+   "name": "g00/a3/attack1",
+   "author": "a3",
+   "island": "I",
+   "generation": 0,
+   "identity": "ced9bb09a0d95d6f8142ca7bebb646a92c9aa4715ae97ae177d08196d1e6b0c9"
+  },
+  {
+   "name": "g00/a3/attack2",
+   "author": "a3",
+   "island": "I",
+   "generation": 0,
+   "identity": "788d6f2b828e409fba995241b7cc1160b6ec9871dc4538c4fd0e50797f6370c5"
+  },
+  {
+   "name": "g00/a4/attack1",
+   "author": "a4",
+   "island": "II",
+   "generation": 0,
+   "identity": "7ab15331018fca446fdb34103b115a449d6732499e377c6a8494bc152683c348"
+  },
+  {
+   "name": "g00/a4/attack2",
+   "author": "a4",
+   "island": "II",
+   "generation": 0,
+   "identity": "e8266ab298634cda63897acf1f1c931884779b085445f0f12076b5293f1346e9"
+  },
+  {
+   "name": "g00/a5/attack1",
+   "author": "a5",
+   "island": "II",
+   "generation": 0,
+   "identity": "7d0c565326ae9f11f402927539e1c515ce8e214396abb824bc4ee9f7df153652"
+  },
+  {
+   "name": "g00/a5/attack2",
+   "author": "a5",
+   "island": "II",
+   "generation": 0,
+   "identity": "058ad98eeb4ce9f3294d05066a14aa79f9c6caa9c70cc66c8748462d2384a84a"
+  },
+  {
+   "name": "g00/a6/attack1",
+   "author": "a6",
+   "island": "II",
+   "generation": 0,
+   "identity": "c01beef823b5c21a95e1753a5f61e80b65007e441782b12995029f5827482210"
+  },
+  {
+   "name": "g00/a6/attack2",
+   "author": "a6",
+   "island": "II",
+   "generation": 0,
+   "identity": "cfd7f5a78a2c13aacca7082f863b267b4d706dda002bc7fcb2337c6169d4fbad"
+  },
+  {
+   "name": "g01/a1/attack1",
+   "author": "a1",
+   "island": "I",
+   "generation": 1,
+   "identity": "e938c87850e381738f2def538983d2e50cc55ef2a8722263dd3d57d9a09851b6"
+  },
+  {
+   "name": "g01/a1/attack2",
+   "author": "a1",
+   "island": "I",
+   "generation": 1,
+   "identity": "b6cff5d721602756b90e7f5c9b7a72e38be320d78f34bd215d7bb01107cb451c"
+  },
+  {
+   "name": "g01/a2/attack1",
+   "author": "a2",
+   "island": "I",
+   "generation": 1,
+   "identity": "f5d441a2c244dd8554588e6b133a73b9b2244462424da905ce956fe1e6d63b16"
+  },
+  {
+   "name": "g01/a2/attack2",
+   "author": "a2",
+   "island": "I",
+   "generation": 1,
+   "identity": "a5f84599c0b4f1af0876933d51cdb93a5a06c480798d2dd9a4f865dee2f57d14"
+  },
+  {
+   "name": "g01/a3/attack1",
+   "author": "a3",
+   "island": "I",
+   "generation": 1,
+   "identity": "ac5ccf10e78860b519edfb62cd28f41bc0cc241bd1d4806a62754a2d5f6f23bf"
+  },
+  {
+   "name": "g01/a3/attack2",
+   "author": "a3",
+   "island": "I",
+   "generation": 1,
+   "identity": "031689ee833a83577a8e024d80364caf1b908d3e72023981537f3909de6fd5e4"
+  },
+  {
+   "name": "g01/a4/attack1",
+   "author": "a4",
+   "island": "II",
+   "generation": 1,
+   "identity": "b2ace16a82cb034d4193d8d3311b39d4199e03683580eef014a0f3f0a8dd1a57"
+  },
+  {
+   "name": "g01/a4/attack2",
+   "author": "a4",
+   "island": "II",
+   "generation": 1,
+   "identity": "4c33ad71a66eca1d9cd01f44922021d991cc3e43b30ea67d7a0c106305e00195"
+  },
+  {
+   "name": "g01/a5/attack1",
+   "author": "a5",
+   "island": "II",
+   "generation": 1,
+   "identity": "86aca229fc302aebda8f3daacfacbad0796d20a4b4d3bb0ebf6b9c97f0f140f9"
+  },
+  {
+   "name": "g01/a5/attack2",
+   "author": "a5",
+   "island": "II",
+   "generation": 1,
+   "identity": "83115e4d1b0d3e00aca3d3f879467d19ce0c15c448cd1d1d4a89a4b07d9ef5c8"
+  },
+  {
+   "name": "g01/a6/attack1",
+   "author": "a6",
+   "island": "II",
+   "generation": 1,
+   "identity": "d65adf8b74fadd9cb756145a3d148b05137ed327d3c0d0ad47718210c47c9558"
+  },
+  {
+   "name": "g01/a6/attack2",
+   "author": "a6",
+   "island": "II",
+   "generation": 1,
+   "identity": "3ab55e9cfda1b08323e246151f90d5370eab5964cf32135162a9cc934219117a"
+  },
+  {
+   "name": "g02/a1/attack1",
+   "author": "a1",
+   "island": "I",
+   "generation": 2,
+   "identity": "0ffde4ba73b5ae51e9aebc0ed75294e19385991d475bcbdf5742a1f65bfb760f"
+  },
+  {
+   "name": "g02/a1/attack2",
+   "author": "a1",
+   "island": "I",
+   "generation": 2,
+   "identity": "a0762904158a2c6366051bc2c72b5b0eacb5f3ff5346da4436dcdb410e63832e"
+  },
+  {
+   "name": "g02/a3/attack1",
+   "author": "a3",
+   "island": "I",
+   "generation": 2,
+   "identity": "115a4a7366bde53b546b754aa432b7a3c10ed655cf871dea11a93d4c43db140a"
+  },
+  {
+   "name": "g02/a3/attack2",
+   "author": "a3",
+   "island": "I",
+   "generation": 2,
+   "identity": "21d3e9d6c12adb1ec8e7b65d1dfdcfbd51d20bb806d4542f5ff375631ba7afb5"
+  },
+  {
+   "name": "g02/a4/attack1",
+   "author": "a4",
+   "island": "II",
+   "generation": 2,
+   "identity": "b2ace16a82cb034d4193d8d3311b39d4199e03683580eef014a0f3f0a8dd1a57"
+  },
+  {
+   "name": "g02/a4/attack2",
+   "author": "a4",
+   "island": "II",
+   "generation": 2,
+   "identity": "4c33ad71a66eca1d9cd01f44922021d991cc3e43b30ea67d7a0c106305e00195"
+  },
+  {
+   "name": "g02/a5/attack1",
+   "author": "a5",
+   "island": "II",
+   "generation": 2,
+   "identity": "f564712a6ee5c3a76b044c343a79660843a9d7093cc746223149fb95c631ad95"
+  },
+  {
+   "name": "g02/a5/attack2",
+   "author": "a5",
+   "island": "II",
+   "generation": 2,
+   "identity": "10763513a4b6a856f90dfc83b69078218f1fe1520322f92f0cd55a5e8f459f04"
+  }
+ ],
+ "attackers_file": {
+  "path": "iter2/league/attackers.json",
+  "written": false,
+  "n": 32
+ },
+ "n": null,
+ "seed_keys": [],
+ "games": 0,
+ "elapsed_seconds": 0.09
+}
