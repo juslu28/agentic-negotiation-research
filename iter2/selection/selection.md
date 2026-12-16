@@ -2,7 +2,7 @@
 
 Shares of the pie (%). Step 1: the top 5 of each pool by S2 on A_final (`rescore.md`). Step 2: S2_sel = U(F2)/2 + S_adv(fixed suite + one fresh O_dev attacker built against the candidate)/2; O_dev = 2,000,000 search games at n = 2,000, re-evaluated at n = 20,000, seed derived from `selection_tiebreak` and the candidate's name. Tie rule: within 2 paired simulation SE of the top on S2_sel (U and S_adv(c*) re-evaluated on `selection_tiebreak`, n = 20,000) the lower X_dev = U - S_adv(c*) wins.
 
-Games: 290,160,000 (290,160,000 this run); 365 s.
+Games: 357,840,000 (67,680,000 this run); 62 s.
 
 ## A* (every active main and exploration entry)
 
@@ -42,27 +42,37 @@ Pool size 6. **Winner: g02/a5/main1**.
 
 ## C* (classes b-f)
 
-Pool size 53. **Winner: l2-agentgg-1**.
+Pool size 60. **Winner: c2_control_seed_5_s2_g02_1**.
 
 | candidate | S2 (A_final) | S2_sel | U | S_adv_sel | c* (sel) | S_adv vs O_dev alone | gap | paired SE | tied | X_dev |
 |---|---|---|---|---|---|---|---|---|---|---|
-| l2-agentgg-1 | 53.4 | 52.9 | 57.8 | 47.9 | odev_vs_l2-agentgg-1|holdout(20) | 36.5 | 0.00 | 0.00 | yes | 9.9 |
-| l2-agentgg-2 | 50.9 | 50.1 | 57.1 | 43.1 | odev_vs_l2-agentgg-2|holdout(20) | 38.1 | 2.76 | 0.05 | no | 14.0 |
-| pocket_pocket_seed_1 | 48.6 | 48.6 | 48.8 | 48.4 | anchor_ultimatum(0.15,hold,10)|extrapolating_holdout(0.75) | 48.3 | 4.23 | 0.06 | no | 0.5 |
-| CSB_E2 | 46.7 | 45.6 | 55.8 | 35.5 | odev_vs_CSB_E2|extrapolating_holdout(1) | 35.1 | 7.24 | 0.09 | no | 20.5 |
-| D_E2 | 46.4 | 48.0 | 49.3 | 46.6 | odev_vs_D_E2|anchor_ultimatum(0.15,hold,10) | 46.3 | 4.88 | 0.06 | no | 2.9 |
+| c2_control_seed_3_s4_g02_1 | 58.0 | 43.6 | 51.1 | 36.0 | odev_vs_c2_control_seed_3_s4_g02_1 | 36.0 | 10.45 | 0.09 | no | 15.4 |
+| c2_control_seed_5_s2_g02_1 | 54.8 | 54.0 | 57.8 | 50.3 | odev_vs_c2_control_seed_5_s2_g02_1|holdout(20) | 42.3 | 0.00 | 0.00 | yes | 7.5 |
+| l2-agentgg-1 | 53.4 | 52.9 | 57.8 | 47.9 | odev_vs_l2-agentgg-1|holdout(20) | 36.5 | 1.17 | 0.06 | no | 9.9 |
+| c2_control_seed_1_s2_g02_1 | 51.4 | 49.5 | 58.6 | 40.3 | pp_br(last)|odev_vs_c2_control_seed_1_s2_g02_1 | 40.2 | 4.55 | 0.06 | no | 18.4 |
+| l2-agentgg-2 | 50.9 | 50.1 | 57.1 | 43.1 | odev_vs_l2-agentgg-2|holdout(20) | 38.1 | 3.93 | 0.06 | no | 14.0 |
 
 ## class control
 
-Empty pool (empty pool).
-
-## class pocket
-
-Pool size 1. **Winner: pocket_pocket_seed_1**.
+Pool size 5. **Winner: c2_control_seed_5_s2_g02_1**.
 
 | candidate | S2 (A_final) | S2_sel | U | S_adv_sel | c* (sel) | S_adv vs O_dev alone | gap | paired SE | tied | X_dev |
 |---|---|---|---|---|---|---|---|---|---|---|
-| pocket_pocket_seed_1 | 48.6 | 48.6 | 48.8 | 48.4 | anchor_ultimatum(0.15,hold,10)|extrapolating_holdout(0.75) | 48.3 | 0.00 | 0.00 | yes | 0.5 |
+| c2_control_seed_3_s4_g02_1 | 58.0 | 43.6 | 51.1 | 36.0 | odev_vs_c2_control_seed_3_s4_g02_1 | 36.0 | 10.45 | 0.09 | no | 15.4 |
+| c2_control_seed_5_s2_g02_1 | 54.8 | 54.0 | 57.8 | 50.3 | odev_vs_c2_control_seed_5_s2_g02_1|holdout(20) | 42.3 | 0.00 | 0.00 | yes | 7.5 |
+| c2_control_seed_1_s2_g02_1 | 51.4 | 49.5 | 58.6 | 40.3 | pp_br(last)|odev_vs_c2_control_seed_1_s2_g02_1 | 40.2 | 4.55 | 0.06 | no | 18.4 |
+| c2_control_seed_4_s1_g02_1 | 50.5 | 49.9 | 58.5 | 41.2 | odev_vs_c2_control_seed_4_s1_g02_1 | 40.4 | 4.18 | 0.06 | no | 17.4 |
+| c2_control_seed_2_s1_g02_1 | 46.5 | 48.6 | 57.7 | 39.5 | pp_br(last)|odev_vs_c2_control_seed_2_s1_g02_1 | 39.7 | 5.44 | 0.07 | no | 18.4 |
+
+## class pocket
+
+Pool size 3. **Winner: pocket_pocket_seed_3**.
+
+| candidate | S2 (A_final) | S2_sel | U | S_adv_sel | c* (sel) | S_adv vs O_dev alone | gap | paired SE | tied | X_dev |
+|---|---|---|---|---|---|---|---|---|---|---|
+| pocket_pocket_seed_3 | 48.7 | 48.7 | 48.3 | 49.1 | anchor_ultimatum(0.15,hold,10)|extrapolating_holdout(0.75) | 52.5 | 0.00 | 0.00 | yes | -0.6 |
+| pocket_pocket_seed_1 | 48.6 | 48.6 | 48.8 | 48.4 | anchor_ultimatum(0.15,hold,10)|extrapolating_holdout(0.75) | 48.3 | 0.09 | 0.03 | no | 0.5 |
+| pocket_pocket_seed_2 | 48.1 | 48.2 | 47.2 | 49.1 | anchor_ultimatum(0.15,hold,10)|extrapolating_holdout(0.5) | 48.9 | 0.56 | 0.05 | no | -1.6 |
 
 ## class theory
 

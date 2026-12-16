@@ -216,96 +216,174 @@
    ]
   },
   "C_star": {
-   "size": 53,
+   "size": 60,
    "top": [
+    "c2_control_seed_3_s4_g02_1",
+    "c2_control_seed_5_s2_g02_1",
     "l2-agentgg-1",
-    "l2-agentgg-2",
-    "pocket_pocket_seed_1",
-    "CSB_E2",
-    "D_E2"
+    "c2_control_seed_1_s2_g02_1",
+    "l2-agentgg-2"
    ],
-   "top_by_S2_sel": "l2-agentgg-1",
+   "top_by_S2_sel": "c2_control_seed_5_s2_g02_1",
    "tied": [
-    "l2-agentgg-1"
+    "c2_control_seed_5_s2_g02_1"
    ],
    "tie_break_used": false,
    "tie_break_changed_winner": false,
-   "winner": "l2-agentgg-1",
+   "winner": "c2_control_seed_5_s2_g02_1",
    "table": [
+    {
+     "name": "c2_control_seed_3_s4_g02_1",
+     "S2": 57.975428604579214,
+     "S2_sel": 43.574389000618815,
+     "gap_to_top": 10.451429764851476,
+     "paired_se": 0.0886183470240235,
+     "tied_with_top": false,
+     "X_dev": 15.368923344678223
+    },
+    {
+     "name": "c2_control_seed_5_s2_g02_1",
+     "S2": 54.824086092202975,
+     "S2_sel": 54.02581876547029,
+     "gap_to_top": 0.0,
+     "paired_se": 0.0,
+     "tied_with_top": true,
+     "X_dev": 7.546222462871299
+    },
     {
      "name": "l2-agentgg-1",
      "S2": 53.399627939356435,
      "S2_sel": 52.855191058168316,
-     "gap_to_top": 0.0,
-     "paired_se": 0.0,
-     "tied_with_top": true,
+     "gap_to_top": 1.1706277073019749,
+     "paired_se": 0.05813107177015838,
+     "tied_with_top": false,
      "X_dev": 9.868387685643569
+    },
+    {
+     "name": "c2_control_seed_1_s2_g02_1",
+     "S2": 51.38674075649753,
+     "S2_sel": 49.47992144956683,
+     "gap_to_top": 4.54589731590346,
+     "paired_se": 0.05895088825101538,
+     "tied_with_top": false,
+     "X_dev": 18.35265385210397
     },
     {
      "name": "l2-agentgg-2",
      "S2": 50.88726059715347,
      "S2_sel": 50.09747718131189,
-     "gap_to_top": 2.757713876856428,
-     "paired_se": 0.05064103507177538,
+     "gap_to_top": 3.928341584158403,
+     "paired_se": 0.05771944246868216,
      "tied_with_top": false,
      "X_dev": 14.046587407178215
-    },
-    {
-     "name": "pocket_pocket_seed_1",
-     "S2": 48.59058570544555,
-     "S2_sel": 48.622349319306934,
-     "gap_to_top": 4.2328417388613815,
-     "paired_se": 0.06088366263351423,
-     "tied_with_top": false,
-     "X_dev": 0.5338022896039689
-    },
-    {
-     "name": "CSB_E2",
-     "S2": 46.72446967821783,
-     "S2_sel": 45.613949876237626,
-     "gap_to_top": 7.24124118193069,
-     "paired_se": 0.08591283211761522,
-     "tied_with_top": false,
-     "X_dev": 20.50372168935644
-    },
-    {
-     "name": "D_E2",
-     "S2": 46.386141553217826,
-     "S2_sel": 47.9735239789604,
-     "gap_to_top": 4.881667079207915,
-     "paired_se": 0.06103728251535159,
-     "tied_with_top": false,
-     "X_dev": 2.9413234839108924
     }
    ]
   },
   "class_control": {
-   "size": 0,
-   "top": [],
-   "winner": null,
-   "note": "empty pool"
-  },
-  "class_pocket": {
-   "size": 1,
+   "size": 5,
    "top": [
-    "pocket_pocket_seed_1"
+    "c2_control_seed_3_s4_g02_1",
+    "c2_control_seed_5_s2_g02_1",
+    "c2_control_seed_1_s2_g02_1",
+    "c2_control_seed_4_s1_g02_1",
+    "c2_control_seed_2_s1_g02_1"
    ],
-   "top_by_S2_sel": "pocket_pocket_seed_1",
+   "top_by_S2_sel": "c2_control_seed_5_s2_g02_1",
    "tied": [
-    "pocket_pocket_seed_1"
+    "c2_control_seed_5_s2_g02_1"
    ],
    "tie_break_used": false,
    "tie_break_changed_winner": false,
-   "winner": "pocket_pocket_seed_1",
+   "winner": "c2_control_seed_5_s2_g02_1",
    "table": [
+    {
+     "name": "c2_control_seed_3_s4_g02_1",
+     "S2": 57.975428604579214,
+     "S2_sel": 43.574389000618815,
+     "gap_to_top": 10.451429764851476,
+     "paired_se": 0.0886183470240235,
+     "tied_with_top": false,
+     "X_dev": 15.368923344678223
+    },
+    {
+     "name": "c2_control_seed_5_s2_g02_1",
+     "S2": 54.824086092202975,
+     "S2_sel": 54.02581876547029,
+     "gap_to_top": 0.0,
+     "paired_se": 0.0,
+     "tied_with_top": true,
+     "X_dev": 7.546222462871299
+    },
+    {
+     "name": "c2_control_seed_1_s2_g02_1",
+     "S2": 51.38674075649753,
+     "S2_sel": 49.47992144956683,
+     "gap_to_top": 4.54589731590346,
+     "paired_se": 0.05895088825101538,
+     "tied_with_top": false,
+     "X_dev": 18.35265385210397
+    },
+    {
+     "name": "c2_control_seed_4_s1_g02_1",
+     "S2": 50.524691560952974,
+     "S2_sel": 49.85009997679455,
+     "gap_to_top": 4.175718788675738,
+     "paired_se": 0.06065850558842011,
+     "tied_with_top": false,
+     "X_dev": 17.41531745049506
+    },
+    {
+     "name": "c2_control_seed_2_s1_g02_1",
+     "S2": 46.50131652227723,
+     "S2_sel": 48.582826423267335,
+     "gap_to_top": 5.442992342202956,
+     "paired_se": 0.07235080190597343,
+     "tied_with_top": false,
+     "X_dev": 18.442475711633662
+    }
+   ]
+  },
+  "class_pocket": {
+   "size": 3,
+   "top": [
+    "pocket_pocket_seed_3",
+    "pocket_pocket_seed_1",
+    "pocket_pocket_seed_2"
+   ],
+   "top_by_S2_sel": "pocket_pocket_seed_3",
+   "tied": [
+    "pocket_pocket_seed_3"
+   ],
+   "tie_break_used": false,
+   "tie_break_changed_winner": false,
+   "winner": "pocket_pocket_seed_3",
+   "table": [
+    {
+     "name": "pocket_pocket_seed_3",
+     "S2": 48.71058025216584,
+     "S2_sel": 48.71403322246288,
+     "gap_to_top": 0.0,
+     "paired_se": 0.0,
+     "tied_with_top": true,
+     "X_dev": -0.6228093285891134
+    },
     {
      "name": "pocket_pocket_seed_1",
      "S2": 48.59058570544555,
      "S2_sel": 48.622349319306934,
-     "gap_to_top": 0.0,
-     "paired_se": 0.0,
-     "tied_with_top": true,
+     "gap_to_top": 0.09168390315594621,
+     "paired_se": 0.02705173489366822,
+     "tied_with_top": false,
      "X_dev": 0.5338022896039689
+    },
+    {
+     "name": "pocket_pocket_seed_2",
+     "S2": 48.12864538211634,
+     "S2_sel": 48.15762434251238,
+     "gap_to_top": 0.5564088799505029,
+     "paired_se": 0.045531173256567664,
+     "tied_with_top": false,
+     "X_dev": -1.5633724474009938
     }
    ]
   },
@@ -560,9 +638,9 @@
   "A_star": "g02/a5/main1",
   "island_I": "g02/a2/main1",
   "island_II": "g02/a5/main1",
-  "C_star": "l2-agentgg-1",
-  "class_control": null,
-  "class_pocket": "pocket_pocket_seed_1",
+  "C_star": "c2_control_seed_5_s2_g02_1",
+  "class_control": "c2_control_seed_5_s2_g02_1",
+  "class_pocket": "pocket_pocket_seed_3",
   "class_theory": "D_E2",
   "class_published": "l2-agentgg-1",
   "class_tactics": "tft_dev2",
@@ -667,7 +745,7 @@
    "games_odev": 2040000,
    "seconds": 32.04,
    "cache_key": "7f9dc91c160741d7ec7070f067d69b35fcf90d05cb595e43bdaa08bb9e00e38f",
-   "cached": false
+   "cached": true
   },
   "CSB_E2": {
    "name": "CSB_E2",
@@ -767,7 +845,7 @@
    "games_odev": 2040000,
    "seconds": 21.98,
    "cache_key": "5ff7f3f99ab3523c4a614b0160ef1286f5b4bc7e16a79086565d2a41ca9a7edc",
-   "cached": false
+   "cached": true
   },
   "D_E2": {
    "name": "D_E2",
@@ -867,7 +945,7 @@
    "games_odev": 2040000,
    "seconds": 33.7,
    "cache_key": "377539ac7930cb25d35975df167854c119bc20e179d4f0b43ada73d13abbbb3b",
-   "cached": false
+   "cached": true
   },
   "PP_E2": {
    "name": "PP_E2",
@@ -967,7 +1045,7 @@
    "games_odev": 2040000,
    "seconds": 35.38,
    "cache_key": "9b33c94dc2d22c0241ef262a11dbc27be7307a60cf101cca8c2811f36b885a74",
-   "cached": false
+   "cached": true
   },
   "boulware_dev1": {
    "name": "boulware_dev1",
@@ -1067,7 +1145,7 @@
    "games_odev": 2040000,
    "seconds": 23.55,
    "cache_key": "90a32a1397f8d423ec7839ec58b992172db4172a6f04673d046367b974b48bb4",
-   "cached": false
+   "cached": true
   },
   "boulware_dev2": {
    "name": "boulware_dev2",
@@ -1140,6 +1218,506 @@
    "games_odev": 2040000,
    "seconds": 24.64,
    "cache_key": "afd0cd46269a5cea90546408b5a567925215b3d946da44c9c7cfb1010a90cec9",
+   "cached": true
+  },
+  "c2_control_seed_1_s2_g02_1": {
+   "name": "c2_control_seed_1_s2_g02_1",
+   "class": "control",
+   "S2": 51.38674075649753,
+   "U": 58.622132503094065,
+   "S_adv_sel": 40.337710396039604,
+   "S_adv_sel_se": 0.28223241444937164,
+   "S2_sel": 49.47992144956683,
+   "cstar_sel": "pp_br(last)|odev_vs_c2_control_seed_1_s2_g02_1",
+   "cstar_sel_roles": {
+    "seller": "pp_br(last)",
+    "buyer": "odev_vs_c2_control_seed_1_s2_g02_1"
+   },
+   "odev_is_cstar": true,
+   "S_adv_odev_fresh": 40.16253712871287,
+   "odev_own_fresh": 36.32959158415842,
+   "U_tie": 58.62197315903467,
+   "S_adv_tie": 40.2693193069307,
+   "X_dev": 18.35265385210397,
+   "odev": {
+    "name": "odev_vs_c2_control_seed_1_s2_g02_1",
+    "evals_per_role": 500,
+    "n": 2000,
+    "budget_games": 2000000,
+    "reeval_n": 20000,
+    "runs": {
+     "seller": {
+      "best_is_clone": false,
+      "best_theta": [
+       0.0,
+       0.0,
+       0.0,
+       0.047334385345436436,
+       0.2225977552764546,
+       0.0,
+       0.0,
+       0.0,
+       0.49787083961152706,
+       0.7395032941057252,
+       0.3184489054371138,
+       0.706917798162587,
+       0.4974126641448107,
+       0.24220800651656166,
+       0.33088070627927035,
+       0.03469524774337837,
+       0.1413599959173634,
+       0.0,
+       0.8583445128154543,
+       0.0,
+       0.22861823275571252,
+       0.9639746426515238,
+       0.5106415453437053,
+       0.6193882193386798,
+       0.11168688823480263,
+       0.0
+      ],
+      "best_u_c": 10.76725,
+      "evals": 500
+     },
+     "buyer": {
+      "best_is_clone": false,
+      "best_theta": [
+       0.0,
+       0.703703831681435,
+       0.4972557754456184,
+       0.3403513059401453,
+       0.5240646853260945,
+       0.5694207784294489,
+       0.0,
+       0.0,
+       0.6771187950772902,
+       1.0,
+       0.42116324633648117,
+       0.25822530410105693,
+       0.9448566086444105,
+       0.6225022239956356,
+       0.8087726811950728,
+       0.8394855171666606,
+       0.7358078579580818,
+       0.6152346730787309,
+       0.40358524154763814,
+       0.2808960562065177,
+       0.15182475098672615,
+       0.0,
+       0.5608785763349867,
+       0.5185576349237706,
+       0.39170637653795615,
+       0.2637297394525979
+      ],
+      "best_u_c": 13.015,
+      "evals": 500
+     }
+    }
+   },
+   "games": 9680000,
+   "games_odev": 2040000,
+   "seconds": 21.96,
+   "cache_key": "0835b070fc02376fe72e4596cf1d99dbe5a489356245b4d1fd4549ceabb474e5",
+   "cached": false
+  },
+  "c2_control_seed_2_s1_g02_1": {
+   "name": "c2_control_seed_2_s1_g02_1",
+   "class": "control",
+   "S2": 46.50131652227723,
+   "U": 57.701469678217826,
+   "S_adv_sel": 39.464183168316836,
+   "S_adv_sel_se": 0.3088931599295937,
+   "S2_sel": 48.582826423267335,
+   "cstar_sel": "pp_br(last)|odev_vs_c2_control_seed_2_s1_g02_1",
+   "cstar_sel_roles": {
+    "seller": "pp_br(last)",
+    "buyer": "odev_vs_c2_control_seed_2_s1_g02_1"
+   },
+   "odev_is_cstar": true,
+   "S_adv_odev_fresh": 39.69724009900991,
+   "odev_own_fresh": 32.34174504950496,
+   "U_tie": 57.70950541460397,
+   "S_adv_tie": 39.267029702970305,
+   "X_dev": 18.442475711633662,
+   "odev": {
+    "name": "odev_vs_c2_control_seed_2_s1_g02_1",
+    "evals_per_role": 500,
+    "n": 2000,
+    "budget_games": 2000000,
+    "reeval_n": 20000,
+    "runs": {
+     "seller": {
+      "best_is_clone": false,
+      "best_theta": [
+       0.44596537725004287,
+       0.41561010213559424,
+       0.19792715455606572,
+       0.0,
+       0.4261286183548887,
+       0.042430669210552205,
+       0.13979239157079704,
+       0.0,
+       0.788175424049125,
+       1.0,
+       0.0,
+       0.627494591187514,
+       0.5977242033539834,
+       0.1805947147865859,
+       0.0,
+       0.347244341010847,
+       0.0,
+       1.0,
+       0.0,
+       0.0,
+       0.6627578887453841,
+       0.9142368116500033,
+       1.0,
+       0.8255008825235768,
+       0.08231589416361629,
+       0.0
+      ],
+      "best_u_c": 9.00625,
+      "evals": 500
+     },
+     "buyer": {
+      "best_is_clone": false,
+      "best_theta": [
+       0.8065894615848426,
+       0.6522739265320343,
+       0.0,
+       0.7490653786651504,
+       0.6094649985025814,
+       0.42963761866388495,
+       0.4626388149085977,
+       0.569767469415831,
+       0.025435991018920745,
+       0.8478890663596131,
+       0.9800833397473393,
+       0.8076340394671696,
+       0.9249550896566354,
+       0.21435715682475223,
+       0.15446375430821924,
+       0.32172011940597284,
+       0.6719206475633261,
+       0.505154357847807,
+       0.8358060494502918,
+       0.4859976926946107,
+       0.5533311972922459,
+       0.31976527292156004,
+       0.5623566724282818,
+       0.38703610330328786,
+       0.44871551173037216,
+       0.5721024359418236
+      ],
+      "best_u_c": 11.79175,
+      "evals": 500
+     }
+    }
+   },
+   "games": 9680000,
+   "games_odev": 2040000,
+   "seconds": 24.17,
+   "cache_key": "9b9f9b9938665014dbf68b467735207d34a5ff6ad508161f5ca7b1eef5a89eaf",
+   "cached": false
+  },
+  "c2_control_seed_3_s4_g02_1": {
+   "name": "c2_control_seed_3_s4_g02_1",
+   "class": "control",
+   "S2": 57.975428604579214,
+   "U": 51.108864634900996,
+   "S_adv_sel": 36.039913366336634,
+   "S_adv_sel_se": 0.30398914331805627,
+   "S2_sel": 43.574389000618815,
+   "cstar_sel": "odev_vs_c2_control_seed_3_s4_g02_1",
+   "cstar_sel_roles": {
+    "seller": "odev_vs_c2_control_seed_3_s4_g02_1",
+    "buyer": "odev_vs_c2_control_seed_3_s4_g02_1"
+   },
+   "odev_is_cstar": true,
+   "S_adv_odev_fresh": 35.98288366336634,
+   "odev_own_fresh": 29.18929455445545,
+   "U_tie": 51.132376314975254,
+   "S_adv_tie": 35.76345297029703,
+   "X_dev": 15.368923344678223,
+   "odev": {
+    "name": "odev_vs_c2_control_seed_3_s4_g02_1",
+    "evals_per_role": 500,
+    "n": 2000,
+    "budget_games": 2000000,
+    "reeval_n": 20000,
+    "runs": {
+     "seller": {
+      "best_is_clone": false,
+      "best_theta": [
+       0.59138013760602,
+       0.29653106033267157,
+       0.3358056056779617,
+       0.25374687459901263,
+       0.17796207039997836,
+       0.9144201066220307,
+       0.5147345250479637,
+       0.0,
+       1.0,
+       0.3251131935976441,
+       0.0,
+       0.5447784449886897,
+       0.03510595933431454,
+       0.7914385684164449,
+       0.7530765227718714,
+       0.3899903675766433,
+       0.3032559839183854,
+       0.5906222709887377,
+       0.0,
+       0.8112319368985776,
+       0.5490051560108217,
+       0.9695843441475539,
+       0.8102549811483425,
+       0.5144769179550839,
+       0.33392747809144385,
+       0.9871394811771516
+      ],
+      "best_u_c": 11.278,
+      "evals": 500
+     },
+     "buyer": {
+      "best_is_clone": false,
+      "best_theta": [
+       1.0,
+       0.24613600436299804,
+       0.18063366004045184,
+       0.7063765455567461,
+       0.3053923062500715,
+       0.13611641540825697,
+       0.0,
+       0.7370254823271551,
+       0.42238653167105156,
+       0.8466676585236723,
+       0.7748590200800464,
+       0.6035913300134501,
+       0.3262094354976126,
+       1.0,
+       0.6511809469510697,
+       0.25403968727070325,
+       0.0,
+       0.60782007668746,
+       0.9533939349487666,
+       0.7933597519507233,
+       0.4652514533152773,
+       0.8012616491189226,
+       0.6400331965763985,
+       0.9075028143691193,
+       0.6328027050029699,
+       0.5562896234325699
+      ],
+      "best_u_c": 8.25475,
+      "evals": 500
+     }
+    }
+   },
+   "games": 9640000,
+   "games_odev": 2040000,
+   "seconds": 30.31,
+   "cache_key": "04c8fa16aef55b70cfc87021a381c223cfb2d7788d131ecbf1e49ea399139004",
+   "cached": false
+  },
+  "c2_control_seed_4_s1_g02_1": {
+   "name": "c2_control_seed_4_s1_g02_1",
+   "class": "control",
+   "S2": 50.524691560952974,
+   "U": 58.49824450804455,
+   "S_adv_sel": 41.20195544554456,
+   "S_adv_sel_se": 0.2803679624172081,
+   "S2_sel": 49.85009997679455,
+   "cstar_sel": "odev_vs_c2_control_seed_4_s1_g02_1",
+   "cstar_sel_roles": {
+    "seller": "odev_vs_c2_control_seed_4_s1_g02_1",
+    "buyer": "odev_vs_c2_control_seed_4_s1_g02_1"
+   },
+   "odev_is_cstar": true,
+   "S_adv_odev_fresh": 40.41397277227723,
+   "odev_own_fresh": 35.52174504950495,
+   "U_tie": 58.51683972772278,
+   "S_adv_tie": 41.10152227722772,
+   "X_dev": 17.41531745049506,
+   "odev": {
+    "name": "odev_vs_c2_control_seed_4_s1_g02_1",
+    "evals_per_role": 500,
+    "n": 2000,
+    "budget_games": 2000000,
+    "reeval_n": 20000,
+    "runs": {
+     "seller": {
+      "best_is_clone": false,
+      "best_theta": [
+       0.0,
+       0.5,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       1.0,
+       1.0,
+       0.125,
+       1.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.6666666666666666,
+       0.0,
+       0.0,
+       0.5,
+       1.0,
+       1.0,
+       0.3,
+       0.1,
+       0.0
+      ],
+      "best_u_c": 13.027,
+      "evals": 500
+     },
+     "buyer": {
+      "best_is_clone": false,
+      "best_theta": [
+       0.9216133283081392,
+       0.8873670065931422,
+       0.17573369272731232,
+       0.8058066105007727,
+       0.0933867247579816,
+       0.07325286697812661,
+       0.14992170993339127,
+       0.4525994914570345,
+       0.3003646254798904,
+       0.5778081435239149,
+       0.20591892120125677,
+       0.7104676075656817,
+       0.4894121347070166,
+       0.889163736788166,
+       0.08461562827081837,
+       0.1676041879321648,
+       0.41299881232066116,
+       0.7298969751172695,
+       0.057594714227979016,
+       0.40805882627684587,
+       0.17652096827479224,
+       0.7658377807059992,
+       0.5151719569865788,
+       0.7591140485618166,
+       0.5772021637761123,
+       0.24646411756428555
+      ],
+      "best_u_c": 11.00175,
+      "evals": 500
+     }
+    }
+   },
+   "games": 9640000,
+   "games_odev": 2040000,
+   "seconds": 19.52,
+   "cache_key": "6ec65098760e1025626111012917ff670f7db5d65ad936bd3d9ae71da5656507",
+   "cached": false
+  },
+  "c2_control_seed_5_s2_g02_1": {
+   "name": "c2_control_seed_5_s2_g02_1",
+   "class": "control",
+   "S2": 54.824086092202975,
+   "U": 57.75556079826732,
+   "S_adv_sel": 50.29607673267327,
+   "S_adv_sel_se": 0.28753591332409356,
+   "S2_sel": 54.02581876547029,
+   "cstar_sel": "odev_vs_c2_control_seed_5_s2_g02_1|holdout(20)",
+   "cstar_sel_roles": {
+    "seller": "odev_vs_c2_control_seed_5_s2_g02_1",
+    "buyer": "holdout(20)"
+   },
+   "odev_is_cstar": true,
+   "S_adv_odev_fresh": 42.26454207920792,
+   "odev_own_fresh": 33.53625,
+   "U_tie": 57.799935334158434,
+   "S_adv_tie": 50.253712871287135,
+   "X_dev": 7.546222462871299,
+   "odev": {
+    "name": "odev_vs_c2_control_seed_5_s2_g02_1",
+    "evals_per_role": 500,
+    "n": 2000,
+    "budget_games": 2000000,
+    "reeval_n": 20000,
+    "runs": {
+     "seller": {
+      "best_is_clone": false,
+      "best_theta": [
+       0.4474594678483102,
+       1.0,
+       0.8106789911143345,
+       0.9989448183275809,
+       0.17970220391511832,
+       0.13276147336180708,
+       0.22067088735540066,
+       0.0,
+       0.6631462567992152,
+       0.6672552168911718,
+       0.4662739777750324,
+       0.8824350934701733,
+       0.3911004453974333,
+       0.5635684626619529,
+       0.3786081357653444,
+       0.6392665942999398,
+       0.31359304468762805,
+       0.8015571370828974,
+       0.04367877787371647,
+       0.15355361217106187,
+       0.0,
+       0.4545934526538313,
+       0.3838615012757215,
+       0.2746133634276284,
+       0.0,
+       0.7001088823801325
+      ],
+      "best_u_c": 11.0045,
+      "evals": 500
+     },
+     "buyer": {
+      "best_is_clone": false,
+      "best_theta": [
+       0.416763125288951,
+       0.2436489802619386,
+       0.25513081676531374,
+       0.3474906647856739,
+       1.0,
+       0.19753107429493083,
+       0.4730306471999717,
+       0.0,
+       0.20887088421816669,
+       1.0,
+       0.34111753328057426,
+       0.1730341230887656,
+       0.5268167100696239,
+       0.3548993208256115,
+       0.8299379790577601,
+       0.670679610526216,
+       0.028650036895185416,
+       0.8839171636277195,
+       0.5414612531690215,
+       0.3747362030513855,
+       0.30949549648252656,
+       0.1458447077860464,
+       0.8130950923126542,
+       0.5346021926823643,
+       0.9168304783494243,
+       0.2456629970879644
+      ],
+      "best_u_c": 11.63075,
+      "evals": 500
+     }
+    }
+   },
+   "games": 9680000,
+   "games_odev": 2040000,
+   "seconds": 30.14,
+   "cache_key": "3afc540686ec37d2612b6ca480f2e119717b0fb8c546e259149f55b266dac50e",
    "cached": false
   },
   "g02/a1/main2": {
@@ -1240,7 +1818,7 @@
    "games_odev": 2040000,
    "seconds": 26.88,
    "cache_key": "bc68e577f120de9d0ac1fb0e12a6c2766785b260e7c7783ea4cf0474a35feba2",
-   "cached": false
+   "cached": true
   },
   "g02/a2/main1": {
    "name": "g02/a2/main1",
@@ -1340,7 +1918,7 @@
    "games_odev": 2040000,
    "seconds": 25.46,
    "cache_key": "9faa640551989f58b65d820c43dd171b99edc802bcfe457024fd18bc65bcff71",
-   "cached": false
+   "cached": true
   },
   "g02/a2/main2": {
    "name": "g02/a2/main2",
@@ -1440,7 +2018,7 @@
    "games_odev": 2040000,
    "seconds": 24.74,
    "cache_key": "0bc5b4f2d8dba69ca156b98bbe028cff2cc8bc9b335ff9d6757d7ec03a43540e",
-   "cached": false
+   "cached": true
   },
   "g02/a3/main1": {
    "name": "g02/a3/main1",
@@ -1540,7 +2118,7 @@
    "games_odev": 2040000,
    "seconds": 24.7,
    "cache_key": "08897e6fb9a4784707fe1ea02264abc0ee66cd5ede4933b7e1a1bcbfbd3ff705",
-   "cached": false
+   "cached": true
   },
   "g02/a3/main2": {
    "name": "g02/a3/main2",
@@ -1640,7 +2218,7 @@
    "games_odev": 2040000,
    "seconds": 27.35,
    "cache_key": "e2f30f18bd5a3c22eed8a100449260d8e339192d92517a3d65302e599fddbb5d",
-   "cached": false
+   "cached": true
   },
   "g02/a4/main1": {
    "name": "g02/a4/main1",
@@ -1740,7 +2318,7 @@
    "games_odev": 2040000,
    "seconds": 23.64,
    "cache_key": "7441d54b2e7d60a855f881dc686ff776cc8b2f22ccec0f46d425d980802470b3",
-   "cached": false
+   "cached": true
   },
   "g02/a4/main2": {
    "name": "g02/a4/main2",
@@ -1840,7 +2418,7 @@
    "games_odev": 2040000,
    "seconds": 23.36,
    "cache_key": "f0147895192fcd253587f8ba85702328b5126a70713b524c0dbfaff8c945b04f",
-   "cached": false
+   "cached": true
   },
   "g02/a5/main1": {
    "name": "g02/a5/main1",
@@ -1940,7 +2518,7 @@
    "games_odev": 2040000,
    "seconds": 21.8,
    "cache_key": "e4776d82fa7ca318ff2ba1c974c726544ab3bb1266c31a50f798e5deef12f570",
-   "cached": false
+   "cached": true
   },
   "g02/a5/main2": {
    "name": "g02/a5/main2",
@@ -2040,7 +2618,7 @@
    "games_odev": 2040000,
    "seconds": 20.52,
    "cache_key": "66b41462602381ef97257c269cb2b4a790d414042aeacb9e0e876c1312884db9",
-   "cached": false
+   "cached": true
   },
   "g02/a6/main1": {
    "name": "g02/a6/main1",
@@ -2140,7 +2718,7 @@
    "games_odev": 2040000,
    "seconds": 21.27,
    "cache_key": "7aa8125eba6e45c924d7439c2537a1a631fc331e5d3eefd5b6062347c16fa489",
-   "cached": false
+   "cached": true
   },
   "hardliner_dev2": {
    "name": "hardliner_dev2",
@@ -2240,7 +2818,7 @@
    "games_odev": 2040000,
    "seconds": 22.55,
    "cache_key": "a2e095c9f61ed09f71ac99e47dd3b4722b9c454e038f6852f557a04aba4f3ca9",
-   "cached": false
+   "cached": true
   },
   "holdout(10)": {
    "name": "holdout(10)",
@@ -2340,7 +2918,7 @@
    "games_odev": 2040000,
    "seconds": 20.37,
    "cache_key": "1d2ff0d9111fde05b319d191b89c096844f098119cafeea1d76c9ee02464035f",
-   "cached": false
+   "cached": true
   },
   "holdout(15)": {
    "name": "holdout(15)",
@@ -2440,7 +3018,7 @@
    "games_odev": 2040000,
    "seconds": 18.73,
    "cache_key": "8cd8808e449ffaf4b3fb4ac64d37218edbea74fa563b343f4db61a099adb4946",
-   "cached": false
+   "cached": true
   },
   "holdout(20)": {
    "name": "holdout(20)",
@@ -2540,7 +3118,7 @@
    "games_odev": 2040000,
    "seconds": 19.27,
    "cache_key": "5caaddee88f61ce8b355c15a029a5478d8d57c31f9a9cf37223c466e56243105",
-   "cached": false
+   "cached": true
   },
   "holdout(6)": {
    "name": "holdout(6)",
@@ -2640,7 +3218,7 @@
    "games_odev": 2040000,
    "seconds": 18.77,
    "cache_key": "7f1f34cb7d860f193a4cca475a37849e1ebe4fc059096cdad041696cdf53e69d",
-   "cached": false
+   "cached": true
   },
   "holdout(8)": {
    "name": "holdout(8)",
@@ -2740,7 +3318,7 @@
    "games_odev": 2040000,
    "seconds": 18.28,
    "cache_key": "04c63e8424539fb04b12d257d1fc3461528c33015f3b8fa3eea6e6bb13e1123e",
-   "cached": false
+   "cached": true
   },
   "l2-agentgg-1": {
    "name": "l2-agentgg-1",
@@ -2840,7 +3418,7 @@
    "games_odev": 2040000,
    "seconds": 22.59,
    "cache_key": "62b2457a43071db558210741a7f8a379364bb269eef51e91dc321a53f37d10bf",
-   "cached": false
+   "cached": true
   },
   "l2-agentgg-2": {
    "name": "l2-agentgg-2",
@@ -2940,7 +3518,7 @@
    "games_odev": 2040000,
    "seconds": 22.28,
    "cache_key": "d54a2cce6f8c0697e8101b86b7b7009f88dc7e05ebb3959ccac0275d599650f0",
-   "cached": false
+   "cached": true
   },
   "l2-aspiration_adaptation-2": {
    "name": "l2-aspiration_adaptation-2",
@@ -3040,7 +3618,7 @@
    "games_odev": 2040000,
    "seconds": 20.6,
    "cache_key": "69de8054a5a8943f9089a4a2cdffc67f8c41602159778f8c2521b4d35267b474",
-   "cached": false
+   "cached": true
   },
   "l2-the_fawkes-1": {
    "name": "l2-the_fawkes-1",
@@ -3140,7 +3718,7 @@
    "games_odev": 2040000,
    "seconds": 31.82,
    "cache_key": "f54b997534d211e41ce0dfc9abb7c4a120b79a8fee171a9531bc8bb8a09b85b5",
-   "cached": false
+   "cached": true
   },
   "l2-the_fawkes-2": {
    "name": "l2-the_fawkes-2",
@@ -3240,7 +3818,7 @@
    "games_odev": 2040000,
    "seconds": 33.85,
    "cache_key": "5a83c64a375f21f673c493947c77a83926159b689b82f197de720b4c1073581c",
-   "cached": false
+   "cached": true
   },
   "pocket_pocket_seed_1": {
    "name": "pocket_pocket_seed_1",
@@ -3340,6 +3918,206 @@
    "games_odev": 2040000,
    "seconds": 22.07,
    "cache_key": "ee3f9860505df1107cfeecadd11bc34deb063af46cea8359de78f1a7092b762b",
+   "cached": true
+  },
+  "pocket_pocket_seed_2": {
+   "name": "pocket_pocket_seed_2",
+   "class": "pocket",
+   "S2": 48.12864538211634,
+   "U": 47.247389774133666,
+   "S_adv_sel": 49.0678589108911,
+   "S_adv_sel_se": 0.3279774991077517,
+   "S2_sel": 48.15762434251238,
+   "cstar_sel": "anchor_ultimatum(0.15,hold,10)|extrapolating_holdout(0.5)",
+   "cstar_sel_roles": {
+    "seller": "anchor_ultimatum(0.15,hold,10)",
+    "buyer": "extrapolating_holdout(0.5)"
+   },
+   "odev_is_cstar": false,
+   "S_adv_odev_fresh": 48.8710396039604,
+   "odev_own_fresh": 28.727450495049506,
+   "U_tie": 47.29025379022277,
+   "S_adv_tie": 48.853626237623764,
+   "X_dev": -1.5633724474009938,
+   "odev": {
+    "name": "odev_vs_pocket_pocket_seed_2",
+    "evals_per_role": 500,
+    "n": 2000,
+    "budget_games": 2000000,
+    "reeval_n": 20000,
+    "runs": {
+     "seller": {
+      "best_is_clone": false,
+      "best_theta": [
+       0.0,
+       0.5,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       1.0,
+       1.0,
+       0.125,
+       1.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.6666666666666666,
+       0.0,
+       0.0,
+       0.5,
+       1.0,
+       1.0,
+       0.3,
+       0.1,
+       0.0
+      ],
+      "best_u_c": 9.874,
+      "evals": 500
+     },
+     "buyer": {
+      "best_is_clone": false,
+      "best_theta": [
+       0.0,
+       0.13978649203371554,
+       0.0777144726933571,
+       0.0,
+       0.030100942359292365,
+       0.0,
+       0.0,
+       0.0,
+       0.9321856251210008,
+       0.6032309548730352,
+       0.0,
+       0.970602414215573,
+       0.0,
+       0.0,
+       0.0,
+       0.5354703272257684,
+       0.0,
+       0.5156275759447896,
+       0.0,
+       0.19468346421381927,
+       0.0,
+       0.6032645990406763,
+       1.0,
+       0.21966153188726506,
+       0.0,
+       0.5319276270911703
+      ],
+      "best_u_c": 9.87725,
+      "evals": 500
+     }
+    }
+   },
+   "games": 9680000,
+   "games_odev": 2040000,
+   "seconds": 22.1,
+   "cache_key": "f68652b89d6d30a299ccb3845e23ad7dcd865e6b7dab182b0b95b587a20d377e",
+   "cached": false
+  },
+  "pocket_pocket_seed_3": {
+   "name": "pocket_pocket_seed_3",
+   "class": "pocket",
+   "S2": 48.71058025216584,
+   "U": 48.33351198948021,
+   "S_adv_sel": 49.094554455445554,
+   "S_adv_sel_se": 0.31249175098466053,
+   "S2_sel": 48.71403322246288,
+   "cstar_sel": "anchor_ultimatum(0.15,hold,10)|extrapolating_holdout(0.75)",
+   "cstar_sel_roles": {
+    "seller": "anchor_ultimatum(0.15,hold,10)",
+    "buyer": "extrapolating_holdout(0.75)"
+   },
+   "odev_is_cstar": false,
+   "S_adv_odev_fresh": 52.51006188118812,
+   "odev_own_fresh": 29.146745049504954,
+   "U_tie": 48.35133671101485,
+   "S_adv_tie": 48.974146039603966,
+   "X_dev": -0.6228093285891134,
+   "odev": {
+    "name": "odev_vs_pocket_pocket_seed_3",
+    "evals_per_role": 500,
+    "n": 2000,
+    "budget_games": 2000000,
+    "reeval_n": 20000,
+    "runs": {
+     "seller": {
+      "best_is_clone": false,
+      "best_theta": [
+       0.0,
+       0.5,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       1.0,
+       1.0,
+       0.125,
+       1.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.6666666666666666,
+       0.0,
+       0.0,
+       0.5,
+       1.0,
+       1.0,
+       0.3,
+       0.1,
+       0.0
+      ],
+      "best_u_c": 9.46675,
+      "evals": 500
+     },
+     "buyer": {
+      "best_is_clone": false,
+      "best_theta": [
+       0.0,
+       0.23137821315975918,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       1.0,
+       1.0,
+       0.125,
+       1.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.6666666666666666,
+       0.0,
+       0.0,
+       0.16666666666666666,
+       1.0,
+       1.0,
+       0.3,
+       0.1,
+       0.0
+      ],
+      "best_u_c": 10.00575,
+      "evals": 500
+     }
+    }
+   },
+   "games": 9680000,
+   "games_odev": 2040000,
+   "seconds": 20.53,
+   "cache_key": "38cc699941233e5598f991e248c7211f580821148477b42b3874690fbe099988",
    "cached": false
   },
   "tft_dev1": {
@@ -3440,7 +4218,7 @@
    "games_odev": 2040000,
    "seconds": 21.26,
    "cache_key": "2f299d0e826d30763dd3c584c14e91545fb8c292cd77dcaaed300e85ac0df6d7",
-   "cached": false
+   "cached": true
   },
   "tft_dev2": {
    "name": "tft_dev2",
@@ -3540,15 +4318,15 @@
    "games_odev": 2040000,
    "seconds": 21.91,
    "cache_key": "5b36baeb1be0e1c3e85840ed8f3011b3c4a9b4d6c306443cdddc0252188676e0",
-   "cached": false
+   "cached": true
   }
  },
- "computed": 30,
- "cached": 0,
+ "computed": 7,
+ "cached": 30,
  "games": {
-  "total_attributed": 290160000,
-  "this_run": 290160000
+  "total_attributed": 357840000,
+  "this_run": 67680000
  },
- "finished_utc": "2026-12-16T12:27:10+00:00",
- "elapsed_seconds": 365.11
+ "finished_utc": "2026-12-16T14:14:15+00:00",
+ "elapsed_seconds": 62.19
 }
