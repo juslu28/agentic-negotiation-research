@@ -664,6 +664,18 @@ It flagged two entries of one agent against that agent's own attacker; the audit
 handshake" (the entry never reads the opponent's offers, and the jitter makes the attacker miss the entry's
 floor by one point), so both stay eligible. Expected effect: none; no entry was removed late.
 
+**Deviation 6 (2026-12-16 15:20 UTC, after the final evaluation): four section-6.6 items were missing
+from the guarded run.** Stage 6 of the final evaluation did not compute Δ_unseen, the Δ between the arms'
+top-U(F2) entries, the selection regret per arm, or A\* re-selected with S_adv excluding its own island's
+attackers. The omission was found by the analyst after the run; the guarded run was not repeated.
+Δ_unseen (−9.17, 95% CI −11.00 to −7.35) and the top-U(F2) contrast (−2.26, 95% CI −3.30 to −1.23) were
+computed afterwards from the stage-1 table with the protocol's interval code
+(`scripts/iter2/final_analysis.py`); they are labelled exploratory because they were computed after the
+results were known, although their definitions were pre-specified. Selection regret is reported in
+hindsight for ranking-set members only (the other final-generation candidates were never played against
+R2). The own-island re-selection was not computed. "A\* chosen without any audit violator" does not apply
+(no violator). Expected effect: none on the primary result or on Family 1; all four items are descriptive.
+
 ## 12. Drafter's open items: settled by the coordinator (2026-12-15)
 
 | # | Item | Decision |

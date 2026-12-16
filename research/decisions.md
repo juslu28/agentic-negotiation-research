@@ -390,3 +390,26 @@ allowance, so five more generations plus the remaining work do not fit. Discover
 generations (Deviation 4). The owner was asked at 08:50 UTC whether to use a usage reset for more
 generations; with no answer by 12:00 UTC the lean path was taken. The freeze is the point of no return: if
 the owner answers before it, generations can still be added.
+
+## D-021: final result of iteration 2 and the professor's review (2026-12-16)
+
+The guarded final evaluation ran once (14:26 to 14:51 UTC). Δ = U(A\*) − U(C\*) = −6.81 share points (95% CI
+−8.35 to −5.26): "no meaningful advantage (worse)". The search control's pick is also less exploitable
+(S_adv 51.2 against 44.9). The result is reported as it is.
+
+Review, as a professor would read it:
+- The loss is almost all on the seller side (−13.3; buyer −0.3) and largest against the synthetic
+  human-calibrated models (−16.4): A\* holds a high fixed ask and a high final floor, and those models walk
+  away. The development pool's stand-ins already showed this gap, so the selection rule (half surplus, half
+  robustness) chose robustness knowingly; on held-out the robustness did not hold either.
+- A\* ranks last of the eight AI ranking-set members on held-out. The comparison "A\* against C\*" is
+  conditional on one league run, one control run and the selection rule; the population view (agents' bests
+  against the five control winners) shows a smaller surplus gap (−1.7) and the agents more robust than four
+  of the five control winners. Both views go in the paper; the primary result stays the headline.
+- Fresh-attacker feedback (Deviation 1) went only to the league and still did not give it the robustness
+  lead. This strengthens, not weakens, the negative reading.
+- The owner's 10% rule, applied across the ranking set (exploratory): the best strategy needs a computer
+  and earns 7.5% more than Signal Floor (`g02/a4/main2`, a cheat-sheet strategy written by an AI agent), so
+  the rule recommends Signal Floor to a person. HaggleLab recommends on this basis.
+- Four descriptive section-6.6 items were missing from the guarded run (Deviation 6).
+- No further experiments: the remaining usage goes to the paper, the site and fact-checks.
