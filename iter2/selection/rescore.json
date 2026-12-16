@@ -69,6 +69,180 @@
  },
  "rows": [
   {
+   "name": "c2_control_seed_3_s4_g02_1",
+   "class": "control",
+   "author": "control2-control_seed_3",
+   "island": null,
+   "S2": 57.975428604579214,
+   "U": 51.108864634900996,
+   "U_se": 0.03948256330208225,
+   "S_adv": 64.84199257425743,
+   "S_adv_se": 0.3486227777665431,
+   "cstar": "mimic(anchor_split_dev1,k=4,d=4)",
+   "cstar_roles": {
+    "seller": "mimic(anchor_split_dev1,k=4,d=4)",
+    "buyer": "mimic(anchor_split_dev1,k=4,d=4)"
+   },
+   "S_adv_no_tie": 64.84199257425743,
+   "S2_no_tie": 57.975428604579214,
+   "own_attackers_excluded": [],
+   "n_attackers": 108,
+   "S_adv_fixed": 64.84199257425743,
+   "cstar_fixed": "mimic(anchor_split_dev1,k=4,d=4)",
+   "per_stratum": {
+    "C": 55.27583539603961,
+    "L": 41.70891398514852,
+    "A": 45.07124907178218,
+    "H": 62.379460086633664
+   },
+   "worst_stratum": 41.70891398514852,
+   "deal_rate": 0.44425781249999985,
+   "efficiency": 0.676544547923363,
+   "mean_round": 3.9397821591517297,
+   "top_attackers": {
+    "mimic(anchor_split_dev1,k=4,d=4)": {
+     "own": 25.502858910891092,
+     "own_se": 0.25169835736313345,
+     "d": 64.84199257425743,
+     "d_se": 0.3486227777665431,
+     "own_seller": 25.502376237623764,
+     "own_buyer": 25.503341584158417,
+     "d_seller": 64.41935643564358,
+     "d_buyer": 65.2646287128713,
+     "deal_rate": 0.690875,
+     "efficiency": 0.9052276007797503,
+     "mean_round": 3.2594174054640854,
+     "invalid": 0,
+     "tied_seller": true,
+     "tied_buyer": true
+    },
+    "anchor_ultimatum(0.15,split,3)": {
+     "own": 25.051336633663368,
+     "own_se": 0.2513479036294342,
+     "d": 65.31334158415841,
+     "d_se": 0.35122770634204525,
+     "own_seller": 25.006856435643563,
+     "own_buyer": 25.09581683168317,
+     "d_seller": 64.95452970297029,
+     "d_buyer": 65.67215346534654,
+     "deal_rate": 0.69125,
+     "efficiency": 0.9054262585378193,
+     "mean_round": 3.3095840867992767,
+     "invalid": 0,
+     "tied_seller": true,
+     "tied_buyer": true
+    },
+    "anchor_ultimatum(0.15,split,10)": {
+     "own": 25.049220297029706,
+     "own_se": 0.2513682975150334,
+     "d": 65.26318069306932,
+     "d_se": 0.3516694811274451,
+     "own_seller": 25.00262376237624,
+     "own_buyer": 25.09581683168317,
+     "d_seller": 64.85420792079209,
+     "d_buyer": 65.67215346534654,
+     "deal_rate": 0.686625,
+     "efficiency": 0.9049024568086784,
+     "mean_round": 3.298197706171491,
+     "invalid": 0,
+     "tied_seller": true,
+     "tied_buyer": true
+    }
+   },
+   "games": 9040000,
+   "seconds": 24.63,
+   "cache_key": "5f653eb5886ee15a0a57a0b0517a10c4f3181e79a0ea5c13f35693b5d1ad6ce9",
+   "cached": false,
+   "rank": 1
+  },
+  {
+   "name": "c2_control_seed_5_s2_g02_1",
+   "class": "control",
+   "author": "control2-control_seed_5",
+   "island": null,
+   "S2": 54.824086092202975,
+   "U": 57.75556079826732,
+   "U_se": 0.03901053460517133,
+   "S_adv": 51.892611386138626,
+   "S_adv_se": 0.2660165848398085,
+   "cstar": "g00/a3/attack2|g02/a5/attack2",
+   "cstar_roles": {
+    "seller": "g00/a3/attack2",
+    "buyer": "g02/a5/attack2"
+   },
+   "S_adv_no_tie": 51.892611386138626,
+   "S2_no_tie": 54.824086092202975,
+   "own_attackers_excluded": [],
+   "n_attackers": 108,
+   "S_adv_fixed": 58.65664603960396,
+   "cstar_fixed": "holdout(15)|holdout(20)",
+   "per_stratum": {
+    "C": 63.363066212871296,
+    "L": 48.474893254950494,
+    "A": 57.10077660891089,
+    "H": 62.08350711633663
+   },
+   "worst_stratum": 48.474893254950494,
+   "deal_rate": 0.5540701041666666,
+   "efficiency": 0.7705162673308199,
+   "mean_round": 4.0011702872788835,
+   "top_attackers": {
+    "g02/a5/attack2": {
+     "own": 37.67873762376237,
+     "own_se": 0.3232545478382202,
+     "d": 46.037896039603964,
+     "d_se": 0.2721440542287542,
+     "own_seller": 26.527425742574255,
+     "own_buyer": 48.8300495049505,
+     "d_seller": 49.054752475247525,
+     "d_buyer": 43.021039603960396,
+     "deal_rate": 0.6016,
+     "efficiency": 0.8388148985878187,
+     "mean_round": 5.0,
+     "invalid": 0,
+     "tied_seller": false,
+     "tied_buyer": true
+    },
+    "g00/a3/attack2": {
+     "own": 35.240235148514856,
+     "own_se": 0.30482778862356336,
+     "d": 57.93813118811881,
+     "d_se": 0.2837556542637098,
+     "own_seller": 28.95289603960396,
+     "own_buyer": 41.52757425742575,
+     "d_seller": 60.76418316831683,
+     "d_buyer": 55.1120792079208,
+     "deal_rate": 0.746175,
+     "efficiency": 0.9336185473430455,
+     "mean_round": 5.0,
+     "invalid": 0,
+     "tied_seller": true,
+     "tied_buyer": false
+    },
+    "g00/a6/attack2": {
+     "own": 33.053353960396045,
+     "own_se": 0.3362115373535256,
+     "d": 43.39540841584159,
+     "d_se": 0.24517775172975617,
+     "own_seller": 24.786831683168323,
+     "own_buyer": 41.31987623762377,
+     "d_seller": 49.30455445544555,
+     "d_buyer": 37.486262376237626,
+     "deal_rate": 0.580675,
+     "efficiency": 0.7659930655793813,
+     "mean_round": 5.0,
+     "invalid": 0,
+     "tied_seller": false,
+     "tied_buyer": false
+    }
+   },
+   "games": 9040000,
+   "seconds": 26.91,
+   "cache_key": "7ae2af707f3ee6fec9100c24347cdaea64f216497ed9f11196d1c4d67b251a96",
+   "cached": false,
+   "rank": 2
+  },
+  {
    "name": "l2-agentgg-1",
    "class": "published",
    "author": "published",
@@ -152,8 +326,8 @@
    "games": 9040000,
    "seconds": 30.33,
    "cache_key": "6441489d6e85775333e7d5ec3981ea3b4a04dadb17937f9ed7454506818785ed",
-   "cached": false,
-   "rank": 1
+   "cached": true,
+   "rank": 3
   },
   {
    "name": "g02/a3/main2",
@@ -246,8 +420,8 @@
    "games": 8800000,
    "seconds": 26.36,
    "cache_key": "d6685aa1ec20b8211010ecfa7e3039c66c0e2a0de55c282a9d12b25757b12d8e",
-   "cached": false,
-   "rank": 2
+   "cached": true,
+   "rank": 4
   },
   {
    "name": "g02/a3/main1",
@@ -340,8 +514,95 @@
    "games": 8800000,
    "seconds": 26.39,
    "cache_key": "706356a7ece0197dfdd96548bfc672d1463bccca3b3e4ea8120d8e42d6e3a6d0",
+   "cached": true,
+   "rank": 5
+  },
+  {
+   "name": "c2_control_seed_1_s2_g02_1",
+   "class": "control",
+   "author": "control2-control_seed_1",
+   "island": null,
+   "S2": 51.38674075649753,
+   "U": 58.622132503094065,
+   "U_se": 0.04001276589301657,
+   "S_adv": 44.151349009901,
+   "S_adv_se": 0.3182068760389712,
+   "cstar": "g00/a4/attack2",
+   "cstar_roles": {
+    "seller": "g00/a4/attack2",
+    "buyer": "g00/a4/attack2"
+   },
+   "S_adv_no_tie": 48.71951732673267,
+   "S2_no_tie": 53.67082491491337,
+   "own_attackers_excluded": [],
+   "n_attackers": 108,
+   "S_adv_fixed": 40.579603960396035,
+   "cstar_fixed": "holdout(20)|commit(0.5)",
+   "per_stratum": {
+    "C": 64.62722617574258,
+    "L": 51.32675123762377,
+    "A": 64.08926175742575,
+    "H": 54.44529084158415
+   },
+   "worst_stratum": 51.32675123762377,
+   "deal_rate": 0.5484994270833331,
+   "efficiency": 0.7521464742002035,
+   "mean_round": 4.197785267683938,
+   "top_attackers": {
+    "g02/a3/attack2": {
+     "own": 35.557834158415844,
+     "own_se": 0.2837632001256599,
+     "d": 48.71951732673267,
+     "d_se": 0.30352289722101916,
+     "own_seller": 32.94274752475248,
+     "own_buyer": 38.17292079207921,
+     "d_seller": 48.27720297029703,
+     "d_buyer": 49.16183168316832,
+     "deal_rate": 0.623675,
+     "efficiency": 0.8444331185547834,
+     "mean_round": 5.0,
+     "invalid": 0,
+     "tied_seller": true,
+     "tied_buyer": true
+    },
+    "g00/a4/attack2": {
+     "own": 35.415631188118816,
+     "own_se": 0.28053787443795475,
+     "d": 44.151349009901,
+     "d_se": 0.3182068760389712,
+     "own_seller": 32.94274752475248,
+     "own_buyer": 37.888514851485155,
+     "d_seller": 48.27720297029703,
+     "d_buyer": 40.025495049504954,
+     "deal_rate": 0.533675,
+     "efficiency": 0.7972366482641627,
+     "mean_round": 5.0,
+     "invalid": 0,
+     "tied_seller": true,
+     "tied_buyer": true
+    },
+    "g01/a6/attack1": {
+     "own": 34.951930693069315,
+     "own_se": 0.32792957871398587,
+     "d": 40.287772277227724,
+     "d_se": 0.2699507069835123,
+     "own_seller": 32.94274752475248,
+     "own_buyer": 36.96111386138614,
+     "d_seller": 48.27720297029703,
+     "d_buyer": 32.29834158415842,
+     "deal_rate": 0.51935,
+     "efficiency": 0.753878662519903,
+     "mean_round": 5.0,
+     "invalid": 0,
+     "tied_seller": true,
+     "tied_buyer": false
+    }
+   },
+   "games": 9040000,
+   "seconds": 21.26,
+   "cache_key": "e9be5854672d31976928068252395345b3079dd852c275d32797a7b25e7c719d",
    "cached": false,
-   "rank": 3
+   "rank": 6
   },
   {
    "name": "g02/a2/main2",
@@ -432,8 +693,8 @@
    "games": 8880000,
    "seconds": 36.36,
    "cache_key": "56df56e460ffb4e295775c92cfd5d361d6f7fa5389897052baa3052035f3c377",
-   "cached": false,
-   "rank": 4
+   "cached": true,
+   "rank": 7
   },
   {
    "name": "g02/a5/main2",
@@ -526,8 +787,8 @@
    "games": 8800000,
    "seconds": 25.48,
    "cache_key": "49a30949914612153de36cf2fc94c43715ee1654d55554fe67ae63a0f87887c3",
-   "cached": false,
-   "rank": 5
+   "cached": true,
+   "rank": 8
   },
   {
    "name": "g02/a5/main1",
@@ -620,8 +881,8 @@
    "games": 8800000,
    "seconds": 23.7,
    "cache_key": "5d3b7911272b959564d34ee6cd3c1e201bc2910ca3959abaddfe91057f24f513",
-   "cached": false,
-   "rank": 6
+   "cached": true,
+   "rank": 9
   },
   {
    "name": "l2-agentgg-2",
@@ -707,8 +968,8 @@
    "games": 9040000,
    "seconds": 27.3,
    "cache_key": "58ae7e4b41e6e3732e8ae893da5957d06b7bede48dfa0929f6d02b6a0a44450a",
-   "cached": false,
-   "rank": 7
+   "cached": true,
+   "rank": 10
   },
   {
    "name": "g02/a4/main2",
@@ -801,8 +1062,8 @@
    "games": 8800000,
    "seconds": 26.62,
    "cache_key": "d11542c0d31b5cc4669635e26f3af318e0c3fa02165946c1e81e334c7bc94347",
-   "cached": false,
-   "rank": 8
+   "cached": true,
+   "rank": 11
   },
   {
    "name": "g02/a4/main1",
@@ -895,8 +1156,8 @@
    "games": 8800000,
    "seconds": 25.31,
    "cache_key": "2be6b2a7ffd99473a8f3545ccec2def5be574c6aeded1955edc0bf54016853d8",
-   "cached": false,
-   "rank": 9
+   "cached": true,
+   "rank": 12
   },
   {
    "name": "g02/a6/main1",
@@ -987,8 +1248,95 @@
    "games": 8880000,
    "seconds": 25.4,
    "cache_key": "41825778d9b8cae3d119bf3ca52cc091ba6ef880dafeae6ad1548ce270591cd8",
+   "cached": true,
+   "rank": 13
+  },
+  {
+   "name": "c2_control_seed_4_s1_g02_1",
+   "class": "control",
+   "author": "control2-control_seed_4",
+   "island": null,
+   "S2": 50.524691560952974,
+   "U": 58.49824450804455,
+   "U_se": 0.039653067628088054,
+   "S_adv": 42.55113861386139,
+   "S_adv_se": 0.2875483704119414,
+   "cstar": "g00/a4/attack2",
+   "cstar_roles": {
+    "seller": "g00/a4/attack2",
+    "buyer": "g00/a4/attack2"
+   },
+   "S_adv_no_tie": 42.55113861386139,
+   "S2_no_tie": 50.524691560952974,
+   "own_attackers_excluded": [],
+   "n_attackers": 108,
+   "S_adv_fixed": 44.94389851485148,
+   "cstar_fixed": "pp_br(last)|commit(0.3)",
+   "per_stratum": {
+    "C": 64.49727877475247,
+    "L": 51.15271658415842,
+    "A": 63.11140934405942,
+    "H": 55.23157332920792
+   },
+   "worst_stratum": 51.15271658415842,
+   "deal_rate": 0.5461166145833333,
+   "efficiency": 0.7615212057451424,
+   "mean_round": 4.105600747982051,
+   "top_attackers": {
+    "g00/a4/attack2": {
+     "own": 35.839381188118814,
+     "own_se": 0.300330944858378,
+     "d": 42.55113861386139,
+     "d_se": 0.2875483704119414,
+     "own_seller": 39.496410891089106,
+     "own_buyer": 32.18235148514852,
+     "d_seller": 46.5334900990099,
+     "d_buyer": 38.56878712871288,
+     "deal_rate": 0.53835,
+     "efficiency": 0.7854488772488505,
+     "mean_round": 5.0,
+     "invalid": 0,
+     "tied_seller": true,
+     "tied_buyer": true
+    },
+    "g02/a1/attack2": {
+     "own": 35.25579207920793,
+     "own_se": 0.2888902982451013,
+     "d": 44.97311881188119,
+     "d_se": 0.298865378713217,
+     "own_seller": 39.496410891089106,
+     "own_buyer": 31.015173267326734,
+     "d_seller": 46.5334900990099,
+     "d_buyer": 43.412747524752476,
+     "deal_rate": 0.55725,
+     "efficiency": 0.803868990044791,
+     "mean_round": 5.0,
+     "invalid": 0,
+     "tied_seller": true,
+     "tied_buyer": false
+    },
+    "g00/a2/attack2": {
+     "own": 34.85870049504951,
+     "own_se": 0.33380833900880685,
+     "d": 33.492363861386146,
+     "d_se": 0.24205460520234484,
+     "own_seller": 39.05502475247525,
+     "own_buyer": 30.662376237623764,
+     "d_seller": 46.97487623762377,
+     "d_buyer": 20.009851485148516,
+     "deal_rate": 0.448725,
+     "efficiency": 0.6848566241573786,
+     "mean_round": 5.0,
+     "invalid": 0,
+     "tied_seller": true,
+     "tied_buyer": false
+    }
+   },
+   "games": 9040000,
+   "seconds": 18.61,
+   "cache_key": "156368de7be1ed8c1cc0c49e5312f403bf245bcf5a3816b20dc2c935597877e7",
    "cached": false,
-   "rank": 10
+   "rank": 14
   },
   {
    "name": "g02/a2/main1",
@@ -1079,8 +1427,8 @@
    "games": 8880000,
    "seconds": 36.33,
    "cache_key": "0b9c7d4a99044a4e690fcc7f34a0b8794e4be9dc73caee8e82031f4460ab50a4",
-   "cached": false,
-   "rank": 11
+   "cached": true,
+   "rank": 15
   },
   {
    "name": "g02/a1/main2",
@@ -1173,8 +1521,95 @@
    "games": 8800000,
    "seconds": 31.94,
    "cache_key": "1aeac6547eb97bb8487f5ff8e1ad303b8773ebe0f054e7892527c4dc76cacca8",
+   "cached": true,
+   "rank": 16
+  },
+  {
+   "name": "pocket_pocket_seed_3",
+   "class": "pocket",
+   "author": "pocket",
+   "island": null,
+   "S2": 48.71058025216584,
+   "U": 48.33351198948021,
+   "U_se": 0.038836322113799754,
+   "S_adv": 49.08764851485148,
+   "S_adv_se": 0.31157190677148394,
+   "cstar": "g00/a6/attack1|extrapolating_holdout(0.75)",
+   "cstar_roles": {
+    "seller": "g00/a6/attack1",
+    "buyer": "extrapolating_holdout(0.75)"
+   },
+   "S_adv_no_tie": 49.08764851485148,
+   "S2_no_tie": 48.71058025216584,
+   "own_attackers_excluded": [],
+   "n_attackers": 108,
+   "S_adv_fixed": 49.08764851485148,
+   "cstar_fixed": "pp_br(last)|extrapolating_holdout(0.75)",
+   "per_stratum": {
+    "C": 52.88169863861386,
+    "L": 36.04532487623763,
+    "A": 45.408607054455445,
+    "H": 58.99841738861388
+   },
+   "worst_stratum": 36.04532487623763,
+   "deal_rate": 0.42732869791666656,
+   "efficiency": 0.6475305299626023,
+   "mean_round": 4.173705552755949,
+   "top_attackers": {
+    "extrapolating_holdout(0.75)": {
+     "own": 32.116039603960395,
+     "own_se": 0.2793920650127421,
+     "d": 49.80445544554455,
+     "d_se": 0.316148422260608,
+     "own_seller": 27.775544554455447,
+     "own_buyer": 36.45653465346535,
+     "d_seller": 51.08405940594059,
+     "d_buyer": 48.524851485148524,
+     "deal_rate": 0.57725,
+     "efficiency": 0.8208181425871639,
+     "mean_round": 5.0,
+     "invalid": 0,
+     "tied_seller": false,
+     "tied_buyer": true
+    },
+    "g00/a6/attack1": {
+     "own": 30.576163366336637,
+     "own_se": 0.28201781014571503,
+     "d": 47.452574257425745,
+     "d_se": 0.3317252551303305,
+     "own_seller": 29.209158415841586,
+     "own_buyer": 31.943168316831688,
+     "d_seller": 49.65044554455446,
+     "d_buyer": 45.25470297029703,
+     "deal_rate": 0.51755,
+     "efficiency": 0.7818239311915002,
+     "mean_round": 5.0,
+     "invalid": 0,
+     "tied_seller": true,
+     "tied_buyer": false
+    },
+    "extrapolating_holdout(0.5)": {
+     "own": 29.55144801980198,
+     "own_se": 0.2627837393093594,
+     "d": 52.51793316831683,
+     "d_se": 0.3334868475925136,
+     "own_seller": 25.046138613861388,
+     "own_buyer": 34.05675742574258,
+     "d_seller": 53.813465346534656,
+     "d_buyer": 51.22240099009901,
+     "deal_rate": 0.579275,
+     "efficiency": 0.8223099358640497,
+     "mean_round": 5.0,
+     "invalid": 0,
+     "tied_seller": false,
+     "tied_buyer": false
+    }
+   },
+   "games": 9040000,
+   "seconds": 17.38,
+   "cache_key": "9a36fba2c99b925d11afd827888a6dfea0c357bfd728f65372a164a78a9fe3fc",
    "cached": false,
-   "rank": 12
+   "rank": 17
   },
   {
    "name": "g02/a6/main2",
@@ -1265,8 +1700,8 @@
    "games": 8880000,
    "seconds": 24.74,
    "cache_key": "cd9490538fafd38056603c478c0836afde9e0da012161419e0f9705eb88d49d2",
-   "cached": false,
-   "rank": 13
+   "cached": true,
+   "rank": 18
   },
   {
    "name": "pocket_pocket_seed_1",
@@ -1352,8 +1787,8 @@
    "games": 9040000,
    "seconds": 24.57,
    "cache_key": "2019b374b122c9f956d2611f93a1371220ebc43d029847d5eafccc3674bfde42",
-   "cached": false,
-   "rank": 14
+   "cached": true,
+   "rank": 19
   },
   {
    "name": "g02/a1/main1",
@@ -1446,8 +1881,95 @@
    "games": 8800000,
    "seconds": 32.88,
    "cache_key": "1542b7063d77ad2e402220c80d21cf3a7d018ea05c18b0cdb398060baae17f73",
+   "cached": true,
+   "rank": 20
+  },
+  {
+   "name": "pocket_pocket_seed_2",
+   "class": "pocket",
+   "author": "pocket",
+   "island": null,
+   "S2": 48.12864538211634,
+   "U": 47.247389774133666,
+   "U_se": 0.03946150166380346,
+   "S_adv": 49.00990099009901,
+   "S_adv_se": 0.3269260873836766,
+   "cstar": "g00/a4/attack1|extrapolating_holdout(0.5)",
+   "cstar_roles": {
+    "seller": "g00/a4/attack1",
+    "buyer": "extrapolating_holdout(0.5)"
+   },
+   "S_adv_no_tie": 49.00990099009901,
+   "S2_no_tie": 48.12864538211634,
+   "own_attackers_excluded": [],
+   "n_attackers": 108,
+   "S_adv_fixed": 49.00990099009901,
+   "cstar_fixed": "pp_br(last)|extrapolating_holdout(0.5)",
+   "per_stratum": {
+    "C": 50.98230816831684,
+    "L": 34.4586478960396,
+    "A": 45.61836014851487,
+    "H": 57.93024288366337
+   },
+   "worst_stratum": 34.4586478960396,
+   "deal_rate": 0.3903466145833332,
+   "efficiency": 0.633094848789502,
+   "mean_round": 4.091147399189159,
+   "top_attackers": {
+    "extrapolating_holdout(0.75)": {
+     "own": 28.622153465346535,
+     "own_se": 0.28449557831290734,
+     "d": 45.38272277227723,
+     "d_se": 0.3111060162920863,
+     "own_seller": 27.724455445544557,
+     "own_buyer": 29.519851485148518,
+     "d_seller": 48.94262376237624,
+     "d_buyer": 41.82282178217822,
+     "deal_rate": 0.48485,
+     "efficiency": 0.7415060787785897,
+     "mean_round": 5.0,
+     "invalid": 0,
+     "tied_seller": false,
+     "tied_buyer": false
+    },
+    "extrapolating_holdout(0.5)": {
+     "own": 28.764356435643567,
+     "own_se": 0.28433190699942734,
+     "d": 50.48480198019802,
+     "d_se": 0.33809635947297195,
+     "own_seller": 25.317772277227725,
+     "own_buyer": 32.21094059405941,
+     "d_seller": 51.34930693069308,
+     "d_buyer": 49.62029702970298,
+     "deal_rate": 0.5169,
+     "efficiency": 0.794052171842681,
+     "mean_round": 5.0,
+     "invalid": 0,
+     "tied_seller": false,
+     "tied_buyer": true
+    },
+    "g00/a4/attack1": {
+     "own": 28.270210396039605,
+     "own_se": 0.2814930487070925,
+     "d": 48.810705445544556,
+     "d_se": 0.34192467747976796,
+     "own_seller": 28.267574257425743,
+     "own_buyer": 28.27284653465347,
+     "d_seller": 48.39950495049505,
+     "d_buyer": 49.22190594059406,
+     "deal_rate": 0.492625,
+     "efficiency": 0.7723270487046324,
+     "mean_round": 5.0,
+     "invalid": 0,
+     "tied_seller": true,
+     "tied_buyer": false
+    }
+   },
+   "games": 9040000,
+   "seconds": 20.58,
+   "cache_key": "90bb8085b025db1436ba024fbed1dc6f6177382a9a4eebea9055707d944138fb",
    "cached": false,
-   "rank": 15
+   "rank": 21
   },
   {
    "name": "CSB_E2",
@@ -1533,8 +2055,95 @@
    "games": 9040000,
    "seconds": 25.62,
    "cache_key": "9aa3c82873ae121473297e7c8b6276c8b5444b6bce5764a3cf8e13c90301ffb4",
+   "cached": true,
+   "rank": 22
+  },
+  {
+   "name": "c2_control_seed_2_s1_g02_1",
+   "class": "control",
+   "author": "control2-control_seed_2",
+   "island": null,
+   "S2": 46.50131652227723,
+   "U": 57.701469678217826,
+   "U_se": 0.041334341347631615,
+   "S_adv": 35.30116336633663,
+   "S_adv_se": 0.28752429748300823,
+   "cstar": "g00/a4/attack2|g00/a2/attack2",
+   "cstar_roles": {
+    "seller": "g00/a4/attack2",
+    "buyer": "g00/a2/attack2"
+   },
+   "S_adv_no_tie": 43.751881188118816,
+   "S2_no_tie": 50.726675433168325,
+   "own_attackers_excluded": [],
+   "n_attackers": 108,
+   "S_adv_fixed": 35.30116336633663,
+   "cstar_fixed": "pp_br(last)|commit(0.5)",
+   "per_stratum": {
+    "C": 64.97865717821783,
+    "L": 51.805702351485145,
+    "A": 62.533422029702976,
+    "H": 51.488097153465354
+   },
+   "worst_stratum": 51.488097153465354,
+   "deal_rate": 0.5114490624999999,
+   "efficiency": 0.7198576428174696,
+   "mean_round": 4.308240294554844,
+   "top_attackers": {
+    "g00/a2/attack2": {
+     "own": 31.20334158415842,
+     "own_se": 0.3155998082468783,
+     "d": 35.30183168316832,
+     "d_se": 0.2875368512915303,
+     "own_seller": 27.472945544554456,
+     "own_buyer": 34.933737623762376,
+     "d_seller": 49.022896039603964,
+     "d_buyer": 21.580767326732676,
+     "deal_rate": 0.4077,
+     "efficiency": 0.6663613636701835,
+     "mean_round": 5.0,
+     "invalid": 0,
+     "tied_seller": true,
+     "tied_buyer": true
+    },
+    "g00/a4/attack2": {
+     "own": 31.22788366336634,
+     "own_se": 0.26676308340509886,
+     "d": 44.700556930693075,
+     "d_se": 0.3391803645991861,
+     "own_seller": 27.474282178217823,
+     "own_buyer": 34.98148514851486,
+     "d_seller": 49.02155940594059,
+     "d_buyer": 40.37955445544554,
+     "deal_rate": 0.500875,
+     "efficiency": 0.7607796014940253,
+     "mean_round": 5.0,
+     "invalid": 0,
+     "tied_seller": true,
+     "tied_buyer": true
+    },
+    "g00/a2/attack1": {
+     "own": 30.632450495049508,
+     "own_se": 0.25208924485176654,
+     "d": 44.44759900990099,
+     "d_se": 0.35732928852472573,
+     "own_seller": 26.082846534653466,
+     "own_buyer": 35.18205445544555,
+     "d_seller": 50.41299504950495,
+     "d_buyer": 38.48220297029703,
+     "deal_rate": 0.4804,
+     "efficiency": 0.7522789839436913,
+     "mean_round": 5.0,
+     "invalid": 0,
+     "tied_seller": false,
+     "tied_buyer": true
+    }
+   },
+   "games": 9040000,
+   "seconds": 22.18,
+   "cache_key": "2d5c0e14ea657b21ab52710fe690a447e60f3d29354f73d1a1a648d74a950f88",
    "cached": false,
-   "rank": 16
+   "rank": 23
   },
   {
    "name": "D_E2",
@@ -1620,8 +2229,8 @@
    "games": 9040000,
    "seconds": 29.33,
    "cache_key": "4facfcb89bc60d9170ac1af4572d1609233544dc5c38f1e70654272857e12080",
-   "cached": false,
-   "rank": 17
+   "cached": true,
+   "rank": 24
   },
   {
    "name": "l2-the_fawkes-1",
@@ -1707,8 +2316,8 @@
    "games": 9040000,
    "seconds": 27.41,
    "cache_key": "067dc72fdd8339fd44a5a43f454a68ac7d9406f65c5e720787ff70375f3e8e1b",
-   "cached": false,
-   "rank": 18
+   "cached": true,
+   "rank": 25
   },
   {
    "name": "tft_dev1",
@@ -1794,8 +2403,8 @@
    "games": 9040000,
    "seconds": 18.43,
    "cache_key": "71ae2a3cf833e0b4b871ddb3891aff0e18112926246bd98032bcd4986373f8bd",
-   "cached": false,
-   "rank": 19
+   "cached": true,
+   "rank": 26
   },
   {
    "name": "l2-the_fawkes-2",
@@ -1881,8 +2490,8 @@
    "games": 9040000,
    "seconds": 30.12,
    "cache_key": "621d6985d6fc8ce608e8f24f66ef22858f8fd706cbb8b42d374d3e4d46b34c3d",
-   "cached": false,
-   "rank": 20
+   "cached": true,
+   "rank": 27
   },
   {
    "name": "PP_E2",
@@ -1968,8 +2577,8 @@
    "games": 9040000,
    "seconds": 26.75,
    "cache_key": "621fa675d530db3b8d214c80d2a2dfc9cbbe8c715c19acdcd649e75720c4f605",
-   "cached": false,
-   "rank": 21
+   "cached": true,
+   "rank": 28
   },
   {
    "name": "l2-aspiration_adaptation-2",
@@ -2055,8 +2664,8 @@
    "games": 9040000,
    "seconds": 70.23,
    "cache_key": "acc0244e7cf73b4871bb86fd773bd475ea5794b1544bce857eeeb8e0d1725033",
-   "cached": false,
-   "rank": 22
+   "cached": true,
+   "rank": 29
   },
   {
    "name": "AGD_E2",
@@ -2142,8 +2751,8 @@
    "games": 9040000,
    "seconds": 31.81,
    "cache_key": "27aa488a68394ca9eeec2938981fe0da93976ccbb81b89c71fc3676f0038a698",
-   "cached": false,
-   "rank": 23
+   "cached": true,
+   "rank": 30
   },
   {
    "name": "tft_dev2",
@@ -2229,8 +2838,8 @@
    "games": 9040000,
    "seconds": 19.68,
    "cache_key": "36af437013c4d59af06e0558e820845b24365e441f845499a3730e8d39dadc82",
-   "cached": false,
-   "rank": 24
+   "cached": true,
+   "rank": 31
   },
   {
    "name": "l2-nice_tit_for_tat-1",
@@ -2316,8 +2925,8 @@
    "games": 9040000,
    "seconds": 25.43,
    "cache_key": "63291a392d08637a40f59578612a3c4b76cca406a2dce291bd5cda2bcde7beef",
-   "cached": false,
-   "rank": 25
+   "cached": true,
+   "rank": 32
   },
   {
    "name": "l2-ponpoko-2",
@@ -2403,8 +3012,8 @@
    "games": 9040000,
    "seconds": 20.61,
    "cache_key": "948c75efaf85da4c5934f7ebdd8896be84d6bf6b95f9cbd63a655756ab3b6bc2",
-   "cached": false,
-   "rank": 26
+   "cached": true,
+   "rank": 33
   },
   {
    "name": "l2-nice_tit_for_tat-2",
@@ -2490,8 +3099,8 @@
    "games": 9040000,
    "seconds": 26.54,
    "cache_key": "df4cd63a8872dc53aecf22104d312fcc992cdbd5a3eefcb6212adb0522907b4a",
-   "cached": false,
-   "rank": 27
+   "cached": true,
+   "rank": 34
   },
   {
    "name": "l2-omac-2",
@@ -2577,8 +3186,8 @@
    "games": 9040000,
    "seconds": 27.31,
    "cache_key": "7ce9e26e13a6861544cda47ebc6fedc357078926c90378252b8765859b48cb79",
-   "cached": false,
-   "rank": 28
+   "cached": true,
+   "rank": 35
   },
   {
    "name": "boulware_dev2",
@@ -2664,8 +3273,8 @@
    "games": 9040000,
    "seconds": 18.48,
    "cache_key": "dff1d528507d930f951422b35d58de1684a50be75ae4e4ce736a465b67a3179e",
-   "cached": false,
-   "rank": 29
+   "cached": true,
+   "rank": 36
   },
   {
    "name": "boulware_dev1",
@@ -2751,8 +3360,8 @@
    "games": 9040000,
    "seconds": 17.07,
    "cache_key": "c29908d57a878bd40d772848de6ce20e2cd53db9da2239c24b142e68e758dece",
-   "cached": false,
-   "rank": 30
+   "cached": true,
+   "rank": 37
   },
   {
    "name": "hardliner_dev2",
@@ -2838,8 +3447,8 @@
    "games": 9040000,
    "seconds": 16.53,
    "cache_key": "07e7ff50e04d23103d30e0d3982b53d384dad73266075ec6c1e6fad8654bb632",
-   "cached": false,
-   "rank": 31
+   "cached": true,
+   "rank": 38
   },
   {
    "name": "rusher_dev1",
@@ -2925,8 +3534,8 @@
    "games": 9040000,
    "seconds": 18.87,
    "cache_key": "362527f83a0ec5b923a389d25cd8f7d8b16c7cc1beb233edae918b22fd59ac6c",
-   "cached": false,
-   "rank": 32
+   "cached": true,
+   "rank": 39
   },
   {
    "name": "rusher_dev2",
@@ -3012,8 +3621,8 @@
    "games": 9040000,
    "seconds": 17.05,
    "cache_key": "b74f34bf89922a0bf82fa92f4faff4e79c4b1a9f77f98c20a3ff206dbd9143c0",
-   "cached": false,
-   "rank": 33
+   "cached": true,
+   "rank": 40
   },
   {
    "name": "l2-nash_seeker-2",
@@ -3099,8 +3708,8 @@
    "games": 9040000,
    "seconds": 21.53,
    "cache_key": "e0bdb2b2638589dede43a18cf7cf173329f35d07035b6d550746c29a9c639ed4",
-   "cached": false,
-   "rank": 34
+   "cached": true,
+   "rank": 41
   },
   {
    "name": "l2-schelling_focal-1",
@@ -3186,8 +3795,8 @@
    "games": 9040000,
    "seconds": 18.15,
    "cache_key": "382209cd8af467948eeeda974527290382d39894657a716fa859df61845e09c2",
-   "cached": false,
-   "rank": 35
+   "cached": true,
+   "rank": 42
   },
   {
    "name": "l2-schelling_focal-2",
@@ -3273,8 +3882,8 @@
    "games": 9040000,
    "seconds": 19.47,
    "cache_key": "d9490d477e1cdaa5e858012dd0d93df5cdbba321adf8316e0345367ef63ac9fa",
-   "cached": false,
-   "rank": 36
+   "cached": true,
+   "rank": 43
   },
   {
    "name": "l2-nash_seeker-1",
@@ -3360,8 +3969,8 @@
    "games": 9040000,
    "seconds": 24.27,
    "cache_key": "7c744a9bfc4c2f61cf052fc7e2d0f441f46c6dc63fb5acfb35f271e5e8c7abc2",
-   "cached": false,
-   "rank": 37
+   "cached": true,
+   "rank": 44
   },
   {
    "name": "l2-cuhkagent-1",
@@ -3447,8 +4056,8 @@
    "games": 9040000,
    "seconds": 53.23,
    "cache_key": "410d5ac6471efc5576c325fca804604399a0455d7624bc4b61c906b59bbf6c52",
-   "cached": false,
-   "rank": 38
+   "cached": true,
+   "rank": 45
   },
   {
    "name": "steady_dev1",
@@ -3534,8 +4143,8 @@
    "games": 9040000,
    "seconds": 18.89,
    "cache_key": "47f9f34746b1fd1dd3dbde4d01290b60a0663439c39ef417ae897d2b2d16e612",
-   "cached": false,
-   "rank": 39
+   "cached": true,
+   "rank": 46
   },
   {
    "name": "fair_dev1",
@@ -3621,8 +4230,8 @@
    "games": 9040000,
    "seconds": 19.82,
    "cache_key": "69379c0090af6b1ce745c7e2726545414e80ce2468bfa2c6adf76e7841ccc90e",
-   "cached": false,
-   "rank": 40
+   "cached": true,
+   "rank": 47
   },
   {
    "name": "l2-zero-intelligence-constrained-trader-2",
@@ -3708,8 +4317,8 @@
    "games": 9040000,
    "seconds": 24.64,
    "cache_key": "b3a12ac518123a9fa9e0a64634b0320630e35636fa2dd2fe97b8c0d09d1bc2bb",
-   "cached": false,
-   "rank": 41
+   "cached": true,
+   "rank": 48
   },
   {
    "name": "l2-ponpoko-1",
@@ -3795,8 +4404,8 @@
    "games": 9040000,
    "seconds": 21.38,
    "cache_key": "0e5c2276034497842f3012ec685ddb34bef0a724a0a444941a859deb1dd50dd9",
-   "cached": false,
-   "rank": 42
+   "cached": true,
+   "rank": 49
   },
   {
    "name": "hardliner_dev1",
@@ -3882,8 +4491,8 @@
    "games": 9040000,
    "seconds": 16.38,
    "cache_key": "d5cae8aa7a1c8d0169996b4467056c611b7b2f116d289ac85802fbf6fa4bfd59",
-   "cached": false,
-   "rank": 43
+   "cached": true,
+   "rank": 50
   },
   {
    "name": "l2-cuhkagent-2",
@@ -3969,8 +4578,8 @@
    "games": 9040000,
    "seconds": 28.17,
    "cache_key": "787e640157ce81a2417d38b7969429decb9d94bf7d9350a7e095509c67ed53c7",
-   "cached": false,
-   "rank": 44
+   "cached": true,
+   "rank": 51
   },
   {
    "name": "l2-omac-1",
@@ -4056,8 +4665,8 @@
    "games": 9040000,
    "seconds": 24.54,
    "cache_key": "11fe94194915cac6f17a2b5c9b0b950d9f9280e4a7ec45f0872b55b6eb53132e",
-   "cached": false,
-   "rank": 45
+   "cached": true,
+   "rank": 52
   },
   {
    "name": "steady_dev2",
@@ -4143,8 +4752,8 @@
    "games": 9040000,
    "seconds": 17.67,
    "cache_key": "71bd75abcdff2df5698136511f8bfd048d8d83b12383f38f51f6a0993d4ca412",
-   "cached": false,
-   "rank": 46
+   "cached": true,
+   "rank": 53
   },
   {
    "name": "l2-bayesian-reservation-learner-2",
@@ -4230,8 +4839,8 @@
    "games": 9040000,
    "seconds": 182.5,
    "cache_key": "4d512d190987ebfe5e9e1890ae570975f8becef1506c607a10f824649ffdae7c",
-   "cached": false,
-   "rank": 47
+   "cached": true,
+   "rank": 54
   },
   {
    "name": "l2-aspiration_adaptation-1",
@@ -4317,8 +4926,8 @@
    "games": 9040000,
    "seconds": 28.41,
    "cache_key": "118444dd9c5fc0763021b98fd39c8602440be59e6df8de28aac9425feaa3e9c2",
-   "cached": false,
-   "rank": 48
+   "cached": true,
+   "rank": 55
   },
   {
    "name": "l2-bayesian-reservation-learner-1",
@@ -4404,8 +5013,8 @@
    "games": 9040000,
    "seconds": 202.23,
    "cache_key": "074d243b516fbeac6e1363d1e07341bb59ddd4135b910119ef2a56c88eb40f07",
-   "cached": false,
-   "rank": 49
+   "cached": true,
+   "rank": 56
   },
   {
    "name": "conceder_dev2",
@@ -4491,8 +5100,8 @@
    "games": 9040000,
    "seconds": 19.14,
    "cache_key": "d82e0a6850877aaac2adf0a5a0b2414e3dbd487a4e00800c31ca8048a6a0c0f9",
-   "cached": false,
-   "rank": 50
+   "cached": true,
+   "rank": 57
   },
   {
    "name": "fair_dev2",
@@ -4578,8 +5187,8 @@
    "games": 9040000,
    "seconds": 18.84,
    "cache_key": "fdb98a9298909e7019b7688d339a9c21d58560e1b46ee9be16e07f5ac8a78479",
-   "cached": false,
-   "rank": 51
+   "cached": true,
+   "rank": 58
   },
   {
    "name": "holdout(20)",
@@ -4665,8 +5274,8 @@
    "games": 9040000,
    "seconds": 13.67,
    "cache_key": "8afb559ba65405ae914220cbcea55ca456003684dd32209802798a32e36b7e2d",
-   "cached": false,
-   "rank": 52
+   "cached": true,
+   "rank": 59
   },
   {
    "name": "l2-gahboninho-2",
@@ -4752,8 +5361,8 @@
    "games": 9040000,
    "seconds": 23.58,
    "cache_key": "f0ffe1914112d035d2d548b03d88d85567219447257165980a41434e3b2ce19d",
-   "cached": false,
-   "rank": 53
+   "cached": true,
+   "rank": 60
   },
   {
    "name": "conceder_dev1",
@@ -4839,8 +5448,8 @@
    "games": 9040000,
    "seconds": 18.86,
    "cache_key": "8cfc2af3f875e96babd746c51d6413185d77c3dc45e177e121874985c3decbae",
-   "cached": false,
-   "rank": 54
+   "cached": true,
+   "rank": 61
   },
   {
    "name": "holdout_dev1",
@@ -4926,8 +5535,8 @@
    "games": 9040000,
    "seconds": 20.7,
    "cache_key": "b88577b2bd02ebd4e5fa91f65b1f845dc4f98a739cebb298f39c1ccb6df56965",
-   "cached": false,
-   "rank": 55
+   "cached": true,
+   "rank": 62
   },
   {
    "name": "holdout(15)",
@@ -5013,8 +5622,8 @@
    "games": 9040000,
    "seconds": 15.71,
    "cache_key": "013c5a646f67987e0d7c2d2bcfa72f6fc6e720c323a95e0dd519f5b45b50d55a",
-   "cached": false,
-   "rank": 56
+   "cached": true,
+   "rank": 63
   },
   {
    "name": "holdout_dev2",
@@ -5100,8 +5709,8 @@
    "games": 9040000,
    "seconds": 16.7,
    "cache_key": "dedc7cbe1d8e1febae8711f233d52fa478b2f5c722967f41798fb308374977ee",
-   "cached": false,
-   "rank": 57
+   "cached": true,
+   "rank": 64
   },
   {
    "name": "holdout(10)",
@@ -5187,8 +5796,8 @@
    "games": 9040000,
    "seconds": 15.68,
    "cache_key": "731dedf34af80360b8ef5e2bc7c585a7cacfd9ee4fd5bb60bdd368db73ec61f0",
-   "cached": false,
-   "rank": 58
+   "cached": true,
+   "rank": 65
   },
   {
    "name": "holdout(8)",
@@ -5274,8 +5883,8 @@
    "games": 9040000,
    "seconds": 15.09,
    "cache_key": "43ba5f63cd50a7b5e5eda0474e9bec6f8052282f953e14d13188511e2caa29d1",
-   "cached": false,
-   "rank": 59
+   "cached": true,
+   "rank": 66
   },
   {
    "name": "holdout(6)",
@@ -5361,8 +5970,8 @@
    "games": 9040000,
    "seconds": 15.44,
    "cache_key": "8f31e9d1718af39c0c4df3dfb6899651dc288c2d42b7e4179d0ea903c0e2448d",
-   "cached": false,
-   "rank": 60
+   "cached": true,
+   "rank": 67
   },
   {
    "name": "holdout(2)",
@@ -5448,8 +6057,8 @@
    "games": 9040000,
    "seconds": 14.68,
    "cache_key": "59545ff5c2f037f920eda6929b78c88001ff925854998c69d8b2be9517be5dd4",
-   "cached": false,
-   "rank": 61
+   "cached": true,
+   "rank": 68
   },
   {
    "name": "anchor_split_dev1",
@@ -5535,8 +6144,8 @@
    "games": 9040000,
    "seconds": 18.5,
    "cache_key": "299dc683ab4703a1f65fc9c9c66cf81c8d63a1c1e591aa370befae2049d85a3b",
-   "cached": false,
-   "rank": 62
+   "cached": true,
+   "rank": 69
   },
   {
    "name": "holdout(4)",
@@ -5622,8 +6231,8 @@
    "games": 9040000,
    "seconds": 14.33,
    "cache_key": "6771139ca521c6845e073dbca028cd89bea7159d890b019c120b7b7e5949641a",
-   "cached": false,
-   "rank": 63
+   "cached": true,
+   "rank": 70
   },
   {
    "name": "anchor_split_dev2",
@@ -5709,8 +6318,8 @@
    "games": 9040000,
    "seconds": 18.9,
    "cache_key": "1d8085d8482f483b811104064c850bba4990fb5d1077e0dcdcfce3278e1f0bca",
-   "cached": false,
-   "rank": 64
+   "cached": true,
+   "rank": 71
   },
   {
    "name": "l2-zero-intelligence-constrained-trader-1",
@@ -5796,8 +6405,8 @@
    "games": 9040000,
    "seconds": 20.81,
    "cache_key": "190e081100682a44e4954f975c999bfb735a34493bb68f399a8fa74c45992d83",
-   "cached": false,
-   "rank": 65
+   "cached": true,
+   "rank": 72
   },
   {
    "name": "holdout(0)",
@@ -5883,8 +6492,8 @@
    "games": 9040000,
    "seconds": 16.36,
    "cache_key": "24516f7ae39f4f3148dd5f717bd0e570852b4f97a6728e1225a4bdbde6e4d66c",
-   "cached": false,
-   "rank": 66
+   "cached": true,
+   "rank": 73
   },
   {
    "name": "split_dev1",
@@ -5970,8 +6579,8 @@
    "games": 9040000,
    "seconds": 17.67,
    "cache_key": "8f2c29e4b3d3704d758be755d0649304f58b82a999acd6d015b03dcc29ed6512",
-   "cached": false,
-   "rank": 67
+   "cached": true,
+   "rank": 74
   },
   {
    "name": "nibbler_dev2",
@@ -6057,8 +6666,8 @@
    "games": 9040000,
    "seconds": 19.2,
    "cache_key": "d6c2cd16b81dac2153f0b5aa330a20a87a93bb9f1acef8c158a1c6250ea0fc8e",
-   "cached": false,
-   "rank": 68
+   "cached": true,
+   "rank": 75
   },
   {
    "name": "pushover_dev2",
@@ -6144,8 +6753,8 @@
    "games": 9040000,
    "seconds": 16.26,
    "cache_key": "c56ec069f0f64e982dc52e6cc253fadbb12d272749335e2d2e7f4a42f721c864",
-   "cached": false,
-   "rank": 69
+   "cached": true,
+   "rank": 76
   },
   {
    "name": "pushover_dev1",
@@ -6231,8 +6840,8 @@
    "games": 9040000,
    "seconds": 17.53,
    "cache_key": "af595ec3b3febd5657c21827cdb00ae10fd87bd92fb6112015f11d72df88c457",
-   "cached": false,
-   "rank": 70
+   "cached": true,
+   "rank": 77
   },
   {
    "name": "split_dev2",
@@ -6318,8 +6927,8 @@
    "games": 9040000,
    "seconds": 18.23,
    "cache_key": "5a86af735b72e5bb0faaa9a45f765a7004674f2b3fe17cfb66e3dfa5de8fd3f7",
-   "cached": false,
-   "rank": 71
+   "cached": true,
+   "rank": 78
   },
   {
    "name": "l2-gahboninho-1",
@@ -6405,8 +7014,8 @@
    "games": 9040000,
    "seconds": 24.46,
    "cache_key": "a648a6864a4a79867ab7076899ff1b72c1019e1b44f2092ff9d5367adf3c760c",
-   "cached": false,
-   "rank": 72
+   "cached": true,
+   "rank": 79
   },
   {
    "name": "nibbler_dev1",
@@ -6492,8 +7101,8 @@
    "games": 9040000,
    "seconds": 20.18,
    "cache_key": "42c1fe24ed29a33afbbfde8c0555de9e5ececcca7afa84437535557188164367",
-   "cached": false,
-   "rank": 73
+   "cached": true,
+   "rank": 80
   },
   {
    "name": "never_trade",
@@ -6579,16 +7188,16 @@
    "games": 9040000,
    "seconds": 2.38,
    "cache_key": "89bbe14df86e8a3de3e007aa5c9bb1147301f86a326fb86c1e08c0d1f2515389",
-   "cached": false,
-   "rank": 74
+   "cached": true,
+   "rank": 81
   }
  ],
- "computed": 74,
- "cached": 0,
+ "computed": 7,
+ "cached": 74,
  "games": {
-  "total_attributed": 666400000,
-  "this_run": 666400000
+  "total_attributed": 729680000,
+  "this_run": 63280000
  },
- "finished_utc": "2026-12-16T12:21:04+00:00",
- "elapsed_seconds": 1026.31
+ "finished_utc": "2026-12-16T14:13:12+00:00",
+ "elapsed_seconds": 57.33
 }
