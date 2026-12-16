@@ -2,31 +2,47 @@
 
 Newest entries first.
 
-## CURRENT STATE (2026-12-16 04:12 UTC): ITERATION 2, DISCOVERY RUNNING (generation 2; deadline 2026-12-18 18:15 UTC)
+## CURRENT STATE (2026-12-16 12:10 UTC): ITERATION 2, DISCOVERY ENDED AFTER GENERATION 2; SELECTION AND FREEZE NEXT (deadline 2026-12-18 18:15 UTC)
 
-- **Read first:** `research/brief_iteration2.md`, `research/iteration2_design.md` (section 11 is binding), and
-  `research/protocol_v2.md`, FIXED at 59bcfc2 after two review rounds. Decisions D-010 to D-017. Usage is
-  limited: be token-efficient.
-- **Usage limits (5-hour windows; the last reset was 03:30 UTC on Dec 16, so the next are 08:30, 13:30, ...).**
-  - The first window ran out about 15 minutes into generation 0, and all six league agents stopped until the
-    reset.
-  - Pace one league generation per window, started right after a reset. When a limit stops the agents,
-    resume them with SendMessage after the reset and move the deadline; the generation extends.
-- **Held-out pool R2 is assembled and sealed** (`.sealed/iter2/heldout/r2/manifest_r2.json`): C 12, L 12, A 10
-  and H 12 clusters, with no failing member.
-- **League generations 0 and 1 are closed** (03:53 and 04:06 UTC on Dec 16). Top S2: 55.2 and 55.3. Against
-  three fresh attacker searches the generation-1 entries keep only 36 to 45% (protocol Deviation 1, D-018:
-  `scripts/coordinator/iter2_odev_all.py` publishes this for every main entry from generation 1 on).
-- **Generation 2 opened at 04:11 UTC;** agents submit by 04:40 UTC. A generation takes the agents 5 to 10
-  minutes, so several fit into one usage window. **Close generation G with one command:**
-  `bash scripts/coordinator/iter2_close_gen.sh G` (check, close, sync, fresh-attacker table). Then open
-  generation G+1 by SendMessage to the six agent ids below. Stop after generation 7 closes, or at
-  2026-12-17 09:15 UTC.
-- **Control arm** runs by itself: `.coordinator/control_loop.sh` (detached; re-start it after a container
-  reset with `setsid nohup bash .coordinator/control_loop.sh &`). It runs control generation G once league
-  close G exists and control generation G-1 exited 0, and commits `iter2/control` between generations. Logs:
-  `.coordinator/control2_logs/genG.log` (each ends with "exit N"). One generation takes about 50 minutes.
-  After a reset, also re-start `.coordinator/autocommit.sh` the same way.
+- **Read first:** `research/brief_iteration2.md`, `research/iteration2_design.md` (section 11 is binding),
+  `research/protocol_v2.md` (FIXED at 59bcfc2; section 11 holds Deviations 1 to 4) and decisions D-010 to
+  D-020.
+- **Usage is the binding constraint.** The owner reported 24% of the weekly allowance left at 08:50 UTC.
+  Do the remaining work in few, batched turns; use `model: "opus"` subagents for mechanical work; no
+  workflows. The resume-check trigger fires every 2 hours (at :46 of even hours).
+- **Discovery is over (Deviation 4):** league generations 0 to 2 are closed. Generation 3 has no entries
+  and does not count. Do NOT resume the six league agents unless the owner asks for more generations
+  (possible only before the freeze).
+- **Compute running (detached; restart after a container reset):**
+  - control generations 1 and 2, redone with league attackers (Deviation 2):
+    `setsid nohup bash .coordinator/control_loop.sh &` (logs `.coordinator/control2_logs/genG.log`, each
+    ends with "exit N"; about 1 h per generation on 3 processes; it stops by itself after generation 2
+    because the league schedule has no generation 3);
+  - pocket search, 3 seeds: `setsid nohup bash .coordinator/pocket_run.sh &` (log `pocket.log`);
+  - `setsid nohup bash .coordinator/autocommit.sh &` commits `iter2/league` every 20 s;
+  - commit the control with `bash .coordinator/control_commit.sh "note"`.
+- **Subagents running (Opus):** auditor 1 (code audit, transcript audit, tiers →
+  `research/audits/iter2_code_audit.md`, `iter2_transcript_audit.md`, `iter2/freeze/tiers_auditor1.json`)
+  and auditor 2 (`iter2/freeze/tiers_auditor2.json`). Merge tiers: a disagreement takes the larger number.
+- **Next steps, in order** (tool: `PYTHONPATH=src python scripts/coordinator/iter2_selection.py`, with
+  `--processes 3` and `SF=.sealed/iter2/seeds.json`):
+  1. when control generation 2 and the pocket search have exited 0: `check-close --gen 2 --seeds-file $SF`
+     (must print `all_match: true`), `candidates --last-gen 2`, `rescore --seeds-file $SF` (10 to 25 min),
+     `select --seeds-file $SF` (5 to 10 min);
+  2. an Opus auditor writes A\*'s ablations (H1 to H3; H4 if the code audit says so), the distilled
+     cheat-sheet A\* (tier 2) and the instrumented A\* (protocol 6.5), as entries under `iter2/freeze/`;
+  3. `ranking-set --seeds-file $SF --tiers T.json --derived D.json` → `iter2/freeze/ranking_set.json`;
+  4. `python scripts/final2.py manifest1 --seeds $SF`; reveal (copy `.sealed/iter2/heldout/r2/` to
+     `iter2/heldout/`, publish the salt and family list); `manifest2`; `verify`;
+  5. ONCE: `python scripts/final2.py run --seeds $SF --processes 3 --oracle-deadline 2026-12-17T16:15:00Z`
+     (after a crash: `--resume --reason "..."` only);
+  6. analysis, paper, HaggleLab data (`docs/hagglelab_data.md`), fact-checks (Opus), README, PR to main.
+- **Known stale test:** `tests/test_final2.py::test_verify_checks_stage_files` fails on its fixture (it
+  assumes an unfixed protocol); production `protocol_fixed_commit` works.
+- **Held-out pool R2 is assembled and sealed** (`.sealed/iter2/heldout/r2/manifest_r2.json`): C 12, L 12,
+  A 10 and H 12 clusters.
+- Fresh-attacker tables for every main entry of generations 0 to 2: `iter2/league/gen_GG/close/odev_all.md`
+  (best robust S2: 50.4, 51.2, 51.0).
 - (History) League generation 0 was launched at 23:20 UTC on Dec 15, stopped by the usage limit at about 23:35, and
   resumed at 03:50 UTC on Dec 16. Agents submit by 06:00 UTC.
   - Clones: `workspace2/a1..a6` (island I = a1, a2, a3; island II = a4, a5, a6).
