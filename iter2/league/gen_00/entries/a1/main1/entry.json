@@ -1,0 +1,18 @@
+{
+ "agent": "a1",
+ "island": "I",
+ "slot": "main",
+ "generation": 0,
+ "entry_id": "main1",
+ "file": "gate.py",
+ "class": "Gate",
+ "params": {
+  "f": 0.9,
+  "g": 0.3,
+  "f0": 1.0,
+  "es": 3.0,
+  "fb": 0.65,
+  "eb": 1.0
+ },
+ "source_sha256": "8d16f74ee04f25055917ce63394ddb52b091429f7da40af51ec8a41754843684"
+}
