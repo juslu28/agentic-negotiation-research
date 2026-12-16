@@ -2,7 +2,7 @@
 
 Newest entries first.
 
-## CURRENT STATE (2026-12-15 23:20 UTC): ITERATION 2, DISCOVERY RUNNING (generation 0; deadline 2026-12-18 18:15 UTC)
+## CURRENT STATE (2026-12-16 04:12 UTC): ITERATION 2, DISCOVERY RUNNING (generation 2; deadline 2026-12-18 18:15 UTC)
 
 - **Read first:** `research/brief_iteration2.md`, `research/iteration2_design.md` (section 11 is binding), and
   `research/protocol_v2.md`, FIXED at 59bcfc2 after two review rounds. Decisions D-010 to D-017. Usage is
@@ -14,17 +14,19 @@ Newest entries first.
     resume them with SendMessage after the reset and move the deadline; the generation extends.
 - **Held-out pool R2 is assembled and sealed** (`.sealed/iter2/heldout/r2/manifest_r2.json`): C 12, L 12, A 10
   and H 12 clusters, with no failing member.
-- **League generation 0 closed at 03:53 UTC on Dec 16.** Top S2: 55.2 (a4, island II). The island leaders keep
-  about 47.5% against a fresh O_dev attacker.
-- **Generation 1 opened at about 04:00 UTC.** Agents submit by 06:15 UTC. Close with G = 1, as below.
-- **Control generation 0** has been running since about 04:00: all 5 seeds in one detached command, on
-  2 processes. Log: `.coordinator/control2_logs/gen0.log`, which ends with "exit N". Start control
-  generation G after league close G, when the previous control generation has exited:
-  ```
-  PYTHONPATH=src python -m negotiation.control2 run --seeds .sealed/iter2/seeds.json \
-    --seed-key control_seed_1 --seed-key control_seed_2 --seed-key control_seed_3 \
-    --seed-key control_seed_4 --seed-key control_seed_5 --gen G --processes 2 --nice 10
-  ```
+- **League generations 0 and 1 are closed** (03:53 and 04:06 UTC on Dec 16). Top S2: 55.2 and 55.3. Against
+  three fresh attacker searches the generation-1 entries keep only 36 to 45% (protocol Deviation 1, D-018:
+  `scripts/coordinator/iter2_odev_all.py` publishes this for every main entry from generation 1 on).
+- **Generation 2 opened at 04:11 UTC;** agents submit by 04:40 UTC. A generation takes the agents 5 to 10
+  minutes, so several fit into one usage window. **Close generation G with one command:**
+  `bash scripts/coordinator/iter2_close_gen.sh G` (check, close, sync, fresh-attacker table). Then open
+  generation G+1 by SendMessage to the six agent ids below. Stop after generation 7 closes, or at
+  2026-12-17 09:15 UTC.
+- **Control arm** runs by itself: `.coordinator/control_loop.sh` (detached; re-start it after a container
+  reset with `setsid nohup bash .coordinator/control_loop.sh &`). It runs control generation G once league
+  close G exists and control generation G-1 exited 0, and commits `iter2/control` between generations. Logs:
+  `.coordinator/control2_logs/genG.log` (each ends with "exit N"). One generation takes about 50 minutes.
+  After a reset, also re-start `.coordinator/autocommit.sh` the same way.
 - (History) League generation 0 was launched at 23:20 UTC on Dec 15, stopped by the usage limit at about 23:35, and
   resumed at 03:50 UTC on Dec 16. Agents submit by 06:00 UTC.
   - Clones: `workspace2/a1..a6` (island I = a1, a2, a3; island II = a4, a5, a6).
