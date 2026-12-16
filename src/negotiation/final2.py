@@ -770,7 +770,8 @@ def _norm_pool(items) -> list:
             s, c, spec = it[0], it[1], it[-1]   # pools2 rows are (stratum, cluster, name, spec)
         else:
             s, c, spec = it.stratum, it.cluster, it.spec
-        out.append((str(s), str(c), spec))
+        s = str(s)
+        out.append((s if s.endswith("_R") else f"{s}_R", str(c), spec))   # pools2 strata are C, L, A, H
     return out
 
 
@@ -1105,7 +1106,60 @@ def _normalize_oracle(res) -> dict:
         common = d
     out["common"] = _norm_version(common)
     out["with_league"] = _norm_version(league) if league is not None else None
-    return _clean(out)
+    return _clean(_protocol_versions(out))
+
+
+def _protocol_versions(out: dict) -> dict:
+    """Protocol v2 6.4 and 7: version (i) is the fixed suite plus the per-target search WITHOUT the white-box
+    attacker; version (ii) adds the league attackers; the white-box is reported separately. oracle_lite's
+    ``run_target`` returns its groups "nonleague" and "all" as the two versions, and both include the white-box.
+    They are rebuilt here from the per-group, per-role records of its summary (groups "common" and "league",
+    each already re-evaluated at the final n). Across groups, c* per attacker role is the group winner with the
+    higher own share; winners within the tie band (score2.TIE_SHARE share points) go to the lower share of d.
+    The versions as oracle_lite returned them are kept under "with_whitebox". Results without group records
+    (the mock oracle of dry runs) are returned unchanged."""
+    from .score2 import TIE_SHARE
+    summ = out.get("summary") or {}
+    att = summ.get("attackers") or {}
+    if not isinstance(att.get("common"), dict) or "seller" not in att["common"]:
+        return out
+
+    def names(g):
+        s, b = att[g]["name"].split(":", 1)[1].split("|")
+        return {"seller": s, "buyer": b}
+
+    def version(groups):
+        groups = [g for g in groups if isinstance(att.get(g), dict) and "seller" in att[g]]
+        pick, plain = {}, {}
+        for r in ("seller", "buyer"):                         # r = the attacker's role
+            cands = [dict(att[g][r], group=g, name=names(g)[r]) for g in groups]
+            top = max(c["attacker"] for c in cands)
+            pick[r] = min((c for c in cands if c["attacker"] >= top - TIE_SHARE), key=lambda c: c["d"])
+            plain[r] = max(cands, key=lambda c: c["attacker"])
+        n = sum(pick[r]["n"] for r in pick)
+        return {"S_adv": 0.5 * (pick["seller"]["d"] + pick["buyer"]["d"]),
+                "S_adv_se": 0.5 * math.sqrt(pick["seller"]["d_se"] ** 2 + pick["buyer"]["d_se"] ** 2),
+                "S_adv_seller": pick["buyer"]["d"], "S_adv_buyer": pick["seller"]["d"],   # d sells when c* buys
+                "U_cstar": 0.5 * (pick["seller"]["attacker"] + pick["buyer"]["attacker"]),
+                "efficiency": sum(pick[r]["efficiency"] * pick[r]["n"] for r in pick) / n,
+                "deal_rate": 0.5 * (pick["seller"]["deal_rate"] + pick["buyer"]["deal_rate"]),
+                "cstar": {"vs_d_seller": pick["buyer"]["name"], "vs_d_buyer": pick["seller"]["name"]},
+                "cstar_groups": {"vs_d_seller": pick["buyer"]["group"], "vs_d_buyer": pick["seller"]["group"]},
+                "S_adv_no_tie": 0.5 * (plain["seller"]["d"] + plain["buyer"]["d"]),
+                "groups": groups, "capped": bool(out.get("capped"))}
+
+    search = summ.get("search") or {}
+    k = min((len(search.get(r) or []) for r in ("seller", "buyer")), default=0)
+    runs = [{"S_adv": 0.5 * (search["seller"][i]["best_d"] + search["buyer"][i]["best_d"])} for i in range(k)
+            if search["seller"][i].get("best_d") is not None and search["buyer"][i].get("best_d") is not None]
+    res = dict(out)
+    res["with_whitebox"] = {"common": out["common"], "with_league": out.get("with_league")}
+    res["common"] = dict(version(["common"]), search_runs=runs)
+    res["with_league"] = version(["common", "league"]) if isinstance(att.get("league"), dict) else None
+    wb = (summ.get("groups") or {}).get("whitebox")
+    res["whitebox"] = None if not wb else {k2: wb.get(k2) for k2 in ("S_adv", "S_adv_se", "attacker", "cstar", "S_adv_no_tie")}
+    res["all_candidates"] = {"S_adv": summ.get("S_adv"), "S_adv_se": summ.get("S_adv_se"), "cstar": summ.get("cstar")}
+    return res
 
 
 def _call_oracle_lite(spec, *, config, select_seed, reeval_seed, budget: dict, attackers):
@@ -1233,7 +1287,8 @@ def stage_exploitability(run: Run, prev: dict) -> dict:
             per[nm] = dict(base, failed=True, S_adv=None, X=None, oracle_weakness=[f"oracle raised {r['error']}"])
             continue
         o, lg = r["result"]["common"], r["result"]["with_league"]
-        runs = [x.get("S_adv") for x in (o.get("search_runs") or []) if isinstance(x, dict)]
+        sr = o.get("search_runs")
+        runs = [x.get("S_adv") for x in (sr if isinstance(sr, list) else []) if isinstance(x, dict)]
         per[nm] = dict(base, failed=False, S_adv=o["S_adv"], S_adv_se=o.get("S_adv_se"), X=mem["U_R2"] - o["S_adv"],
                        S_adv_no_tie=o.get("S_adv_no_tie"), league_attackers=r.get("league_attackers"),
                        S_adv_seller=o.get("S_adv_seller"), S_adv_buyer=o.get("S_adv_buyer"), U_cstar=o.get("U_cstar"),
@@ -1241,6 +1296,8 @@ def stage_exploitability(run: Run, prev: dict) -> dict:
                        search_run_spread=(max(runs) - min(runs)) if len(runs) > 1 else None,
                        S_adv_with_league=lg["S_adv"] if lg else None, X_with_league=(mem["U_R2"] - lg["S_adv"]) if lg else None,
                        cstar_with_league=lg.get("cstar") if lg else None,
+                       S_adv_whitebox=(r["result"].get("whitebox") or {}).get("S_adv"),
+                       S_adv_all_candidates=(r["result"].get("all_candidates") or {}).get("S_adv"),
                        oracle_weakness=(["capped (time cap reached)"] if o.get("capped") else []))
     ok = {nm: v for nm, v in per.items() if not v["failed"]}
     roles = {"A_star": rs.A_star, "C_star": rs.C_star, "A_star_I": rs.roles["island_champions"]["I"],

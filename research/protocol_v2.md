@@ -635,6 +635,13 @@ result; `final2.py` is hashed again in Manifest 1. Found by the same independent
 A second wiring error stopped the pocket search from starting: `control2.pocket_family()` looked for the
 spec builder in the wrong module. `scripts/coordinator/iter2_pocket_run.py` supplies the right lookup and
 leaves the hashed `control2.py` and the pocket rule unchanged.
+A dry run of `final2.py` on mock inputs with the real pool loader and the real oracle (14:20 to 14:40 UTC,
+before the freeze) found three more wiring errors in `final2.py`, all fixed before Manifest 1: the pool's
+stratum names (C, L, A, H) were not mapped to final2's (C_R, …); the oracle's `search_runs` count was read
+as a list; and the two S_adv versions were taken from oracle groups that include the white-box attacker,
+against sections 6.4 and 7. Version (i) is now rebuilt from the oracle's "common" group (fixed suite plus
+search, no white-box), version (ii) adds its "league" group, and the white-box result is reported
+separately (`final2._protocol_versions`). `oracle_lite.py` is unchanged.
 
 **Deviation 4 (2026-12-16 12:00 UTC): discovery ends after generation 2 (three completed generations).**
 - **What changed.** Section 5.1 stops the league after 8 completed generations or at 2026-12-17 09:15 UTC.
