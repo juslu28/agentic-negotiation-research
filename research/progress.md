@@ -10,6 +10,8 @@ Newest entries first.
   Left for the owner: AI model names remain in the fixed protocol and in two historical research notes;
   CLAUDE.md's "Read first" list does not name the iteration-2 files (this section does).
 - **Nothing is running and nothing is scheduled** (the resume-check task is disabled).
+- **Site deployment:** Vercel's daily deployment limit refused the production deployment of the final merge
+  (PR #5) on Dec 16. The final site was deployed on 2026-12-17 by the merge that added this note.
 - Never re-run the guarded final evaluation (`iter2/final2/`). Trigger id of the disabled resume check:
   `trig_01X4ys51GVPA2dFVtPzxUwGR`.
 - **Result:** Delta = U(A\*) - U(C\*) = -6.81 share points (95% CI -8.35 to -5.26; margin 3.0):
