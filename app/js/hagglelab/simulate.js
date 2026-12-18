@@ -90,5 +90,17 @@
     return { sched: sched, acc: acc, walkAway: walkAway };
   }
 
-  return { Session: Session, strategyFn: strategyFn, planOf: planOf };
+  /** The plan page's round-by-round table for ONE role, on the 0-100 scale (planOf in table form). Each row is
+      {round: 1..5, offer, accept}: for a seller, the ask it names in that round and the lowest offer it then says yes
+      to (round 5: its final answer); for a buyer, the highest price it says yes to when the seller names one in that
+      round, and its own offer otherwise (round 5: its last offer). accept is null when it says yes to nothing and
+      undefined when the prices it says yes to are not a simple threshold. */
+  function planRows(s, role, value) {
+    var pl = planOf(s, role, value), seller = role === M.SELLER, rows = [];
+    for (var k = 0; k < M.ROUNDS; k++)
+      rows.push({ round: k + 1, offer: pl.sched[k], accept: seller ? pl.acc[k + 1] : pl.acc[k] });
+    return { role: role, rows: rows, walkAway: pl.walkAway };
+  }
+
+  return { Session: Session, strategyFn: strategyFn, planOf: planOf, planRows: planRows };
 });

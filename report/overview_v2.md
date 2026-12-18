@@ -1,81 +1,151 @@
 ---
 title: "Can AI Agents Invent a Better Way to Haggle? A Plain-Language Overview"
-subtitle: "Agentic Negotiation Research, iteration 2 (the final iteration)"
-date: "2026-12-16"
+subtitle: "Agentic Negotiation Research, final iteration"
+date: "2026-12-18"
 ---
 
 ::: {.callout}
-**In one paragraph.** We asked whether AI agents, competing with each other to design haggling strategies, would find a better strategy than an ordinary automated search finds when each of its runs gets as much practice as the whole AI league. **They did not.** Against 124 test opponents that no designer had seen, the AI agents' chosen strategy kept 46.7% of the available gains from trade, and the automated search's chosen strategy kept 53.5%. The gap, 6.8 points, has a plausible range of 5.3 to 8.4 points, so it is not a fluke of the test. The search's strategy was also harder to take advantage of by a tailored attacker built from trial and error. The AI agents' strategies were easier to follow by hand, though, and one of them, **Signal Floor**, has the best balance of gains and robustness among the strategies here that a person can carry out with a cheat sheet (an after-the-fact finding).
+In short: AI agents (AI programs that write and run computer code on their own) competed to design haggling strategies. Tested once against 124 opponents that neither side had seen, their pick did clearly worse than the pick of the conventional toolkit (existing theory, programs and tactics, plus computer tuning), almost entirely when selling. For a person following a cheat sheet, we suggest Signal Floor, designed by an AI agent (a choice made after the results were in). This was one short competition in a simple game against computer opponents, not a verdict on AI agents in general.
 :::
 
 ## What we asked
 
-Imagine a program that haggles for you: it sells your bike, or buys a used phone. Who writes such programs? Increasingly, AI does. So we asked: if AI agents compete to invent haggling strategies, is their best strategy better for its user than the best strategy found without AI designers? "Better" means two things, the two measures the project's owner asked for:
+Imagine a program that haggles for you, selling your bike or buying a used phone; more and more such programs will be drafted by AI. So we asked: if AI agents compete to invent haggling strategies, is their best strategy better for its user than the best one the conventional toolkit produces? By that toolkit we mean what people already use without AI designers: textbook bargaining theory, published negotiation programs, common haggling tactics, and computer tuning, in which a computer takes a fixed strategy template with 26 adjustable numbers, tries thousands of settings by trial and error, and keeps the best.
 
-- **Surplus:** how much of the gains from trade you keep. We count it as a **share of the pie**: the pie is the gap between the most the buyer would pay and the least the seller would accept. Getting 50% means striking every deal and splitting it evenly. No money is involved anywhere.
-- **Exploitability:** how much you still keep when an opponent studies your strategy and builds an attack against it.
+"Better" meant two things: how much of the available gains a strategy keeps on average, and how much it still keeps against an opponent built specifically to beat it (its "worst-case share"). We also asked whether a person can carry the strategy out without a computer.
 
-We also asked how easy each strategy is for a person to carry out, and applied the owner's rule of thumb: if a computer-only strategy earns less than 10% more than a simple one, use the simple one.
+## The game, and how we keep score
 
-## The game
+One buyer and one seller haggle over one item, with prices from 0 to 100. The buyer privately knows what the item is worth to them (the buyer's value), and the seller what it costs them (the seller's cost); the value is always the higher one, so a deal is always possible. In each of at most five rounds the seller names a price (an "ask") and the buyer answers with one (a "bid"); either side can accept the other's latest price, or walk away, which ends the game with no deal. The seller speaks first, but the buyer's fifth bid is the last offer: the seller can only say yes or no to it. Waiting costs nothing, and without a deal both get nothing.
 
-One buyer and one seller haggle over one item. Each has a private number: what the item is worth to the buyer, and what it costs the seller. The buyer's number is always the higher, so a deal is always possible. Prices run from 0 to 100. They take turns: each names a price once per round, for at most five rounds, and either side can accept the other's offer or walk away. Waiting costs nothing, so a lot happens in the last round. Every strategy plays as buyer and as seller equally often.
+The pie in a game is the gap between the buyer's value and the seller's cost: the gain a deal would create. With a value of 70 and a cost of 40, the pie is 30 price points, and a deal at 55 gives each side 15. A strategy's share of the pie is what it earned on average over all its games, games without a deal included (they count as 0), as a percentage of the average pie (33.67 price points). A tiny example: a seller plays two games, each with a pie of 30. It sells at 55 in the first (earning 15) and makes no deal in the second (earning 0). It averages 7.5 out of 30, a share of 25%, even though it split its one deal evenly.
 
-## What we did
+So 50% means a strategy ended up, on average, with half of what was on the table, not that every deal was split evenly. The two sides' shares add up to at most 100%; the rest is lost to failed deals (roughly 40% to 60% of games ended in a deal). Every strategy played both roles equally often, and we report both roles together unless we say otherwise.
 
-- **The AI side.** Six AI agents, in two teams ("islands") of three, wrote strategies as computer code. Within a team they could read each other's code; across teams they saw only results. They could also submit attackers aimed at the leaders. They had three rounds of competition ("generations"); a usage limit stopped a fourth.
-- **The non-AI side.** An automated search tuned a 26-number strategy, five times from different random starts, each run with as much practice as the whole AI league. We also searched for the best three-number "pocket rule", and included strategies from bargaining theory, published negotiation programs and common haggling tactics.
-- **Choosing fairly.** Both sides' winners were picked by the same rule on practice opponents (half surplus, half robustness to attackers), then locked with digital fingerprints before the test opponents were revealed.
-- **The test.** 124 opponents that no designer had seen: new versions of common tactics, published negotiation programs, strategies written by ten separate AI authors, and **human-calibrated opponents, which are computer models fitted to online haggling chats, not people**. The test ran once, by a program that refuses to run twice. The plan was written down and reviewed before the experiment started ("pre-specified"; it was not filed with an outside registry).
+## How the experiment worked
+
+1. Practice opponents. Both sides could practice against the same 112 opponents in four groups: common tactics, published negotiation programs, strategies written by AI, and human-calibrated models (computer models of human hagglers, fitted to online haggling chats; not people).
+
+2. The AI side. Six AI agents, in two teams of three, wrote strategies as code. They could also write attackers, opponents built to beat the current leaders, which were added to the scoring. In each of three design cycles, everyone submitted and everything was scored.
+
+3. The conventional side. Four textbook strategies, published negotiation programs, common tactics, a computer search for the best "pocket rule" (three numbers, short enough to memorize; the winner is called the Pocket Rule), and computer tuning, run five separate times from different random starting points. It, too, stopped after three cycles.
+
+4. Choosing and locking. A rule written down in advance picked each side's champion from the practice results, weighing the share of the pie and the worst-case share equally. The two champions and 24 other strategies kept for comparison, such as each AI agent's best entry and every tuning run's winner (26 "finalists" in all), were then locked with a digital fingerprint of every file.
+
+5. Choosing the test opponents. The 124 test opponents formed four groups that count equally, each mirroring one practice group but differing from it, a little or a lot. Common tactics: the same 12 tactic types with new settings, picked at random and kept secret until the strategies were locked. Published programs: 24 published programs were split 12 for practice and 12 for testing by a scrambling rule fixed before any designing began. AI-written strategies: 10 new AI authors, working in isolation and seeing only the rules, wrote 4 strategies each; they used the same kind of AI model as the AI side, which may favor it. Human-calibrated models: the same kind as in practice, fitted to separate chats, plus one built differently.
+
+6. One test. The test ran once, by a program that refuses to run again. How to read the result was decided before seeing the results; anything we looked at afterward is labeled as such.
 
 ## What we found
 
-- **The AI agents' pick lost.** Their strategy ("Open Floor") kept 46.7% of the pie; the search's pick ("Search Champion") kept 53.5%. By the rule fixed in advance, that is "no meaningful advantage", in the worse direction. It was below the best strategy from each of the search's five random starts.
-- **Where it lost.** Almost all of the loss came when it was **selling** (13.3 points; as a buyer it was even). It lost most against the human-calibrated models (16.4 points). As a seller, Open Floor asks one high price every round and refuses a final offer below a fixed floor. Many opponents simply walked away. A version that accepts any profitable final offer would have earned almost as much as the search's pick, but would have been easier to exploit.
-- **Robustness.** Against attackers found by trial and error, the search's pick kept 51.2% and the AI pick 44.9%, even though only the AI agents got extra feedback about such attackers during the competition. But an attacker that reads the program's code (reported separately) cut the search's pick to 35.3%, while the AI agents' strategies with a readable floor kept 46 to 48%. So which strategy is "harder to exploit" depends on what kind of attacker you face.
-- **Did the AI agents learn?** Not measurably. Their scores against fresh attackers were flat over the three generations, and their later leaders were not better on the test opponents. They did learn a real lesson: hiding your floor does not help against a careful attacker; what counts is where your floor is. But they all converged on similar "high price, fixed floor" designs, and these lost deals to opponents who walk away.
-- **The hardest opponents** for nearly everyone were two published programs, AgentK and HardHeaded, which left most strategies with almost nothing.
+The AI side's pick, Open Floor, kept 46.7% of the pie; the conventional side's pick, the Computer-Tuned Champion, kept 53.5%. The gap of 6.8 points has a plausible range of 5.3 to 8.4 points (a 95% range allowing for how results varied between test opponents, not for rerunning the whole competition). The rule written in advance needed the AI side to be ahead by more than 3 points to count as better. Open Floor was also below the winner of every one of the five tuning runs.
 
-::: {.callout}
-**Was that a fair test of the AI agents?** Fair in the sense we fixed in advance: same game, same practice opponents, same scoring and selection rule, and each search run got as much practice as the whole AI league. But the AI agents could not simply "learn the search": they never saw its strategies or scores, were not told a search was their rival, and did not run the search tool sitting in their workspace. The search side also had five runs and kept the best, spent about nine times the AI agents' practice games, and the agents' three rounds lasted only 7 to 17 minutes each before a usage limit ended the competition. Compared with a typical search run, the AI agents' best strategies, taken at the median, gave up about 2 points of surplus for about 5 points of robustness (medians of the six agents' bests against the five search runs' winners), and a code-reading attacker hurt the search's pick more than any AI strategy. So the result says AI design *instead of* search, at this budget, did worse; it does not say AI agents cannot beat search. Letting AI agents build on the search's results is the natural next test. (After-the-fact check; details in the paper, section 9.)
-:::
+| Opponent group | Open Floor (AI pick) | Computer-Tuned Champion | Signal Floor |
+|---|---|---|---|
+| Common tactics | 60.9 | 62.3 | 56.1 |
+| Published programs | 36.9 | 41.3 | 35.7 |
+| AI-written strategies | 37.4 | 42.4 | 43.7 |
+| Human-calibrated models | 51.7 | 68.1 | 63.7 |
+| All four groups | 46.7 | 53.5 | 49.8 |
 
-## What a person could do when haggling under these rules
+By opponent group, the gap was small against common tactics (1.4 points) and largest against the human-calibrated models (16.4 points).
 
-*These recommendations come from a computer simulation of one simple game, against computer opponents (some modelled on online chats). They are not tested on people. They are a starting point, not advice for real deals.*
+By role, the gap came almost entirely from selling, where the key decision is a yes-or-no on the buyer's take-it-or-leave-it last bid. As a buyer, Open Floor was even with the Computer-Tuned Champion (52.4% against 52.8%); as a seller it was 13.3 points behind (41.0% against 54.2%). At the end, Open Floor refuses any bid below a floor about 25 points above its cost, on average; the champion accepts any final bid about 10 points above its cost. Many opponents walked away or would not meet Open Floor's floor: it closed 31% of its selling games, the champion 55%.
 
-The best strategy overall (the Search Champion) needs a computer. Applying the owner's 10% rule across all strategies (an after-the-fact analysis), the best one a person can follow from a cheat sheet is **Signal Floor**, written by one of the AI agents. It keeps 49.8% of the pie and 48.1% against its best attacker. The Search Champion earns about 7.5% more (plausible range 4.4% to 10.9%, so possibly just over the 10% line).
+For the worst-case share, a computer searched by trial and error, after locking, for the best attacker against each strategy, watching only how it plays. The champion was ahead here too: 51.2%, against 44.9% for Open Floor. An attacker that can read the strategy's rules, reported separately, cut the champion to 35.3%, while every strategy written by the AI agents kept 45.8% to 48.1%. So which strategy is safer depends on what the attacker knows.
 
-Your **room** is the distance from your own limit to the end of the price range: for a seller with cost 40, the room is 60 (from 40 up to 100); for a buyer with value 60, it is 60 (from 60 down to 0).
+### Which strategy we suggest for a person
 
-**Signal Floor as a seller** (example: your cost is 40, so your room is 60):
+We sorted the finalists into "memorize it", "one-page cheat sheet", and "needs a computer"; the Computer-Tuned Champion needs a computer. Before the study, we fixed a rule of thumb: if a computer-only strategy's share is less than 10% larger than a simpler one's (10% of the simpler one's share, not 10 points), use the simplest such strategy.
 
-1. Your floor is your cost plus 40% of your room (40 + 24 = 64). Never sell below it. (Round every price you work out in your favour: up when selling, down when buying.)
-2. Rounds 1 to 3: ask your cost plus 90% of your room (94). Accept only a bid that high.
-3. Round 4: come down a little (92); accept a bid of at least cost plus half your room (70).
-4. Round 5: come down a little more (85); accept a bid at or above your floor (64).
-5. After the buyer's last bid: accept if it is at or above your floor, otherwise walk away.
+Applied across all finalists after the results were in, the rule points to Signal Floor. The champion's 53.5% is 7.5% larger than Signal Floor's 49.8%, a gap of 3.7 points (plausible range 4.4% to 10.9% larger): most likely under the line, though slightly above it cannot be ruled out. Signal Floor also keeps 48.1% in the worst case, the best balance among cheat-sheet strategies, even against an attacker who reads its rules, because its limit is meant to be visible anyway. The simpler Pocket Rule keeps 48.1%, and 49.0% in the worst case, but the champion's share is 11.1% larger (plausible range 4.7% to 18.1%): just over the line, though under it cannot be ruled out, so it is a close second. By role, Signal Floor keeps 53.6% as a buyer and 46.0% as a seller; the Pocket Rule 51.5% and 44.8%.
 
-(A step is a quarter of the gap between your high ask and your floor, rounded down: here 7 points. Your round-4 ask is your floor plus four steps (64 + 28 = 92) and your round-5 ask your floor plus three steps (85). A careful opponent can work out your floor from them; that is deliberate, because the floor is what protects you.)
+The HaggleLab website applies the 10% rule to each role separately (a breakdown looked at after the results were in), with a slider for how much you value worst-case share. With its default settings it suggests the Pocket Rule for selling (as a seller, no strategy you can follow by hand comes within 10% of the champion, so it picks the best balance among those) and Decoy Gate, also designed by an AI agent, for buying.
 
-**Signal Floor as a buyer** (example: your value is 60):
+## Why the AI side lost, and what limits the conclusion
 
-1. Your cap is 60% of your value (36). Never pay more.
-2. Rounds 1 to 3: bid low (8); round 4: bid a little more (15); round 5: bid your cap (36). (A step is a quarter of the gap between your cap and 10% of your value, rounded down: (36 − 6) / 4, so 7. Your low bid is your cap minus four steps, your round-4 bid your cap minus three steps.)
-3. Accept an ask at or below half your value (30) in rounds 1 to 3, 55% (33) in round 4, and your cap in round 5.
+The competition was short. The plan allowed up to eight design cycles, but the compute allowance for the AI agents ran out before anyone had submitted in the fourth. Both sides stopped after the same three cycles, so neither was cut short relative to the other. Each cycle, announced as about two and a quarter hours, closed once all six agents had submitted: after about 17, 12 and 7 minutes.
 
-**If you want something even simpler: the Pocket Rule** (three numbers, almost as good: 48.1% of the pie, 49.0% against its best attacker). Your walk-away price is your cost rounded up (seller) or your value rounded down (buyer); your floor is one point better. Open just inside your end of the range: 3% of the way from it toward your walk-away price. Each round, move 18% of the remaining distance toward your floor, measured from your exact previous figure rather than the rounded price you said, and round each price you say in your favour. Accept any offer at least as good as the one you were about to make (after the buyer's last bid, a seller compares it with the ask it would make next).
+Computer tuning got far more trials (1,686 million practice games over its five runs, against the AI agents' 182 million), and its champion was the best of five. Against the middle (median) tuning run's winner, the middle AI agent's best strategy gave up about 2 points of share and kept about 5 points more in the worst case. The AI agents never saw the tuned strategies or their scores, were not told that tuning was their rival, and did not use the tuning tool, although it was in their workspace. So the result compares AI design with computer tuning at this much time and computing, not AI agents that use tuning as a tool.
 
-Descriptions of all 26 strategies, with cheat sheets for the 17 that a person can follow by hand (tiers 1 and 2), are in `report/strategies_v2.md` and on the HaggleLab guide page.
+The AI side's pick was also the weakest of the eight AI-designed finalists: looking back, the quick attacker search used while choosing champions overstated Open Floor's safety by about 9 points. Over the three cycles, the agents' strategies did not measurably improve against the test opponents.
 
-## What is not known
+The hardest test opponents for nearly everyone were AgentK and HardHeaded, winners of an international competition for negotiating programs in 2010 and 2011. In five rounds they barely move, so most games against them end without a deal and they earn little themselves (at most 10.5% and 23.0% against the strategies we checked): a standoff built into how they behave, not an error in our versions of them.
 
-- **How people would do.** The human-calibrated opponents are models of online chats without a five-round limit, not people.
-- **Whether a second competition would come out differently.** There was one AI competition and one search run. We cannot tell how much the AI result would vary if repeated.
-- **Whether more time would help.** The AI agents had three generations, out of up to eight allowed.
-- **The worst-case attacker.** Our attackers are searches of fixed effort; a stronger attacker could do more damage, and the code-reading attacker already changed the ranking.
-- **Other haggling situations.** With a risk that talks collapse, with deals that are sometimes impossible, or with conversation instead of numbers, the answers could differ.
+Finally, with one AI competition we cannot say how much a second would differ; the human-calibrated opponents are computer models, not people; and the game is simple: one price, five rounds, no cost of waiting.
 
-## Where to read more
+## What to try next
 
-The full paper (`report/report_v2.pdf`) has the exact rules, all ten departures from the plan, and every number with the file it came from. The first iteration of this project (`report/report.md`) also found no clear advantage for the AI-designed strategy over the automated search once all five search runs were considered.
+The most promising next step is to let AI agents learn from computer tuning: show them the tuned settings and scores, and let them run the tuning tool on their own designs. As they could always submit the tuned strategy unchanged, this tests whether AI agents can add anything on top of the conventional toolkit. Other directions: a longer competition with all planned design cycles, run more than once against fresh unseen test opponents; attackers that can read your strategy, built into the main safety measure; more complex deals (several issues, a cost of waiting, or haggling in conversation); and tests with real people.
+
+<div style="break-before: page"></div>
+
+## Two cheat sheets
+
+These come from a computer game, untested with people: a starting point, not advice for real deals. Prices use the game's 0-to-100 scale; the steps are copied word for word from the website.
+
+### Signal Floor
+
+#### If you are the buyer
+
+Bid low early, then make two late bids spaced so that they point to your limit, and never pay more: bluffing or waiting gets the seller nothing more.
+
+1. How it goes: there are 5 rounds. In each round the seller names a price (their ask), then you name one (your bid). Saying yes to their ask ends the haggle with a deal at that price. Your round-5 bid is your last word: the seller can only say yes or no to it.
+2. Your value is the most the item is worth to you. Never pay more than that.
+3. Your cap C: 60% of your value, rounded down. You never pay more than C.
+4. Your low price L: 10% of your value, rounded down.
+5. Your step D: C minus L, divided by 4, rounded down to a whole number.
+6. Rounds 1 to 3: say yes if their latest ask is at most half your value; otherwise bid C minus 4 times D (that is L, or at most 3 points above it).
+7. Round 4: say yes if their latest ask is at most 55% of your value; otherwise bid C minus 3 times D.
+8. Round 5 (your last bid, take it or leave it): say yes if their latest ask is C or less; otherwise bid C.
+
+Example with value 60: cap 36, low price 6, step 7. Bid 8 in rounds 1 to 3 (say yes to asks of 30 or less), 15 in round 4 (yes to 33 or less), and 36 in round 5 (yes to 36 or less).
+
+#### If you are the seller
+
+Give nothing away early, then make two late asks spaced so that they point to your floor, and never go below it: bluffing or waiting gets the buyer nothing more.
+
+1. How it goes: there are 5 rounds. In each round you name a price (your ask), then the buyer names one (their bid); in round 1 you speak first, so there is no bid yet. Saying yes to their bid ends the haggle with a deal at that price. After the buyer's round-5 bid you can only say yes or no.
+2. Your cost is the least you can sell for without losing money. Your room is 100 minus your cost.
+3. Your floor F: your cost plus 40% of your room, rounded up. You never sell below F.
+4. Your high price H: your cost plus 90% of your room, rounded up.
+5. Your step D: H minus F, divided by 4, rounded down to a whole number.
+6. Rounds 1 to 3: say yes if the buyer's latest bid is H or more; otherwise ask H.
+7. Round 4: say yes if their latest bid is at least your cost plus 50% of your room; otherwise ask F plus 4 times D (that is H, or at most 3 points under it).
+8. Round 5: say yes if their latest bid is F or more; otherwise ask F plus 3 times D.
+9. After the buyer's last bid: say yes if it is F or more; otherwise say no (no deal).
+
+Example with cost 40: room 60, floor 64, high price 94, step 7. Ask 94 in rounds 1 to 3 (say yes to bids of 94 or more), 92 in round 4 (say yes to bids of 70 or more), 85 in round 5 (yes to 64 or more), and say yes to a last bid of 64 or more.
+
+<div style="break-before: page"></div>
+
+### Pocket Rule
+
+Start near your best price and give ground in small, shrinking steps: each round you move 18% of what is left, so you keep most of the room without stalling the deal.
+
+#### If you are the buyer
+
+1. How it goes: there are 5 rounds. In each round the seller names a price (their ask), then you name one (your bid). Saying yes to their ask ends the haggle with a deal at that price. Your round-5 bid is your last word: the seller can only say yes or no to it.
+2. Your value is the most the item is worth to you. W: your value, rounded down. Your limit F: W minus 1 (no less than 0).
+3. Round 1 figure: 3% of W.
+4. Each later round's figure: the previous figure plus 18% of (F minus the previous figure). Keep every figure exact, with its decimals; a calculator helps.
+5. Every round: your bid is that round's figure, rounded down (never above F). Say yes if their latest ask is no higher than that bid; otherwise make it.
+
+Example with value 60: bids of 1, 12, 20, 27 and 33 in rounds 1 to 5, saying yes to any ask no higher than that round's bid.
+
+#### If you are the seller
+
+1. How it goes: there are 5 rounds. In each round you name a price (your ask), then the buyer names one (their bid); in round 1 you speak first, so there is no bid yet. Saying yes to their bid ends the haggle with a deal at that price. After the buyer's round-5 bid you can only say yes or no.
+2. Your cost is the least you can sell for without losing money. W: your cost, rounded up. Your floor F: W plus 1 (no more than 100).
+3. Round 1 figure: 100 minus 3% of (100 minus W).
+4. Each later round's figure: the previous figure minus 18% of (the previous figure minus F). Keep every figure exact, with its decimals; a calculator helps.
+5. Every round: your ask is that round's figure, rounded up (never below F). Say yes if the buyer's latest bid is at least that ask; otherwise make it.
+6. After the buyer's last bid: work out one more figure the same way; say yes if the bid is at least that figure, rounded up; otherwise say no (no deal).
+
+Example with cost 40: asks of 99, 88, 80, 73 and 67 in rounds 1 to 5; say yes to a last bid of 63 or more.
+
+## Where to find more
+
+- The research paper (`report/report_v2.pdf`): exact rules, every change to the plan, and the source of each number.
+- The HaggleLab website: a strategy for your role and expected opponent, why it works, and practice against computer opponents.
+- The strategy guide (`report/strategies_v2.md`): all 26 finalists, with cheat sheets for the 17 that a person can follow by hand.

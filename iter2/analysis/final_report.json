@@ -14,7 +14,7 @@
  "master_table": [
   {
    "code": "c2_control_seed_5_s2_g02_1",
-   "plain": "Search Champion",
+   "plain": "Computer-Tuned Champion",
    "class": "control",
    "tier": 3,
    "U_R2": 53.513400758044554,
@@ -68,7 +68,7 @@
   },
   {
    "code": "l2-agentgg-1",
-   "plain": "AgentGG (published agent)",
+   "plain": "AgentGG (published negotiation program)",
    "class": "published",
    "tier": 3,
    "U_R2": 52.897864093440596,
@@ -230,7 +230,7 @@
   },
   {
    "code": "c2_control_seed_1_s2_g02_1",
-   "plain": "Search Winner, Seed 1",
+   "plain": "Computer-Tuned Run 1",
    "class": "control",
    "tier": 3,
    "U_R2": 51.90586625928218,
@@ -311,7 +311,7 @@
   },
   {
    "code": "c2_control_seed_4_s1_g02_1",
-   "plain": "Search Winner, Seed 4",
+   "plain": "Computer-Tuned Run 4",
    "class": "control",
    "tier": 3,
    "U_R2": 51.802443224009906,
@@ -419,7 +419,7 @@
   },
   {
    "code": "c2_control_seed_2_s1_g02_1",
-   "plain": "Search Winner, Seed 2",
+   "plain": "Computer-Tuned Run 2",
    "class": "control",
    "tier": 3,
    "U_R2": 50.67202568069307,
@@ -527,7 +527,7 @@
   },
   {
    "code": "c2_control_seed_3_s4_g02_1",
-   "plain": "Search Winner, Seed 3",
+   "plain": "Computer-Tuned Run 3",
    "class": "control",
    "tier": 3,
    "U_R2": 47.18319604733911,
@@ -608,7 +608,7 @@
   },
   {
    "code": "derived/a_star_H1",
-   "plain": "Open Floor without the Shade (ablation H1)",
+   "plain": "Open Floor without the Shade (H1)",
    "class": "derived",
    "tier": 2,
    "U_R2": 42.542335009282176,
@@ -635,7 +635,7 @@
   },
   {
    "code": "derived/a_star_H2",
-   "plain": "Open Floor with a Soft Ending (ablation H2)",
+   "plain": "Open Floor with a Soft Ending (H2)",
    "class": "derived",
    "tier": 2,
    "U_R2": 44.41015412283416,

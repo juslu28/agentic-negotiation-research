@@ -10,7 +10,8 @@
    - At each turn the mover OFFERS an integer price in 0..100, ACCEPTS the standing offer (t >= 1) or WALKS
      (no deal; amendment A1). At turn 10 only ACCEPT or WALK. No breakdown risk, no cheap talk.
    - Payoffs: seller p - c, buyer v - p on a deal at price p; 0 for both otherwise.
-   - Unit: share of the pie, 100 x own surplus / (v - c) for one game (the headline averages it over games).
+   - Unit: share of the pie. For one game, 100 x own surplus / (v - c); the study's U is 100 x mean surplus over all
+     games, no-deal games counting as 0, divided by the mean pie E[v - c] = 33.67 (research/iteration2_design.md).
 
    Strategy interface (mirrors negotiation.strategy_utils.ScalarObs without claims):
      fn(state, history) -> action
@@ -40,7 +41,7 @@
   function better(role, a, b) { return role === SELLER ? a >= b : a <= b; }
   function betterOf(role, a, b) { return role === SELLER ? Math.max(a, b) : Math.min(a, b); }
   function worseOf(role, a, b) { return role === SELLER ? Math.min(a, b) : Math.max(a, b); }
-  /** Round a real price in the own favour: ceil (seller) or floor (buyer). */
+  /** Round a real price in the own favor: ceil (seller) or floor (buyer). */
   function roundSelf(role, x) { return role === SELLER ? Math.ceil(x) : Math.floor(x); }
   function clip(x, lo, hi) { return Math.min(hi, Math.max(lo, x)); }
   function clipPrice(x) { return clip(x, PRICE_MIN, PRICE_MAX); }

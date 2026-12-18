@@ -86,7 +86,11 @@ check(r.pick.strategy.id === "wild", "rule at w = 1: surplus only, higher score 
 r = R.recommend(pool, { group: "all", role: "buyer", w: 0.5, mode: "simple" });
 check(r.pick.strategy.id === "pocket" && r.pick.strategy.tier === 1, "easiest to remember: tier 1 only");
 r = R.recommend(pool, { group: "all", role: "seller", w: 0.5, mode: "max" });
-check(r.pick.strategy.id === "cstar" && r.yardstick && r.hand.strategy.id === "sf", "maximum performance: the top scorer as yardstick, the rule's pick to play by hand");
+check(r.pick.strategy.id === "cstar" && r.yardstick && r.hand.strategy.id === "sf", "maximum performance: the top scorer as yardstick, the best playable plan to play by hand");
+r = R.recommend([ref("cstar", 3, 70, 50, false), ref("sf", 2, 66, 49, true), ref("pocket", 1, 64, 49.5, true)], { group: "all", role: "seller", w: 0.5, mode: "max" });
+check(r.yardstick && r.hand.strategy.id === "sf", "maximum performance plays the highest-scoring playable plan by hand, not the 10% rule's simpler pick");
+check(R.recommend([ref("cstar", 3, 70, 50, false), ref("sf", 2, 66, 49, true), ref("pocket", 1, 64, 49.5, true)], { group: "all", role: "seller", w: 0.5 }).pick.strategy.id === "pocket",
+  "the 10% rule picks the simpler plan in the same pool");
 r = R.recommend([ref("cstar", 3, 90, 50, false), ref("a", 2, 50, 40, true), ref("p", 1, 48, 45, true)], { group: "all", role: "seller", w: 0.5 });
 check(r.pick.strategy.id === "p" && r.fallback, "fallback: the rule among the playable strategies when none is within 10% of the best");
 r = R.recommend([ref("x", 1, 50, null, true), ref("y", 2, 40, 20, true)], { group: "all", role: "seller", w: 0.5 });
@@ -97,16 +101,39 @@ for (const grp of ["people", "pro", "ai", "all"]) for (const role of ["seller", 
   check(play && play.coach !== false && (play.js_impl || play.plan_template), `a playable plan for ${grp}/${role}/${w}/${mode}`);
   if (mode === "simple") check(rr.pick.strategy.tier === 1, `easiest to remember gives a tier-1 plan (${grp}/${w})`);
 }
-// the data's own 10%-rule finding (iter2/analysis) and the recommender agree at the default settings
+// the recommender ranks on the chosen role's own numbers (by_role), and falls back to the group's numbers without them
+{
+  const rr = (id, tier, U, A, sU, sA, bU, bA) => ({ id, tier, coach: true, scores: { all: { U, S_adv: A, deal_rate: 1,
+    by_role: { seller: { U: sU, S_adv: sA, deal_rate: 1 }, buyer: { U: bU, S_adv: bA, deal_rate: 1 } } } } });
+  const two = [rr("s_good", 2, 50, 45, 60, 45, 40, 45), rr("b_good", 2, 50, 45, 40, 45, 60, 45)];
+  let x = R.recommend(two, { group: "all", role: "seller", w: 1 });
+  check(x.pick.strategy.id === "s_good" && x.pick.U === 60 && x.byRole, "by role: a seller gets the best seller");
+  x = R.recommend(two, { group: "all", role: "buyer", w: 1 });
+  check(x.pick.strategy.id === "b_good" && x.pick.U === 60 && x.ranked.every((r) => r.fromRole), "by role: a buyer gets the best buyer");
+  x = R.recommend(two, { group: "all", role: "buyer", w: 1, pooled: true });
+  check(x.pick.U === 50 && !x.byRole, "pooled: the both-roles numbers");
+  // the 10% rule applies to the role's numbers: the simpler strategy qualifies for the seller only
+  const ten = [rr("top", 2, 60, 50, 60, 50, 60, 50), rr("simple", 1, 52, 50, 57, 50, 50, 50)];
+  check(R.recommend(ten, { group: "all", role: "seller", w: 0.5 }).pick.strategy.id === "simple", "10% rule on the seller's numbers");
+  check(R.recommend(ten, { group: "all", role: "buyer", w: 0.5 }).pick.strategy.id === "top", "10% rule on the buyer's numbers");
+  const nob = [ref("a", 1, 55, 50, true), rr("b", 1, 50, 50, 70, 50, 70, 50)];
+  x = R.recommend(nob, { group: "all", role: "seller", w: 1 });
+  check(x.pick.strategy.id === "b" && !x.byRole && x.ranked.find((r) => r.strategy.id === "a").U === 55, "missing by_role: the group's numbers");
+  check(x.runnerUp && x.runnerUp.strategy.id === "a", "runner-up: the next playable strategy");
+}
+// the data's own 10%-rule finding (iter2/analysis, both roles averaged) and the recommender's pooled mode agree
 const F = (data.research || {}).findings;
 if (data.status === "final" && F && F.rule10) {
   for (const role of ["seller", "buyer"]) {
-    const d0 = R.recommend(data.strategies, { group: "all", role, w: 0.5, mode: "rule" });
-    check(d0.pick.strategy.id === F.rule10.pick.id, `default recommendation ${d0.pick.strategy.id} = the 10% rule's pick ${F.rule10.pick.id}`);
-    const d1 = R.recommend(data.strategies, { group: "all", role, w: 0.5, mode: "simple" });
+    const d0 = R.recommend(data.strategies, { group: "all", role, w: 0.5, mode: "rule", pooled: true });
+    check(d0.pick.strategy.id === F.rule10.pick.id, `pooled default recommendation ${d0.pick.strategy.id} = the 10% rule's pick ${F.rule10.pick.id}`);
+    const d1 = R.recommend(data.strategies, { group: "all", role, w: 0.5, mode: "simple", pooled: true });
     check(d1.pick.strategy.id === F.rule10.pocket.id, `easiest to remember ${d1.pick.strategy.id} = ${F.rule10.pocket.id}`);
-    const d2 = R.recommend(data.strategies, { group: "all", role, w: 0.5, mode: "max" });
-    check(d2.pick.strategy.id === F.rule10.best.id && d2.yardstick && d2.hand.strategy.id === F.rule10.pick.id, "maximum performance shows the best as the yardstick");
+    const d2 = R.recommend(data.strategies, { group: "all", role, w: 0.5, mode: "max", pooled: true });
+    check(d2.pick.strategy.id === F.rule10.best.id && d2.yardstick && d2.hand === d2.ranked.filter((x) => x.strategy.coach !== false)[0],
+      "maximum performance shows the best as the yardstick and the best playable plan to follow");
+    const dr = R.recommend(data.strategies, { group: "all", role, w: 0.5, mode: "rule" });
+    check(dr.byRole && dr.pick.U === dr.pick.strategy.scores.all.by_role[role].U, `the default ranks on the ${role}'s own numbers`);
   }
 }
 
@@ -171,6 +198,31 @@ check(s2.act({ kind: "walk" }) === null && s2.game.endReason === "buyer_walked",
     }
   }
   games += planGames;
+}
+
+// --- the plan table (S.planRows) is for one role only, and its prices respect the user's walk-away price:
+// a seller never asks or says yes below ceil(cost), a buyer never offers or says yes above floor(value) ---
+{
+  let rowsChecked = 0;
+  for (const s of data.strategies) {
+    if (s.coach === false || !(s.js_impl || s.plan_template)) continue;
+    for (const role of [M.SELLER, M.BUYER]) for (const v of [0.5, 0.6, 1.5, 7.25, 33.3, 50, 50.5, 66.7, 92.4, 98.5, 99.4, 99.5]) {
+      const t = S.planRows(s, role, v), lim = M.reservation(role, v);
+      check(t.role === role && t.rows.length === M.ROUNDS, `${s.id} ${role} ${v}: one role, five rows`);
+      for (const row of t.rows) {
+        rowsChecked++;
+        check(Number.isInteger(row.offer) && row.offer >= M.PRICE_MIN && row.offer <= M.PRICE_MAX, `${s.id} ${role} ${v}: offer ${row.offer} on the scale`);
+        check(role === M.SELLER ? row.offer >= lim : row.offer <= lim, `${s.id} ${role} ${v} round ${row.round}: offer ${row.offer} past the walk-away ${lim}`);
+        if (typeof row.accept === "number") check(role === M.SELLER ? row.accept >= lim : row.accept <= lim,
+          `${s.id} ${role} ${v} round ${row.round}: says yes at ${row.accept}, past the walk-away ${lim}`);
+      }
+      check(role === M.SELLER ? t.walkAway >= lim : t.walkAway <= lim, `${s.id} ${role} ${v}: walk-away rule ${t.walkAway} past ${lim}`);
+      // the same rows as the strategy's own moves: the planned offers are what it plays against an unmoving opponent
+      const pl = S.planOf(s, role, v);
+      check(JSON.stringify(t.rows.map((r) => r.offer)) === JSON.stringify(pl.sched), `${s.id} ${role} ${v}: rows = planOf`);
+    }
+  }
+  check(rowsChecked > 500, "plan rows checked");
 }
 
 // --- scale ---
