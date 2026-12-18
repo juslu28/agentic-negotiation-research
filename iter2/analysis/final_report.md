@@ -1,6 +1,6 @@
 # Iteration 2: final results (tables first)
 
-Source: the guarded final evaluation (`iter2/final2/`, run once, 2026-12-16). Shares of the pie (%); 50% is an even split of every deal. **Pre-specified** = copied from the stage files. **EXPLORATORY** = computed here by `scripts/iter2/final_analysis.py` (paired per held-out opponent with the protocol's interval code, or a small behaviour simulation on a public seed). H_R opponents are synthetic human-calibrated models, not people. A\* = Open Floor (`g02/a5/main1`), C\* = Search Champion (`c2_control_seed_5_s2_g02_1`), T\* = Open Floor, Cheat-Sheet Version (`derived/a_star_distilled`).
+Source: the guarded final evaluation (`iter2/final2/`, run once, 2026-12-16). Shares of the pie (%); 50% is an even split of every deal. **Pre-specified** = copied from the stage files. **EXPLORATORY** = computed here by `scripts/iter2/final_analysis.py` (paired per held-out opponent with the protocol's interval code, or a small behaviour simulation on a public seed). H_R opponents are synthetic human-calibrated models, not people. A\* = Open Floor (`g02/a5/main1`), C\* = Computer-Tuned Champion (`c2_control_seed_5_s2_g02_1`), T\* = Open Floor, Cheat-Sheet Version (`derived/a_star_distilled`).
 
 ## 1. Master table (pre-specified numbers; sorted by held-out S2 = ½U + ½S_adv(i))
 
@@ -8,34 +8,34 @@ U = U(d; R2); C/L/A/H = U per stratum; Sell/Buy = U per role; S_adv (i) common a
 
 | # | Strategy (code) | class | tier | S2 | U | C | L | A | H | Sell | Buy | S_adv(i) | (ii) | WB | X | Deal S/B |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | Search Champion (`c2_control_seed_5_s2_g02_1`) | control | 3 | 52.4 | 53.5 | 62.3 | 41.3 | 42.4 | 68.1 | 54.2 | 52.8 | 51.2 | 51.2 | 35.3 | 2.3 | 0.55/0.47 |
+| 1 | Computer-Tuned Champion (`c2_control_seed_5_s2_g02_1`) | control | 3 | 52.4 | 53.5 | 62.3 | 41.3 | 42.4 | 68.1 | 54.2 | 52.8 | 51.2 | 51.2 | 35.3 | 2.3 | 0.55/0.47 |
 | 2 | Signal Floor (`g02/a4/main2`) | ai | 2 | 49.0 | 49.8 | 56.1 | 35.7 | 43.7 | 63.7 | 46.0 | 53.6 | 48.1 | 48.1 | 48.1 | 1.7 | 0.36/0.51 |
-| 3 | AgentGG (published agent) (`l2-agentgg-1`) | published | 3 | 48.9 | 52.9 | 70.5 | 45.1 | 43.0 | 53.0 | 49.6 | 56.2 | 44.9 | 48.8 | – | 8.0 | 0.46/0.56 |
+| 3 | AgentGG (published negotiation program) (`l2-agentgg-1`) | published | 3 | 48.9 | 52.9 | 70.5 | 45.1 | 43.0 | 53.0 | 49.6 | 56.2 | 44.9 | 48.8 | – | 8.0 | 0.46/0.56 |
 | 4 | Ratchet (`g02/a6/main1`) | ai | 2 | 48.9 | 50.2 | 61.0 | 38.6 | 43.0 | 58.1 | 46.6 | 53.8 | 47.6 | 47.1 | 46.2 | 2.6 | 0.36/0.48 |
 | 5 | Pocket Rule (`pocket_pocket_seed_3`) | pocket | 1 | 48.6 | 48.1 | 52.4 | 34.6 | 42.3 | 63.3 | 44.8 | 51.5 | 49.0 | 49.0 | 48.3 | -0.8 | 0.40/0.45 |
 | 6 | Decoy Gate (`g02/a2/main1`) | ai | 2 | 47.6 | 50.6 | 58.6 | 39.7 | 36.7 | 67.3 | 45.3 | 55.9 | 44.7 | 44.7 | 46.5 | 5.9 | 0.37/0.52 |
 | 7 | Decoy Gate (a2, no last-ask signal) (`g02/a2/main2`) | ai | 2 | 47.5 | 49.6 | 59.3 | 40.0 | 32.1 | 67.2 | 43.4 | 55.9 | 45.4 | 45.4 | 45.8 | 4.2 | 0.35/0.52 |
 | 8 | Decoy Gate (a1) (`g02/a1/main2`) | ai | 2 | 47.3 | 49.8 | 58.5 | 38.9 | 36.6 | 65.3 | 44.8 | 54.8 | 44.7 | 44.7 | 46.5 | 5.1 | 0.36/0.52 |
-| 9 | Search Winner, Seed 1 (`c2_control_seed_1_s2_g02_1`) | control | 3 | 46.4 | 51.9 | 63.1 | 42.4 | 42.9 | 59.3 | 51.0 | 52.8 | 40.9 | 40.9 | 39.0 | 11.0 | 0.49/0.50 |
+| 9 | Computer-Tuned Run 1 (`c2_control_seed_1_s2_g02_1`) | control | 3 | 46.4 | 51.9 | 63.1 | 42.4 | 42.9 | 59.3 | 51.0 | 52.8 | 40.9 | 40.9 | 39.0 | 11.0 | 0.49/0.50 |
 | 10 | Tuned Gate (a3) (`g02/a3/main2`) | ai | 3 | 46.3 | 49.7 | 61.7 | 40.1 | 34.9 | 62.2 | 43.6 | 55.8 | 43.0 | 48.4 | 47.2 | 6.7 | 0.34/0.52 |
 | 11 | Open Floor, High Start (`g02/a5/main2`) | ai | 2 | 45.9 | 47.0 | 61.2 | 37.0 | 36.8 | 53.0 | 41.5 | 52.4 | 44.9 | 44.9 | 47.1 | 2.1 | 0.31/0.49 |
-| 12 | Search Winner, Seed 4 (`c2_control_seed_4_s1_g02_1`) | control | 3 | 45.9 | 51.8 | 62.9 | 42.3 | 41.9 | 60.0 | 49.8 | 53.8 | 40.0 | 40.0 | 40.0 | 11.8 | 0.44/0.55 |
+| 12 | Computer-Tuned Run 4 (`c2_control_seed_4_s1_g02_1`) | control | 3 | 45.9 | 51.8 | 62.9 | 42.3 | 41.9 | 60.0 | 49.8 | 53.8 | 40.0 | 40.0 | 40.0 | 11.8 | 0.44/0.55 |
 | 13 | Open Floor, Lenient Final Answer (theory check) (`derived/a_star_Htheory`) | derived | 2 | 45.8 | 52.7 | 67.4 | 43.5 | 45.0 | 54.9 | 53.0 | 52.4 | 39.0 | 39.0 | 26.5 | 13.7 | 0.63/0.49 |
 | 14 | Open Floor (`g02/a5/main1`) | ai | 2 | 45.8 | 46.7 | 60.9 | 36.9 | 37.4 | 51.7 | 41.0 | 52.4 | 44.9 | 44.9 | 47.1 | 1.8 | 0.31/0.49 |
 | 15 | Open Floor, Cheat-Sheet Version (`derived/a_star_distilled`) | derived | 2 | 45.4 | 45.8 | 60.2 | 36.2 | 35.9 | 50.8 | 39.1 | 52.4 | 45.1 | 45.1 | 47.4 | 0.6 | 0.28/0.49 |
-| 16 | Search Winner, Seed 2 (`c2_control_seed_2_s1_g02_1`) | control | 3 | 44.7 | 50.7 | 63.3 | 42.6 | 40.6 | 56.1 | 49.6 | 51.8 | 38.7 | 38.7 | 41.4 | 12.0 | 0.47/0.45 |
+| 16 | Computer-Tuned Run 2 (`c2_control_seed_2_s1_g02_1`) | control | 3 | 44.7 | 50.7 | 63.3 | 42.6 | 40.6 | 56.1 | 49.6 | 51.8 | 38.7 | 38.7 | 41.4 | 12.0 | 0.47/0.45 |
 | 17 | Posted Price (`PP_E2`) | theory | 1 | 44.4 | 39.0 | 36.3 | 25.8 | 44.7 | 49.2 | 31.4 | 46.5 | 49.8 | 49.8 | 49.8 | -10.8 | 0.30/0.43 |
 | 18 | Last Word (`D_E2`) | theory | 1 | 44.0 | 47.2 | 51.1 | 35.6 | 46.8 | 55.3 | 43.3 | 51.1 | 40.8 | 50.6 | 45.0 | 6.4 | 0.43/0.44 |
 | 19 | Shaded Slow Conceder (`CSB_E2`) | theory | 2 | 43.2 | 51.2 | 69.8 | 43.6 | 34.3 | 57.0 | 49.7 | 52.6 | 35.3 | 35.3 | 33.7 | 15.8 | 0.54/0.67 |
-| 20 | Search Winner, Seed 3 (`c2_control_seed_3_s4_g02_1`) | control | 3 | 43.2 | 47.2 | 53.8 | 36.1 | 32.6 | 66.3 | 44.2 | 50.2 | 39.2 | 39.2 | 42.2 | 7.9 | 0.39/0.43 |
+| 20 | Computer-Tuned Run 3 (`c2_control_seed_3_s4_g02_1`) | control | 3 | 43.2 | 47.2 | 53.8 | 36.1 | 32.6 | 66.3 | 44.2 | 50.2 | 39.2 | 39.2 | 42.2 | 7.9 | 0.39/0.43 |
 | 21 | Stubbornness Detector (`AGD_E2`) | theory | 3 | 40.3 | 46.0 | 50.8 | 35.4 | 36.1 | 61.9 | 41.9 | 50.1 | 34.5 | 34.5 | 33.5 | 11.5 | 0.56/0.70 |
 | 22 | Tit-for-Tat (`tft_dev2`) | tactics | 3 | 34.5 | 38.3 | 51.0 | 30.4 | 35.9 | 35.8 | 48.1 | 28.5 | 30.8 | 30.8 | 31.5 | 7.5 | 0.70/0.41 |
-| 23 | Open Floor without the Shade (ablation H1) (`derived/a_star_H1`) | derived | 2 | 32.3 | 42.5 | 52.8 | 30.1 | 34.4 | 52.7 | 33.8 | 51.3 | 22.0 | 22.0 | 23.5 | 20.6 | 0.39/0.84 |
-| 24 | Open Floor with a Soft Ending (ablation H2) (`derived/a_star_H2`) | derived | 2 | 22.9 | 44.4 | 61.6 | 32.3 | 20.5 | 63.2 | 37.5 | 51.3 | 1.5 | 1.5 | 1.5 | 42.9 | 0.65/0.84 |
+| 23 | Open Floor without the Shade (H1) (`derived/a_star_H1`) | derived | 2 | 32.3 | 42.5 | 52.8 | 30.1 | 34.4 | 52.7 | 33.8 | 51.3 | 22.0 | 22.0 | 23.5 | 20.6 | 0.39/0.84 |
+| 24 | Open Floor with a Soft Ending (H2) (`derived/a_star_H2`) | derived | 2 | 22.9 | 44.4 | 61.6 | 32.3 | 20.5 | 63.2 | 37.5 | 51.3 | 1.5 | 1.5 | 1.5 | 42.9 | 0.65/0.84 |
 | 25 | Last-Minute Ultimatum (`holdout(20)`) | tactics | 2 | 20.1 | 29.8 | 33.5 | 31.6 | 31.1 | 23.2 | 42.6 | 17.1 | 10.4 | 10.4 | 10.0 | 19.4 | 0.59/0.27 |
 | 26 | Never Trade (`never_trade`) | tactics | 1 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.00/0.00 |
 
-Frontier of (U, S_adv(i)) (stage 3): Search Champion (`c2_control_seed_5_s2_g02_1`); recomputed from `results.json`: c2_control_seed_5_s2_g02_1 (agrees). Figure: `report/figures/v2/final_frontier.png`.
+Frontier of (U, S_adv(i)) (stage 3): Computer-Tuned Champion (`c2_control_seed_5_s2_g02_1`); recomputed from `results.json`: c2_control_seed_5_s2_g02_1 (agrees). Figure: `report/figures/v2/final_frontier.png`.
 
 ## 2. Pre-specified results, restated from the stage files
 
@@ -44,7 +44,7 @@ Frontier of (U, S_adv(i)) (stage 3): Search Champion (`c2_control_seed_5_s2_g02_
 | Primary Δ = U(A\*) − U(C\*) | -6.81 | -8.35 to -5.26 | no meaningful advantage (worse) (m = 3.0; projected P(no meaningful advantage given Δ = 0) = 0.8851) | The AI pick earned less than the search pick; the whole interval is below 0. |
 | A\* − Pocket Rule (pocket, Holm) | -1.44 | -4.65 to 1.77 | no conclusion (adj. p = 0.73) | No detectable difference. |
 | A\* − Last Word (theory, Holm) | -0.50 | -1.96 to 0.96 | no conclusion (adj. p = 0.73) | No detectable difference. |
-| A\* − AgentGG (published agent) (published, Holm) | -6.19 | -7.76 to -4.62 | A* lower than l2-agentgg-1 (adj. p = 8.11e-08) | Direction established at the family level. |
+| A\* − AgentGG (published negotiation program) (published, Holm) | -6.19 | -7.76 to -4.62 | A* lower than l2-agentgg-1 (adj. p = 8.11e-08) | Direction established at the family level. |
 | A\* − Tit-for-Tat (tactics, Holm) | 8.42 | 5.39 to 11.44 | A* higher than tft_dev2 (adj. p = 1.31e-05) | Direction established at the family level. |
 | 10% rule: r = U(A\*)/U(T\*) − 1 | 2.1% | 1.8% to 2.4% | not needed: A* is executable without a computer (descriptive; L10 = -3.62, CI -4.11 to -3.13) | A\* is itself tier 2, so the rule does not apply; it adds 2% over its own cheat sheet. |
 | Δ without H (C, L, A at 1/3) | -3.60 | -5.66 to -1.55 | no meaningful advantage (worse) | The deficit is not only the H stratum. |
@@ -71,13 +71,13 @@ Stage 6 (descriptive, unadjusted, no verdicts):
 | Δ_clean (L ∪ K, ½ each) | -11.27 | -12.82 to -9.71 | Unseen designs only: larger gap. |
 | Method level: A\* − each control seed's winner (5 seeds) | mean -4.31 (median -5.10, range -6.81 to -0.48) | -7.19 to -1.43 (for the mean) | A\* is below every seed's winner; league run-to-run variance not estimable. |
 | Island champions A\*_I − A\*_II | 3.86 | 2.47 to 5.25 | The other island's champion (Decoy Gate) did better than A\*. |
-| A\* − Open Floor without the Shade (ablation H1) | 4.16 | 1.89 to 6.44 | ratio 9.8% (4.4% to 15.5%) |
-| A\* − Open Floor with a Soft Ending (ablation H2) | 2.30 | -1.25 to 5.84 | ratio 5.2% (-2.6% to 14.3%) |
+| A\* − Open Floor without the Shade (H1) | 4.16 | 1.89 to 6.44 | ratio 9.8% (4.4% to 15.5%) |
+| A\* − Open Floor with a Soft Ending (H2) | 2.30 | -1.25 to 5.84 | ratio 5.2% (-2.6% to 14.3%) |
 | A\* − Open Floor, Lenient Final Answer (theory check) | -6.00 | -6.61 to -5.39 | ratio -11.4% (-12.6% to -10.2%) |
 | A\* − Open Floor, Cheat-Sheet Version | 0.95 | 0.86 to 1.05 | ratio 2.1% (1.8% to 2.4%) |
 | Carried-by flags | – | – | checked only after a Superior verdict (verdict: no meaningful advantage) |
 | Δ_unseen (L, A, K at 1/3) — EXPLORATORY: pre-specified in §6.6 but absent from stage 6; computed here | -9.17 | -11.00 to -7.35 | Unseen designs: A\* lower. |
-| Δ between the top-U(F2) entries of each arm (Decoy Gate (a2, no last-ask signal) − Search Winner, Seed 1) — EXPLORATORY, same reason | -2.26 | -3.30 to -1.23 | The surplus-only reading of 'strongest' gives a smaller gap. |
+| Δ between the top-U(F2) entries of each arm (Decoy Gate (a2, no last-ask signal) − Computer-Tuned Run 1) — EXPLORATORY, same reason | -2.26 | -3.30 to -1.23 | The surplus-only reading of 'strongest' gives a smaller gap. |
 
 ## 3. The owner's 10% rule across the whole ranking set (EXPLORATORY)
 
@@ -85,16 +85,16 @@ Stage 6 (descriptive, unadjusted, no verdicts):
 |---|---|---|---|
 | 1 | Pocket Rule (`pocket_pocket_seed_3`) (48.1; 49.0) | Pocket Rule (`pocket_pocket_seed_3`) (48.6) | Pocket Rule (48.1) / Pocket Rule (48.6) |
 | 2 | Open Floor, Lenient Final Answer (theory check) (`derived/a_star_Htheory`) (52.7; 39.0) | Signal Floor (`g02/a4/main2`) (49.0) | Shaded Slow Conceder (51.2) / Signal Floor (49.0) |
-| 3 | Search Champion (`c2_control_seed_5_s2_g02_1`) (53.5; 51.2) | Search Champion (`c2_control_seed_5_s2_g02_1`) (52.4) | Search Champion (53.5) / Search Champion (52.4) |
+| 3 | Computer-Tuned Champion (`c2_control_seed_5_s2_g02_1`) (53.5; 51.2) | Computer-Tuned Champion (`c2_control_seed_5_s2_g02_1`) (52.4) | Computer-Tuned Champion (53.5) / Computer-Tuned Champion (52.4) |
 
-Overall best by U: Search Champion (`c2_control_seed_5_s2_g02_1`) (U 53.5); by held-out S2: Search Champion (`c2_control_seed_5_s2_g02_1`) (S2 52.4). U ratio − 1 (Fieller-type 95% interval, paired per opponent, unadjusted):
+Overall best by U: Computer-Tuned Champion (`c2_control_seed_5_s2_g02_1`) (U 53.5); by held-out S2: Computer-Tuned Champion (`c2_control_seed_5_s2_g02_1`) (S2 52.4). U ratio − 1 (Fieller-type 95% interval, paired per opponent, unadjusted):
 
 | Numerator | Denominator (tier) | U ratio − 1 | 95% CI | under 10%? |
 |---|---|---|---|---|
-| Search Champion | Pocket Rule (1) | 11.1% | 4.7% to 18.1% | unclear |
-| Search Champion | Open Floor, Lenient Final Answer (theory check) (2) | 1.5% | -1.4% to 4.9% | yes, whole interval |
-| Search Champion | Signal Floor (2) | 7.5% | 4.4% to 10.9% | unclear |
-| Search Champion | Shaded Slow Conceder (2) | 4.6% | 1.6% to 7.9% | yes, whole interval |
+| Computer-Tuned Champion | Pocket Rule (1) | 11.1% | 4.7% to 18.1% | unclear |
+| Computer-Tuned Champion | Open Floor, Lenient Final Answer (theory check) (2) | 1.5% | -1.4% to 4.9% | yes, whole interval |
+| Computer-Tuned Champion | Signal Floor (2) | 7.5% | 4.4% to 10.9% | unclear |
+| Computer-Tuned Champion | Shaded Slow Conceder (2) | 4.6% | 1.6% to 7.9% | yes, whole interval |
 
 **Plainly.** On surplus alone the rule points to a tier-2 cheat-sheet strategy rather than C\* (tier 3): C\* earns 4.6% more than the best non-ablation tier-2 strategy by U, Shaded Slow Conceder (95% CI 1.6% to 7.9%), and 7.5% more than Signal Floor (4.4% to 10.9%), both point estimates below 10% (the Signal Floor interval reaches 10.9%, so a gap slightly above 10% is not excluded). 'All else equal' does not hold for Shaded Slow Conceder: its S_adv is 35.3 against C\*'s 51.2. The tier-2 strategy with the best held-out balance is Signal Floor (`g02/a4/main2`) (U 49.8, S_adv 48.1), so a person following the rule would use Signal Floor (with that caveat); the cost against C\* is about 3.7 points of U and 3.1 of S_adv. The tier-2 ablation 'Open Floor, Lenient Final Answer' has U 52.7 but S_adv 39.0. Against the best tier-1 pocket rule (Pocket Rule) C\* earns 11.1% more (CI 4.7% to 18.1%): the point estimate is above 10% but the interval includes 10%. This ranks strategies in hindsight on R2 and is descriptive.
 
@@ -152,15 +152,15 @@ Across the 22 ranking-set members other than Never Trade and the three ablations
 
 | # | Opponent | median U | best U (by whom) | A\* | C\* |
 |---|---|---|---|---|---|
-| 1 | AgentK (ANAC 2010 winner; adaptive target), instance 1 (`lr2-agentk-1`) | 0.5 | 6.8 (AgentGG (published agent)) | 0.0 | 4.3 |
-| 2 | AgentK (ANAC 2010 winner; adaptive target), instance 2 (`lr2-agentk-2`) | 0.5 | 8.1 (Search Winner, Seed 3) | 0.0 | 4.4 |
-| 3 | HardHeaded (ANAC 2011 winner; very slow concession), instance 1 (`lr2-hardheaded-1`) | 3.0 | 11.7 (Search Champion) | 0.5 | 11.7 |
-| 4 | HardHeaded (ANAC 2011 winner; very slow concession), instance 2 (`lr2-hardheaded-2`) | 10.5 | 23.1 (Search Champion) | 8.8 | 23.1 |
+| 1 | AgentK (ANAC 2010 winner; adaptive target), instance 1 (`lr2-agentk-1`) | 0.5 | 6.8 (AgentGG (published negotiation program)) | 0.0 | 4.3 |
+| 2 | AgentK (ANAC 2010 winner; adaptive target), instance 2 (`lr2-agentk-2`) | 0.5 | 8.1 (Computer-Tuned Run 3) | 0.0 | 4.4 |
+| 3 | HardHeaded (ANAC 2011 winner; very slow concession), instance 1 (`lr2-hardheaded-1`) | 3.0 | 11.7 (Computer-Tuned Champion) | 0.5 | 11.7 |
+| 4 | HardHeaded (ANAC 2011 winner; very slow concession), instance 2 (`lr2-hardheaded-2`) | 10.5 | 23.1 (Computer-Tuned Champion) | 8.8 | 23.1 |
 | 5 | Zeuthen risk strategy, instance 2 (`lr2-zeuthen-2`) | 13.0 | 36.8 (Pocket Rule) | 0.0 | 4.6 |
 | 6 | BRAM (ANAC 2011; holds its demand, then concedes linearly), instance 1 (`lr2-bram-1`) | 15.1 | 25.0 (Shaded Slow Conceder) | 13.6 | 24.1 |
-| 7 | Hardliner (common tactic, variant 1) (`cr-hardliner-1`) | 18.6 | 27.5 (AgentGG (published agent)) | 18.0 | 27.1 |
-| 8 | AI author q07: 'posted floor' (`ar-q07-3`) | 19.7 | 28.0 (Search Winner, Seed 4) | 19.5 | 27.1 |
-| 9 | MiCRO (concedes only when the other side does), instance 1 (`lr2-micro-1`) | 24.2 | 26.3 (AgentGG (published agent)) | 24.2 | 26.1 |
+| 7 | Hardliner (common tactic, variant 1) (`cr-hardliner-1`) | 18.6 | 27.5 (AgentGG (published negotiation program)) | 18.0 | 27.1 |
+| 8 | AI author q07: 'posted floor' (`ar-q07-3`) | 19.7 | 28.0 (Computer-Tuned Run 4) | 19.5 | 27.1 |
+| 9 | MiCRO (concedes only when the other side does), instance 1 (`lr2-micro-1`) | 24.2 | 26.3 (AgentGG (published negotiation program)) | 24.2 | 26.1 |
 | 10 | Tit-for-Tat (common tactic, variant 2) (`cr-tft-2`) | 24.2 | 42.6 (Tit-for-Tat) | 24.2 | 31.2 |
 
 Stage 5's pre-specified list (median over all 26 members) has the same top 5 in a different order: lr2-agentk-1, lr2-agentk-2, lr2-hardheaded-1, lr2-zeuthen-2, lr2-hardheaded-2. Seven of its ten hardest are published agents (7 of the ten above); the ones nearly everybody struggles against are AgentK (median below 1%) and HardHeaded. Per-stratum mean U by class (unweighted over class members):
@@ -202,11 +202,11 @@ Reading: for 22–26 independent items the two-sided 5% threshold is about |ρ| 
 | AI agent best | Tuned Gate (a3) (`g02/a3/main2`) | 49.7 | 43.0 | 46.3 |
 | AI agent best | Decoy Gate (a2, no last-ask signal) (`g02/a2/main2`) | 49.6 | 45.4 | 47.5 |
 | AI agent best | Open Floor, High Start (`g02/a5/main2`) | 47.0 | 44.9 | 45.9 |
-| control seed winner | Search Champion (`c2_control_seed_5_s2_g02_1`) = C* | 53.5 | 51.2 | 52.4 |
-| control seed winner | Search Winner, Seed 1 (`c2_control_seed_1_s2_g02_1`) | 51.9 | 40.9 | 46.4 |
-| control seed winner | Search Winner, Seed 4 (`c2_control_seed_4_s1_g02_1`) | 51.8 | 40.0 | 45.9 |
-| control seed winner | Search Winner, Seed 2 (`c2_control_seed_2_s1_g02_1`) | 50.7 | 38.7 | 44.7 |
-| control seed winner | Search Winner, Seed 3 (`c2_control_seed_3_s4_g02_1`) | 47.2 | 39.2 | 43.2 |
+| control seed winner | Computer-Tuned Champion (`c2_control_seed_5_s2_g02_1`) = C* | 53.5 | 51.2 | 52.4 |
+| control seed winner | Computer-Tuned Run 1 (`c2_control_seed_1_s2_g02_1`) | 51.9 | 40.9 | 46.4 |
+| control seed winner | Computer-Tuned Run 4 (`c2_control_seed_4_s1_g02_1`) | 51.8 | 40.0 | 45.9 |
+| control seed winner | Computer-Tuned Run 2 (`c2_control_seed_2_s1_g02_1`) | 50.7 | 38.7 | 44.7 |
+| control seed winner | Computer-Tuned Run 3 (`c2_control_seed_3_s4_g02_1`) | 47.2 | 39.2 | 43.2 |
 
 Fact pattern: C\* is one of five control seeds. The other four control winners have U 47.2 to 51.9 and S_adv 38.7 to 40.9; the six agents' bests have U 47.0 to 50.2 and S_adv 43.0 to 48.1. Medians: U 49.8 (agents) vs 51.8 (controls); S_adv 45.2 vs 40.0. So on surplus the control seeds' winners are higher, and on exploitability the agents' bests are more robust than four of the five control winners; C\* is the exception that is high on both. EXPLORATORY: mean U(agents' bests) − mean U(control winners) = -1.66 (95% CI -2.51 to -0.81, paired per opponent; conditional on these 11 strategies). Pre-specified stage-5 statistics: the method-level interval is in section 2; the head-to-head meta-game's symmetric Nash equilibrium is pure 'Open Floor, Lenient Final Answer (theory check)' (payoff 42.2); replicator dynamics end there from 99.5% of starts (the rest at Tit-for-Tat); Nash averaging's maximum-entropy mixture is Posted Price 0.50, Never Trade 0.50 (not unique). Head-to-head shares are among ranking-set members only, not against R2. Figure: `final_population.png`.
 
@@ -216,24 +216,24 @@ Development numbers: U(F2) and S2 on 𝒜_final from the selection rescore (`ite
 
 | Strategy | U(F2) | U(R2) | drop | dev S2 | held-out S2 | dev S_adv | held-out S_adv(i) | F2 C/L/A/H |
 |---|---|---|---|---|---|---|---|---|
-| Open Floor with a Soft Ending (ablation H2) (`derived/a_star_H2`) | 54.0 | 44.4 | -9.6 | 27.7 | 22.9 | 1.5 | 1.5 | – |
+| Open Floor with a Soft Ending (H2) (`derived/a_star_H2`) | 54.0 | 44.4 | -9.6 | 27.7 | 22.9 | 1.5 | 1.5 | – |
 | Decoy Gate (a2, no last-ask signal) (`g02/a2/main2`) | 57.2 | 49.6 | -7.6 | 51.3 | 47.5 | 45.4 | 45.4 | 61/48/57/63 |
 | Open Floor, Lenient Final Answer (theory check) (`derived/a_star_Htheory`) | 59.7 | 52.7 | -7.0 | 47.9 | 45.8 | 36.1 | 39.0 | – |
-| Search Winner, Seed 2 (`c2_control_seed_2_s1_g02_1`) | 57.7 | 50.7 | -7.0 | 46.5 | 44.7 | 35.3 | 38.7 | 65/52/63/51 |
+| Computer-Tuned Run 2 (`c2_control_seed_2_s1_g02_1`) | 57.7 | 50.7 | -7.0 | 46.5 | 44.7 | 35.3 | 38.7 | 65/52/63/51 |
 | Open Floor, High Start (`g02/a5/main2`) | 54.0 | 47.0 | -7.0 | 51.1 | 45.9 | 48.3 | 44.9 | 63/45/59/49 |
 | Tuned Gate (a3) (`g02/a3/main2`) | 56.7 | 49.7 | -7.0 | 52.6 | 46.3 | 48.6 | 43.0 | 63/49/58/57 |
 | Open Floor, Cheat-Sheet Version (`derived/a_star_distilled`) | 52.7 | 45.8 | -6.9 | 48.9 | 45.4 | 45.2 | 45.1 | – |
 | Open Floor (`g02/a5/main1`) | 53.5 | 46.7 | -6.8 | 50.9 | 45.8 | 48.3 | 44.9 | 62/44/60/48 |
-| Search Winner, Seed 1 (`c2_control_seed_1_s2_g02_1`) | 58.6 | 51.9 | -6.7 | 51.4 | 46.4 | 44.2 | 40.9 | 65/51/64/54 |
-| Search Winner, Seed 4 (`c2_control_seed_4_s1_g02_1`) | 58.5 | 51.8 | -6.7 | 50.5 | 45.9 | 42.6 | 40.0 | 64/51/63/55 |
+| Computer-Tuned Run 1 (`c2_control_seed_1_s2_g02_1`) | 58.6 | 51.9 | -6.7 | 51.4 | 46.4 | 44.2 | 40.9 | 65/51/64/54 |
+| Computer-Tuned Run 4 (`c2_control_seed_4_s1_g02_1`) | 58.5 | 51.8 | -6.7 | 50.5 | 45.9 | 42.6 | 40.0 | 64/51/63/55 |
 | Tit-for-Tat (`tft_dev2`) | 44.2 | 38.3 | -5.9 | 43.7 | 34.5 | 43.3 | 30.8 | 52/39/44/42 |
 | Decoy Gate (`g02/a2/main1`) | 55.9 | 50.6 | -5.3 | 50.4 | 47.6 | 44.8 | 44.7 | 60/48/52/63 |
-| AgentGG (published agent) (`l2-agentgg-1`) | 57.8 | 52.9 | -4.9 | 53.4 | 48.9 | 49.0 | 44.9 | 72/52/60/47 |
+| AgentGG (published negotiation program) (`l2-agentgg-1`) | 57.8 | 52.9 | -4.9 | 53.4 | 48.9 | 49.0 | 44.9 | 72/52/60/47 |
 | Decoy Gate (a1) (`g02/a1/main2`) | 54.7 | 49.8 | -4.8 | 49.7 | 47.3 | 44.8 | 44.7 | 60/47/51/61 |
-| Open Floor without the Shade (ablation H1) (`derived/a_star_H1`) | 47.4 | 42.5 | -4.8 | 35.1 | 32.3 | 22.8 | 22.0 | – |
+| Open Floor without the Shade (H1) (`derived/a_star_H1`) | 47.4 | 42.5 | -4.8 | 35.1 | 32.3 | 22.8 | 22.0 | – |
 | Shaded Slow Conceder (`CSB_E2`) | 55.8 | 51.2 | -4.6 | 46.7 | 43.2 | 37.7 | 35.3 | 71/53/51/49 |
-| Search Champion (`c2_control_seed_5_s2_g02_1`) | 57.8 | 53.5 | -4.2 | 54.8 | 52.4 | 51.9 | 51.2 | 63/48/57/62 |
-| Search Winner, Seed 3 (`c2_control_seed_3_s4_g02_1`) | 51.1 | 47.2 | -3.9 | 58.0 | 43.2 | 64.8 | 39.2 | 55/42/45/62 |
+| Computer-Tuned Champion (`c2_control_seed_5_s2_g02_1`) | 57.8 | 53.5 | -4.2 | 54.8 | 52.4 | 51.9 | 51.2 | 63/48/57/62 |
+| Computer-Tuned Run 3 (`c2_control_seed_3_s4_g02_1`) | 51.1 | 47.2 | -3.9 | 58.0 | 43.2 | 64.8 | 39.2 | 55/42/45/62 |
 | Signal Floor (`g02/a4/main2`) | 53.5 | 49.8 | -3.7 | 50.9 | 49.0 | 48.2 | 48.1 | 58/44/53/60 |
 | Last-Minute Ultimatum (`holdout(20)`) | 33.5 | 29.8 | -3.7 | 22.2 | 20.1 | 10.8 | 10.4 | 35/36/41/22 |
 | Ratchet (`g02/a6/main1`) | 53.5 | 50.2 | -3.3 | 50.7 | 48.9 | 48.0 | 47.6 | 62/44/53/54 |
@@ -267,8 +267,8 @@ No detectable learning on held-out over three generations; both islands' generat
 | Version | What it removes or changes | U | A\* − version (95% CI) | U ratio A\*/version − 1 | S_adv(i) | X |
 |---|---|---|---|---|---|---|
 | Open Floor (`g02/a5/main1`) | – | 46.7 | – | – | 44.9 | 1.8 |
-| Open Floor without the Shade (ablation H1) (`derived/a_star_H1`) | truthful reservation on the offer path: seller asks cost + 30 (final floor kept); buyer's last bid = value | 42.5 | 4.16 (1.89 to 6.44) | 9.8% | 22.0 | 20.6 |
-| Open Floor with a Soft Ending (ablation H2) (`derived/a_star_H2`) | baseline end-game: last ask = cost, final answer accepts any profitable bid; last bid = value | 44.4 | 2.30 (-1.25 to 5.84) | 5.2% | 1.5 | 42.9 |
+| Open Floor without the Shade (H1) (`derived/a_star_H1`) | truthful reservation on the offer path: seller asks cost + 30 (final floor kept); buyer's last bid = value | 42.5 | 4.16 (1.89 to 6.44) | 9.8% | 22.0 | 20.6 |
+| Open Floor with a Soft Ending (H2) (`derived/a_star_H2`) | baseline end-game: last ask = cost, final answer accepts any profitable bid; last bid = value | 44.4 | 2.30 (-1.25 to 5.84) | 5.2% | 1.5 | 42.9 |
 | Open Floor, Lenient Final Answer (theory check) (`derived/a_star_Htheory`) | only the seller's final answer changes: accept any profitable bid instead of only bids at the floor | 52.7 | -6.00 (-6.61 to -5.39) | -11.4% | 39.0 | 13.7 |
 | Open Floor, Cheat-Sheet Version (`derived/a_star_distilled`) | seller floor rounded to 40% of the gap (A*: 37%); everything else unchanged | 45.8 | 0.95 (0.86 to 1.05) | 2.1% | 45.1 | 0.6 |
 

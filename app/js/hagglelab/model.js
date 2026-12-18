@@ -10,7 +10,8 @@
    - At each turn the mover OFFERS an integer price in 0..100, ACCEPTS the standing offer (t >= 1) or WALKS
      (no deal; amendment A1). At turn 10 only ACCEPT or WALK. No breakdown risk, no cheap talk.
    - Payoffs: seller p - c, buyer v - p on a deal at price p; 0 for both otherwise.
-   - Unit: share of the pie, 100 x own surplus / (v - c) for one game (the headline averages it over games).
+   - Unit: share of the pie. For one game, 100 x own surplus / (v - c); the study's U is 100 x mean surplus over all
+     games, no-deal games counting as 0, divided by the mean pie E[v - c] = 33.67 (research/iteration2_design.md).
 
    Strategy interface (mirrors negotiation.strategy_utils.ScalarObs without claims):
      fn(state, history) -> action

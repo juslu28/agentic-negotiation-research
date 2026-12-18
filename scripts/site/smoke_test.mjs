@@ -36,6 +36,8 @@ const hl = JSON.parse(fs.readFileSync(dataJson || path.join(root, "app/data/hagg
 const R = require(path.join(root, "app/js/hagglelab/recommend.js"));
 const expectPlan = (o) => { const r = R.recommend(hl.strategies, o); return (r.hand || r.pick).strategy; };
 const SELLER_ONLY = ["Say yes if their offer is at least", "You ask"], BUYER_ONLY = ["Say yes if their price is at most", "Otherwise offer"];
+// role words that must not leak into the other role's page (idea, origin, reasoning, practice bots)
+const SELLER_WORDS = [/\byour cost\b/i, /\bLowballer\b/, /Lowballer \/ Highballer/], BUYER_WORDS = [/\byour value\b/i, /\bHighballer\b/, /Lowballer \/ Highballer/];
 const mergedBots = hl.bots.filter((b) => hl.strategies.some((s) => s.code_name === b.code_name)).length;
 const guideCards = hl.strategies.length + hl.bots.length - mergedBots;
 const dark = process.argv.includes("--dark");
@@ -98,6 +100,10 @@ async function run(browser, size) {
     errors.push(tag("the plan table should have five rows for the buyer"));
   const ptxt = await page.innerText("#plan");
   for (const w of SELLER_ONLY) if (ptxt.includes(w)) errors.push(tag(`buyer's plan shows seller instructions: ${w}`));
+  {
+    const body = await page.evaluate(() => document.body.textContent);
+    for (const re of SELLER_WORDS) if (re.test(body)) errors.push(tag(`buyer's page shows seller wording: ${re}`));
+  }
   if (!ptxt.includes("after the results were in")) errors.push(tag("the role breakdown is not labeled as looked at after the results"));
   const order = await page.evaluate(() => ["s-name", "todo", "why", "rec", "weak-h", "practice"].map((id) => document.getElementById(id).getBoundingClientRect().top + window.scrollY));
   if (order.some((y, i) => i && y < order[i - 1])) errors.push(tag(`plan sections out of order: ${order}`));
@@ -117,6 +123,10 @@ async function run(browser, size) {
   const stxt = await page.innerText("#plan");
   if ((await page.getAttribute("#plan-table", "data-role")) !== "seller") errors.push(tag("role switch did not show the seller's table"));
   for (const w of BUYER_ONLY) if (stxt.includes(w)) errors.push(tag(`seller's plan shows buyer instructions: ${w}`));
+  {
+    const body = await page.evaluate(() => document.body.textContent);
+    for (const re of BUYER_WORDS) if (re.test(body)) errors.push(tag(`seller's page shows buyer wording: ${re}`));
+  }
   await page.goBack(); await ready();
 
   // --- maximum performance: the plan to follow by hand, and why the top scorer is not it ---

@@ -56,6 +56,7 @@
 
     <form id="tool" class="card tool" novalidate aria-labelledby="tool-h">
       <h2 id="tool-h">Your situation</h2>
+      <p class="picked-line" id="picked-line" hidden></p>
       <fieldset>
         <legend>Are you buying or selling?</legend>
         <div class="seg">
@@ -107,12 +108,12 @@
         <div class="slider-say" id="prio-say" aria-live="polite">Balanced</div>
       </div>
 
-      <fieldset>
+      <fieldset id="pick-fs">
         <legend>How should we pick your plan?</legend>
         <div class="picks">
           <input type="radio" name="pick" id="pick-rule" value="rule" checked><label for="pick-rule"><b>Best balance</b><span>The simplest plan that is within 10% of the best. Our recommendation.</span></label>
           <input type="radio" name="pick" id="pick-simple" value="simple"><label for="pick-simple"><b>Easiest to remember</b><span>A rule of thumb you can keep in your head.</span></label>
-          <input type="radio" name="pick" id="pick-max" value="max"><label for="pick-max"><b>Maximum performance</b><span>The top scorer, even if it needs a computer.</span></label>
+          <input type="radio" name="pick" id="pick-max" value="max"><label for="pick-max"><b>Maximum performance</b><span>The top scorer. If it needs a computer, the highest-scoring plan you can follow by hand.</span></label>
         </div>
       </fieldset>
 

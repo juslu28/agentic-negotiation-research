@@ -1,78 +1,124 @@
 {
  "ai_champion": {
   "label": "Designed by an AI agent in this study",
-  "detail": "An AI agent on team II wrote this strategy as computer code in the third and last design cycle of the study's design competition, and it was chosen as the AI side's best strategy by a rule decided before seeing the results. The agent's notes say it started from the textbook strategies and changed its earlier designs, which hid their lowest price, after attackers learned to guess that price; this version shows it instead. The agent tuned its numbers (37%, 30 points, a quarter and 60%) by testing against practice opponents.",
+  "detail": {
+   "seller": "An AI agent on team 2 wrote this strategy as computer code in the third and last design cycle of the study's design competition, and it was chosen as the AI side's best strategy by a rule decided before seeing the results. The agent's notes say it started from the textbook strategies and changed its earlier designs, which hid their lowest price, after attackers learned to guess that price; this version shows it instead. The agent tuned the seller's numbers (a floor 37% of the way from cost up to 100, and an ask 30 points above it) by testing against practice opponents.",
+   "buyer": "An AI agent on team 2 wrote this strategy as computer code in the third and last design cycle of the study's design competition, and it was chosen as the AI side's best strategy by a rule decided before seeing the results. The agent's notes say it started from the textbook strategies. As a buyer it bids a quarter of its value for four rounds and 60% of its value in the last round; the agent tuned these numbers by testing against practice opponents."
+  },
   "closest_published": [
    {
     "name": "Posted price (hold firm)",
     "citation": "Riley and Zeckhauser (1983), Quarterly Journal of Economics",
-    "differs": "A posted price never moves; Open Floor also asks one unchanging price, but at the very end the seller accepts down to a floor 30 points below that price."
+    "differs": {
+     "seller": "A posted price never moves; Open Floor's ask also never moves, but at the very end you accept down to a floor up to 30 points below it.",
+     "buyer": "A posted price never moves; Open Floor's bids also never react to the seller, but your last bid is higher than your early ones."
+    }
    },
    {
     "name": "Commitment in bargaining",
     "citation": "Schelling (1956), American Economic Review; reprinted in The Strategy of Conflict (1960)",
-    "differs": "Schelling studies why committing to a position helps and how to make it believable; Open Floor simply follows a fixed rule whose floor nothing can move."
+    "differs": "Schelling studies why committing to a position helps and how to make it believable; Open Floor simply follows a fixed rule whose limit nothing can move."
    },
    {
     "name": "The last offer decides (holding out until the deadline)",
     "citation": "Roth, Murnighan and Schoumaker (1988), American Economic Review",
-    "differs": "That work shows experimentally that deals cluster at the deadline; Open Floor's buyer side builds on this by making its one real offer only in the last round."
+    "role": "buyer",
+    "differs": "That work shows experimentally that deals cluster at the deadline. Open Floor's buyer side also makes its one real offer only in the last round; it is close to the textbook last-offer strategy (Last Word on this site), with a last bid of 60% of your value instead of 50% and an early bid of a quarter of your value instead of 0."
    }
   ],
-  "statement": "Built from known ingredients (a fixed price, a firm floor and one last-round offer); we did not find this exact rule, an unchanging ask a fixed 30 points above a floor that is used only for the final answer, in the literature we checked."
+  "statement": {
+   "seller": "Built from known ingredients (a fixed price, a firm floor and one final answer); we did not find this exact rule, an unchanging ask set 30 points above a floor (or at the top of the range) that is used only for the final answer, in the literature we checked.",
+   "buyer": "As a buyer it is close to the textbook last-offer strategy (Last Word on this site), with numbers tuned by the AI agent."
+  }
  },
  "ai_cheatsheet": {
   "label": "Simplified from an AI-designed strategy in this study",
-  "detail": "This is Open Floor, the strategy an AI agent designed in this study, with one number rounded so it is easier to remember: the seller's floor is 40% of the way from cost to 100 instead of 37%. The study's reviewer wrote this version before the final results were known. Everything else is the same as Open Floor.",
+  "detail": {
+   "seller": "This is Open Floor, the strategy an AI agent designed in this study, with one number rounded so it is easier to remember: your floor is 40% of the way from your cost up to 100 instead of 37%. The study's auditor wrote this version before the final results were known. Everything else is the same as Open Floor.",
+   "buyer": "This is Open Floor, the strategy an AI agent designed in this study, with one seller's number rounded so it is easier to remember. The study's auditor wrote this version before the final results were known. The buyer's side is exactly Open Floor's: a quarter of your value for four rounds, then 60%."
+  },
   "closest_published": [
    {
     "name": "Posted price (hold firm)",
     "citation": "Riley and Zeckhauser (1983), Quarterly Journal of Economics",
-    "differs": "A posted price never moves; this strategy also asks one unchanging price, but at the very end the seller accepts down to a floor 30 points lower."
+    "differs": {
+     "seller": "A posted price never moves; this strategy's ask also never moves, but at the very end you accept down to a floor up to 30 points lower.",
+     "buyer": "A posted price never moves; this strategy's bids also never react to the seller, but your last bid is higher than your early ones."
+    }
    },
    {
     "name": "Commitment in bargaining",
     "citation": "Schelling (1956), American Economic Review; reprinted in The Strategy of Conflict (1960)",
-    "differs": "Schelling studies why committing to a position helps; this strategy simply follows a fixed rule whose floor nothing can move."
+    "differs": "Schelling studies why committing to a position helps; this strategy simply follows a fixed rule whose limit nothing can move."
+   },
+   {
+    "name": "The last offer decides (holding out until the deadline)",
+    "citation": "Roth, Murnighan and Schoumaker (1988), American Economic Review",
+    "role": "buyer",
+    "differs": "That work shows experimentally that deals cluster at the deadline. This buyer side also makes its one real offer only in the last round; it is close to the textbook last-offer strategy (Last Word on this site), with different numbers."
    }
   ],
-  "statement": "Same origin as Open Floor: built from known ingredients; we did not find this exact rule in the literature we checked."
+  "statement": {
+   "seller": "Same origin as Open Floor: built from known ingredients; we did not find this exact rule in the literature we checked.",
+   "buyer": "Same as Open Floor's buyer side: close to the textbook last-offer strategy (Last Word on this site), with numbers tuned by the AI agent."
+  }
  },
  "signal_floor": {
   "label": "Designed by an AI agent in this study",
-  "detail": "An AI agent on team II wrote this strategy as computer code during the study's design competition; this version is from the third and last design cycle. Its idea is to hold a high price, then come down in two fixed steps whose size points to its true lowest price, so that an opponent who reads the pattern ends up offering exactly that price and gains nothing by pushing further. The agent tuned its numbers by testing against practice opponents.",
+  "detail": {
+   "seller": "An AI agent on team 2 wrote this strategy as computer code during the study's design competition; this version is from the third and last design cycle. Its idea is to hold a high price, then make two late asks whose spacing points to its true lowest price, so that an opponent who reads the pattern ends up offering exactly that price and gains nothing by pushing further. The agent tuned its numbers by testing against practice opponents.",
+   "buyer": "An AI agent on team 2 wrote this strategy as computer code during the study's design competition; this version is from the third and last design cycle. As a buyer it bids low for three rounds, then makes two late bids whose spacing points to its limit, a firm last bid it never goes above. The agent tuned its numbers by testing against practice opponents."
+  },
   "closest_published": [
    {
     "name": "Slow-start (Boulware) concession",
     "citation": "Faratin, Sierra and Jennings (1998), Robotics and Autonomous Systems",
-    "differs": "A slow-start conceder gives ground along a smooth curve near the deadline; Signal Floor makes two fixed late steps whose spacing encodes its floor."
+    "differs": {
+     "seller": "A slow-start conceder gives ground along a smooth curve near the deadline; Signal Floor makes two fixed late steps whose spacing encodes your floor.",
+     "buyer": "A slow-start conceder gives ground along a smooth curve near the deadline; Signal Floor makes two fixed late steps whose spacing encodes your limit."
+    }
    },
    {
     "name": "Offers that reveal private information",
     "citation": "Admati and Perry (1987), Review of Economic Studies; Cramton (1984), Review of Economic Studies",
-    "differs": "In these theories offers and waiting reveal a bargainer's position as a side effect; Signal Floor shows its floor on purpose, by a fixed formula."
+    "differs": "In these theories offers and waiting reveal a bargainer's position as a side effect; Signal Floor shows its limit on purpose, by a fixed formula."
    },
    {
     "name": "Commitment in bargaining",
     "citation": "Schelling (1956), American Economic Review; reprinted in The Strategy of Conflict (1960)",
-    "differs": "Schelling studies why a believable commitment helps; Signal Floor commits to a floor and also makes it easy to read."
+    "differs": {
+     "seller": "Schelling studies why a believable commitment helps; Signal Floor commits to a floor and also makes it easy to read.",
+     "buyer": "Schelling studies why a believable commitment helps; Signal Floor commits to a last bid and also makes it easy to read. That firm last bid is close to the textbook last-offer idea (Last Word on this site)."
+    }
    }
   ],
-  "statement": "Built from known ingredients (hold high, two late steps to a firm floor, a firm last offer); we did not find the rule of spacing the last two offers so that they point to the floor in the literature we checked."
+  "statement": {
+   "seller": "Built from known ingredients (hold high, two late steps to a firm floor, a firm final answer); we did not find the rule of spacing the last two offers so that they point to the floor in the literature we checked.",
+   "buyer": "Built from known ingredients (bid low, two late steps to a firm last bid); we did not find the rule of spacing the last two offers so that they point to the limit in the literature we checked."
+  }
  },
  "ratchet": {
   "label": "Designed by an AI agent in this study",
-  "detail": "An AI agent on team II wrote this strategy as computer code during the study's design competition; this version is from the third and last design cycle. It lowers its price slowly on a fixed schedule that ignores the other side, and at the very end accepts a much lower price than it was asking, to save the deal. This is close to a well-known published way of conceding over time; what the agent added is the narrow price band and the tuned numbers.",
+  "detail": {
+   "seller": "An AI agent on team 2 wrote this strategy as computer code during the study's design competition; this version is from the third and last design cycle. It lowers its ask slowly on a fixed schedule that ignores the other side, and at the very end accepts a much lower price than it was asking, to save the deal. This is close to a well-known published way of conceding over time; what the agent chose is the narrow price band, the low last-moment threshold and the tuned numbers.",
+   "buyer": "An AI agent on team 2 wrote this strategy as computer code during the study's design competition; this version is from the third and last design cycle. As a buyer it raises its bid slowly on a fixed schedule, up to half its value, and in the last round accepts an ask of up to 65% of its value, to save the deal. This is close to a well-known published way of conceding over time; what the agent chose is the schedule and the tuned numbers, and the softer last-round limit was borrowed from a teammate."
+  },
   "closest_published": [
    {
     "name": "Slow-start (Boulware) concession",
     "citation": "Faratin, Sierra and Jennings (1998), Robotics and Autonomous Systems",
-    "differs": "That paper defines offers that follow a fixed time curve toward a limit; Ratchet uses such a curve but only over a narrow band (90% to 80% of its room) and stops far above its limit."
+    "differs": {
+     "seller": "That paper defines offers that follow a fixed time curve toward a limit; Ratchet uses such a curve but only over a narrow band (90% to 80% of your room) and stops far above your limit.",
+     "buyer": "That paper defines offers that follow a fixed time curve toward a limit; Ratchet's bids follow such a curve from the bottom of the range up to half your value."
+    }
    },
    {
     "name": "Accepting at the last moment (acceptance rules)",
     "citation": "Baarslag, Hindriks and Jonker (2014), Decision Support Systems",
-    "differs": "That paper compares rules for when to say yes, including a lower threshold near the deadline; Ratchet uses one such combination with a tuned threshold (35% of its room)."
+    "differs": {
+     "seller": "That paper compares rules for when to say yes, including a lower threshold near the deadline; Ratchet uses a combination of that kind (we checked the paper at abstract level only), with a tuned threshold (35% of your room).",
+     "buyer": "That paper compares rules for when to say yes, including a separate threshold near the deadline; Ratchet uses a combination of that kind (we checked the paper at abstract level only), with a tuned last-round limit (65% of your value)."
+    }
    },
    {
     "name": "Monotonic concession (Zeuthen strategy)",
@@ -80,29 +126,53 @@
     "differs": "There, who concedes depends on how much each side has to lose; Ratchet's concessions are fixed in advance, and its name does not refer to this work."
    }
   ],
-  "statement": "This is essentially a published slow-start concession tactic over a narrow price band, plus a lower last-moment acceptance threshold, with numbers tuned by the AI agent."
+  "statement": {
+   "seller": "This is essentially a published slow-start concession tactic over a narrow price band, plus a lower last-moment acceptance threshold, with numbers tuned by the AI agent.",
+   "buyer": "This is essentially a published slow-start concession tactic, plus a separate, softer last-moment acceptance limit, with numbers tuned by the AI agent."
+  }
  },
  "island_one": {
   "label": "Designed by AI agents in this study",
-  "detail": "Two AI agents on team I wrote this strategy during the study's design competition: one wrote the code in the second design cycle, and a teammate re-tuned its numbers in the third and last cycle. It was team I's best strategy. It holds an extreme price, at or near its own end of the range, for four rounds, then makes one large move to a firm final price. Its uneven round-by-round acceptance limits are the agents' tuned values, reported as designed.",
+  "detail": {
+   "seller": "Two AI agents on team 1 wrote this strategy during the study's design competition: one wrote the code in the second design cycle, and a teammate re-tuned its numbers in the third and last cycle and added the readable last ask. It was team 1's best strategy. As a seller it asks the top price for four rounds, then makes one large move to a last ask 30 points above a firm floor. Its uneven round-by-round acceptance limits are the agents' tuned values, reported as designed. Its last ask (floor plus 30) is the same as Open Floor's; the two teams' versions arose separately.",
+   "buyer": "Two AI agents on team 1 wrote this strategy during the study's design competition: one wrote the code in the second design cycle, and a teammate re-tuned its numbers in the third and last cycle. It was team 1's best strategy. As a buyer it keeps its bids very low for four rounds (rising only to 20% of its value), then makes one firm last bid of 60% of its value. Its uneven round-by-round acceptance limits are the agents' tuned values, reported as designed."
+  },
   "closest_published": [
    {
     "name": "Extreme first offers as anchors",
     "citation": "Galinsky and Mussweiler (2001), Journal of Personality and Social Psychology",
-    "differs": "That research finds bold first offers pull the final price their way; Decoy Gate opens at the top price but relies on a fixed floor rather than on the anchor working."
+    "differs": {
+     "seller": "That research finds bold first offers pull the final price their way; Decoy Gate opens at the top price but relies on a fixed floor rather than on the anchor working.",
+     "buyer": "That research finds bold first offers pull the final price their way; Decoy Gate opens with a very low bid but relies on a firm last bid rather than on the anchor working."
+    }
    },
    {
     "name": "Posted price (hold firm)",
     "citation": "Riley and Zeckhauser (1983), Quarterly Journal of Economics",
-    "differs": "Holding firm means never moving; Decoy Gate holds the top price for four rounds and then makes one large drop."
+    "differs": {
+     "seller": "Holding firm means never moving; Decoy Gate holds the top price for four rounds and then makes one large drop.",
+     "buyer": "Holding firm means never moving; Decoy Gate creeps up only slightly for four rounds and then makes one large jump to its last bid."
+    }
+   },
+   {
+    "name": "A large request, then a smaller one (door-in-the-face)",
+    "citation": "Cialdini et al. (1975), Journal of Personality and Social Psychology",
+    "role": "seller",
+    "differs": "Studies compliance with requests, not price bargaining; Decoy Gate's single retreat lands a fixed 30 points above a committed floor."
    },
    {
     "name": "Commitment in bargaining",
     "citation": "Schelling (1956), American Economic Review; reprinted in The Strategy of Conflict (1960)",
-    "differs": "Schelling studies why committing helps; Decoy Gate commits to a floor and a firm last bid by a fixed rule."
+    "differs": {
+     "seller": "Schelling studies why committing helps; Decoy Gate commits to a floor by a fixed rule.",
+     "buyer": "Schelling studies why committing helps; Decoy Gate commits to a firm last bid by a fixed rule, close to the textbook last-offer idea (Last Word on this site)."
+    }
    }
   ],
-  "statement": "Built from known ingredients (an extreme opening, a firm floor, one late drop and a firm last bid); we did not find this exact combination in the literature we checked."
+  "statement": {
+   "seller": "Built from known ingredients (an extreme opening, one late retreat and a firm floor); we did not find this exact combination in the literature we checked.",
+   "buyer": "Built from known ingredients (very low early bids and one firm last bid, close to the textbook last-offer idea); we did not find this exact combination, with its round-by-round acceptance limits, in the literature we checked."
+  }
  },
  "search_champion": {
   "label": "Found by computer tuning in this study",
@@ -111,7 +181,7 @@
    {
     "name": "Tuning negotiation strategies by computer",
     "citation": "Renting, Hoos and Jonker (2020), AAMAS",
-    "differs": "That work tuned an existing competition agent with a different tuning tool; here the template and the opponents are this study's own."
+    "differs": "An earlier example of tuning a negotiation strategy's settings by computer; here the template, the opponents and the method (CMA-ES) are this study's."
    },
    {
     "name": "Splitting a negotiator into bidding, opponent response and acceptance parts",
@@ -127,20 +197,23 @@
   "statement": "A setting of a published-style strategy template found by computer tuning in this study."
  },
  "pocket_rule": {
-  "label": "Found by computer tuning in this study",
-  "detail": "A computer tuned very short rules that a person can memorize: three numbers for where to open, how much to concede each round, and how close to your limit to go. It tried many settings against the practice opponents and kept the best. The winning rule opens near your end of the range and gives up 18% of the remaining distance each round.",
+  "label": "Found by a computer search over short, memorizable rules in this study",
+  "detail": "A computer searched over very short rules that a person can memorize: three numbers for where to open, how much to concede each round, and how close to your limit to go. It tried many settings against the practice opponents and kept the best. This search is separate from the computer tuning of the 26-number template. The winning rule opens near your end of the range and gives up 18% of the remaining distance each round.",
   "closest_published": [
    {
     "name": "Slow-start (Boulware) concession",
     "citation": "Faratin, Sierra and Jennings (1998), Robotics and Autonomous Systems",
-    "differs": "That paper defines offers that follow a fixed schedule over time; the Pocket Rule is one simple schedule of that kind, with its three numbers chosen by computer tuning."
+    "differs": "That paper defines offers that follow a fixed schedule over time; the Pocket Rule is one simple schedule of that kind, with its three numbers chosen by the computer search."
    }
   ],
-  "statement": "A simple concession schedule of a published kind, with its three numbers chosen by computer tuning in this study."
+  "statement": "A simple concession schedule of a published kind, with its three numbers chosen by a computer search in this study."
  },
  "last_offer": {
   "label": "Textbook theory",
-  "detail": "This strategy comes from bargaining theory: when waiting costs nothing, the last offer decides the deal, so the buyer saves its one real offer for the end. The study worked out the best take-it-or-leave-it bid for this game (half your value) and, for the seller, the best fixed price and a 20-point minimum profit at the end.",
+  "detail": {
+   "seller": "This strategy comes from bargaining theory: when waiting costs nothing, the last offer decides the deal. For the seller, the study worked out the best fixed price for this game (halfway between your cost and 100) and a minimum profit of 20 points for your final answer.",
+   "buyer": "This strategy comes from bargaining theory: when waiting costs nothing, the last offer decides the deal, so you save your one real offer for the end. The study worked out the best take-it-or-leave-it bid for this game: half your value."
+  },
   "closest_published": [
    {
     "name": "Last-offer advantage in bargaining with a fixed end",
@@ -150,12 +223,16 @@
    {
     "name": "Posted price (hold firm)",
     "citation": "Riley and Zeckhauser (1983), Quarterly Journal of Economics",
-    "differs": "Shows a single take-it-or-leave-it price is the best a side can do against one counterpart; Last Word uses that price as its final offer."
+    "differs": {
+     "seller": "Shows a single take-it-or-leave-it price is the best a side can do against one counterpart; Last Word asks that price every round.",
+     "buyer": "Shows a single take-it-or-leave-it price is the best a side can do against one counterpart; Last Word uses that price as your last bid."
+    }
    },
    {
     "name": "Commitment in bargaining",
     "citation": "Schelling (1956), American Economic Review; reprinted in The Strategy of Conflict (1960)",
-    "differs": "The seller's fixed 20-point minimum at the end is a commitment in Schelling's sense, with the number computed by the study."
+    "role": "seller",
+    "differs": "Your fixed 20-point minimum at the end is a commitment in Schelling's sense, with the number computed by the study."
    }
   ],
   "statement": "A textbook strategy from bargaining theory, with the numbers worked out by the study for this game."
@@ -218,7 +295,7 @@
  },
  "agentgg": {
   "label": "Published negotiation program",
-  "detail": "AgentGG won the main league of the 2019 international Automated Negotiating Agents Competition (ANAC), where computer programs negotiate against each other. The original negotiates over many issues at once; the study rewrote it for haggling over a single price, following its published description. It is therefore an adaptation, not the original program.",
+  "detail": "AgentGG won the main league of the 2019 international Automated Negotiating Agents Competition (ANAC), where computer programs negotiate against each other. The original negotiates over many issues at once; the study rewrote it for haggling over a single price from its published description and a reconstruction of its competition code from memory, so it is an approximate adaptation, not the original program.",
   "closest_published": [
    {
     "name": "AgentGG (ANAC 2019 winner)",
@@ -226,7 +303,7 @@
     "differs": "This is the source; the study's version is adapted to a single price."
    }
   ],
-  "statement": "A published competition program, adapted by the study to single-price haggling."
+  "statement": "A published competition program, adapted approximately by the study to single-price haggling."
  },
  "tit_for_tat": {
   "label": "Common tactic",
@@ -243,11 +320,11 @@
     "differs": "A published negotiation program that also reciprocates, but measures concessions against an estimate of a fair deal."
    }
   ],
-  "statement": "A common, published negotiating tactic, with one goodwill setting chosen by the study."
+  "statement": "A common, published negotiating tactic, with one goodwill setting drawn at random for the study's practice set."
  },
  "ultimatum20": {
   "label": "Common tactic",
-  "detail": "Holding out and then making a single take-it-or-leave-it offer at the last moment is a familiar negotiating tactic. This version was one of the common tactics in the study's practice set: it gives nothing until its last offer, then takes the other side's latest price and moves it 20 points its own way.",
+  "detail": "Holding out and then making a single final offer at the last moment is a familiar negotiating tactic. This version was one of the common tactics in the study's practice set: it gives nothing until its last offer, then takes the other side's latest price and moves it 20 points its own way.",
   "closest_published": [
    {
     "name": "Commitment in bargaining",

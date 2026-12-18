@@ -86,7 +86,11 @@ check(r.pick.strategy.id === "wild", "rule at w = 1: surplus only, higher score 
 r = R.recommend(pool, { group: "all", role: "buyer", w: 0.5, mode: "simple" });
 check(r.pick.strategy.id === "pocket" && r.pick.strategy.tier === 1, "easiest to remember: tier 1 only");
 r = R.recommend(pool, { group: "all", role: "seller", w: 0.5, mode: "max" });
-check(r.pick.strategy.id === "cstar" && r.yardstick && r.hand.strategy.id === "sf", "maximum performance: the top scorer as yardstick, the rule's pick to play by hand");
+check(r.pick.strategy.id === "cstar" && r.yardstick && r.hand.strategy.id === "sf", "maximum performance: the top scorer as yardstick, the best playable plan to play by hand");
+r = R.recommend([ref("cstar", 3, 70, 50, false), ref("sf", 2, 66, 49, true), ref("pocket", 1, 64, 49.5, true)], { group: "all", role: "seller", w: 0.5, mode: "max" });
+check(r.yardstick && r.hand.strategy.id === "sf", "maximum performance plays the highest-scoring playable plan by hand, not the 10% rule's simpler pick");
+check(R.recommend([ref("cstar", 3, 70, 50, false), ref("sf", 2, 66, 49, true), ref("pocket", 1, 64, 49.5, true)], { group: "all", role: "seller", w: 0.5 }).pick.strategy.id === "pocket",
+  "the 10% rule picks the simpler plan in the same pool");
 r = R.recommend([ref("cstar", 3, 90, 50, false), ref("a", 2, 50, 40, true), ref("p", 1, 48, 45, true)], { group: "all", role: "seller", w: 0.5 });
 check(r.pick.strategy.id === "p" && r.fallback, "fallback: the rule among the playable strategies when none is within 10% of the best");
 r = R.recommend([ref("x", 1, 50, null, true), ref("y", 2, 40, 20, true)], { group: "all", role: "seller", w: 0.5 });
@@ -126,7 +130,8 @@ if (data.status === "final" && F && F.rule10) {
     const d1 = R.recommend(data.strategies, { group: "all", role, w: 0.5, mode: "simple", pooled: true });
     check(d1.pick.strategy.id === F.rule10.pocket.id, `easiest to remember ${d1.pick.strategy.id} = ${F.rule10.pocket.id}`);
     const d2 = R.recommend(data.strategies, { group: "all", role, w: 0.5, mode: "max", pooled: true });
-    check(d2.pick.strategy.id === F.rule10.best.id && d2.yardstick && d2.hand.strategy.id === F.rule10.pick.id, "maximum performance shows the best as the yardstick");
+    check(d2.pick.strategy.id === F.rule10.best.id && d2.yardstick && d2.hand === d2.ranked.filter((x) => x.strategy.coach !== false)[0],
+      "maximum performance shows the best as the yardstick and the best playable plan to follow");
     const dr = R.recommend(data.strategies, { group: "all", role, w: 0.5, mode: "rule" });
     check(dr.byRole && dr.pick.U === dr.pick.strategy.scores.all.by_role[role].U, `the default ranks on the ${role}'s own numbers`);
   }

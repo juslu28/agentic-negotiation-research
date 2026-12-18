@@ -14,20 +14,20 @@ published agents, common tactics) against 124 opponents no designer has seen, an
 
 **Result: no.** The guarded final evaluation ran once on 2026-12-16. The AI league's pick (Open Floor) earned
 46.7% of the pie and the computer-tuned strategy (Computer-Tuned Champion) 53.5%: Δ = −6.81 share points (95% CI
-−8.35 to −5.26), "no meaningful advantage (worse)" under the pre-specified rule. The computer-tuned strategy was also
+−8.35 to −5.26, clustered by held-out opponent), "no meaningful advantage (worse)" under the pre-specified rule. The computer-tuned strategy was also
 less exploitable by the post-freeze attacker search (51.2% against 44.9%); a separately reported code-reading
-attacker reverses that ordering (descriptive). Over three generations the league's robust scores were flat.
+attacker reverses that ordering (descriptive). Over three generations the league's balanced scores (half share of the pie, half worst-case share) were flat.
 The human-calibrated opponents are synthetic models, not people.
 
 - Paper: `report/report_v2.md` (PDF `report/report_v2.pdf`); plain-language overview: `report/overview_v2.md`
   (PDF `report/overview_v2.pdf`); build with `bash report/build_v2.sh`.
-- Site: HaggleLab, the static site in `app/` (the tool, plan and strategy guide; see "Website" below).
+- Site: HaggleLab in `app/`: `index.html` (the tool), `plan.html`, `guide.html`, `study.html` (see "Website" below).
 - Protocol: `research/protocol_v2.md` (fixed at commit 59bcfc2; deviations in section 11).
 - Final summary: `iter2/final2/summary.md` (results commit 7e0c316; freeze commit da068bc; seeds published in
   `iter2/freeze/seeds_revealed.json`). Check with
   `python scripts/final2.py verify --seeds iter2/freeze/seeds_revealed.json`.
-- Analysis: `iter2/analysis/final_report.md`, `league_report.md` and `sense_check.md` (did the AI agents get a
-  fair shot? exploratory); strategies: `report/strategies_v2.md`.
+- Analysis: `iter2/analysis/final_report.md`, `league_report.md` and `sense_check.md` (after-the-fact review of
+  budgets, time and information; exploratory); strategies: `report/strategies_v2.md`.
 
 Regenerate iteration 2's outputs (committed files only):
 
@@ -221,22 +221,33 @@ documented in the script's docstring. Tests use fake sealed inputs
 ## Website: HaggleLab
 
 Static site in `app/` (vanilla JS, no build step, same-origin only, self-hosted font; Vercel serves it via
-`vercel.json`). HaggleLab is the tool-first public site: `index.html` (the tool), `plan.html` (the plan in the
-user's numbers, what beats it, and a practice simulator), `guide.html` (every strategy) and `study.html` (the
-study: question, result, limits and links to the paper and data). The game logic is in
+`vercel.json`). HaggleLab is the tool-first public site: `index.html` (the tool: role, walk-away price, likely range, opponent
+and priority), `plan.html` (a buyer-only or seller-only plan in the user's numbers, why it works, why we recommend
+it, where it came from, what beats it, and a practice simulator), `guide.html` (the 14 strategies the site uses
+and the practice bots, one role at a time; all 26 finalists are in `report/strategies_v2.md`) and `study.html`
+(the study: question, result, limits and links to the paper and data; its figures are lay versions drawn by
+`scripts/site/site_figures.py` from `iter2/analysis/final_report.json`). The game logic is in
 `app/js/hagglelab/` (`model.js` E2 rules, `bots.js` JS ports of the common tactics, `recommend.js`, `simulate.js`).
-Its data contract is `docs/hagglelab_data.md`. Iteration 1's research site lives at `app/research/` and reads
-`app/data/*.json`.
+Its data contract is `docs/hagglelab_data.md`. The builder takes plain names, ideas, the reasoning for each role
+and cheat-sheet notes from `app/data/strategy_names_v2.json`, and the origins and closest published ideas from
+`app/data/provenance_v2.json` (checked against `research/audits/iter2_provenance_check.md`).
 
 ```bash
 PYTHONPATH=src python scripts/site/build_hagglelab.py   # app/data/hagglelab.json (status final, from iter2/final2/) and report/strategies_v2.md
-PYTHONPATH=src python scripts/site/build_data.py        # rebuild the research page's app/data/*.json
 python -m http.server -d app 8000                       # view it
+python scripts/site/site_figures.py                     # study-page figures in app/img/research/ (plotting only)
 node scripts/site/hagglelab_selftest.mjs                # game-logic self-test (also run by pytest)
 node scripts/site/smoke_test.mjs                        # Playwright smoke test of every page, desktop and mobile;
                                                         # screenshots in report/hagglelab/screenshots/
 python -m pytest -q tests/test_site_data.py tests/test_vercel_config.py tests/test_hagglelab_data.py tests/test_hagglelab_js.py
 ```
 
-The final-results panel shows all six stages, rebuilt from the committed `final/` (before
-`final/results.json` existed it showed stages 1–4 as interim results).
+### Iteration 1 research site
+
+Iteration 1's research site lives at `app/research/` and reads `app/data/*.json`. Its final-results panel shows
+all six stages, rebuilt from the committed `final/` (before `final/results.json` existed it showed stages 1–4 as
+interim results).
+
+```bash
+PYTHONPATH=src python scripts/site/build_data.py        # rebuild the research page's app/data/*.json
+```

@@ -42,12 +42,12 @@
     <div class="grid two">
       <div class="card" id="r-main"></div>
       <figure class="card fig"><img src="/img/research/final_deltas.png" alt="Dot plot: for each test opponent, the AI-designed strategy's share minus the computer-tuned strategy's share, as seller and as buyer, by opponent group." loading="lazy" width="1600" height="736">
-        <figcaption>Where the AI-designed strategy (A*) loses to the computer-tuned strategy (C*): one dot per test opponent. Most of the gap is on the selling side and against the computer models of human hagglers (models, not people). Looked at after the results were in.</figcaption></figure>
+        <figcaption>Where the AI agents' pick loses to the computer-tuned pick: one dot per test opponent. Most of the gap is on the selling side and against the computer models of human hagglers (models, not people). Looked at after the results were in.</figcaption></figure>
     </div>
   </section>
 
   <section class="section" aria-labelledby="r-fair-h">
-    <h2 id="r-fair-h">Did the AI agents get a fair shot?</h2>
+    <h2 id="r-fair-h">How even was the comparison?</h2>
     <div class="card" id="r-fair"></div>
   </section>
 
@@ -55,8 +55,8 @@
     <h2 id="r-pop-h">Every AI agent against every computer-tuning run</h2>
     <div class="grid two">
       <div class="card" id="r-pop"></div>
-      <figure class="card fig"><img src="/img/research/final_population.png" alt="Scatter plot: each AI agent's best strategy and each computer-tuning run's winner: share of the pie against the test opponents, against the share kept against an opponent built specifically to beat it." loading="lazy" width="1520" height="704">
-        <figcaption>Each AI agent's best strategy and each computer-tuning run's winner: share of the pie against the test opponents (across) and worst-case share, kept against an opponent built specifically to beat it (up).</figcaption></figure>
+      <figure class="card fig"><img src="/img/research/final_population.png" alt="Two dot plots: each AI agent's best strategy and each computer-tuning run's winner, by share of the pie against the test opponents (left) and by worst-case share (right)." loading="lazy" width="1520" height="704">
+        <figcaption>Each AI agent's best strategy and each computer-tuning run's winner. Left: share of the pie against the test opponents. Right: worst-case share, kept against an opponent built specifically to beat it. The bar marks the median.</figcaption></figure>
     </div>
   </section>
 
@@ -71,11 +71,7 @@
 
   <section class="section" aria-labelledby="r-learn-h">
     <h2 id="r-learn-h">Did the agents keep improving?</h2>
-    <div class="grid two">
-      <div class="card" id="r-learn"></div>
-      <figure class="card fig"><img src="/img/research/league_learning_curves.png" alt="Line charts of the AI agents' best and median scores over the design cycles of their competition." loading="lazy" width="1920" height="736">
-        <figcaption>The AI agents' design competition over its design cycles: scores at the end of each cycle (solid) and the score against newly built attackers (dashed).</figcaption></figure>
-    </div>
+    <div class="card" id="r-learn"></div>
   </section>
 
   <section class="section" aria-labelledby="r-table-h">
@@ -91,10 +87,10 @@
       <ul>
         <li><b>A simulation.</b> Every opponent is a computer program. The game has one price, five rounds each and no cost of waiting, so deals cluster at the end.</li>
         <li><b>Models, not people.</b> The human-calibrated opponents are synthetic models fitted to online bargaining chats that had no five-round deadline. They say nothing direct about how people haggle.</li>
-        <li><b>One run of each method.</b> The AI agents' design competition ran once; computer tuning ran several independent times, and its pick is the best of those runs. How much the AI competition would vary from run to run is unknown.</li>
-        <li><b>A short AI competition against long computer tuning.</b> The AI agents never saw the computer-tuned strategies or used the tuning tool, and each design cycle lasted minutes (see "Did the AI agents get a fair shot?").</li>
+        <li><b>One run of the AI competition.</b> The AI agents' design competition ran once; computer tuning ran several independent times, and its pick is the best of those runs. How much the AI competition would vary from run to run is unknown.</li>
+        <li><b>A short AI competition against long computer tuning.</b> The AI agents never saw the computer-tuned strategies or used the tuning tool, and each design cycle lasted minutes (see "How even was the comparison?").</li>
         <li><b>Hindsight.</b> The 10% rule across all strategies was applied after the results were in, on the same results, so it is exploratory.</li>
-        <li><b>The attacker has a fixed budget.</b> The opponents built to beat each strategy were found by computer tuning with a fixed number of tries. A stronger attacker might take more, so each worst-case share is an upper bound.</li>
+        <li><b>The attacker has a fixed budget.</b> The opponents built to beat each strategy were found by a computer search with a fixed number of tries. A stronger attacker might take more, so each worst-case share is an upper bound.</li>
       </ul>
     </div>
   </section>
@@ -106,12 +102,12 @@
       <a class="card doc" href="https://github.com/juslu28/agentic-negotiation-research/blob/main/report/report_v2.pdf"><h3>The full report (PDF)</h3><span class="muted">The same report, ready to print.</span><span class="try">On GitHub</span></a>
       <a class="card doc" href="https://github.com/juslu28/agentic-negotiation-research/blob/main/report/overview_v2.md"><h3>The overview</h3><span class="muted">A short read for everyone.</span><span class="try">On GitHub</span></a>
       <a class="card doc" href="https://github.com/juslu28/agentic-negotiation-research/blob/main/report/overview_v2.pdf"><h3>The overview (PDF)</h3><span class="muted">The short read, ready to print.</span><span class="try">On GitHub</span></a>
-      <a class="card doc" href="https://github.com/juslu28/agentic-negotiation-research/blob/main/research/protocol_v2.md"><h3>The protocol</h3><span class="muted">The plan fixed before the final test, with its labeled deviations.</span><span class="try">On GitHub</span></a>
-      <a class="card doc" href="https://github.com/juslu28/agentic-negotiation-research/blob/main/iter2/final2/summary.md"><h3>Final test summary</h3><span class="muted">The results decided before seeing the data, straight from the one-time final test.</span><span class="try">On GitHub</span></a>
-      <a class="card doc" href="https://github.com/juslu28/agentic-negotiation-research/blob/main/iter2/analysis/final_report.md"><h3>Results analysis</h3><span class="muted">Tables, the 10% rule, why the AI pick lost, hardest opponents.</span><span class="try">On GitHub</span></a>
+      <a class="card doc" href="https://github.com/juslu28/agentic-negotiation-research/blob/main/research/protocol_v2.md"><h3>The protocol</h3><span class="muted">The plan fixed before any strategy was designed, with its labeled departures from it.</span><span class="try">On GitHub</span></a>
+      <a class="card doc" href="https://github.com/juslu28/agentic-negotiation-research/blob/main/iter2/final2/summary.md"><h3>Final test summary</h3><span class="muted">The analyses decided before seeing the data, with their results from the one-time final test.</span><span class="try">On GitHub</span></a>
+      <a class="card doc" href="https://github.com/juslu28/agentic-negotiation-research/blob/main/iter2/analysis/final_report.md"><h3>Results analysis</h3><span class="muted">Tables, the 10% rule, why the AI pick lost, hardest opponents. A working analysis file: it uses the study's earlier names (Search Champion = Computer-Tuned Champion).</span><span class="try">On GitHub</span></a>
       <a class="card doc" href="https://github.com/juslu28/agentic-negotiation-research/blob/main/iter2/analysis/league_report.md"><h3>AI competition report</h3><span class="muted">Did the AI agents learn from one design cycle to the next? Repeat losses, variety, family trees.</span><span class="try">On GitHub</span></a>
-      <a class="card doc" href="https://github.com/juslu28/agentic-negotiation-research/blob/main/iter2/analysis/sense_check.md"><h3>Did the agents get a fair shot?</h3><span class="muted">The after-the-fact sense check: budgets, time, what the agents could see.</span><span class="try">On GitHub</span></a>
-      <a class="card doc" href="https://github.com/juslu28/agentic-negotiation-research/blob/main/report/strategies_v2.md"><h3>All the strategies</h3><span class="muted">Every finalist, seller and buyer side by side, with cheat sheets and the reasoning behind them.</span><span class="try">On GitHub</span></a>
+      <a class="card doc" href="https://github.com/juslu28/agentic-negotiation-research/blob/main/iter2/analysis/sense_check.md"><h3>How even was the comparison?</h3><span class="muted">An after-the-fact review of budgets, time and what the agents could see. A working analysis file in the study's earlier wording.</span><span class="try">On GitHub</span></a>
+      <a class="card doc" href="https://github.com/juslu28/agentic-negotiation-research/blob/main/report/strategies_v2.md"><h3>All the strategies</h3><span class="muted">Every finalist, for the seller and for the buyer, with cheat sheets and the reasoning behind them.</span><span class="try">On GitHub</span></a>
       <a class="card doc" href="/research/"><h3>The first iteration</h3><span class="muted">The earlier study's interactive explorer.</span><span class="try">Open</span></a>
     </div>
   </section>

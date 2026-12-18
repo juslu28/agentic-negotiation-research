@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -240,7 +241,8 @@ REAL_BOTS = [
          tip="Every step you take gets halved. Make your steps small.",
          js_impl=dict(family="split", params=dict(open_frac=0.5, accept_gap=2)),
          python=dict(tactic="split", params=dict(open_frac=0.5, accept_gap=2))),
-    dict(id="bot_anchor", name="Lowballer / Highballer", code_name="anchor_split", difficulty="medium", kind="common",
+    dict(id="bot_anchor", name="Lowballer / Highballer", name_by_role=dict(seller="Highballer", buyer="Lowballer"),
+         code_name="anchor_split", difficulty="medium", kind="common",
          description="Opens with an extreme price, then meets you halfway.",
          tip="Ignore the opening number: it is a tactic, not information.",
          js_impl=dict(family="anchor_split", params=dict(anchor=0.05, accept_gap=2)),
@@ -259,13 +261,14 @@ REAL_BOTS = [
          tip="Check early whether their demand beats your walk-away; if so, take it before the end.",
          js_impl=dict(family="hardliner", params=dict(margin=20)), python=dict(tactic="hardliner", params=dict(margin=20))),
     dict(id="bot_holdout", name="Last-Minute Ultimatum", code_name="holdout(20)", difficulty="hard", kind="advanced",
-         description="Never moves until its last price, then makes one take-it-or-leave-it offer a fifth of the price range "
-                     "away from your latest price, in its own favor.",
+         description="Never moves until its last price, then makes one final offer a fifth of the price range away from "
+                     "your latest price, in its own favor. As a seller: after that final ask you still make one last "
+                     "bid. As a buyer: that final bid is take it or leave it.",
          tip="Do not concede into silence. Hold your price; its final offer depends on your last one.",
          js_impl=dict(family="holdout", params=dict(delta=20)), python=dict(member="holdout(20)")),
     dict(id="bot_signal", name="Signal Floor (AI-written cheat sheet)", code_name="g02/a4/main2", difficulty="hard",
          kind="advanced",
-         description="An AI-written cheat-sheet plan: holds a high price for three rounds, then comes down in two fixed steps to a firm floor.",
+         description="An AI-written cheat-sheet plan: holds its price for three rounds, then makes two fixed late moves to a firm limit.",
          tip="Its early price will not move. As a seller, its floor is three steps below its last ask (a step is the drop "
              "between its last two asks). As a buyer, its last bid is its limit.",
          js_impl=dict(family="signal_floor", params=dict(gcap=0.4, ga=[0.5, 0.5, 0.5, 0.45])),
@@ -423,10 +426,13 @@ def opponent_texts(o: dict) -> tuple:
 ATTACKER_PLAIN = [
     ("whitebox", "an attacker that can read the strategy's rules"),
     ("extrapolating_holdout", "a pattern-reading ultimatum: it holds firm, then continues your own price steps and stops where they point"),
-    ("holdout", "the Last-Minute Ultimatum"), ("commit", "a Posted Price that never moves"),
+    ("holdout", "a last-minute ultimatum with a {d}-point margin (the site's Last-Minute Ultimatum uses 20)"),
+    ("commit", "a Posted Price that never moves"),
     ("anchor_ultimatum", "an extreme opening followed by an ultimatum"), ("mimic", "a copycat that switches to an ultimatum"),
-    ("pp_br", "a waiting player: it names the most extreme price every round, then takes your price at the last moment"),
-    ("family_run", "an opponent built by computer tuning to beat this strategy"),
+    ("pp_br(last)", "a waiting player: it names the most extreme price every round, then takes your price at the last moment"),
+    ("pp_br", "a waiting player: it names the most extreme price every round and says yes to the first price of yours "
+              "that still gives it a profit"),
+    ("family_run", "an opponent that a computer search built to beat this strategy"),
     ("league:", "an attacker written by an AI agent during the design competition"),
 ]
 
@@ -436,6 +442,11 @@ def attacker_plain(name) -> str:
         return ""
     for key, txt in ATTACKER_PLAIN:
         if str(name).startswith(key):
+            if "{d}" in txt:
+                m = re.match(r"[a-z_]+\((\d+(?:\.\d+)?)\)", str(name))
+                if not m:
+                    return "a last-minute ultimatum"
+                return txt.format(d=m.group(1))
             return txt
     return str(name)
 
@@ -511,13 +522,15 @@ def exploitability(pt: dict, raw: dict) -> dict:
 WEAK_BEST = 25.0   # below this share for the best ranked strategy, no plan we tested "does well" against an opponent
 
 
-def weaknesses(s1: dict, s5: dict, member: str, opps: dict, plain: dict, keep: int = 3) -> list:
+def weaknesses(s1: dict, s5: dict, member: str, opps: dict, plain: dict, keep: int = 3, site: set = None,
+               own_name: str = None) -> list:
     """Its lowest-share held-out opponents (stage 5's five lowest), one entry per cluster. Each entry says what this
-    strategy kept against the opponent and which ranked strategy kept the most against it (stage 1's table; the
-    never-trade reference point is left out), and nothing else: no advice the data do not support."""
+    strategy kept against the opponent and which strategy shown on the site kept the most against it (stage 1's
+    table; ``site``: the site's members, all finalists but the never-trade reference point when not given), and
+    nothing else: no advice the data do not support."""
     low = (s5.get("lowest5_per_member") or {}).get(member) or []
     tab = s1["table"]
-    ranked = [m for m in tab["members"] if m != "never_trade"]
+    ranked = [m for m in tab["members"] if m != "never_trade" and (site is None or m in site)]
     i = tab["members"].index(member)
     u = {o: float(row[i]) for o, row in zip(tab["opponents"], tab["u"])}
     avg = s1["members"][member]["U_R2"]
@@ -536,15 +549,19 @@ def weaknesses(s1: dict, s5: dict, member: str, opps: dict, plain: dict, keep: i
         how = TACTIC_TEXT[o["cluster"]][0] + " " if o["stratum"] == "C_R" and o["cluster"] in TACTIC_TEXT else ""
         if o["stratum"] == "H_R":
             how = "A model fitted to online haggling chats, not a person. "
-        why = f"{how}Against it this plan kept {u[name]:.1f}% of the pie (its average over all test opponents: {avg:.1f}%)."
+        why = (f"{how}Against it this plan kept {u[name]:.1f}% of the pie (its average over all test opponents, buying "
+               f"and selling combined: {avg:.1f}%).")
         bname = plain.get(best, best)
         if best == member:
-            best_txt = f"This plan did best against it of the {len(ranked)} we tested."
+            best_txt = "Of the strategies on this site, this plan did best against it."
         elif bu < WEAK_BEST:
-            best_txt = f"No plan we tested does well against it; the best, {bname}, kept {bu:.1f}%."
+            best_txt = f"No plan on this site does well against it; the best, {bname}, kept {bu:.1f}%."
         else:
-            best_txt = f"The best plan we tested against it, {bname}, kept {bu:.1f}%."
-        out.append(dict(opponent_id=name, opponent_name=opponent_plain(o), stratum=o["stratum"], share=_r(u[name]),
+            best_txt = f"The best plan on this site against it, {bname}, kept {bu:.1f}%."
+        oname = opponent_plain(o)
+        if own_name and oname.split(" (")[0] == own_name:
+            oname += ": another player using this same tactic, with different settings"
+        out.append(dict(opponent_id=name, opponent_name=oname, stratum=o["stratum"], share=_r(u[name]),
                         why=why, best_member=best, best_name=bname, best_share=_r(bu), counter=best_txt))
         if len(out) >= keep:
             break
@@ -566,7 +583,7 @@ ORIGIN_BY_CLASS = {   # fallback origin labels when provenance_v2.json has no en
     "ai": "Designed by an AI agent in this study",
     "derived": "Derived from an AI-designed strategy in this study",
     "control": "Found by computer tuning in this study",
-    "pocket": "Found by computer tuning in this study",
+    "pocket": "Found by a computer search over short, memorizable rules in this study",
     "theory": "Textbook theory",
     "published": "Published negotiation program",
     "tactics": "Common haggling tactic",
@@ -592,7 +609,8 @@ def origin_of(n: dict, provenance: dict = None) -> dict:
     return {"label": ORIGIN_BY_CLASS.get(n.get("class"), "Part of this study")}
 
 
-def _site_strategy(n: dict, member: str, rs_m: dict, s1, s3, s5, opps, plain: dict, provenance: dict = None) -> dict:
+def _site_strategy(n: dict, member: str, rs_m: dict, s1, s3, s5, opps, plain: dict, provenance: dict = None,
+                   site: set = None) -> dict:
     pt = (s3.get("per_target") or {}).get(member)
     raw = (s3.get("raw") or {}).get(member)
     scores, strata = strategy_scores(s1, pt, member, opps)
@@ -608,7 +626,7 @@ def _site_strategy(n: dict, member: str, rs_m: dict, s1, s3, s5, opps, plain: di
              plan_template=n.get("plan_template"), cheat_sheet=n.get("cheat_sheet"), scores=scores,
              U_strata=strata, U_R2=_r(m["U_R2"]), deal_rate=_r(0.5 * (m["deal_seller"] + m["deal_buyer"]), 4),
              mean_agreement_round=_r(m.get("mean_agreement_round")), exploitability=ex, counters=counters(ex),
-             weaknesses=weaknesses(s1, s5, member, opps, plain), js_impl=n.get("js_impl") if coach else None, coach=coach,
+             weaknesses=weaknesses(s1, s5, member, opps, plain, site=site, own_name=n["name"]), js_impl=n.get("js_impl") if coach else None, coach=coach,
              member=member, idea=n.get("idea"), motivation=n.get("motivation"),
              steps_note=n.get("steps_note") or {"seller": None, "buyer": None},
              origin=origin_of(n, provenance))
@@ -790,7 +808,8 @@ def after_test_notes(strategies: list, results: dict, names_by_member: dict, fin
     if lenient:
         r = rows[lenient]
         txt += (f" A version that accepts any profitable last offer kept {r['U_R2']:.1f}% of the pie, but only "
-                f"{r['S_adv_i']:.1f}% against an opponent built specifically to beat it.")
+                f"{r['S_adv_i']:.1f}% against an opponent built specifically to beat it (both numbers for buying and "
+                f"selling combined).")
     by[A]["after_test"] = txt
     by[C]["after_test"] = (f"How it won (looked at after the results were in): as a seller it holds a high price almost to the end, "
                            f"then accepts most last offers {tc[0]} to {tc[1]} points above its cost, and every offer "
@@ -899,6 +918,7 @@ def real(final_dir: Path = FINAL_DIR, mock: bool = False, names_path: Path = NAM
     mapping = member_map(names, real_rs, rs, mock)
     strategies, names_by_member = [], {}
     plain = {mapping[n["code_name"]]: n["name"] for n in names if mapping.get(n["code_name"])}
+    site = {mapping[n["code_name"]] for n in names if n.get("site") and mapping.get(n["code_name"])}
     for n in names:
         member = mapping.get(n["code_name"])
         if member is None or member not in s1["members"]:
@@ -909,7 +929,7 @@ def real(final_dir: Path = FINAL_DIR, mock: bool = False, names_path: Path = NAM
         rs_m = dict(rs_by[member])
         if mock:
             rs_m["tier"] = n["tier"]
-        strategies.append(_site_strategy(n, member, rs_m, s1, s3, s5, opps, plain, provenance))
+        strategies.append(_site_strategy(n, member, rs_m, s1, s3, s5, opps, plain, provenance, site))
     for s in strategies:
         if mock:
             s["placeholder"] = True
@@ -939,7 +959,8 @@ def real(final_dir: Path = FINAL_DIR, mock: bool = False, names_path: Path = NAM
                                  "the final test."),
                 dict(id="all", name="Not sure", pools=["C", "L", "A", "H"], description="All four groups, weighted equally.")],
         strategies=strategies,
-        bots=[{k: b[k] for k in ("id", "name", "code_name", "difficulty", "kind", "description", "tip", "js_impl")} for b in REAL_BOTS],
+        bots=[{k: b[k] for k in ("id", "name", "name_by_role", "code_name", "difficulty", "kind", "description", "tip", "js_impl")
+               if k in b} for b in REAL_BOTS],
         headline=headline(results, s1, s5, strategies, rs_by, names_by_member, opps),
         opponent_glossary=glossary(),
         research=dict(verdict=results.get("verdict"), primary={k: results["primary"].get(k) for k in ("estimate", "se", "df", "ci")},
@@ -962,10 +983,14 @@ def real(final_dir: Path = FINAL_DIR, mock: bool = False, names_path: Path = NAM
 # Strategy guide (report/strategies_v2.md)
 # =====================================================================================================================
 TIER_TXT = {1: "memorize it", 2: "one-page cheat sheet", 3: "needs a computer"}
-CLASS_TXT = {"ai": "designed by an AI agent", "derived": "derived from the AI-designed strategy",
-             "control": "computer tuning", "pocket": "computer tuning (memorize-it rule)", "theory": "textbook theory",
-             "published": "published negotiation program", "tactics": "common tactic"}
 ROLE_TXT = {"seller": "If you are the seller", "buyer": "If you are the buyer"}
+
+
+def for_role(x, role: str):
+    """A text that may be written per role ({"seller": ..., "buyer": ...}): the role's own, or the shared text."""
+    if isinstance(x, dict):
+        return x.get(role)
+    return x
 
 
 def guide_md(names_path: Path = NAMES, provenance_path: Path = PROVENANCE) -> str:
@@ -985,8 +1010,9 @@ def guide_md(names_path: Path = NAMES, provenance_path: Path = PROVENANCE) -> st
          "round-5 bid the seller can only say yes or no. A seller's **cost** is the least it can sell for without "
          "losing money, and its **room** is 100 minus its cost; a buyer's **value** is the most the item is worth to it. "
          "A **share of the pie** is the part of the gap between the buyer's value and the seller's cost that a side "
-         "keeps, averaged over all games, including games that end with no deal (they count as 0); 50% would be an "
-         "even split if every game ended in a deal. The numbers quoted under \"Why it is built this way\" come from "
+         "keeps, averaged over all games, including games that end with no deal (they count as 0); 50% means a side "
+         "kept half of what was on the table on average, failed haggles included; it does not mean every deal was "
+         "split evenly. The numbers quoted under \"Why it is built this way\" come from "
          "the final test (`iter2/final2/`, via `app/data/hagglelab.json`); the split by role was looked at after the "
          "results were in.", "",
          "| Plain name | Code name | Where it came from | How hard | In the practice simulator |", "|---|---|---|---|---|"]
@@ -998,18 +1024,36 @@ def guide_md(names_path: Path = NAMES, provenance_path: Path = PROVENANCE) -> st
         raise ValueError(f"ranking-set members without a name: {missing}")
     for n in d["strategies"]:
         o = origin_of(n, prov)
+        lab = o["label"]
         L += ["", f"## {n['name']} (`{n['code_name']}`)", "",
-              f"How hard: {TIER_TXT[n['tier']]}. Kind: {CLASS_TXT.get(n['class'], n['class'])}"
+              f"How hard: {TIER_TXT[n['tier']]}. Where it came from: {lab[0].lower() + lab[1:]}"
               + (f"; in the study: {', '.join(n['roles'])}" if n.get("roles") else "") + ".", ""]
-        if n.get("idea"):
+        if isinstance(n.get("idea"), str):
             L += [f"**The idea.** {n['idea']}", ""]
-        L += [n["description"], "", f"**Where it came from.** {o['label']}." + (f" {o['detail']}" if o.get("detail") else "")]
-        if o.get("statement"):
-            L += ["", o["statement"]]
+        L += [n["description"]]
+        if isinstance(o.get("detail"), str) or isinstance(o.get("statement"), str):
+            L += ["", f"**Where it came from.** {lab}." + (f" {o['detail']}" if isinstance(o.get("detail"), str) else "")]
+            if isinstance(o.get("statement"), str):
+                L += ["", o["statement"]]
         for cp in o.get("closest_published") or []:
-            L.append(f"- Closest published idea: {cp.get('name', '')} ({cp.get('citation', '')}). {cp.get('differs', '')}")
+            if not cp.get("role") and isinstance(cp.get("differs", ""), str):
+                L.append(f"- Closest published idea: {cp.get('name', '')} ({cp.get('citation', '')}). {cp.get('differs', '')}")
         for role in ("seller", "buyer"):
-            L += ["", f"### {ROLE_TXT[role]}", "", f"How it plays: {n[role]}"]
+            L += ["", f"### {ROLE_TXT[role]}", ""]
+            idea = for_role(n.get("idea"), role)
+            if idea and not isinstance(n.get("idea"), str):
+                L += [f"**The idea.** {idea}", ""]
+            L += [f"How it plays: {n[role]}"]
+            det, stm = for_role(o.get("detail"), role), for_role(o.get("statement"), role)
+            if not isinstance(o.get("detail"), str) and det:
+                L += ["", f"**Where it came from.** {lab}. {det}"]
+            if not isinstance(o.get("statement"), str) and stm:
+                L += ["", stm]
+            own = [cp for cp in o.get("closest_published") or []
+                   if cp.get("role") == role or (not cp.get("role") and not isinstance(cp.get("differs", ""), str))]
+            for cp in own:
+                L.append(f"- Closest published idea: {cp.get('name', '')} ({cp.get('citation', '')}). "
+                         f"{for_role(cp.get('differs'), role) or ''}")
             cs = (n.get("cheat_sheet") or {}).get(role)
             if cs:
                 L += ["", "Cheat sheet:", ""] + [f"{i + 1}. {x}" for i, x in enumerate(cs)]

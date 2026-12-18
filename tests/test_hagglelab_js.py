@@ -97,6 +97,41 @@ def test_recommendation_uses_the_chosen_roles_numbers():
             assert (p >= x["limit"]) if x["role"] == "seller" else (p <= x["limit"]), x
 
 
+_TIE_JS = r"""
+const path = require("path"), root = process.argv[1];
+const S = require(path.join(root, "app/js/hagglelab/simulate.js"));
+const data = require(path.join(root, "app/data/hagglelab.json"));
+const out = [];
+for (const id of ["posted_price", "last_offer"]) {
+  const s = data.strategies.find((x) => x.id === id);
+  for (let k = 1; k < 1000; k++) {
+    const v = k / 10;
+    for (const role of ["seller", "buyer"]) out.push({ id, role, v, p: S.planRows(s, role, v).rows[0].offer });
+  }
+}
+console.log(JSON.stringify(out));
+"""
+
+
+@needs_node
+def test_posted_price_sheet_tie_rule_matches_the_site():
+    """The cheat sheets' P (seller: halfway between cost and 100; buyer: half the value) with their stated tie rule
+    (exactly halfway between two whole numbers: the seller takes the lower one, the buyer the higher one) is the
+    price the site's bots and plan tables use, at every value a user can type to one decimal (including the odd whole
+    values, where the tie occurs)."""
+    import math
+    r = subprocess.run(["node", "-e", _TIE_JS, str(ROOT)], capture_output=True, text=True, timeout=120)
+    assert r.returncode == 0, r.stderr
+    rows = json.loads(r.stdout)
+    assert len(rows) == 2 * 2 * 999
+    for x in rows:
+        if x["id"] == "last_offer" and x["role"] == "buyer":
+            continue                                   # Last Word's buyer bids the bottom of the range in round 1
+        v = x["v"]
+        want = math.ceil((100 + v) / 2 - 0.5) if x["role"] == "seller" else math.floor(v / 2 + 0.5)
+        assert x["p"] == want, x
+
+
 def test_site_text_is_american_and_plain():
     """The pages' own text and the UI scripts (not the data file) use American spelling and no internal jargon."""
     files = [ROOT / "app" / f for f in ("index.html", "plan.html", "guide.html")] + [ROOT / "app/js/hagglelab/ui.js"]

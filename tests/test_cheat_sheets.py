@@ -248,22 +248,22 @@ def pocket_rule(role, v, t, fin, st, hist):
 def last_word(role, v, t, fin, st, hist):
     j, has = t // 2, st != NO_PRICE
     if role == SELLER:
-        p = round((100 + v) / 2)                            # P: halfway between your cost and 100 (nearest whole)
+        p = math.ceil((100 + v) / 2 - 0.5)                  # P: halfway between your cost and 100 (nearest whole; a tie: lower)
         if fin:
             return final(st >= v + 20)                      # after the last bid: yes if at least your cost plus 20
         return offer(p, has and st >= p)                    # every round: yes if P or more; otherwise ask P
-    b = round(v / 2)                                        # P: half your value (nearest whole)
+    b = math.floor(v / 2 + 0.5)                             # P: half your value (nearest whole; a tie: higher)
     return offer(0 if j < 4 else b, has and st <= b)        # rounds 1-4: yes if P or less, else bid 0; round 5: bid P
 
 
 def posted_price(role, v, t, fin, st, hist):
     has = st != NO_PRICE
     if role == SELLER:
-        p = round((100 + v) / 2)                            # P: halfway between your cost and 100
+        p = math.ceil((100 + v) / 2 - 0.5)                  # P: halfway between your cost and 100 (a tie: lower)
         if fin:
             return final(st >= p)                           # after the last bid: yes if P or more
         return offer(p, has and st >= p)                    # every round: yes if P or more; otherwise ask P
-    b = round(v / 2)                                        # P: half your value
+    b = math.floor(v / 2 + 0.5)                             # P: half your value (a tie: higher)
     return offer(b, has and st <= b)                        # every round: yes if P or less; otherwise bid P
 
 
@@ -368,11 +368,11 @@ SHEET_TEXT_SHA = {   # sha256 of json.dumps(cheat_sheet, sort_keys=True), first 
     "gate_a1": "cec65a834d14f9b1",
     "gate_a2": "267b98bd60b8aa27",
     "island_one": "6d65c758458985f2",
-    "last_offer": "bd3bd35d1f87b60f",
+    "last_offer": "da99e86429252533",
     "never_trade": "3b93ffad77b066ee",
     "open_floor_high": "4a87114ed8a35bb4",
     "pocket_rule": "20629634d4301793",
-    "posted_price": "f1bc55d5611b4976",
+    "posted_price": "23f334b2165ac781",
     "ratchet": "4b4660e8c9bb90f7",
     "shaded_slow": "1b68bbde6084c9d9",
     "signal_floor": "77dbcf9603355a45",

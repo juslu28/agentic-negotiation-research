@@ -83,7 +83,9 @@ def test_mock_build_follows_the_contract(tmp_path):
             assert "person" not in w["opponent_name"] or "not a person" in w["opponent_name"]
             # "what the best ranked strategy kept against it" comes from stage 1's table
             row = dict(zip(s1["table"]["members"], s1["table"]["u"][s1["table"]["opponents"].index(w["opponent_id"])]))
-            best = max((m for m in row if m != "never_trade"), key=lambda m: row[m])
+            # the best plan against it is chosen among the strategies shown on the site
+            shown = {x["member"] for x in d["strategies"]}
+            best = max((m for m in row if m != "never_trade" and m in shown), key=lambda m: row[m])
             assert w["best_member"] == best and abs(w["best_share"] - row[best]) < 1e-3
             assert abs(w["share"] - row[s["member"]]) < 1e-3
             assert best == s["member"] or w["best_name"] in w["counter"]
@@ -217,7 +219,11 @@ def test_site_strategies_explain_themselves_per_role():
         if not n.get("site"):
             continue
         for d in (n, by[n["id"]]):
-            assert isinstance(d.get("idea"), str) and d["idea"].strip(), n["id"]
+            idea = d.get("idea")                     # one idea, or one per role when the roles differ
+            if isinstance(idea, dict):
+                assert set(idea) == {"seller", "buyer"} and all(isinstance(x, str) and x.strip() for x in idea.values()), n["id"]
+            else:
+                assert isinstance(idea, str) and idea.strip(), n["id"]
             for role in ("seller", "buyer"):
                 m = d["motivation"][role]
                 assert isinstance(m, list) and 2 <= len(m) <= 4 and all(isinstance(x, str) and x.strip() for x in m), (n["id"], role)
@@ -227,6 +233,40 @@ def test_site_strategies_explain_themselves_per_role():
     # the uneven thresholds that look like a typo are explained on both sides
     gate = next(n for n in names if n["id"] == "island_one")
     assert "not a typo" in gate["steps_note"]["seller"] and "not a typo" in gate["steps_note"]["buyer"]
+
+
+def test_role_keyed_provenance_is_well_formed():
+    """provenance_v2.json: detail, statement and a closest idea's differs are a string or {seller, buyer}; an entry
+    marked with a role is shown for that role only, and every role keeps at least the label."""
+    prov = json.loads((ROOT / "app" / "data" / "provenance_v2.json").read_text())
+    entries = prov["strategies"] if isinstance(prov, dict) and "strategies" in prov else prov
+    items = entries.items() if isinstance(entries, dict) else ((e.get("id"), e) for e in entries)
+    seen = 0
+    for sid, o in items:
+        if not isinstance(o, dict):
+            continue
+        for k in ("detail", "statement"):
+            v = o.get(k)
+            assert v is None or (isinstance(v, str) and v.strip()) or (isinstance(v, dict) and set(v) == {"seller", "buyer"}), (sid, k)
+        for c in o.get("closest_published", []):
+            assert c.get("role") in (None, "seller", "buyer"), (sid, c.get("name"))
+            dv = c.get("differs")
+            assert dv is None or isinstance(dv, str) or (isinstance(dv, dict) and set(dv) == {"seller", "buyer"}), (sid, c.get("name"))
+        seen += 1
+    assert seen >= 10
+
+
+def test_decoy_gate_seller_note_uses_the_tables_round_numbers():
+    """The seller's plan table puts each yes-limit in the round where the buyer made the bid (simulate.js planRows);
+    the steps note names the same rounds: 75% for round 1, 45% for round 2, 55% for round 3, 90% for round 4."""
+    gate = next(s for s in DATA["strategies"] if s["id"] == "island_one")
+    note = gate["steps_note"]["seller"]
+    for pct, rnd in ((75, 1), (45, 2), (55, 3), (90, 4)):
+        assert re.search(rf"{pct}%( of your room)? for their round-{rnd} bid", note) or (
+            pct == 90 and re.search(r"round-4 bid[^.]*90%", note)), (pct, rnd, note)
+    sa = gate["js_impl"]["params"]["sa"] if "params" in gate.get("js_impl", {}) else None
+    if sa:                                                     # the note's numbers are the strategy's own
+        assert [round(100 * x) for x in sa[1:]] == [75, 45, 55, 90], sa
 
 
 def test_renamed_plain_names():

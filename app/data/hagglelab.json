@@ -71,7 +71,7 @@
    "strategy_class": "ai",
    "roles": [
     "the AI-designed strategy (A*): the AI side's pick",
-    "best strategy of AI team II"
+    "best strategy of AI team 2"
    ],
    "description": "The AI-designed strategy that the AI side picked. As a seller it names one fixed price, 30 points above a floor it never goes below; as a buyer it makes a low fixed bid for four rounds, then one higher last bid.",
    "why": "Its prices never react to the other side, so stalling, bluffing or an extreme opening gets an opponent nothing beyond its limit. In the final test it kept 46.7% of the pie on average against test opponents that neither side had seen (both roles; games with no deal count as 0), and 44.9% against an opponent built specifically to beat it.",
@@ -253,7 +253,7 @@
     {
      "when_you_are": "seller",
      "attacker": "family_run0",
-     "attacker_name": "an opponent built by computer tuning to beat this strategy",
+     "attacker_name": "an opponent that a computer search built to beat this strategy",
      "your_share": 41.621
     },
     {
@@ -269,33 +269,33 @@
      "opponent_name": "AgentK (published negotiation program)",
      "stratum": "L_R",
      "share": 0.0,
-     "why": "Against it this plan kept 0.0% of the pie (its average over all test opponents: 46.7%).",
+     "why": "Against it this plan kept 0.0% of the pie (its average over all test opponents, buying and selling combined: 46.7%).",
      "best_member": "l2-agentgg-1",
      "best_name": "AgentGG (published negotiation program)",
      "best_share": 6.775,
-     "counter": "No plan we tested does well against it; the best, AgentGG (published negotiation program), kept 6.8%."
+     "counter": "No plan on this site does well against it; the best, AgentGG (published negotiation program), kept 6.8%."
     },
     {
      "opponent_id": "lr2-zeuthen-2",
      "opponent_name": "Zeuthen risk strategy (published negotiation program)",
      "stratum": "L_R",
      "share": 0.0,
-     "why": "Against it this plan kept 0.0% of the pie (its average over all test opponents: 46.7%).",
+     "why": "Against it this plan kept 0.0% of the pie (its average over all test opponents, buying and selling combined: 46.7%).",
      "best_member": "pocket_pocket_seed_3",
      "best_name": "Pocket Rule",
      "best_share": 36.835,
-     "counter": "The best plan we tested against it, Pocket Rule, kept 36.8%."
+     "counter": "The best plan on this site against it, Pocket Rule, kept 36.8%."
     },
     {
      "opponent_id": "lr2-hardheaded-1",
      "opponent_name": "HardHeaded (published negotiation program)",
      "stratum": "L_R",
      "share": 0.493,
-     "why": "Against it this plan kept 0.5% of the pie (its average over all test opponents: 46.7%).",
+     "why": "Against it this plan kept 0.5% of the pie (its average over all test opponents, buying and selling combined: 46.7%).",
      "best_member": "c2_control_seed_5_s2_g02_1",
      "best_name": "Computer-Tuned Champion",
      "best_share": 11.664,
-     "counter": "No plan we tested does well against it; the best, Computer-Tuned Champion, kept 11.7%."
+     "counter": "No plan on this site does well against it; the best, Computer-Tuned Champion, kept 11.7%."
     }
    ],
    "js_impl": {
@@ -309,46 +309,59 @@
    },
    "coach": true,
    "member": "g02/a5/main1",
-   "idea": "Name prices that never react to the other side, and keep one firm limit for the final round. Waiting, bluffing or an extreme opening cannot push you past it.",
+   "idea": {
+    "seller": "Ask one price that never changes, and keep a firm floor for your final answer: waiting, bluffing or a low opening bid cannot push you below it.",
+    "buyer": "Make low bids that never change, then one higher last bid that is your firm limit: waiting, bluffing or a high opening ask cannot push you past it."
+   },
    "motivation": {
     "seller": [
-     "Why one fixed ask. Your ask never moves, so a buyer gains nothing by waiting you out, and an extreme opening bid does not pull you down. The ask sits 30 points above your floor, so a buyer who simply meets it gives you a good price.",
-     "Why a floor that can be worked out. Your floor (37% of the way from your cost up to 100) is the least you accept, and it is always exactly 30 points below your ask. The AI agent that designed it first hid its lowest price, but opponents built to beat it learned to guess hidden limits, and wrong guesses cost deals as well as price. So it made the floor easy to find and impossible to get past: an opponent that waits and undercuts ends at your floor, not below it.",
-     "What it gives up. Insisting on the floor at the end turns down many last bids that would still have made you a profit. In the final test, as a seller, it kept 41.0% of the pie on average (made a deal in 31% of games; games with no deal count as 0) and 41.6% against an opponent built specifically to beat it. That is well below its result as a buyer, and, looked at after the results were in, the main reason it lost to the computer-tuned strategy (see the note on why it lost)."
+     "Why one fixed ask. Your ask never moves, so a buyer gains nothing by waiting you out, and an extreme opening bid does not pull you down. The ask sits 30 points above your floor (or at the top of the range, if that is lower), so a buyer who simply meets it gives you a good price.",
+     "Why a floor that can be worked out. Your floor (37% of the way from your cost up to 100) is the least you accept, and it is 30 points below your ask, or less when your ask is capped at the top of the range (100). The AI agent that designed it first hid its lowest price, but opponents built to beat it learned to guess hidden limits, and wrong guesses cost deals as well as price. So it made the floor easy to find and impossible to get past: an opponent that waits and undercuts ends at your floor, not below it.",
+     "What it gives up. Insisting on the floor at the end turns down many last bids that would still have made you a profit. In the final test, as a seller against all four groups of test opponents combined, it kept 41.0% of the pie on average (made a deal in 31% of games; games with no deal count as 0) and 41.6% against an opponent built specifically to beat it. That is well below its result as a buyer, and, looked at after the results were in, the main reason it lost to the computer-tuned strategy."
     ],
     "buyer": [
      "Why a low fixed bid for four rounds. Your early bids (a quarter of your value) are not your real offer. Nothing is lost by waiting in this game and most deals are made at the end, so a low bid that never moves gives the seller no reason to wait you out, and a seller who asks no more than your bid gets an instant yes.",
      "Why one higher last bid. Your round-5 bid (60% of your value) is your real offer, and the seller can only say yes or no to it. It is high enough that many sellers profit by saying yes, and it is your limit: you never pay more, so no seller can push you higher by bluffing or holding out.",
-     "How it did. In the final test, as a buyer, it kept 52.4% of the pie on average (made a deal in 49% of games; games with no deal count as 0) and 48.2% against an opponent built specifically to beat it. What it gives up: a seller whose cost is above 60% of your value can never make a deal with you."
+     "How it did. In the final test, as a buyer against all four groups of test opponents combined, it kept 52.4% of the pie on average (made a deal in 49% of games; games with no deal count as 0) and 48.2% against an opponent built specifically to beat it. What it gives up: a seller whose cost is above 60% of your value can never make a deal with you."
     ]
    },
    "steps_note": {
-    "seller": "Your final yes (at your floor F) is 30 points below the price you ask all game. That is the design, not a slip: the ask is where you hold, the floor is the least you accept at the very end.",
+    "seller": "Your final yes (at your floor F) is 30 points below the price you ask all game, or less when your ask is capped at the top of the range (100). That is the design, not a slip: the ask is where you hold, the floor is the least you accept at the very end.",
     "buyer": "The jump from a quarter of your value to 60% in round 5 is deliberate: the early bids are placeholders, the last bid is your real offer."
    },
    "origin": {
     "label": "Designed by an AI agent in this study",
-    "detail": "An AI agent on team II wrote this strategy as computer code in the third and last design cycle of the study's design competition, and it was chosen as the AI side's best strategy by a rule decided before seeing the results. The agent's notes say it started from the textbook strategies and changed its earlier designs, which hid their lowest price, after attackers learned to guess that price; this version shows it instead. The agent tuned its numbers (37%, 30 points, a quarter and 60%) by testing against practice opponents.",
+    "detail": {
+     "seller": "An AI agent on team 2 wrote this strategy as computer code in the third and last design cycle of the study's design competition, and it was chosen as the AI side's best strategy by a rule decided before seeing the results. The agent's notes say it started from the textbook strategies and changed its earlier designs, which hid their lowest price, after attackers learned to guess that price; this version shows it instead. The agent tuned the seller's numbers (a floor 37% of the way from cost up to 100, and an ask 30 points above it) by testing against practice opponents.",
+     "buyer": "An AI agent on team 2 wrote this strategy as computer code in the third and last design cycle of the study's design competition, and it was chosen as the AI side's best strategy by a rule decided before seeing the results. The agent's notes say it started from the textbook strategies. As a buyer it bids a quarter of its value for four rounds and 60% of its value in the last round; the agent tuned these numbers by testing against practice opponents."
+    },
     "closest_published": [
      {
       "name": "Posted price (hold firm)",
       "citation": "Riley and Zeckhauser (1983), Quarterly Journal of Economics",
-      "differs": "A posted price never moves; Open Floor also asks one unchanging price, but at the very end the seller accepts down to a floor 30 points below that price."
+      "differs": {
+       "seller": "A posted price never moves; Open Floor's ask also never moves, but at the very end you accept down to a floor up to 30 points below it.",
+       "buyer": "A posted price never moves; Open Floor's bids also never react to the seller, but your last bid is higher than your early ones."
+      }
      },
      {
       "name": "Commitment in bargaining",
       "citation": "Schelling (1956), American Economic Review; reprinted in The Strategy of Conflict (1960)",
-      "differs": "Schelling studies why committing to a position helps and how to make it believable; Open Floor simply follows a fixed rule whose floor nothing can move."
+      "differs": "Schelling studies why committing to a position helps and how to make it believable; Open Floor simply follows a fixed rule whose limit nothing can move."
      },
      {
       "name": "The last offer decides (holding out until the deadline)",
       "citation": "Roth, Murnighan and Schoumaker (1988), American Economic Review",
-      "differs": "That work shows experimentally that deals cluster at the deadline; Open Floor's buyer side builds on this by making its one real offer only in the last round."
+      "role": "buyer",
+      "differs": "That work shows experimentally that deals cluster at the deadline. Open Floor's buyer side also makes its one real offer only in the last round; it is close to the textbook last-offer strategy (Last Word on this site), with a last bid of 60% of your value instead of 50% and an early bid of a quarter of your value instead of 0."
      }
     ],
-    "statement": "Built from known ingredients (a fixed price, a firm floor and one last-round offer); we did not find this exact rule, an unchanging ask a fixed 30 points above a floor that is used only for the final answer, in the literature we checked."
+    "statement": {
+     "seller": "Built from known ingredients (a fixed price, a firm floor and one final answer); we did not find this exact rule, an unchanging ask set 30 points above a floor (or at the top of the range) that is used only for the final answer, in the literature we checked.",
+     "buyer": "As a buyer it is close to the textbook last-offer strategy (Last Word on this site), with numbers tuned by the AI agent."
+    }
    },
-   "after_test": "Why it lost (looked at after the results were in): as a seller it turns down most last offers less than 30 points above its cost, even ones that would still profit, so it made a deal in 31% of its games as a seller, against 55% for Computer-Tuned Champion. A version that accepts any profitable last offer kept 52.7% of the pie, but only 39.0% against an opponent built specifically to beat it."
+   "after_test": "Why it lost (looked at after the results were in): as a seller it turns down most last offers less than 30 points above its cost, even ones that would still profit, so it made a deal in 31% of its games as a seller, against 55% for Computer-Tuned Champion. A version that accepts any profitable last offer kept 52.7% of the pie, but only 39.0% against an opponent built specifically to beat it (both numbers for buying and selling combined)."
   },
   {
    "id": "ai_cheatsheet",
@@ -358,7 +371,7 @@
    "strategy_class": "derived",
    "roles": [
     "the AI-designed strategy with one rounder number",
-    "the best cheat-sheet strategy when the AI side picked (T*)"
+    "the AI pick's simplified version, fixed before the final test (T*)"
    ],
    "description": "Open Floor with a rounder number for the seller: the floor is 40% of the way from your cost up to 100 (the original uses 37%). The buyer's side is unchanged.",
    "why": "It keeps Open Floor's fixed-price logic with one easier number. In the final test it kept 45.8% of the pie on average against test opponents that neither side had seen (both roles; games with no deal count as 0), and 45.1% against an opponent built specifically to beat it.",
@@ -540,7 +553,7 @@
     {
      "when_you_are": "seller",
      "attacker": "family_run0",
-     "attacker_name": "an opponent built by computer tuning to beat this strategy",
+     "attacker_name": "an opponent that a computer search built to beat this strategy",
      "your_share": 42.055
     },
     {
@@ -556,33 +569,33 @@
      "opponent_name": "AgentK (published negotiation program)",
      "stratum": "L_R",
      "share": 0.0,
-     "why": "Against it this plan kept 0.0% of the pie (its average over all test opponents: 45.8%).",
+     "why": "Against it this plan kept 0.0% of the pie (its average over all test opponents, buying and selling combined: 45.8%).",
      "best_member": "l2-agentgg-1",
      "best_name": "AgentGG (published negotiation program)",
      "best_share": 6.775,
-     "counter": "No plan we tested does well against it; the best, AgentGG (published negotiation program), kept 6.8%."
+     "counter": "No plan on this site does well against it; the best, AgentGG (published negotiation program), kept 6.8%."
     },
     {
      "opponent_id": "lr2-zeuthen-2",
      "opponent_name": "Zeuthen risk strategy (published negotiation program)",
      "stratum": "L_R",
      "share": 0.0,
-     "why": "Against it this plan kept 0.0% of the pie (its average over all test opponents: 45.8%).",
+     "why": "Against it this plan kept 0.0% of the pie (its average over all test opponents, buying and selling combined: 45.8%).",
      "best_member": "pocket_pocket_seed_3",
      "best_name": "Pocket Rule",
      "best_share": 36.835,
-     "counter": "The best plan we tested against it, Pocket Rule, kept 36.8%."
+     "counter": "The best plan on this site against it, Pocket Rule, kept 36.8%."
     },
     {
      "opponent_id": "lr2-hardheaded-1",
      "opponent_name": "HardHeaded (published negotiation program)",
      "stratum": "L_R",
      "share": 0.101,
-     "why": "Against it this plan kept 0.1% of the pie (its average over all test opponents: 45.8%).",
+     "why": "Against it this plan kept 0.1% of the pie (its average over all test opponents, buying and selling combined: 45.8%).",
      "best_member": "c2_control_seed_5_s2_g02_1",
      "best_name": "Computer-Tuned Champion",
      "best_share": 11.664,
-     "counter": "No plan we tested does well against it; the best, Computer-Tuned Champion, kept 11.7%."
+     "counter": "No plan on this site does well against it; the best, Computer-Tuned Champion, kept 11.7%."
     }
    ],
    "js_impl": {
@@ -596,39 +609,57 @@
    },
    "coach": true,
    "member": "derived/a_star_distilled",
-   "idea": "The same as Open Floor: fixed prices and one firm limit that waiting or bluffing cannot move, with a seller's floor at 40% that is easier to remember.",
+   "idea": {
+    "seller": "The same as Open Floor: one ask that never changes and a firm floor for your final answer, with the floor at a rounder 40% that is easier to remember.",
+    "buyer": "Exactly Open Floor's buyer side: low bids that never change, then one higher last bid that is your firm limit."
+   },
    "motivation": {
     "seller": [
-     "Why one fixed ask. Your ask never moves, so a buyer gains nothing by waiting you out or by opening low. It sits 30 points above your floor, so a buyer who meets it gives you a good price.",
-     "Why 40%. The study's reviewer rounded the AI designer's 37% to 40% so the rule is easier to remember. A higher floor protects a little more against an opponent built to beat you but turns down a few more last bids.",
-     "What it gives up. In the final test, as a seller, it kept 39.1% of the pie on average (made a deal in 28% of games; games with no deal count as 0) and 42.1% against an opponent built specifically to beat it. Like Open Floor, it loses many deals by insisting on its floor at the end."
+     "Why one fixed ask. Your ask never moves, so a buyer gains nothing by waiting you out or by opening low. It sits 30 points above your floor (or at the top of the range, if that is lower), so a buyer who meets it gives you a good price.",
+     "Why 40%. The study's auditor rounded the AI designer's 37% to 40% so the rule is easier to remember. A higher floor protects a little more against an opponent built to beat you but turns down a few more last bids.",
+     "What it gives up. In the final test, as a seller against all four groups of test opponents combined, it kept 39.1% of the pie on average (made a deal in 28% of games; games with no deal count as 0) and 42.1% against an opponent built specifically to beat it. Like Open Floor, it loses many deals by insisting on its floor at the end."
     ],
     "buyer": [
      "Why a low fixed bid for four rounds. Your early bids (a quarter of your value) are not your real offer. Nothing is lost by waiting in this game and most deals are made at the end, so a low bid that never moves gives the seller no reason to wait you out, and a seller who asks no more than your bid gets an instant yes.",
      "Why one higher last bid. Your round-5 bid (60% of your value) is your real offer, and the seller can only say yes or no to it. It is high enough that many sellers profit by saying yes, and it is your limit: you never pay more, so no seller can push you higher by bluffing or holding out.",
-     "How it did. In the final test, as a buyer, it kept 52.4% of the pie on average (made a deal in 49% of games; games with no deal count as 0) and 48.2% against an opponent built specifically to beat it. The buyer's side is exactly Open Floor's, so the numbers are the same. What it gives up: a seller whose cost is above 60% of your value can never make a deal with you."
+     "How it did. In the final test, as a buyer against all four groups of test opponents combined, it kept 52.4% of the pie on average (made a deal in 49% of games; games with no deal count as 0) and 48.2% against an opponent built specifically to beat it. The buyer's side is exactly Open Floor's, so the numbers are the same. What it gives up: a seller whose cost is above 60% of your value can never make a deal with you."
     ]
    },
    "steps_note": {
-    "seller": "Your final yes (at your floor F) is 30 points below the price you ask all game. That is the design, not a slip: the ask is where you hold, the floor is the least you accept at the very end.",
+    "seller": "Your final yes (at your floor F) is 30 points below the price you ask all game, or less when your ask is capped at the top of the range (100). That is the design, not a slip: the ask is where you hold, the floor is the least you accept at the very end.",
     "buyer": "The jump from a quarter of your value to 60% in round 5 is deliberate: the early bids are placeholders, the last bid is your real offer."
    },
    "origin": {
     "label": "Simplified from an AI-designed strategy in this study",
-    "detail": "This is Open Floor, the strategy an AI agent designed in this study, with one number rounded so it is easier to remember: the seller's floor is 40% of the way from cost to 100 instead of 37%. The study's reviewer wrote this version before the final results were known. Everything else is the same as Open Floor.",
+    "detail": {
+     "seller": "This is Open Floor, the strategy an AI agent designed in this study, with one number rounded so it is easier to remember: your floor is 40% of the way from your cost up to 100 instead of 37%. The study's auditor wrote this version before the final results were known. Everything else is the same as Open Floor.",
+     "buyer": "This is Open Floor, the strategy an AI agent designed in this study, with one seller's number rounded so it is easier to remember. The study's auditor wrote this version before the final results were known. The buyer's side is exactly Open Floor's: a quarter of your value for four rounds, then 60%."
+    },
     "closest_published": [
      {
       "name": "Posted price (hold firm)",
       "citation": "Riley and Zeckhauser (1983), Quarterly Journal of Economics",
-      "differs": "A posted price never moves; this strategy also asks one unchanging price, but at the very end the seller accepts down to a floor 30 points lower."
+      "differs": {
+       "seller": "A posted price never moves; this strategy's ask also never moves, but at the very end you accept down to a floor up to 30 points lower.",
+       "buyer": "A posted price never moves; this strategy's bids also never react to the seller, but your last bid is higher than your early ones."
+      }
      },
      {
       "name": "Commitment in bargaining",
       "citation": "Schelling (1956), American Economic Review; reprinted in The Strategy of Conflict (1960)",
-      "differs": "Schelling studies why committing to a position helps; this strategy simply follows a fixed rule whose floor nothing can move."
+      "differs": "Schelling studies why committing to a position helps; this strategy simply follows a fixed rule whose limit nothing can move."
+     },
+     {
+      "name": "The last offer decides (holding out until the deadline)",
+      "citation": "Roth, Murnighan and Schoumaker (1988), American Economic Review",
+      "role": "buyer",
+      "differs": "That work shows experimentally that deals cluster at the deadline. This buyer side also makes its one real offer only in the last round; it is close to the textbook last-offer strategy (Last Word on this site), with different numbers."
      }
     ],
-    "statement": "Same origin as Open Floor: built from known ingredients; we did not find this exact rule in the literature we checked."
+    "statement": {
+     "seller": "Same origin as Open Floor: built from known ingredients; we did not find this exact rule in the literature we checked.",
+     "buyer": "Same as Open Floor's buyer side: close to the textbook last-offer strategy (Last Word on this site), with numbers tuned by the AI agent."
+    }
    }
   },
   {
@@ -638,7 +669,7 @@
    "tier": 2,
    "strategy_class": "ai",
    "roles": [
-    "best strategy of AI team I"
+    "best strategy of AI team 1"
    ],
    "description": "The best strategy of the AI agents' other team. As a seller it asks the top price (100) as a decoy for four rounds, then a last ask 30 points above a fixed floor, and takes good bids along the way at round-by-round limits its designers tuned. As a buyer it bids low, then makes one firm last bid.",
    "why": "Its early prices give nothing away, and its limit never moves, so pressure or waiting gets an opponent nothing past it. In the final test it kept 50.6% of the pie on average against test opponents that neither side had seen (both roles; games with no deal count as 0), and 44.7% against an opponent built specifically to beat it.",
@@ -831,7 +862,7 @@
     {
      "when_you_are": "seller",
      "attacker": "family_run0",
-     "attacker_name": "an opponent built by computer tuning to beat this strategy",
+     "attacker_name": "an opponent that a computer search built to beat this strategy",
      "your_share": 41.21
     },
     {
@@ -847,33 +878,33 @@
      "opponent_name": "HardHeaded (published negotiation program)",
      "stratum": "L_R",
      "share": 0.996,
-     "why": "Against it this plan kept 1.0% of the pie (its average over all test opponents: 50.6%).",
+     "why": "Against it this plan kept 1.0% of the pie (its average over all test opponents, buying and selling combined: 50.6%).",
      "best_member": "c2_control_seed_5_s2_g02_1",
      "best_name": "Computer-Tuned Champion",
      "best_share": 11.664,
-     "counter": "No plan we tested does well against it; the best, Computer-Tuned Champion, kept 11.7%."
+     "counter": "No plan on this site does well against it; the best, Computer-Tuned Champion, kept 11.7%."
     },
     {
      "opponent_id": "lr2-agentk-1",
      "opponent_name": "AgentK (published negotiation program)",
      "stratum": "L_R",
      "share": 1.851,
-     "why": "Against it this plan kept 1.9% of the pie (its average over all test opponents: 50.6%).",
+     "why": "Against it this plan kept 1.9% of the pie (its average over all test opponents, buying and selling combined: 50.6%).",
      "best_member": "l2-agentgg-1",
      "best_name": "AgentGG (published negotiation program)",
      "best_share": 6.775,
-     "counter": "No plan we tested does well against it; the best, AgentGG (published negotiation program), kept 6.8%."
+     "counter": "No plan on this site does well against it; the best, AgentGG (published negotiation program), kept 6.8%."
     },
     {
      "opponent_id": "lr2-bram-1",
      "opponent_name": "BRAM (published negotiation program)",
      "stratum": "L_R",
      "share": 14.476,
-     "why": "Against it this plan kept 14.5% of the pie (its average over all test opponents: 50.6%).",
+     "why": "Against it this plan kept 14.5% of the pie (its average over all test opponents, buying and selling combined: 50.6%).",
      "best_member": "CSB_E2",
      "best_name": "Shaded Slow Conceder",
      "best_share": 24.993,
-     "counter": "No plan we tested does well against it; the best, Shaded Slow Conceder, kept 25.0%."
+     "counter": "No plan on this site does well against it; the best, Shaded Slow Conceder, kept 25.0%."
     }
    ],
    "js_impl": {
@@ -912,46 +943,70 @@
    },
    "coach": true,
    "member": "g02/a2/main1",
-   "idea": "Ask the top price (or bid very low) while there is time, take a good offer if one comes, and make your real offer only at the end, where a fixed limit stops anyone pushing you further.",
+   "idea": {
+    "seller": "Ask the top price while there is time, say yes early only to a very good bid, and save your one real move for the last round, where a fixed floor stops anyone pushing you lower.",
+    "buyer": "Bid very low while there is time, grab a real bargain if one appears, and make your real offer only in the last round, at a fixed limit nobody can push you past."
+   },
    "motivation": {
     "seller": [
-     "Why ask 100 for four rounds. Nothing is lost by waiting in this game, and a price you never lowered cannot be bargained down. Asking the top price tells the buyer nothing about your real limit, while a buyer who offers a lot early still gets an immediate yes.",
-     "Why take some bids early. In rounds 2 to 4 you say yes to a bid that already gives you a large part of your room, which locks in a good deal when one appears instead of gambling everything on the last round. These limits are the values the AI designers settled on by trial and error against practice opponents, and we report them as designed.",
-     "Why the last ask is your floor plus 30. Your floor (35% of your room) is the least you accept at the end, and your last ask points straight at it. The designers found that opponents built to beat a strategy uncovered hidden floors anyway, so they chose a floor that can be read, and protected it by never going below it.",
-     "How it did. In the final test, as a seller, it kept 45.3% of the pie on average (made a deal in 37% of games; games with no deal count as 0) and 41.2% against an opponent built specifically to beat it. What it gives up: holding the top price for four rounds and insisting on the floor at the end means many games end without a deal."
+     "Why ask the top price for four rounds. Nothing is lost by waiting in this game, and a price you never lowered cannot be bargained down. This high ask is the decoy in the name: it tells the buyer nothing about your real limit, while a buyer who offers a lot early still gets an immediate yes. The gate is your floor, which nothing gets past at the end.",
+     "Why say yes to some bids early, at uneven limits. The designers' notes say early yes-limits were added because their practice opponents modeled on human hagglers needed them: taking a good bid early raised the strategy's results against those models, which tend to walk away before the end. The exact limits (75%, 45% and 55% of your room for their bids in rounds 1, 2 and 3) came from a tuning run that tried values one at a time and kept what scored best against practice opponents. We do not have a theory for why these exact values work; they are what testing favored, and we report them as designed.",
+     "Why the last ask is your floor plus 30 points. Your floor (35% of your room) is the least you accept at the end, and your last ask sits 30 points of the 0-to-100 scale above it, that is 30% of your likely price range (or at the top of the range, if that is lower). The designers found that opponents built to beat a strategy uncovered hidden floors anyway, so they made the floor easy to read: an opponent that waits and then bids 30 points under your last ask lands exactly on your floor, not below it.",
+     "How it did. In the final test, as a seller against all four groups of test opponents combined, it kept 45.3% of the pie on average (made a deal in 37% of games; games with no deal count as 0) and 41.2% against an opponent built specifically to beat it. What it gives up: holding the top price for four rounds and insisting on your floor at the end means many games end without a deal."
     ],
     "buyer": [
-     "Why bid so low early. Bids of 0, then 10%, 15% and 20% of your value leave all your room for the end and give the seller no reason to wait you out. You also never offer more than the seller has already asked for.",
-     "Why say yes to some cheap asks. In rounds 1 to 4 you take a bargain if one appears. These limits are the values the AI designers settled on by trial and error against practice opponents, and we report them as designed. In round 3 the limit equals your final bid, so there you take early what you would offer at the end anyway.",
-     "Why one firm last bid. Your round-5 bid of 60% of your value is your real offer and your limit: the seller can only say yes or no, and you never pay more.",
-     "How it did. In the final test, as a buyer, it kept 55.9% of the pie on average (made a deal in 52% of games; games with no deal count as 0) and 48.2% against an opponent built specifically to beat it. That is the best buyer result of the AI-designed strategies on this site."
+     "Why bid so low early. Your bids start at the bottom of your range and creep up only to 10%, 15% and 20% of your value by round 4. They leave all your room for the end and give the seller no reason to wait you out, and you never offer more than the seller has already asked for. These low bids are the decoy in the name; the gate is your fixed last bid, which nothing gets past.",
+     "Why say yes to some cheap asks, at uneven limits. In rounds 1 to 4 you take a bargain if one appears: an ask of at most 30%, 40%, 60% and 30% of your value. These limits came from a tuning run that tried values one at a time and kept what scored best against practice opponents; we do not have a theory for why round 3's limit is the highest, and we report them as designed. In round 3 the limit equals your last bid, so there you take early what you would offer at the end anyway.",
+     "Why one firm last bid. Your round-5 bid of 60% of your value is your real offer and your limit: the seller can only say yes or no, and you never pay more, so no seller can push you higher by bluffing or holding out.",
+     "How it did. In the final test, as a buyer against all four groups of test opponents combined, it kept 55.9% of the pie on average (made a deal in 52% of games; games with no deal count as 0) and 48.2% against an opponent built specifically to beat it. That is the best buyer result of the AI-designed strategies on this site, in each of the four groups."
     ]
    },
    "steps_note": {
-    "seller": "The yes-limits jump around: 75% of your room in round 2, 45% in round 3, 55% in round 4 and 90% in round 5 (or your ask, if that is lower). This is not a typo. These limits are the values the AI designers settled on by trial and error against practice opponents, and we report them as designed. In practice, round 3 is the most lenient early round (you take a bid a little under halfway into your room), while rounds 2 and 4 need more. Its deals came on average in round 4.",
-    "buyer": "The yes-limits go 30%, 40%, 60%, then back to 30% of your value. This is not a typo. These limits are the values the AI designers settled on by trial and error against practice opponents, and we report them as designed. In practice, round 3 is the one early round where you take an ask up to 60% of your value, the same as your final bid; in rounds 1, 2 and 4 you take only a real bargain."
+    "seller": "The yes-limits jump around: 75% of your room for their round-1 bid, 45% for their round-2 bid, 55% for their round-3 bid, and for their round-4 bid your last ask or 90% of your room, whichever is lower; after their last bid, your floor. This is not a typo: these are the values the AI designers settled on by trying many values against practice opponents, and we report them as designed. Their round-2 bid is the one you answer most leniently (a bid a little under halfway into your room is enough); for their round-1 and round-3 bids you need more.",
+    "buyer": "The yes-limits go 30%, 40%, 60%, then back to 30% of your value in rounds 1 to 4. This is not a typo: these are the values the AI designers settled on by trying many values against practice opponents, and we report them as designed. In round 3 you take an ask up to 60% of your value, the same as your last bid; in rounds 1, 2 and 4 you take only a real bargain."
    },
    "origin": {
     "label": "Designed by AI agents in this study",
-    "detail": "Two AI agents on team I wrote this strategy during the study's design competition: one wrote the code in the second design cycle, and a teammate re-tuned its numbers in the third and last cycle. It was team I's best strategy. It holds an extreme price, at or near its own end of the range, for four rounds, then makes one large move to a firm final price. Its uneven round-by-round acceptance limits are the agents' tuned values, reported as designed.",
+    "detail": {
+     "seller": "Two AI agents on team 1 wrote this strategy during the study's design competition: one wrote the code in the second design cycle, and a teammate re-tuned its numbers in the third and last cycle and added the readable last ask. It was team 1's best strategy. As a seller it asks the top price for four rounds, then makes one large move to a last ask 30 points above a firm floor. Its uneven round-by-round acceptance limits are the agents' tuned values, reported as designed. Its last ask (floor plus 30) is the same as Open Floor's; the two teams' versions arose separately.",
+     "buyer": "Two AI agents on team 1 wrote this strategy during the study's design competition: one wrote the code in the second design cycle, and a teammate re-tuned its numbers in the third and last cycle. It was team 1's best strategy. As a buyer it keeps its bids very low for four rounds (rising only to 20% of its value), then makes one firm last bid of 60% of its value. Its uneven round-by-round acceptance limits are the agents' tuned values, reported as designed."
+    },
     "closest_published": [
      {
       "name": "Extreme first offers as anchors",
       "citation": "Galinsky and Mussweiler (2001), Journal of Personality and Social Psychology",
-      "differs": "That research finds bold first offers pull the final price their way; Decoy Gate opens at the top price but relies on a fixed floor rather than on the anchor working."
+      "differs": {
+       "seller": "That research finds bold first offers pull the final price their way; Decoy Gate opens at the top price but relies on a fixed floor rather than on the anchor working.",
+       "buyer": "That research finds bold first offers pull the final price their way; Decoy Gate opens with a very low bid but relies on a firm last bid rather than on the anchor working."
+      }
      },
      {
       "name": "Posted price (hold firm)",
       "citation": "Riley and Zeckhauser (1983), Quarterly Journal of Economics",
-      "differs": "Holding firm means never moving; Decoy Gate holds the top price for four rounds and then makes one large drop."
+      "differs": {
+       "seller": "Holding firm means never moving; Decoy Gate holds the top price for four rounds and then makes one large drop.",
+       "buyer": "Holding firm means never moving; Decoy Gate creeps up only slightly for four rounds and then makes one large jump to its last bid."
+      }
+     },
+     {
+      "name": "A large request, then a smaller one (door-in-the-face)",
+      "citation": "Cialdini et al. (1975), Journal of Personality and Social Psychology",
+      "role": "seller",
+      "differs": "Studies compliance with requests, not price bargaining; Decoy Gate's single retreat lands a fixed 30 points above a committed floor."
      },
      {
       "name": "Commitment in bargaining",
       "citation": "Schelling (1956), American Economic Review; reprinted in The Strategy of Conflict (1960)",
-      "differs": "Schelling studies why committing helps; Decoy Gate commits to a floor and a firm last bid by a fixed rule."
+      "differs": {
+       "seller": "Schelling studies why committing helps; Decoy Gate commits to a floor by a fixed rule.",
+       "buyer": "Schelling studies why committing helps; Decoy Gate commits to a firm last bid by a fixed rule, close to the textbook last-offer idea (Last Word on this site)."
+      }
      }
     ],
-    "statement": "Built from known ingredients (an extreme opening, a firm floor, one late drop and a firm last bid); we did not find this exact combination in the literature we checked."
+    "statement": {
+     "seller": "Built from known ingredients (an extreme opening, one late retreat and a firm floor); we did not find this exact combination in the literature we checked.",
+     "buyer": "Built from known ingredients (very low early bids and one firm last bid, close to the textbook last-offer idea); we did not find this exact combination, with its round-by-round acceptance limits, in the literature we checked."
+    }
    }
   },
   {
@@ -965,7 +1020,7 @@
     "best of the conventional toolkit",
     "winner of computer-tuning run 5"
    ],
-   "description": "The computer-tuned strategy: a computer tried thousands of settings of a fixed 26-number strategy template by trial and error and kept the best. It holds out until late, partly matches the other side's moves, and says yes to offers close to its own.",
+   "description": "The computer-tuned strategy: a computer tried thousands of settings of a fixed 26-number strategy template by trial and error and kept the best. It holds out until late, partly matches the other side's moves, and says yes to any offer within about 18 points of the price it would name next.",
    "why": "Computer tuning set its 26 numbers against the practice opponents; it is strong, but too intricate to carry out by hand. In the final test it kept 53.5% of the pie on average against test opponents that neither side had seen (both roles; games with no deal count as 0), and 51.2% against an opponent built specifically to beat it.",
    "plan_template": null,
    "cheat_sheet": null,
@@ -1068,13 +1123,13 @@
     {
      "when_you_are": "seller",
      "attacker": "family_run0",
-     "attacker_name": "an opponent built by computer tuning to beat this strategy",
+     "attacker_name": "an opponent that a computer search built to beat this strategy",
      "your_share": 42.983
     },
     {
      "when_you_are": "buyer",
      "attacker": "family_run0",
-     "attacker_name": "an opponent built by computer tuning to beat this strategy",
+     "attacker_name": "an opponent that a computer search built to beat this strategy",
      "your_share": 59.423
     }
    ],
@@ -1084,33 +1139,33 @@
      "opponent_name": "AgentK (published negotiation program)",
      "stratum": "L_R",
      "share": 4.332,
-     "why": "Against it this plan kept 4.3% of the pie (its average over all test opponents: 53.5%).",
+     "why": "Against it this plan kept 4.3% of the pie (its average over all test opponents, buying and selling combined: 53.5%).",
      "best_member": "l2-agentgg-1",
      "best_name": "AgentGG (published negotiation program)",
      "best_share": 6.775,
-     "counter": "No plan we tested does well against it; the best, AgentGG (published negotiation program), kept 6.8%."
+     "counter": "No plan on this site does well against it; the best, AgentGG (published negotiation program), kept 6.8%."
     },
     {
      "opponent_id": "lr2-zeuthen-2",
      "opponent_name": "Zeuthen risk strategy (published negotiation program)",
      "stratum": "L_R",
      "share": 4.567,
-     "why": "Against it this plan kept 4.6% of the pie (its average over all test opponents: 53.5%).",
+     "why": "Against it this plan kept 4.6% of the pie (its average over all test opponents, buying and selling combined: 53.5%).",
      "best_member": "pocket_pocket_seed_3",
      "best_name": "Pocket Rule",
      "best_share": 36.835,
-     "counter": "The best plan we tested against it, Pocket Rule, kept 36.8%."
+     "counter": "The best plan on this site against it, Pocket Rule, kept 36.8%."
     },
     {
      "opponent_id": "lr2-hardheaded-1",
      "opponent_name": "HardHeaded (published negotiation program)",
      "stratum": "L_R",
      "share": 11.664,
-     "why": "Against it this plan kept 11.7% of the pie (its average over all test opponents: 53.5%).",
+     "why": "Against it this plan kept 11.7% of the pie (its average over all test opponents, buying and selling combined: 53.5%).",
      "best_member": "c2_control_seed_5_s2_g02_1",
      "best_name": "Computer-Tuned Champion",
      "best_share": 11.664,
-     "counter": "This plan did best against it of the 25 we tested."
+     "counter": "Of the strategies on this site, this plan did best against it."
     }
    ],
    "js_impl": null,
@@ -1119,15 +1174,15 @@
    "idea": "Hold near your best price until late, give back a small part of every step the other side makes, and at the end say yes to any offer that still leaves a modest profit, so few deals are lost.",
    "motivation": {
     "seller": [
-     "Why hold near the top until late. Nothing is lost by waiting in this game and most deals happen in the last rounds, so early concessions only give price away. The tuning settled on a very slow concession curve: the ask barely moves before the last rounds.",
+     "Why hold near the top of your range until late. Nothing is lost by waiting in this game and most deals happen in the last rounds, so early concessions only give price away. The tuning settled on a very slow concession curve: the ask barely moves before the last rounds.",
      "Why answer the buyer's moves. Giving back a small part of each step the buyer makes, and leaning toward the midpoint of the two prices, rewards a buyer who moves and keeps the haggle going.",
      "Why a lenient final yes. After the buyer's last bid it says yes to most bids about 10 points or more above its cost, so it rarely throws away a profitable deal. Looked at after the results were in, this was the main difference from the AI-designed strategy, whose seller side insisted on a much higher floor.",
-     "How it did. In the final test, as a seller, it kept 54.2% of the pie on average (made a deal in 55% of games; games with no deal count as 0) and 43.0% against an opponent built specifically to beat it."
+     "How it did. In the final test, as a seller against all four groups of test opponents combined, it kept 54.2% of the pie on average (made a deal in 55% of games; games with no deal count as 0) and 43.0% against an opponent built specifically to beat it."
     ],
     "buyer": [
-     "Why start near 0 and rise late. The same reasoning as for the seller: waiting costs nothing, so it keeps its room until the last rounds.",
-     "Why answer the seller's moves. Matching part of each step the seller makes rewards a seller who moves, and saying yes to an ask close to its own next bid avoids losing a deal over a few points.",
-     "How it did. In the final test, as a buyer, it kept 52.8% of the pie on average (made a deal in 47% of games; games with no deal count as 0) and 59.4% against an opponent built specifically to beat it. That worst-case share is the highest of any strategy on this site as a buyer."
+     "Why start near the bottom of your range and rise late. Waiting costs nothing in this game and most deals happen in the last rounds, so an early high bid only gives price away; the tuning keeps your bids near the bottom of your range until the end.",
+     "Why answer the seller's moves. Matching part of each step the seller makes rewards a seller who moves. Saying yes to an ask within about 18 points of its own next bid closes deals that a stricter rule would refuse.",
+     "How it did. In the final test, as a buyer against all four groups of test opponents combined, it kept 52.8% of the pie on average (made a deal in 47% of games; games with no deal count as 0) and 59.4% against an opponent built specifically to beat it. That worst-case share is the highest of any strategy on this site as a buyer."
     ]
    },
    "steps_note": {
@@ -1141,7 +1196,7 @@
      {
       "name": "Tuning negotiation strategies by computer",
       "citation": "Renting, Hoos and Jonker (2020), AAMAS",
-      "differs": "That work tuned an existing competition agent with a different tuning tool; here the template and the opponents are this study's own."
+      "differs": "An earlier example of tuning a negotiation strategy's settings by computer; here the template, the opponents and the method (CMA-ES) are this study's."
      },
      {
       "name": "Splitting a negotiator into bidding, opponent response and acceptance parts",
@@ -1338,7 +1393,7 @@
     {
      "when_you_are": "buyer",
      "attacker": "holdout(10)",
-     "attacker_name": "the Last-Minute Ultimatum",
+     "attacker_name": "a last-minute ultimatum with a 10-point margin (the site's Last-Minute Ultimatum uses 20)",
      "your_share": 49.634
     }
    ],
@@ -1348,33 +1403,33 @@
      "opponent_name": "AgentK (published negotiation program)",
      "stratum": "L_R",
      "share": 0.0,
-     "why": "Against it this plan kept 0.0% of the pie (its average over all test opponents: 48.1%).",
+     "why": "Against it this plan kept 0.0% of the pie (its average over all test opponents, buying and selling combined: 48.1%).",
      "best_member": "l2-agentgg-1",
      "best_name": "AgentGG (published negotiation program)",
      "best_share": 6.775,
-     "counter": "No plan we tested does well against it; the best, AgentGG (published negotiation program), kept 6.8%."
+     "counter": "No plan on this site does well against it; the best, AgentGG (published negotiation program), kept 6.8%."
     },
     {
      "opponent_id": "lr2-hardheaded-1",
      "opponent_name": "HardHeaded (published negotiation program)",
      "stratum": "L_R",
      "share": 0.443,
-     "why": "Against it this plan kept 0.4% of the pie (its average over all test opponents: 48.1%).",
+     "why": "Against it this plan kept 0.4% of the pie (its average over all test opponents, buying and selling combined: 48.1%).",
      "best_member": "c2_control_seed_5_s2_g02_1",
      "best_name": "Computer-Tuned Champion",
      "best_share": 11.664,
-     "counter": "No plan we tested does well against it; the best, Computer-Tuned Champion, kept 11.7%."
+     "counter": "No plan on this site does well against it; the best, Computer-Tuned Champion, kept 11.7%."
     },
     {
      "opponent_id": "lr2-atlas3-1",
      "opponent_name": "Atlas3 (published negotiation program)",
      "stratum": "L_R",
      "share": 10.002,
-     "why": "Against it this plan kept 10.0% of the pie (its average over all test opponents: 48.1%).",
-     "best_member": "c2_control_seed_4_s1_g02_1",
-     "best_name": "Computer-Tuned Run 4",
-     "best_share": 57.804,
-     "counter": "The best plan we tested against it, Computer-Tuned Run 4, kept 57.8%."
+     "why": "Against it this plan kept 10.0% of the pie (its average over all test opponents, buying and selling combined: 48.1%).",
+     "best_member": "l2-agentgg-1",
+     "best_name": "AgentGG (published negotiation program)",
+     "best_share": 53.074,
+     "counter": "The best plan on this site against it, AgentGG (published negotiation program), kept 53.1%."
     }
    ],
    "js_impl": {
@@ -1390,33 +1445,33 @@
    "idea": "Start near your best price and give ground in small, shrinking steps: each round you move 18% of what is left, so you keep most of the room without stalling the deal.",
    "motivation": {
     "seller": [
-     "Why open near 100. Starting at the top of the range leaves room for visible concessions while you still end high.",
+     "Why open near the top of your range. Starting there leaves room for visible concessions while you still end high.",
      "Why 18% of what is left. Each step is about a fifth smaller than the one before, so you keep moving, which keeps the buyer interested, but you never rush toward your limit: in round 5 you still ask for about 44% of your room.",
      "Why say yes to a bid that matches your next ask. If the buyer already offers what you were about to ask, there is nothing to gain by going on. You never sell for less than your cost plus one point.",
-     "Where the numbers come from: computer tuning in this study tried many settings of this three-number rule against practice opponents and kept the best. In the final test, as a seller, it kept 44.8% of the pie on average (made a deal in 40% of games; games with no deal count as 0) and 48.3% against an opponent built specifically to beat it. What it gives up: its path is predictable, so a patient opponent who holds firm and reads the path can collect much of its concessions."
+     "Where the numbers come from: a computer search in this study tried many settings of this three-number rule against practice opponents and kept the best. In the final test, as a seller against all four groups of test opponents combined, it kept 44.8% of the pie on average (made a deal in 40% of games; games with no deal count as 0) and 48.3% against an opponent built specifically to beat it. What it gives up: as a seller it made a deal in only 40% of games. Its strongest attacker, a pattern reader that holds firm and continues your price steps, still left it 48.3%."
     ],
     "buyer": [
-     "Why open near 0. Starting at the bottom of the range leaves room for visible concessions while you still end low.",
+     "Why open near the bottom of your range. Starting there leaves room for visible concessions while you still end low.",
      "Why 18% of what is left. Each step is about a fifth smaller than the one before, so you keep moving without rushing toward your limit: in round 5 you bid about 56% of your value.",
      "Why say yes to an ask that matches your next bid. If the seller already asks what you were about to bid, there is nothing to gain by going on.",
-     "Where the numbers come from: computer tuning in this study tried many settings of this three-number rule against practice opponents and kept the best. In the final test, as a buyer, it kept 51.5% of the pie on average (made a deal in 45% of games; games with no deal count as 0) and 49.6% against an opponent built specifically to beat it."
+     "Where the numbers come from: a computer search in this study tried many settings of this three-number rule against practice opponents and kept the best. In the final test, as a buyer against all four groups of test opponents combined, it kept 51.5% of the pie on average (made a deal in 45% of games; games with no deal count as 0) and 49.6% against an opponent built specifically to beat it."
     ]
    },
    "steps_note": {
-    "seller": "The calculation keeps decimals from round to round; only the price you say is rounded. As a rough guide, your asks land at about 97%, 80%, 65%, 53% and 44% of your room above your cost in rounds 1 to 5, and your final yes needs about 36%.",
-    "buyer": "The calculation keeps decimals from round to round; only the price you say is rounded. As a rough guide, your bids land at about 3%, 20%, 35%, 47% and 56% of your value in rounds 1 to 5."
+    "seller": "The calculation keeps decimals from round to round; only the price you say is rounded. As a rough guide, your asks land at about 97%, 80%, 65%, 53% and 44% of your room above your cost in rounds 1 to 5, and your final yes needs about 36%. You only need to remember three numbers, but working out each round's price exactly needs a calculator; the table above has done it for you.",
+    "buyer": "The calculation keeps decimals from round to round; only the price you say is rounded. As a rough guide, your bids land at about 3%, 20%, 35%, 47% and 56% of your value in rounds 1 to 5. You only need to remember three numbers, but working out each round's price exactly needs a calculator; the table above has done it for you."
    },
    "origin": {
-    "label": "Found by computer tuning in this study",
-    "detail": "A computer tuned very short rules that a person can memorize: three numbers for where to open, how much to concede each round, and how close to your limit to go. It tried many settings against the practice opponents and kept the best. The winning rule opens near your end of the range and gives up 18% of the remaining distance each round.",
+    "label": "Found by a computer search over short, memorizable rules in this study",
+    "detail": "A computer searched over very short rules that a person can memorize: three numbers for where to open, how much to concede each round, and how close to your limit to go. It tried many settings against the practice opponents and kept the best. This search is separate from the computer tuning of the 26-number template. The winning rule opens near your end of the range and gives up 18% of the remaining distance each round.",
     "closest_published": [
      {
       "name": "Slow-start (Boulware) concession",
       "citation": "Faratin, Sierra and Jennings (1998), Robotics and Autonomous Systems",
-      "differs": "That paper defines offers that follow a fixed schedule over time; the Pocket Rule is one simple schedule of that kind, with its three numbers chosen by computer tuning."
+      "differs": "That paper defines offers that follow a fixed schedule over time; the Pocket Rule is one simple schedule of that kind, with its three numbers chosen by the computer search."
      }
     ],
-    "statement": "A simple concession schedule of a published kind, with its three numbers chosen by computer tuning in this study."
+    "statement": "A simple concession schedule of a published kind, with its three numbers chosen by a computer search in this study."
    }
   },
   {
@@ -1486,14 +1541,14 @@
     "seller": [
      "How it goes: there are 5 rounds. In each round you name a price (your ask), then the buyer names one (their bid); in round 1 you speak first, so there is no bid yet. Saying yes to their bid ends the haggle with a deal at that price. After the buyer's round-5 bid you can only say yes or no.",
      "Your cost is the least you can sell for without losing money. Your room is 100 minus your cost.",
-     "Your price P: halfway between your cost and 100, rounded to the nearest whole number.",
+     "Your price P: halfway between your cost and 100, rounded to the nearest whole number (if it is exactly halfway between two whole numbers, take the lower one).",
      "Every round (1 to 5): say yes if the buyer's latest bid is P or more; otherwise ask P.",
      "After the buyer's last bid: say yes if it is at least your cost plus 20; otherwise say no (no deal)."
     ],
     "buyer": [
      "How it goes: there are 5 rounds. In each round the seller names a price (their ask), then you name one (your bid). Saying yes to their ask ends the haggle with a deal at that price. Your round-5 bid is your last word: the seller can only say yes or no to it.",
      "Your value is the most the item is worth to you. Never pay more than that.",
-     "Your price P: half your value, rounded to the nearest whole number.",
+     "Your price P: half your value, rounded to the nearest whole number (if it is exactly halfway between two whole numbers, take the higher one).",
      "Rounds 1 to 4: say yes if their latest ask is P or less; otherwise bid 0.",
      "Round 5 (your last bid, take it or leave it): say yes if their latest ask is P or less; otherwise bid P."
     ]
@@ -1597,13 +1652,13 @@
     {
      "when_you_are": "seller",
      "attacker": "holdout(15)",
-     "attacker_name": "the Last-Minute Ultimatum",
+     "attacker_name": "a last-minute ultimatum with a 15-point margin (the site's Last-Minute Ultimatum uses 20)",
      "your_share": 31.784
     },
     {
      "when_you_are": "buyer",
      "attacker": "pp_br(now)",
-     "attacker_name": "a waiting player: it names the most extreme price every round, then takes your price at the last moment",
+     "attacker_name": "a waiting player: it names the most extreme price every round and says yes to the first price of yours that still gives it a profit",
      "your_share": 49.835
     }
    ],
@@ -1613,33 +1668,33 @@
      "opponent_name": "AgentK (published negotiation program)",
      "stratum": "L_R",
      "share": 0.0,
-     "why": "Against it this plan kept 0.0% of the pie (its average over all test opponents: 47.2%).",
+     "why": "Against it this plan kept 0.0% of the pie (its average over all test opponents, buying and selling combined: 47.2%).",
      "best_member": "l2-agentgg-1",
      "best_name": "AgentGG (published negotiation program)",
      "best_share": 6.775,
-     "counter": "No plan we tested does well against it; the best, AgentGG (published negotiation program), kept 6.8%."
+     "counter": "No plan on this site does well against it; the best, AgentGG (published negotiation program), kept 6.8%."
     },
     {
      "opponent_id": "lr2-hardheaded-1",
      "opponent_name": "HardHeaded (published negotiation program)",
      "stratum": "L_R",
      "share": 4.576,
-     "why": "Against it this plan kept 4.6% of the pie (its average over all test opponents: 47.2%).",
+     "why": "Against it this plan kept 4.6% of the pie (its average over all test opponents, buying and selling combined: 47.2%).",
      "best_member": "c2_control_seed_5_s2_g02_1",
      "best_name": "Computer-Tuned Champion",
      "best_share": 11.664,
-     "counter": "No plan we tested does well against it; the best, Computer-Tuned Champion, kept 11.7%."
+     "counter": "No plan on this site does well against it; the best, Computer-Tuned Champion, kept 11.7%."
     },
     {
      "opponent_id": "lr2-zeuthen-2",
      "opponent_name": "Zeuthen risk strategy (published negotiation program)",
      "stratum": "L_R",
      "share": 5.759,
-     "why": "Against it this plan kept 5.8% of the pie (its average over all test opponents: 47.2%).",
+     "why": "Against it this plan kept 5.8% of the pie (its average over all test opponents, buying and selling combined: 47.2%).",
      "best_member": "pocket_pocket_seed_3",
      "best_name": "Pocket Rule",
      "best_share": 36.835,
-     "counter": "The best plan we tested against it, Pocket Rule, kept 36.8%."
+     "counter": "The best plan on this site against it, Pocket Rule, kept 36.8%."
     }
    ],
    "js_impl": {
@@ -1654,23 +1709,26 @@
    "motivation": {
     "seller": [
      "Why one price, halfway up. If all you know is that the buyer's value lies somewhere above your cost, the single price that earns the most on average is halfway between your cost and 100. That is what theory recommends, and you hold it so it cannot be bargained down.",
-     "Why 20 points at the end. After the buyer's last bid you can only say yes or no. Theory's answer is to commit in advance to a minimum profit; 20 points is the margin that pays best against a buyer who knows your rule and bids just enough to meet it.",
-     "How it did. In the final test, as a seller, it kept 43.3% of the pie on average (made a deal in 43% of games; games with no deal count as 0) and 31.8% against an opponent built specifically to beat it. Its weak spot is the end: an opponent that holds out and makes a low last bid only has to leave you 20 points."
+     "Why 20 points at the end. After the buyer's last bid you can only say yes or no. Theory's answer is to commit in advance to a minimum profit; 20 points is the margin that pays best against a buyer who knows you insist on 20 points of profit but not what your cost is, and makes the last bid that is best for them.",
+     "How it did. In the final test, as a seller against all four groups of test opponents combined, it kept 43.3% of the pie on average (made a deal in 43% of games; games with no deal count as 0) and 31.8% against an opponent built specifically to beat it. Its weak spot is the end: an opponent that holds out and makes a low last bid only has to leave you 20 points."
     ],
     "buyer": [
-     "Why bid 0 for four rounds. This is not a mistake. With no cost to waiting, a bid before the last round only shows the seller how far you might go, so theory makes no real offer until your last bid.",
+     "Why bid the bottom of your range for four rounds. This is not a mistake. With no cost to waiting, a bid before the last round only shows the seller how far you might go, so theory makes no real offer until your last bid.",
      "Why half your value at the end. The seller can only say yes or no to your last bid. If all you know is that their cost lies somewhere below your value, half your value is the bid that earns the most on average.",
      "Why take an ask at or below that bid at any time. If the seller already asks no more than you would bid at the end, waiting cannot get you a better price from this rule.",
-     "How it did. In the final test, as a buyer, it kept 51.1% of the pie on average (made a deal in 44% of games; games with no deal count as 0) and 49.8% against an opponent built specifically to beat it."
+     "How it did. In the final test, as a buyer against all four groups of test opponents combined, it kept 51.1% of the pie on average (made a deal in 44% of games; games with no deal count as 0) and 49.8% against an opponent built specifically to beat it."
     ]
    },
    "steps_note": {
     "seller": "Your final yes needs only 20 points of profit, less than the price you ask during the game. That is theory's chosen commitment, not a slip.",
-    "buyer": "Bidding 0 in rounds 1 to 4 is intended: your only real offer is the last one."
+    "buyer": "Bidding the bottom of your range (0 on the scale) in rounds 1 to 4 is intended: your only real offer is the last one."
    },
    "origin": {
     "label": "Textbook theory",
-    "detail": "This strategy comes from bargaining theory: when waiting costs nothing, the last offer decides the deal, so the buyer saves its one real offer for the end. The study worked out the best take-it-or-leave-it bid for this game (half your value) and, for the seller, the best fixed price and a 20-point minimum profit at the end.",
+    "detail": {
+     "seller": "This strategy comes from bargaining theory: when waiting costs nothing, the last offer decides the deal. For the seller, the study worked out the best fixed price for this game (halfway between your cost and 100) and a minimum profit of 20 points for your final answer.",
+     "buyer": "This strategy comes from bargaining theory: when waiting costs nothing, the last offer decides the deal, so you save your one real offer for the end. The study worked out the best take-it-or-leave-it bid for this game: half your value."
+    },
     "closest_published": [
      {
       "name": "Last-offer advantage in bargaining with a fixed end",
@@ -1680,12 +1738,16 @@
      {
       "name": "Posted price (hold firm)",
       "citation": "Riley and Zeckhauser (1983), Quarterly Journal of Economics",
-      "differs": "Shows a single take-it-or-leave-it price is the best a side can do against one counterpart; Last Word uses that price as its final offer."
+      "differs": {
+       "seller": "Shows a single take-it-or-leave-it price is the best a side can do against one counterpart; Last Word asks that price every round.",
+       "buyer": "Shows a single take-it-or-leave-it price is the best a side can do against one counterpart; Last Word uses that price as your last bid."
+      }
      },
      {
       "name": "Commitment in bargaining",
       "citation": "Schelling (1956), American Economic Review; reprinted in The Strategy of Conflict (1960)",
-      "differs": "The seller's fixed 20-point minimum at the end is a commitment in Schelling's sense, with the number computed by the study."
+      "role": "seller",
+      "differs": "Your fixed 20-point minimum at the end is a commitment in Schelling's sense, with the number computed by the study."
      }
     ],
     "statement": "A textbook strategy from bargaining theory, with the numbers worked out by the study for this game."
@@ -1752,14 +1814,14 @@
     "seller": [
      "How it goes: there are 5 rounds. In each round you name a price (your ask), then the buyer names one (their bid); in round 1 you speak first, so there is no bid yet. Saying yes to their bid ends the haggle with a deal at that price. After the buyer's round-5 bid you can only say yes or no.",
      "Your cost is the least you can sell for without losing money. Your room is 100 minus your cost.",
-     "Your price P: halfway between your cost and 100, rounded to the nearest whole number.",
+     "Your price P: halfway between your cost and 100, rounded to the nearest whole number (if it is exactly halfway between two whole numbers, take the lower one).",
      "Every round (1 to 5): say yes if the buyer's latest bid is P or more; otherwise ask P.",
      "After the buyer's last bid: say yes if it is P or more; otherwise say no (no deal)."
     ],
     "buyer": [
      "How it goes: there are 5 rounds. In each round the seller names a price (their ask), then you name one (your bid). Saying yes to their ask ends the haggle with a deal at that price. Your round-5 bid is your last word: the seller can only say yes or no to it.",
      "Your value is the most the item is worth to you. Never pay more than that.",
-     "Your price P: half your value, rounded to the nearest whole number.",
+     "Your price P: half your value, rounded to the nearest whole number (if it is exactly halfway between two whole numbers, take the higher one).",
      "Every round (1 to 5): say yes if their latest ask is P or less; otherwise bid P."
     ]
    },
@@ -1862,13 +1924,13 @@
     {
      "when_you_are": "seller",
      "attacker": "holdout(0)",
-     "attacker_name": "the Last-Minute Ultimatum",
+     "attacker_name": "a last-minute ultimatum with a 0-point margin (the site's Last-Minute Ultimatum uses 20)",
      "your_share": 49.74
     },
     {
      "when_you_are": "buyer",
      "attacker": "holdout(0)",
-     "attacker_name": "the Last-Minute Ultimatum",
+     "attacker_name": "a last-minute ultimatum with a 0-point margin (the site's Last-Minute Ultimatum uses 20)",
      "your_share": 49.835
     }
    ],
@@ -1878,33 +1940,33 @@
      "opponent_name": "HardHeaded (published negotiation program)",
      "stratum": "L_R",
      "share": 0.0,
-     "why": "Against it this plan kept 0.0% of the pie (its average over all test opponents: 39.0%).",
+     "why": "Against it this plan kept 0.0% of the pie (its average over all test opponents, buying and selling combined: 39.0%).",
      "best_member": "c2_control_seed_5_s2_g02_1",
      "best_name": "Computer-Tuned Champion",
      "best_share": 11.664,
-     "counter": "No plan we tested does well against it; the best, Computer-Tuned Champion, kept 11.7%."
+     "counter": "No plan on this site does well against it; the best, Computer-Tuned Champion, kept 11.7%."
     },
     {
      "opponent_id": "lr2-agentk-1",
      "opponent_name": "AgentK (published negotiation program)",
      "stratum": "L_R",
      "share": 0.0,
-     "why": "Against it this plan kept 0.0% of the pie (its average over all test opponents: 39.0%).",
+     "why": "Against it this plan kept 0.0% of the pie (its average over all test opponents, buying and selling combined: 39.0%).",
      "best_member": "l2-agentgg-1",
      "best_name": "AgentGG (published negotiation program)",
      "best_share": 6.775,
-     "counter": "No plan we tested does well against it; the best, AgentGG (published negotiation program), kept 6.8%."
+     "counter": "No plan on this site does well against it; the best, AgentGG (published negotiation program), kept 6.8%."
     },
     {
      "opponent_id": "lr2-atlas3-2",
      "opponent_name": "Atlas3 (published negotiation program)",
      "stratum": "L_R",
      "share": 1.403,
-     "why": "Against it this plan kept 1.4% of the pie (its average over all test opponents: 39.0%).",
-     "best_member": "c2_control_seed_2_s1_g02_1",
-     "best_name": "Computer-Tuned Run 2",
-     "best_share": 83.905,
-     "counter": "The best plan we tested against it, Computer-Tuned Run 2, kept 83.9%."
+     "why": "Against it this plan kept 1.4% of the pie (its average over all test opponents, buying and selling combined: 39.0%).",
+     "best_member": "CSB_E2",
+     "best_name": "Shaded Slow Conceder",
+     "best_share": 75.728,
+     "counter": "The best plan on this site against it, Shaded Slow Conceder, kept 75.7%."
     }
    ],
    "js_impl": {
@@ -1918,12 +1980,12 @@
     "seller": [
      "Why halfway. If all you know is that the buyer's value lies somewhere above your cost, the single price that earns the most on average is halfway between your cost and 100.",
      "Why never move. The price is all you offer, so no tactic of the other side changes it. Against an opponent built specifically to beat it, it keeps the highest worst-case share of any strategy on this site as a seller.",
-     "What it gives up. Many buyers never reach your price. In the final test, as a seller, it kept 31.4% of the pie on average (made a deal in 30% of games; games with no deal count as 0) and 49.7% against an opponent built specifically to beat it."
+     "What it gives up. Many buyers never reach your price. In the final test, as a seller against all four groups of test opponents combined, it kept 31.4% of the pie on average (made a deal in 30% of games; games with no deal count as 0) and 49.7% against an opponent built specifically to beat it."
     ],
     "buyer": [
      "Why half your value. If all you know is that the seller's cost lies somewhere below your value, the single bid that earns the most on average is half your value.",
      "Why never move. Your bid is all you offer, so no tactic of the other side changes it.",
-     "What it gives up. Many sellers never come down to your price. In the final test, as a buyer, it kept 46.5% of the pie on average (made a deal in 43% of games; games with no deal count as 0) and 49.8% against an opponent built specifically to beat it."
+     "What it gives up. Many sellers never come down to your price. In the final test, as a buyer against all four groups of test opponents combined, it kept 46.5% of the pie on average (made a deal in 43% of games; games with no deal count as 0) and 49.8% against an opponent built specifically to beat it."
     ]
    },
    "steps_note": {
@@ -2098,33 +2160,33 @@
      "opponent_name": "AgentK (published negotiation program)",
      "stratum": "L_R",
      "share": 6.098,
-     "why": "Against it this plan kept 6.1% of the pie (its average over all test opponents: 51.2%).",
+     "why": "Against it this plan kept 6.1% of the pie (its average over all test opponents, buying and selling combined: 51.2%).",
      "best_member": "l2-agentgg-1",
      "best_name": "AgentGG (published negotiation program)",
      "best_share": 6.775,
-     "counter": "No plan we tested does well against it; the best, AgentGG (published negotiation program), kept 6.8%."
+     "counter": "No plan on this site does well against it; the best, AgentGG (published negotiation program), kept 6.8%."
     },
     {
      "opponent_id": "lr2-hardheaded-1",
      "opponent_name": "HardHeaded (published negotiation program)",
      "stratum": "L_R",
      "share": 8.365,
-     "why": "Against it this plan kept 8.4% of the pie (its average over all test opponents: 51.2%).",
+     "why": "Against it this plan kept 8.4% of the pie (its average over all test opponents, buying and selling combined: 51.2%).",
      "best_member": "c2_control_seed_5_s2_g02_1",
      "best_name": "Computer-Tuned Champion",
      "best_share": 11.664,
-     "counter": "No plan we tested does well against it; the best, Computer-Tuned Champion, kept 11.7%."
+     "counter": "No plan on this site does well against it; the best, Computer-Tuned Champion, kept 11.7%."
     },
     {
      "opponent_id": "lr2-micro-1",
      "opponent_name": "MiCRO (published negotiation program)",
      "stratum": "L_R",
      "share": 19.773,
-     "why": "Against it this plan kept 19.8% of the pie (its average over all test opponents: 51.2%).",
+     "why": "Against it this plan kept 19.8% of the pie (its average over all test opponents, buying and selling combined: 51.2%).",
      "best_member": "l2-agentgg-1",
      "best_name": "AgentGG (published negotiation program)",
      "best_share": 26.307,
-     "counter": "The best plan we tested against it, AgentGG (published negotiation program), kept 26.3%."
+     "counter": "The best plan on this site against it, AgentGG (published negotiation program), kept 26.3%."
     }
    ],
    "js_impl": null,
@@ -2133,14 +2195,14 @@
    "idea": "Hold firm while there is time and give ground only at the end, toward a target price from textbook bargaining theory that you never go past.",
    "motivation": {
     "seller": [
-     "Why hold 100 for three rounds. Waiting costs nothing here, so early concessions give price away. The slow curve keeps your ask at or near 100 until round 4.",
+     "Why hold the top price for three rounds. Waiting costs nothing here, so early concessions give price away. The slow curve keeps your ask at or near the top of your range until round 4.",
      "Why that target. It comes from a classic model of bargaining (Chatterjee and Samuelson, 1983) that shades your price part of the way toward the middle of the range. In this game it is a rule of thumb rather than a proven best answer.",
-     "How it did. In the final test, as a seller, it kept 49.7% of the pie on average (made a deal in 54% of games; games with no deal count as 0) and 37.3% against an opponent built specifically to beat it. What it gives up: its path is predictable and its final limit is fairly low, so an opponent built to beat it takes a lot."
+     "How it did. In the final test, as a seller against all four groups of test opponents combined, it kept 49.7% of the pie on average (made a deal in 54% of games; games with no deal count as 0) and 37.3% against an opponent built specifically to beat it. What it gives up: its path is predictable and its final limit is fairly low, so an opponent built to beat it takes a lot."
     ],
     "buyer": [
-     "Why bid 0 for two rounds. Waiting costs nothing here, so the slow curve keeps your bid near 0 until the last rounds.",
-     "Why that target. It comes from the same classic bargaining model (Chatterjee and Samuelson, 1983); in this game it is a rule of thumb rather than a proven best answer.",
-     "How it did. In the final test, as a buyer, it kept 52.6% of the pie on average (made a deal in 67% of games; games with no deal count as 0) and 33.4% against an opponent built specifically to beat it. What it gives up: an opponent built to beat it takes a lot, because your path is predictable."
+     "Why bid the bottom of your range for two rounds. Waiting costs nothing here, so the slow curve keeps your bid near the bottom of your range until the last rounds.",
+     "Why that target. It comes from a classic model of bargaining (Chatterjee and Samuelson, 1983) that shades your bid part of the way from your value toward the middle of the range. In this game it is a rule of thumb rather than a proven best answer.",
+     "How it did. In the final test, as a buyer against all four groups of test opponents combined, it kept 52.6% of the pie on average (made a deal in 67% of games; games with no deal count as 0) and 33.4% against an opponent built specifically to beat it. What it gives up: an opponent built to beat it takes a lot, because your path is predictable."
     ]
    },
    "steps_note": {
@@ -2164,7 +2226,7 @@
     ],
     "statement": "A combination of two textbook ideas, put together by the study."
    },
-   "not_in_simulator": "Not in the practice simulator, to keep the list short; its cheat sheet is exact, but you need a calculator for the percentages."
+   "not_in_simulator": "Left out to keep the list short; its cheat sheet is exact, but you need a calculator for the percentages."
   },
   {
    "id": "deadline_detector",
@@ -2284,7 +2346,7 @@
     {
      "when_you_are": "buyer",
      "attacker": "holdout(20)",
-     "attacker_name": "the Last-Minute Ultimatum",
+     "attacker_name": "a last-minute ultimatum with a 20-point margin (the site's Last-Minute Ultimatum uses 20)",
      "your_share": 33.404
     }
    ],
@@ -2294,33 +2356,33 @@
      "opponent_name": "AgentK (published negotiation program)",
      "stratum": "L_R",
      "share": 2.937,
-     "why": "Against it this plan kept 2.9% of the pie (its average over all test opponents: 46.0%).",
+     "why": "Against it this plan kept 2.9% of the pie (its average over all test opponents, buying and selling combined: 46.0%).",
      "best_member": "l2-agentgg-1",
      "best_name": "AgentGG (published negotiation program)",
      "best_share": 6.775,
-     "counter": "No plan we tested does well against it; the best, AgentGG (published negotiation program), kept 6.8%."
+     "counter": "No plan on this site does well against it; the best, AgentGG (published negotiation program), kept 6.8%."
     },
     {
      "opponent_id": "lr2-hardheaded-1",
      "opponent_name": "HardHeaded (published negotiation program)",
      "stratum": "L_R",
      "share": 8.343,
-     "why": "Against it this plan kept 8.3% of the pie (its average over all test opponents: 46.0%).",
+     "why": "Against it this plan kept 8.3% of the pie (its average over all test opponents, buying and selling combined: 46.0%).",
      "best_member": "c2_control_seed_5_s2_g02_1",
      "best_name": "Computer-Tuned Champion",
      "best_share": 11.664,
-     "counter": "No plan we tested does well against it; the best, Computer-Tuned Champion, kept 11.7%."
+     "counter": "No plan on this site does well against it; the best, Computer-Tuned Champion, kept 11.7%."
     },
     {
      "opponent_id": "cr-holdout-2",
      "opponent_name": "Last-Minute Ultimatum (common tactic)",
      "stratum": "C_R",
      "share": 16.607,
-     "why": "It never moves, waits until your concessions are used up, then offers just enough to make saying no painful. Against it this plan kept 16.6% of the pie (its average over all test opponents: 46.0%).",
+     "why": "It never moves, waits until your concessions are used up, then offers just enough to make saying no painful. Against it this plan kept 16.6% of the pie (its average over all test opponents, buying and selling combined: 46.0%).",
      "best_member": "tft_dev2",
      "best_name": "Tit-for-Tat",
      "best_share": 75.516,
-     "counter": "The best plan we tested against it, Tit-for-Tat, kept 75.5%."
+     "counter": "The best plan on this site against it, Tit-for-Tat, kept 75.5%."
     }
    ],
    "js_impl": null,
@@ -2331,12 +2393,12 @@
     "seller": [
      "Why start at the recommended price. Halfway between your cost and 100 is the single price that earns the most on average when you know nothing about the buyer.",
      "Why watch for stubbornness. A published theory of bargaining with committed players says that if the other side may really never move, holding out forever means no deal. The rule gives in when that looks likely; because waiting costs nothing here, the approaching deadline makes it give in sooner.",
-     "How it did. In the final test, as a seller, it kept 41.9% of the pie on average (made a deal in 56% of games; games with no deal count as 0) and 35.6% against an opponent built specifically to beat it."
+     "How it did. In the final test, as a seller against all four groups of test opponents combined, it kept 41.9% of the pie on average (made a deal in 56% of games; games with no deal count as 0) and 35.6% against an opponent built specifically to beat it."
     ],
     "buyer": [
      "Why start at the recommended price. Half your value is the single bid that earns the most on average when you know nothing about the seller.",
-     "Why watch for stubbornness. The same theory: give in to a seller who looks truly committed rather than lose the deal, and do it sooner as the deadline approaches.",
-     "How it did. In the final test, as a buyer, it kept 50.1% of the pie on average (made a deal in 70% of games; games with no deal count as 0) and 33.4% against an opponent built specifically to beat it."
+     "Why watch for stubbornness. A published theory of bargaining with committed players says that if the seller may really never move, holding out forever means no deal. The rule gives in to a seller who looks truly committed rather than lose the deal; because waiting costs nothing here, the approaching deadline makes it give in sooner.",
+     "How it did. In the final test, as a buyer against all four groups of test opponents combined, it kept 50.1% of the pie on average (made a deal in 70% of games; games with no deal count as 0) and 33.4% against an opponent built specifically to beat it."
     ]
    },
    "steps_note": {
@@ -2365,7 +2427,7 @@
     ],
     "statement": "Textbook theory adapted by the study to a game with a deadline."
    },
-   "not_in_simulator": "It keeps a running estimate of how stubborn the other side is, which needs a computer; not in the practice simulator."
+   "not_in_simulator": "It keeps a running estimate of how stubborn the other side is, which needs a computer."
   },
   {
    "id": "agentgg",
@@ -2479,13 +2541,13 @@
     {
      "when_you_are": "seller",
      "attacker": "family_run1",
-     "attacker_name": "an opponent built by computer tuning to beat this strategy",
+     "attacker_name": "an opponent that a computer search built to beat this strategy",
      "your_share": 41.547
     },
     {
      "when_you_are": "buyer",
      "attacker": "family_run0",
-     "attacker_name": "an opponent built by computer tuning to beat this strategy",
+     "attacker_name": "an opponent that a computer search built to beat this strategy",
      "your_share": 48.312
     }
    ],
@@ -2495,33 +2557,33 @@
      "opponent_name": "AgentK (published negotiation program)",
      "stratum": "L_R",
      "share": 6.775,
-     "why": "Against it this plan kept 6.8% of the pie (its average over all test opponents: 52.9%).",
+     "why": "Against it this plan kept 6.8% of the pie (its average over all test opponents, buying and selling combined: 52.9%).",
      "best_member": "l2-agentgg-1",
      "best_name": "AgentGG (published negotiation program)",
      "best_share": 6.775,
-     "counter": "This plan did best against it of the 25 we tested."
+     "counter": "Of the strategies on this site, this plan did best against it."
     },
     {
      "opponent_id": "lr2-hardheaded-1",
      "opponent_name": "HardHeaded (published negotiation program)",
      "stratum": "L_R",
      "share": 10.243,
-     "why": "Against it this plan kept 10.2% of the pie (its average over all test opponents: 52.9%).",
+     "why": "Against it this plan kept 10.2% of the pie (its average over all test opponents, buying and selling combined: 52.9%).",
      "best_member": "c2_control_seed_5_s2_g02_1",
      "best_name": "Computer-Tuned Champion",
      "best_share": 11.664,
-     "counter": "No plan we tested does well against it; the best, Computer-Tuned Champion, kept 11.7%."
+     "counter": "No plan on this site does well against it; the best, Computer-Tuned Champion, kept 11.7%."
     },
     {
      "opponent_id": "lr2-bram-1",
      "opponent_name": "BRAM (published negotiation program)",
      "stratum": "L_R",
      "share": 23.611,
-     "why": "Against it this plan kept 23.6% of the pie (its average over all test opponents: 52.9%).",
+     "why": "Against it this plan kept 23.6% of the pie (its average over all test opponents, buying and selling combined: 52.9%).",
      "best_member": "CSB_E2",
      "best_name": "Shaded Slow Conceder",
      "best_share": 24.993,
-     "counter": "No plan we tested does well against it; the best, Shaded Slow Conceder, kept 25.0%."
+     "counter": "No plan on this site does well against it; the best, Shaded Slow Conceder, kept 25.0%."
     }
    ],
    "js_impl": null,
@@ -2532,12 +2594,12 @@
     "seller": [
      "Why a timetable. Its demands follow the clock, not the opponent, so bluffing or stalling does not speed it up.",
      "Why estimate a fair point. Its end target adapts to what the buyer has shown early on, so it aims for a deal the buyer can accept instead of a fixed price.",
-     "How it did. In the final test, as a seller, it kept 49.6% of the pie on average (made a deal in 46% of games; games with no deal count as 0) and 41.5% against an opponent built specifically to beat it."
+     "How it did. In the final test, as a seller against all four groups of test opponents combined, it kept 49.6% of the pie on average (made a deal in 46% of games; games with no deal count as 0) and 41.5% against an opponent built specifically to beat it."
     ],
     "buyer": [
      "Why a timetable. Its bids follow the clock, not the opponent, so bluffing or stalling does not speed it up.",
      "Why estimate a fair point. Its end target adapts to what the seller has shown early on.",
-     "How it did. In the final test, as a buyer, it kept 56.2% of the pie on average (made a deal in 56% of games; games with no deal count as 0) and 48.3% against an opponent built specifically to beat it. That average is the highest buyer result on this site."
+     "How it did. In the final test, as a buyer against all four groups of test opponents combined, it kept 56.2% of the pie on average (made a deal in 56% of games; games with no deal count as 0) and 48.3% against an opponent built specifically to beat it. That average is the highest buyer result on this site, averaged over all four opponent groups."
     ]
    },
    "steps_note": {
@@ -2546,7 +2608,7 @@
    },
    "origin": {
     "label": "Published negotiation program",
-    "detail": "AgentGG won the main league of the 2019 international Automated Negotiating Agents Competition (ANAC), where computer programs negotiate against each other. The original negotiates over many issues at once; the study rewrote it for haggling over a single price, following its published description. It is therefore an adaptation, not the original program.",
+    "detail": "AgentGG won the main league of the 2019 international Automated Negotiating Agents Competition (ANAC), where computer programs negotiate against each other. The original negotiates over many issues at once; the study rewrote it for haggling over a single price from its published description and a reconstruction of its competition code from memory, so it is an approximate adaptation, not the original program.",
     "closest_published": [
      {
       "name": "AgentGG (ANAC 2019 winner)",
@@ -2554,9 +2616,9 @@
       "differs": "This is the source; the study's version is adapted to a single price."
      }
     ],
-    "statement": "A published competition program, adapted by the study to single-price haggling."
+    "statement": "A published competition program, adapted approximately by the study to single-price haggling."
    },
-   "not_in_simulator": "A published negotiation program with random early offers and its own timetable; published programs are not in the practice simulator."
+   "not_in_simulator": "A published negotiation program with random early offers and its own timetable; published programs are left out."
   },
   {
    "id": "tit_for_tat",
@@ -2733,13 +2795,13 @@
     {
      "when_you_are": "seller",
      "attacker": "family_run2",
-     "attacker_name": "an opponent built by computer tuning to beat this strategy",
+     "attacker_name": "an opponent that a computer search built to beat this strategy",
      "your_share": 23.727
     },
     {
      "when_you_are": "buyer",
      "attacker": "family_run0",
-     "attacker_name": "an opponent built by computer tuning to beat this strategy",
+     "attacker_name": "an opponent that a computer search built to beat this strategy",
      "your_share": 37.784
     }
    ],
@@ -2749,33 +2811,33 @@
      "opponent_name": "AgentK (published negotiation program)",
      "stratum": "L_R",
      "share": 3.929,
-     "why": "Against it this plan kept 3.9% of the pie (its average over all test opponents: 38.3%).",
+     "why": "Against it this plan kept 3.9% of the pie (its average over all test opponents, buying and selling combined: 38.3%).",
      "best_member": "l2-agentgg-1",
      "best_name": "AgentGG (published negotiation program)",
      "best_share": 6.775,
-     "counter": "No plan we tested does well against it; the best, AgentGG (published negotiation program), kept 6.8%."
+     "counter": "No plan on this site does well against it; the best, AgentGG (published negotiation program), kept 6.8%."
     },
     {
      "opponent_id": "lr2-hardheaded-1",
      "opponent_name": "HardHeaded (published negotiation program)",
      "stratum": "L_R",
      "share": 8.564,
-     "why": "Against it this plan kept 8.6% of the pie (its average over all test opponents: 38.3%).",
+     "why": "Against it this plan kept 8.6% of the pie (its average over all test opponents, buying and selling combined: 38.3%).",
      "best_member": "c2_control_seed_5_s2_g02_1",
      "best_name": "Computer-Tuned Champion",
      "best_share": 11.664,
-     "counter": "No plan we tested does well against it; the best, Computer-Tuned Champion, kept 11.7%."
+     "counter": "No plan on this site does well against it; the best, Computer-Tuned Champion, kept 11.7%."
     },
     {
      "opponent_id": "lr2-rubinstein-stahl-spe-offerer-2",
      "opponent_name": "Rubinstein-Stahl equilibrium offerer (published negotiation program)",
      "stratum": "L_R",
      "share": 12.092,
-     "why": "Against it this plan kept 12.1% of the pie (its average over all test opponents: 38.3%).",
-     "best_member": "derived/a_star_H2",
-     "best_name": "Open Floor with a Soft Ending (test version H2)",
-     "best_share": 60.518,
-     "counter": "The best plan we tested against it, Open Floor with a Soft Ending (test version H2), kept 60.5%."
+     "why": "Against it this plan kept 12.1% of the pie (its average over all test opponents, buying and selling combined: 38.3%).",
+     "best_member": "l2-agentgg-1",
+     "best_name": "AgentGG (published negotiation program)",
+     "best_share": 55.074,
+     "counter": "The best plan on this site against it, AgentGG (published negotiation program), kept 55.1%."
     }
    ],
    "js_impl": {
@@ -2792,12 +2854,12 @@
     "seller": [
      "Why mirror. Matching the buyer's steps rewards a buyer who moves and gives nothing away to one who does not.",
      "Why a goodwill step first. One small first move gets the haggle going; after that you only follow.",
-     "How it did. In the final test, as a seller, it kept 48.1% of the pie on average (made a deal in 70% of games; games with no deal count as 0) and 23.7% against an opponent built specifically to beat it. What it gives up: because it follows the other side's moves, an opponent built to beat it can steer it."
+     "How it did. In the final test, as a seller against all four groups of test opponents combined, it kept 48.1% of the pie on average (made a deal in 70% of games; games with no deal count as 0) and 23.7% against an opponent built specifically to beat it. What it gives up: because it follows the other side's moves, an opponent built to beat it can steer it."
     ],
     "buyer": [
      "Why mirror. Matching the seller's steps rewards a seller who moves and gives nothing away to one who does not. Mirroring only works when the other side's moves are worth copying.",
      "Why a goodwill step first. One small first move gets the haggle going.",
-     "How it did. In the final test, as a buyer, it kept 28.5% of the pie on average (made a deal in 41% of games; games with no deal count as 0) and 37.8% against an opponent built specifically to beat it. As a buyer it did much worse than as a seller."
+     "How it did. In the final test, as a buyer against all four groups of test opponents combined, it kept 28.5% of the pie on average (made a deal in 41% of games; games with no deal count as 0) and 37.8% against an opponent built specifically to beat it. As a buyer it did much worse than as a seller."
     ]
    },
    "steps_note": {
@@ -2819,7 +2881,7 @@
       "differs": "A published negotiation program that also reciprocates, but measures concessions against an estimate of a fair deal."
      }
     ],
-    "statement": "A common, published negotiating tactic, with one goodwill setting chosen by the study."
+    "statement": "A common, published negotiating tactic, with one goodwill setting drawn at random for the study's practice set."
    }
   },
   {
@@ -2831,7 +2893,7 @@
    "roles": [
     "best last-minute ultimatum among the finalists"
    ],
-   "description": "Name your best possible price for four rounds, then make one take-it-or-leave-it offer: the other side's latest price moved 20 points in your favor.",
+   "description": "Name your best possible price for four rounds, then one final offer: the other side's latest price moved 20 points in your favor (as the buyer this is take it or leave it; as the seller, the buyer still answers once and you take any profitable last bid).",
    "why": "It lets the other side do all the conceding and keeps the final say. In the final test it kept 29.8% of the pie on average against test opponents that neither side had seen (both roles; games with no deal count as 0), and 10.4% against an opponent built specifically to beat it.",
    "plan_template": {
     "seller": {
@@ -3003,13 +3065,13 @@
     {
      "when_you_are": "seller",
      "attacker": "pp_br(now)",
-     "attacker_name": "a waiting player: it names the most extreme price every round, then takes your price at the last moment",
+     "attacker_name": "a waiting player: it names the most extreme price every round and says yes to the first price of yours that still gives it a profit",
      "your_share": 10.429
     },
     {
      "when_you_are": "buyer",
      "attacker": "pp_br(now)",
-     "attacker_name": "a waiting player: it names the most extreme price every round, then takes your price at the last moment",
+     "attacker_name": "a waiting player: it names the most extreme price every round and says yes to the first price of yours that still gives it a profit",
      "your_share": 10.455
     }
    ],
@@ -3019,33 +3081,33 @@
      "opponent_name": "Zeuthen risk strategy (published negotiation program)",
      "stratum": "L_R",
      "share": 0.0,
-     "why": "Against it this plan kept 0.0% of the pie (its average over all test opponents: 29.8%).",
+     "why": "Against it this plan kept 0.0% of the pie (its average over all test opponents, buying and selling combined: 29.8%).",
      "best_member": "pocket_pocket_seed_3",
      "best_name": "Pocket Rule",
      "best_share": 36.835,
-     "counter": "The best plan we tested against it, Pocket Rule, kept 36.8%."
+     "counter": "The best plan on this site against it, Pocket Rule, kept 36.8%."
     },
     {
      "opponent_id": "ar-q07-3",
      "opponent_name": "AI-written strategy (a test opponent from an outside AI author)",
      "stratum": "A_R",
      "share": 0.0,
-     "why": "Against it this plan kept 0.0% of the pie (its average over all test opponents: 29.8%).",
-     "best_member": "derived/a_star_Htheory",
-     "best_name": "Open Floor, Lenient Final Answer (theory check)",
-     "best_share": 28.92,
-     "counter": "The best plan we tested against it, Open Floor, Lenient Final Answer (theory check), kept 28.9%."
+     "why": "Against it this plan kept 0.0% of the pie (its average over all test opponents, buying and selling combined: 29.8%).",
+     "best_member": "c2_control_seed_5_s2_g02_1",
+     "best_name": "Computer-Tuned Champion",
+     "best_share": 27.085,
+     "counter": "The best plan on this site against it, Computer-Tuned Champion, kept 27.1%."
     },
     {
      "opponent_id": "cr-holdout-2",
-     "opponent_name": "Last-Minute Ultimatum (common tactic)",
+     "opponent_name": "Last-Minute Ultimatum (common tactic): another player using this same tactic, with different settings",
      "stratum": "C_R",
      "share": 0.015,
-     "why": "It never moves, waits until your concessions are used up, then offers just enough to make saying no painful. Against it this plan kept 0.0% of the pie (its average over all test opponents: 29.8%).",
+     "why": "It never moves, waits until your concessions are used up, then offers just enough to make saying no painful. Against it this plan kept 0.0% of the pie (its average over all test opponents, buying and selling combined: 29.8%).",
      "best_member": "tft_dev2",
      "best_name": "Tit-for-Tat",
      "best_share": 75.516,
-     "counter": "The best plan we tested against it, Tit-for-Tat, kept 75.5%."
+     "counter": "The best plan on this site against it, Tit-for-Tat, kept 75.5%."
     }
    ],
    "js_impl": {
@@ -3056,27 +3118,27 @@
    },
    "coach": true,
    "member": "holdout(20)",
-   "idea": "Let the other side do all the moving, then end with one take-it-or-leave-it offer close to their last price.",
+   "idea": "Let the other side do all the moving, then make one final offer close to their last price, moved 20 points your way.",
    "motivation": {
     "seller": [
-     "Why ask 100 for four rounds. It makes the buyer do all the moving: every step they take toward you raises the price your final ask is built on.",
-     "Why their bid plus 20. One last ask close to the buyer's own price is hard to refuse, yet still moves the deal 20 points your way.",
+     "Why ask the top price for four rounds. It makes the buyer do all the moving: every step they take toward you raises the price your final ask is built on.",
+     "Why their bid plus 20. One last ask close to the buyer's own price is hard to refuse, yet still moves the deal 20 points your way. It is not the last word, though: the buyer answers once more.",
      "Why take any profit at the end. After the buyer's last bid there is no next round; any profitable bid beats no deal.",
-     "How it did. In the final test, as a seller, it kept 42.6% of the pie on average (made a deal in 59% of games; games with no deal count as 0) and 10.4% against an opponent built specifically to beat it. What it gives up: an opponent that simply waits at the extreme price and takes your price at the last moment leaves you almost nothing."
+     "How it did. In the final test, as a seller against all four groups of test opponents combined, it kept 42.6% of the pie on average (made a deal in 59% of games; games with no deal count as 0) and 10.4% against an opponent built specifically to beat it. What it gives up: an opponent that simply sits at the most extreme price and says yes to your last ask leaves you almost nothing."
     ],
     "buyer": [
-     "Why bid 0 for four rounds. It makes the seller do all the moving: every step they take toward you lowers the price your final bid is built on.",
+     "Why bid the bottom of your range for four rounds. It makes the seller do all the moving: every step they take toward you lowers the price your final bid is built on.",
      "Why their ask minus 20. One last bid close to the seller's own price, moved 20 points your way.",
-     "How it did. In the final test, as a buyer, it kept 17.1% of the pie on average (made a deal in 27% of games; games with no deal count as 0) and 10.5% against an opponent built specifically to beat it. As a buyer it rarely works: the seller has the final yes or no."
+     "How it did. In the final test, as a buyer against all four groups of test opponents combined, it kept 17.1% of the pie on average (made a deal in 27% of games; games with no deal count as 0) and 10.5% against an opponent built specifically to beat it. As a buyer it rarely closed a deal (27% of games; under 4% against everyday hagglers)."
     ]
    },
    "steps_note": {
-    "seller": "Asking 100 for four rounds is intended: you wait for the buyer to move.",
-    "buyer": "Bidding 0 for four rounds is intended: you wait for the seller to move."
+    "seller": "Asking the top of your range (100 on the scale) for four rounds is intended: you wait for the buyer to move.",
+    "buyer": "Bidding the bottom of your range (0 on the scale) for four rounds is intended: you wait for the seller to move."
    },
    "origin": {
     "label": "Common tactic",
-    "detail": "Holding out and then making a single take-it-or-leave-it offer at the last moment is a familiar negotiating tactic. This version was one of the common tactics in the study's practice set: it gives nothing until its last offer, then takes the other side's latest price and moves it 20 points its own way.",
+    "detail": "Holding out and then making a single final offer at the last moment is a familiar negotiating tactic. This version was one of the common tactics in the study's practice set: it gives nothing until its last offer, then takes the other side's latest price and moves it 20 points its own way.",
     "closest_published": [
      {
       "name": "Commitment in bargaining",
@@ -3099,9 +3161,9 @@
    "tier": 2,
    "strategy_class": "ai",
    "roles": [
-    "best strategy of AI agent a4 (team II)"
+    "best strategy of AI agent a4 (team 2)"
    ],
-   "description": "Hold a high price for three rounds, then come down in two fixed steps that point to your limit, which you never go past. As a seller your floor is 40% of the way from your cost up to 100; as a buyer your last bid, 60% of your value, is your limit.",
+   "description": "Hold a high price for three rounds, then make two late moves whose spacing points to your limit, which you never go past. As a seller your floor is 40% of the way from your cost up to 100; as a buyer your last bid, 60% of your value, is your limit.",
    "why": "It gives nothing away early and its two late steps are fixed in advance, so stalling, bluffing or an extreme opening gets an opponent nothing past its limit, while the late steps still leave room for a deal. In the final test it kept 49.8% of the pie on average against test opponents that neither side had seen (both roles; games with no deal count as 0), and 48.1% against an opponent built specifically to beat it.",
    "plan_template": {
     "seller": {
@@ -3287,33 +3349,33 @@
      "opponent_name": "AgentK (published negotiation program)",
      "stratum": "L_R",
      "share": 0.0,
-     "why": "Against it this plan kept 0.0% of the pie (its average over all test opponents: 49.8%).",
+     "why": "Against it this plan kept 0.0% of the pie (its average over all test opponents, buying and selling combined: 49.8%).",
      "best_member": "l2-agentgg-1",
      "best_name": "AgentGG (published negotiation program)",
      "best_share": 6.775,
-     "counter": "No plan we tested does well against it; the best, AgentGG (published negotiation program), kept 6.8%."
+     "counter": "No plan on this site does well against it; the best, AgentGG (published negotiation program), kept 6.8%."
     },
     {
      "opponent_id": "lr2-hardheaded-1",
      "opponent_name": "HardHeaded (published negotiation program)",
      "stratum": "L_R",
      "share": 0.101,
-     "why": "Against it this plan kept 0.1% of the pie (its average over all test opponents: 49.8%).",
+     "why": "Against it this plan kept 0.1% of the pie (its average over all test opponents, buying and selling combined: 49.8%).",
      "best_member": "c2_control_seed_5_s2_g02_1",
      "best_name": "Computer-Tuned Champion",
      "best_share": 11.664,
-     "counter": "No plan we tested does well against it; the best, Computer-Tuned Champion, kept 11.7%."
+     "counter": "No plan on this site does well against it; the best, Computer-Tuned Champion, kept 11.7%."
     },
     {
      "opponent_id": "lr2-zeuthen-2",
      "opponent_name": "Zeuthen risk strategy (published negotiation program)",
      "stratum": "L_R",
      "share": 0.485,
-     "why": "Against it this plan kept 0.5% of the pie (its average over all test opponents: 49.8%).",
+     "why": "Against it this plan kept 0.5% of the pie (its average over all test opponents, buying and selling combined: 49.8%).",
      "best_member": "pocket_pocket_seed_3",
      "best_name": "Pocket Rule",
      "best_share": 36.835,
-     "counter": "The best plan we tested against it, Pocket Rule, kept 36.8%."
+     "counter": "The best plan on this site against it, Pocket Rule, kept 36.8%."
     }
    ],
    "js_impl": {
@@ -3330,19 +3392,22 @@
    },
    "coach": true,
    "member": "g02/a4/main2",
-   "idea": "Give nothing away early, then come down in two fixed steps that make your limit readable, and never go past it: bluffing or waiting gets the other side nothing more.",
+   "idea": {
+    "seller": "Give nothing away early, then make two late asks spaced so that they point to your floor, and never go below it: bluffing or waiting gets the buyer nothing more.",
+    "buyer": "Bid low early, then make two late bids spaced so that they point to your limit, and never pay more: bluffing or waiting gets the seller nothing more."
+   },
    "motivation": {
     "seller": [
      "Why hold a high price for three rounds. Waiting costs nothing here and most deals come at the end, so early concessions only give price away.",
      "Why the last two asks point to your floor. Your last ask is exactly three steps above your floor. The AI agent that designed it found that opponents built to beat a strategy uncovered hidden limits anyway, and that being guessed cost deals as well as price. With a readable floor, the best such an opponent can do is to bid exactly your floor.",
-     "Why say yes below your ask. In rounds 4 and 5 you take bids well below what you ask (half your room, then your floor): the ask is for buyers who will pay it, the yes-limit is what you actually need.",
-     "How it did. In the final test, as a seller, it kept 46.0% of the pie on average (made a deal in 36% of games; games with no deal count as 0) and 48.1% against an opponent built specifically to beat it."
+     "Why say yes below your ask. From the buyer's round-3 bid on, you take bids well below what you ask (half your room for their round-3 bid, then your floor for their later bids): the ask is for buyers who will pay it, the yes-limit is what you actually need.",
+     "How it did. In the final test, as a seller against all four groups of test opponents combined, it kept 46.0% of the pie on average (made a deal in 36% of games; games with no deal count as 0) and 48.1% against an opponent built specifically to beat it."
     ],
     "buyer": [
      "Why bid low for three rounds. Waiting costs nothing here, so your early bids stay near 10% of your value and give the seller no reason to wait you out.",
      "Why the steps point to your cap. Your round-4 bid is three steps below your last bid, so the pattern shows where you stop. The designer found that hidden limits get guessed anyway; a readable limit that never moves leaves an opponent nothing to gain by pushing.",
      "Why say yes above your bid. You take an ask up to half your value early and 55% in round 4, more than you bid: your bid is where you hold, the yes-limit is what you would pay.",
-     "How it did. In the final test, as a buyer, it kept 53.6% of the pie on average (made a deal in 51% of games; games with no deal count as 0) and 48.2% against an opponent built specifically to beat it."
+     "How it did. In the final test, as a buyer against all four groups of test opponents combined, it kept 53.6% of the pie on average (made a deal in 51% of games; games with no deal count as 0) and 48.2% against an opponent built specifically to beat it."
     ]
    },
    "steps_note": {
@@ -3351,25 +3416,37 @@
    },
    "origin": {
     "label": "Designed by an AI agent in this study",
-    "detail": "An AI agent on team II wrote this strategy as computer code during the study's design competition; this version is from the third and last design cycle. Its idea is to hold a high price, then come down in two fixed steps whose size points to its true lowest price, so that an opponent who reads the pattern ends up offering exactly that price and gains nothing by pushing further. The agent tuned its numbers by testing against practice opponents.",
+    "detail": {
+     "seller": "An AI agent on team 2 wrote this strategy as computer code during the study's design competition; this version is from the third and last design cycle. Its idea is to hold a high price, then make two late asks whose spacing points to its true lowest price, so that an opponent who reads the pattern ends up offering exactly that price and gains nothing by pushing further. The agent tuned its numbers by testing against practice opponents.",
+     "buyer": "An AI agent on team 2 wrote this strategy as computer code during the study's design competition; this version is from the third and last design cycle. As a buyer it bids low for three rounds, then makes two late bids whose spacing points to its limit, a firm last bid it never goes above. The agent tuned its numbers by testing against practice opponents."
+    },
     "closest_published": [
      {
       "name": "Slow-start (Boulware) concession",
       "citation": "Faratin, Sierra and Jennings (1998), Robotics and Autonomous Systems",
-      "differs": "A slow-start conceder gives ground along a smooth curve near the deadline; Signal Floor makes two fixed late steps whose spacing encodes its floor."
+      "differs": {
+       "seller": "A slow-start conceder gives ground along a smooth curve near the deadline; Signal Floor makes two fixed late steps whose spacing encodes your floor.",
+       "buyer": "A slow-start conceder gives ground along a smooth curve near the deadline; Signal Floor makes two fixed late steps whose spacing encodes your limit."
+      }
      },
      {
       "name": "Offers that reveal private information",
       "citation": "Admati and Perry (1987), Review of Economic Studies; Cramton (1984), Review of Economic Studies",
-      "differs": "In these theories offers and waiting reveal a bargainer's position as a side effect; Signal Floor shows its floor on purpose, by a fixed formula."
+      "differs": "In these theories offers and waiting reveal a bargainer's position as a side effect; Signal Floor shows its limit on purpose, by a fixed formula."
      },
      {
       "name": "Commitment in bargaining",
       "citation": "Schelling (1956), American Economic Review; reprinted in The Strategy of Conflict (1960)",
-      "differs": "Schelling studies why a believable commitment helps; Signal Floor commits to a floor and also makes it easy to read."
+      "differs": {
+       "seller": "Schelling studies why a believable commitment helps; Signal Floor commits to a floor and also makes it easy to read.",
+       "buyer": "Schelling studies why a believable commitment helps; Signal Floor commits to a last bid and also makes it easy to read. That firm last bid is close to the textbook last-offer idea (Last Word on this site)."
+      }
      }
     ],
-    "statement": "Built from known ingredients (hold high, two late steps to a firm floor, a firm last offer); we did not find the rule of spacing the last two offers so that they point to the floor in the literature we checked."
+    "statement": {
+     "seller": "Built from known ingredients (hold high, two late steps to a firm floor, a firm final answer); we did not find the rule of spacing the last two offers so that they point to the floor in the literature we checked.",
+     "buyer": "Built from known ingredients (bid low, two late steps to a firm last bid); we did not find the rule of spacing the last two offers so that they point to the limit in the literature we checked."
+    }
    }
   },
   {
@@ -3379,7 +3456,7 @@
    "tier": 2,
    "strategy_class": "ai",
    "roles": [
-    "best strategy of AI agent a6 (team II)"
+    "best strategy of AI agent a6 (team 2)"
    ],
    "description": "Come down slowly on a fixed schedule and keep a much lower final limit that your asks do not show. As a seller you ask from 90% down to 80% of the way from your cost up to 100, then take any last bid of at least 35%; as a buyer you bid from 0 up to half your value and take a last ask of up to 65% of your value.",
    "why": "Its prices follow a schedule that ignores the other side, so pressure does not move it; its lower final limit rescues deals that a hard last answer would lose. In the final test it kept 50.2% of the pie on average against test opponents that neither side had seen (both roles; games with no deal count as 0), and 47.6% against an opponent built specifically to beat it.",
@@ -3559,7 +3636,7 @@
     {
      "when_you_are": "seller",
      "attacker": "family_run0",
-     "attacker_name": "an opponent built by computer tuning to beat this strategy",
+     "attacker_name": "an opponent that a computer search built to beat this strategy",
      "your_share": 47.429
     },
     {
@@ -3575,33 +3652,33 @@
      "opponent_name": "AgentK (published negotiation program)",
      "stratum": "L_R",
      "share": 0.971,
-     "why": "Against it this plan kept 1.0% of the pie (its average over all test opponents: 50.2%).",
+     "why": "Against it this plan kept 1.0% of the pie (its average over all test opponents, buying and selling combined: 50.2%).",
      "best_member": "l2-agentgg-1",
      "best_name": "AgentGG (published negotiation program)",
      "best_share": 6.775,
-     "counter": "No plan we tested does well against it; the best, AgentGG (published negotiation program), kept 6.8%."
+     "counter": "No plan on this site does well against it; the best, AgentGG (published negotiation program), kept 6.8%."
     },
     {
      "opponent_id": "lr2-hardheaded-1",
      "opponent_name": "HardHeaded (published negotiation program)",
      "stratum": "L_R",
      "share": 1.857,
-     "why": "Against it this plan kept 1.9% of the pie (its average over all test opponents: 50.2%).",
+     "why": "Against it this plan kept 1.9% of the pie (its average over all test opponents, buying and selling combined: 50.2%).",
      "best_member": "c2_control_seed_5_s2_g02_1",
      "best_name": "Computer-Tuned Champion",
      "best_share": 11.664,
-     "counter": "No plan we tested does well against it; the best, Computer-Tuned Champion, kept 11.7%."
+     "counter": "No plan on this site does well against it; the best, Computer-Tuned Champion, kept 11.7%."
     },
     {
      "opponent_id": "lr2-bram-1",
      "opponent_name": "BRAM (published negotiation program)",
      "stratum": "L_R",
      "share": 12.578,
-     "why": "Against it this plan kept 12.6% of the pie (its average over all test opponents: 50.2%).",
+     "why": "Against it this plan kept 12.6% of the pie (its average over all test opponents, buying and selling combined: 50.2%).",
      "best_member": "CSB_E2",
      "best_name": "Shaded Slow Conceder",
      "best_share": 24.993,
-     "counter": "No plan we tested does well against it; the best, Shaded Slow Conceder, kept 25.0%."
+     "counter": "No plan on this site does well against it; the best, Shaded Slow Conceder, kept 25.0%."
     }
    ],
    "js_impl": {
@@ -3621,17 +3698,20 @@
    },
    "coach": true,
    "member": "g02/a6/main1",
-   "idea": "Move on a fixed schedule that ignores pressure, and keep a lower limit in reserve for the very end so that a deal is not lost over the last few points.",
+   "idea": {
+    "seller": "Lower your ask on a fixed schedule that ignores pressure, and keep a much lower limit in reserve for your final answer, so a deal is not lost when the buyer stops short of your asking price.",
+    "buyer": "Raise your bid on a fixed schedule that ignores pressure, and keep a higher limit in reserve for the last round, so a deal is not lost when the seller stops above your bid."
+   },
    "motivation": {
     "seller": [
      "Why a fixed schedule. Your asks come down in steps that shrink every round, whatever the buyer does, so pressure, bluffing or waiting does not speed you up.",
      "Why a much lower final limit. At the very end you say yes to any bid of at least 35% of your room, far below your asks. The AI agent that designed it tested narrower gaps by trial and error and found that they kept less of the pie against practice opponents; the wide gap gives up some protection against an opponent built to beat you in exchange for more deals and a larger average share.",
-     "How it did. In the final test, as a seller, it kept 46.6% of the pie on average (made a deal in 36% of games; games with no deal count as 0) and 47.4% against an opponent built specifically to beat it."
+     "How it did. In the final test, as a seller against all four groups of test opponents combined, it kept 46.6% of the pie on average (made a deal in 36% of games; games with no deal count as 0) and 47.4% against an opponent built specifically to beat it."
     ],
     "buyer": [
      "Why a rising schedule. Your bids rise in steps that shrink every round, whatever the seller does, and never go above half your value.",
      "Why take a last ask up to 65% of your value. A last bid of half your value risks a no; saying yes to a final ask that is not far above it rescues deals. The designer tuned this limit by trial and error.",
-     "How it did. In the final test, as a buyer, it kept 53.8% of the pie on average (made a deal in 48% of games; games with no deal count as 0) and 47.7% against an opponent built specifically to beat it."
+     "How it did. In the final test, as a buyer against all four groups of test opponents combined, it kept 53.8% of the pie on average (made a deal in 48% of games; games with no deal count as 0) and 47.7% against an opponent built specifically to beat it."
     ]
    },
    "steps_note": {
@@ -3640,17 +3720,26 @@
    },
    "origin": {
     "label": "Designed by an AI agent in this study",
-    "detail": "An AI agent on team II wrote this strategy as computer code during the study's design competition; this version is from the third and last design cycle. It lowers its price slowly on a fixed schedule that ignores the other side, and at the very end accepts a much lower price than it was asking, to save the deal. This is close to a well-known published way of conceding over time; what the agent added is the narrow price band and the tuned numbers.",
+    "detail": {
+     "seller": "An AI agent on team 2 wrote this strategy as computer code during the study's design competition; this version is from the third and last design cycle. It lowers its ask slowly on a fixed schedule that ignores the other side, and at the very end accepts a much lower price than it was asking, to save the deal. This is close to a well-known published way of conceding over time; what the agent chose is the narrow price band, the low last-moment threshold and the tuned numbers.",
+     "buyer": "An AI agent on team 2 wrote this strategy as computer code during the study's design competition; this version is from the third and last design cycle. As a buyer it raises its bid slowly on a fixed schedule, up to half its value, and in the last round accepts an ask of up to 65% of its value, to save the deal. This is close to a well-known published way of conceding over time; what the agent chose is the schedule and the tuned numbers, and the softer last-round limit was borrowed from a teammate."
+    },
     "closest_published": [
      {
       "name": "Slow-start (Boulware) concession",
       "citation": "Faratin, Sierra and Jennings (1998), Robotics and Autonomous Systems",
-      "differs": "That paper defines offers that follow a fixed time curve toward a limit; Ratchet uses such a curve but only over a narrow band (90% to 80% of its room) and stops far above its limit."
+      "differs": {
+       "seller": "That paper defines offers that follow a fixed time curve toward a limit; Ratchet uses such a curve but only over a narrow band (90% to 80% of your room) and stops far above your limit.",
+       "buyer": "That paper defines offers that follow a fixed time curve toward a limit; Ratchet's bids follow such a curve from the bottom of the range up to half your value."
+      }
      },
      {
       "name": "Accepting at the last moment (acceptance rules)",
       "citation": "Baarslag, Hindriks and Jonker (2014), Decision Support Systems",
-      "differs": "That paper compares rules for when to say yes, including a lower threshold near the deadline; Ratchet uses one such combination with a tuned threshold (35% of its room)."
+      "differs": {
+       "seller": "That paper compares rules for when to say yes, including a lower threshold near the deadline; Ratchet uses a combination of that kind (we checked the paper at abstract level only), with a tuned threshold (35% of your room).",
+       "buyer": "That paper compares rules for when to say yes, including a separate threshold near the deadline; Ratchet uses a combination of that kind (we checked the paper at abstract level only), with a tuned last-round limit (65% of your value)."
+      }
      },
      {
       "name": "Monotonic concession (Zeuthen strategy)",
@@ -3658,7 +3747,10 @@
       "differs": "There, who concedes depends on how much each side has to lose; Ratchet's concessions are fixed in advance, and its name does not refer to this work."
      }
     ],
-    "statement": "This is essentially a published slow-start concession tactic over a narrow price band, plus a lower last-moment acceptance threshold, with numbers tuned by the AI agent."
+    "statement": {
+     "seller": "This is essentially a published slow-start concession tactic over a narrow price band, plus a lower last-moment acceptance threshold, with numbers tuned by the AI agent.",
+     "buyer": "This is essentially a published slow-start concession tactic, plus a separate, softer last-moment acceptance limit, with numbers tuned by the AI agent."
+    }
    }
   }
  ],
@@ -3697,6 +3789,10 @@
   {
    "id": "bot_anchor",
    "name": "Lowballer / Highballer",
+   "name_by_role": {
+    "seller": "Highballer",
+    "buyer": "Lowballer"
+   },
    "code_name": "anchor_split",
    "difficulty": "medium",
    "kind": "common",
@@ -3763,7 +3859,7 @@
    "code_name": "holdout(20)",
    "difficulty": "hard",
    "kind": "advanced",
-   "description": "Never moves until its last price, then makes one take-it-or-leave-it offer a fifth of the price range away from your latest price, in its own favor.",
+   "description": "Never moves until its last price, then makes one final offer a fifth of the price range away from your latest price, in its own favor. As a seller: after that final ask you still make one last bid. As a buyer: that final bid is take it or leave it.",
    "tip": "Do not concede into silence. Hold your price; its final offer depends on your last one.",
    "js_impl": {
     "family": "holdout",
@@ -3778,7 +3874,7 @@
    "code_name": "g02/a4/main2",
    "difficulty": "hard",
    "kind": "advanced",
-   "description": "An AI-written cheat-sheet plan: holds a high price for three rounds, then comes down in two fixed steps to a firm floor.",
+   "description": "An AI-written cheat-sheet plan: holds its price for three rounds, then makes two fixed late moves to a firm limit.",
    "tip": "Its early price will not move. As a seller, its floor is three steps below its last ask (a step is the drop between its last two asks). As a buyer, its last bid is its limit.",
    "js_impl": {
     "family": "signal_floor",

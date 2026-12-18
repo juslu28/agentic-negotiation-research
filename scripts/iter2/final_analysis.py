@@ -234,7 +234,7 @@ def main():
       "even split of every deal. **Pre-specified** = copied from the stage files. **EXPLORATORY** = computed here by "
       "`scripts/iter2/final_analysis.py` (paired per held-out opponent with the protocol's interval code, or a small "
       "behaviour simulation on a public seed). H_R opponents are synthetic human-calibrated models, not people. "
-      "A\\* = Open Floor (`g02/a5/main1`), C\\* = Search Champion (`c2_control_seed_5_s2_g02_1`), "
+      "A\\* = Open Floor (`g02/a5/main1`), C\\* = Computer-Tuned Champion (`c2_control_seed_5_s2_g02_1`), "
       "T\\* = Open Floor, Cheat-Sheet Version (`derived/a_star_distilled`).")
     w("")
 
@@ -813,14 +813,15 @@ def _style(ax):
 
 def fig_frontier(fr):
     fig, ax = plt.subplots(figsize=(9, 6.4))
-    lab = {"ai": "AI league", "control": "search control", "derived": "A* versions (derived)", "other": "other non-AI"}
+    lab = {"ai": "AI league", "control": "computer tuning (conventional arm)", "derived": "A* variants (derived)",
+           "other": "other conventional-arm and reference strategies"}
     shown = [n for n in MEMBERS if n != "never_trade"]
     for k in ("ai", "control", "derived", "other"):
         ns = [n for n in shown if _cls(n) == k]
         ax.scatter([U(n) for n in ns], [SADV(n) for n in ns], s=48, c=COL[k], label=lab[k], edgecolor="white", lw=1.2, zorder=3)
     fp = sorted(fr, key=U)
     ax.scatter([U(n) for n in fp], [SADV(n) for n in fp], s=160, facecolor="none", edgecolor="#191919", lw=1.2, zorder=4,
-               label="frontier (not dominated)")
+               label="Pareto frontier (not dominated)")
     offs = {A: (-6, -14, "right"), C: (-6, 6, "right"), ROLES["island_champions"]["I"]: (6, -12, "left"),
             "l2-agentgg-1": (6, 4, "left"), "pocket_pocket_seed_3": (-6, -12, "right"), "PP_E2": (6, 2, "left"),
             "derived/a_star_Htheory": (6, -4, "left"), "derived/a_star_H2": (6, 0, "left"), "derived/a_star_H1": (6, 0, "left"),
@@ -834,7 +835,7 @@ def fig_frontier(fr):
     ax.set_ylim(-1, 55)
     ax.set_xlabel("Surplus on held-out opponents, U (% of the pie)")
     ax.set_ylabel("Share kept against its best attacker, S_adv (% of the pie)")
-    ax.set_title("Held-out surplus against exploitability (25 ranking-set strategies; Never Trade at 0, 0 not shown)",
+    ax.set_title("Held-out surplus versus robustness to a best-responding attacker\n(25 finalists; Never Trade, at (0, 0), not shown)",
                  fontsize=10)
     ax.legend(frameon=False, fontsize=8, loc="lower left")
     _style(ax)
@@ -845,7 +846,7 @@ def fig_frontier(fr):
 
 def fig_deltas(per_opp):
     fig, axes = plt.subplots(1, 2, figsize=(10, 4.6), sharey=True)
-    for ax, key, ttl in zip(axes, ("delta_seller", "delta_buyer"), ("A* selling", "A* buying")):
+    for ax, key, ttl in zip(axes, ("delta_seller", "delta_buyer"), ("A* as seller", "A* as buyer")):
         for i, s in enumerate(STRATA):
             xs = [r[key] for r in per_opp if r["stratum"] == s]
             jit = np.linspace(-0.25, 0.25, len(xs))
@@ -856,7 +857,8 @@ def fig_deltas(per_opp):
         ax.set_title(ttl, fontsize=10)
         _style(ax)
     axes[0].set_ylabel("U(A*) − U(C*) per held-out opponent (share points)")
-    fig.suptitle("Where A* loses to C*: one dot per held-out opponent, bar = mean (EXPLORATORY)", fontsize=10)
+    fig.suptitle("Difference between A* and C* per held-out opponent, by opponent group and role\n"
+                 "(one dot per opponent; bar = group mean; exploratory, post hoc)", fontsize=10)
     fig.tight_layout()
     fig.savefig(FIG / "final_deltas.png", dpi=160)
     plt.close(fig)
@@ -867,14 +869,20 @@ def fig_variation(vrows, core):
     for k in ("ai", "control", "derived", "other"):
         ns = [n for n in core if _cls(n) == k]
         ax.scatter([vrows[n]["stratum_range"] for n in ns], [vrows[n]["S_adv"] for n in ns], s=44, c=COL[k],
-                   edgecolor="white", lw=1.2, label={"ai": "AI league", "control": "search control",
-                                                      "derived": "distilled A*", "other": "other non-AI"}[k])
-    for n in (A, C, "tft_dev2", "l2-agentgg-1"):
+                   edgecolor="white", lw=1.2, label={"ai": "AI league", "control": "computer tuning (conventional arm)",
+                                                      "derived": "A* variants (derived)",
+                                                      "other": "other conventional-arm and reference strategies"}[k])
+    for n in (C, "tft_dev2"):
         ax.annotate(NAMES[n], (vrows[n]["stratum_range"], vrows[n]["S_adv"]), xytext=(5, 3), textcoords="offset points",
                     fontsize=8, color=GREY)
+    # Labels for points in the crowded middle sit in empty areas (data coordinates), joined by a thin line.
+    for n, (tx, ty, ha) in ((A, (23.6, 42.4, "right")), ("l2-agentgg-1", (31.5, 41.9, "center"))):
+        ax.annotate(NAMES[n], (vrows[n]["stratum_range"], vrows[n]["S_adv"]), xytext=(tx, ty), textcoords="data",
+                    fontsize=8, color=GREY, ha=ha, va="center",
+                    arrowprops=dict(arrowstyle="-", color=GREY, lw=0.6, shrinkA=2, shrinkB=4))
     ax.set_xlabel("Spread of U across the four opponent groups (max − min, share points)")
     ax.set_ylabel("S_adv (% of the pie)")
-    ax.set_title("Variation across opponent groups vs exploitability (22 strategies; EXPLORATORY)", fontsize=10)
+    ax.set_title("Variation across opponent groups versus robustness\n(22 strategies; exploratory, post hoc)", fontsize=10)
     ax.legend(frameon=False, fontsize=8)
     _style(ax)
     fig.tight_layout()
@@ -885,16 +893,16 @@ def fig_variation(vrows, core):
 def fig_population(ag, cw):
     fig, axes = plt.subplots(1, 2, figsize=(9.5, 4.4))
     for ax, f, lab in zip(axes, (U, SADV), ("U on held-out (% of the pie)", "S_adv (% of the pie)")):
-        for i, (ns, col, name) in enumerate(((ag, COL["ai"], "AI agents' bests (6)"), (cw, COL["control"], "control seeds' winners (5)"))):
+        for i, (ns, col, name) in enumerate(((ag, COL["ai"], "AI agents' bests (6)"), (cw, COL["control"], "computer-tuning runs' winners (5)"))):
             ys = [f(n) for n in ns]
             ax.scatter(np.full(len(ys), i) + np.linspace(-0.12, 0.12, len(ys)), ys, s=50, c=col, edgecolor="white", lw=1.2)
             ax.hlines(st.median(ys), i - 0.25, i + 0.25, color="#191919", lw=2)
         ax.annotate("C*", (1 + 0.12, f(C)), xytext=(6, 0), textcoords="offset points", fontsize=8, color=GREY)
-        ax.set_xticks([0, 1], ["AI agents' bests (6)", "control seeds' winners (5)"], fontsize=8)
+        ax.set_xticks([0, 1], ["AI agents' bests (6)", "computer-tuning runs' winners (5)"], fontsize=8)
         ax.set_xlim(-0.6, 1.6)
         ax.set_ylabel(lab)
         _style(ax)
-    fig.suptitle("Two populations of discovered strategies (bar = median)", fontsize=10)
+    fig.suptitle("Two populations of discovered strategies: AI agents and computer tuning (bar = median)", fontsize=10)
     fig.tight_layout()
     fig.savefig(FIG / "final_population.png", dpi=160)
     plt.close(fig)
@@ -918,12 +926,13 @@ def fig_transfer(tr):
         ax.annotate(NAMES[n] + tag, (r["dev_U_F2"], r["U_R2"]), xytext=(tx, ty), textcoords="data", fontsize=8,
                     color=GREY, ha=ha, va="center",
                     arrowprops=dict(arrowstyle="-", color=GREY, lw=0.6, shrinkA=2, shrinkB=4))
-    for k, lab in (("ai", "AI league"), ("control", "search control"), ("derived", "A* versions"), ("other", "other non-AI")):
+    for k, lab in (("ai", "AI league"), ("control", "computer tuning (conventional arm)"), ("derived", "A* variants (derived)"),
+                   ("other", "other conventional-arm and reference strategies")):
         ax.scatter([], [], s=40, c=COL[k], label=lab)
-    ax.legend(frameon=False, fontsize=8, loc="upper left")
+    ax.legend(frameon=False, fontsize=8, loc="lower right")
     ax.set_xlabel("U on the development pool F2 (% of the pie)")
     ax.set_ylabel("U on the held-out pool R2 (% of the pie)")
-    ax.set_title("Development to held-out surplus (dotted: no change; 25 strategies)", fontsize=10)
+    ax.set_title("Surplus on development versus held-out opponents\n(25 strategies; dotted line: no change)", fontsize=10)
     _style(ax)
     fig.tight_layout()
     fig.savefig(FIG / "final_transfer.png", dpi=160)

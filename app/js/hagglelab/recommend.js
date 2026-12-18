@@ -18,7 +18,8 @@
    no playable strategy qualifies, the same rule is applied among the playable strategies alone (fallback: true).
    Mode "simple" ("easiest to remember"): the same rule among tier-1 (memorize-it) strategies only.
    Mode "max" ("maximum performance"): no 10% rule; the top-scoring strategy, even one that needs a computer. When
-   that one is not playable it is shown as the yardstick and `hand` holds the rule's pick to play by hand.
+   that one is not playable it is shown as the yardstick and `hand` holds the highest-scoring strategy a person can
+   play (the first playable one in the ranking), not the 10% rule's pick.
    A strategy without a worst-case share (S_adv null) is ranked only when w = 1.
    `runnerUp` is the best-scoring other playable strategy in the pool. */
 (function (root, factory) {
@@ -71,7 +72,7 @@
     oc.sort(function (a, b) { return a.strategy.tier - b.strategy.tier || b.score - a.score; });
     oc.forEach(function (r) { r.withinPlayable = true; });
     return { pick: oc[0] || oBest, best: best, bestU: bestU, uMin: uMin, sMin: sMin, fallback: true,
-      playableBest: oBest };
+      playableBest: oBest, puMin: ouMin, psMin: osMin };
   }
 
   /** opts: {group, role, w (0..1), mode: "rule" | "simple" | "max", pooled (optional)}. Returns {pick, best, bestU,
@@ -85,10 +86,11 @@
     if (!pool.some(function (r) { return playable(r.strategy); })) { pool = ranked; mode = "rule"; }
     ranked.forEach(function (r) { r.inPool = pool.indexOf(r) >= 0; r.within = false; });
     var res = rule(pool), out = { ranked: ranked, mode: mode, w: w, best: res.best, bestU: res.bestU,
-      uMin: res.uMin, sMin: res.sMin, fallback: res.fallback, playableBest: res.playableBest || null, pick: res.pick, yardstick: false, hand: null, rule: RULE };
+      uMin: res.uMin, sMin: res.sMin, puMin: res.puMin, psMin: res.psMin, fallback: res.fallback, playableBest: res.playableBest || null,
+      pick: res.pick, yardstick: false, hand: null, rule: RULE };
     if (mode === "max") {
       out.pick = ranked[0]; out.fallback = false;
-      if (!playable(ranked[0].strategy)) { out.yardstick = true; out.hand = res.pick; }
+      if (!playable(ranked[0].strategy)) { out.yardstick = true; out.hand = ranked.filter(function (r) { return playable(r.strategy); })[0]; }
     }
     var played = out.hand || out.pick;
     out.runnerUp = pool.filter(function (r) { return playable(r.strategy) && r !== played; })[0] || null;

@@ -266,8 +266,8 @@ for sc in ("overall", "I", "II"):
 for k, ls, lab in (("U", "-", "U (dev pool)"), ("S_adv", "-.", "S_adv (close)"), ("S_adv_fixed", ":", "S_adv (fixed suite)"),
                    ("S_adv_fresh", "--", "S_adv (fresh attacker)")):
     ax[2].plot(GENS, [curves[g]["overall"][k]["median"] for g in GENS], color=C_ALL, ls=ls, lw=2, marker="o", label=lab)
-ax[0].set_title("Best S2: close (solid) vs robust (dashed)")
-ax[1].set_title("Median S2: close (solid) vs robust (dashed)")
+ax[0].set_title("Best S2: close (solid) versus robust (dashed)")
+ax[1].set_title("Median S2: close (solid) versus robust (dashed)")
 ax[2].set_title("Median components, all mains")
 for a in ax:
     a.set_xticks(GENS)
@@ -308,7 +308,7 @@ ax.set_xticks(GENS)
 ax.set_xlabel("generation")
 ax.set_ylabel("mean fingerprint distance (price points)")
 ax.set_ylim(0, 18)
-ax.set_title("Behavioural diversity")
+ax.set_title("Behavioral diversity")
 ax.legend(fontsize=7, frameon=False, ncol=2, loc="lower left")
 fig.tight_layout()
 fig.savefig(FIG / "league_diversity.png", dpi=160)
@@ -332,7 +332,7 @@ fig.tight_layout()
 fig.savefig(FIG / "league_hall_of_fame.png", dpi=160)
 plt.close(fig)
 
-fig, ax = plt.subplots(1, 2, figsize=(11, 3.8))
+fig, ax = plt.subplots(1, 2, figsize=(11, 4.4))
 agents = sorted(agent_robust)
 for k, g in enumerate(GENS):
     gg = SCHED["generations"][g]
@@ -348,12 +348,12 @@ for sd, v in control.items():
 ax[1].plot(GENS, [curves[g]["overall"]["S2"]["best"] for g in GENS], color=C_ALL, lw=2, marker="s", label="league best S2 (close)")
 ax[1].plot(GENS, [curves[g]["overall"]["S2_robust"]["best"] for g in GENS], color=C_ALL, lw=2, ls="--", marker="s",
            label="league best robust S2")
-ax[1].plot([], [], color=C_REF, lw=1.2, marker="o", label="control: best S2 per seed (own evaluation)")
+ax[1].plot([], [], color=C_REF, lw=1.2, marker="o", label="computer tuning: best S2 per run (own evaluation)")
 ax[1].set_xticks(GENS)
 ax[1].set_xlabel("generation")
 ax[1].set_ylabel("S2, share of the pie (%)")
-ax[1].set_title("League vs non-AI control (not the same yardstick)")
-ax[1].legend(fontsize=7, frameon=False)
+ax[1].set_title("League versus computer tuning (conventional arm)\nbest S2 by generation; each arm on its own evaluation")
+ax[1].legend(fontsize=7, frameon=False, ncol=2, loc="upper center", bbox_to_anchor=(0.5, -0.2))
 fig.tight_layout()
 fig.savefig(FIG / "league_search_effort.png", dpi=160)
 plt.close(fig)
