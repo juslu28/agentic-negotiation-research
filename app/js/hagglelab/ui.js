@@ -25,6 +25,9 @@
     2: { name: "One-page cheat sheet", short: "A short price table plus one or two if-then rules" },
     3: { name: "Needs a computer", short: "Too many numbers or calculations to follow by hand in the middle of a haggle" } };
 
+  /** The attacker's name when the search built it from scratch: saying "an opponent built to beat it" twice adds nothing. */
+  var GENERIC_ATTACKER = /^an opponent that a computer search built/i;
+
   // ---------- helpers ----------
   function $(id) { return document.getElementById(id); }
   function el(tag, attrs, kids) {
@@ -247,7 +250,7 @@
         (L.heldout_leaders ? ". Each team's leading strategy did better against the test opponents in the second cycle than in the last" : "") + "." });
     if (H.length) out.push({ id: "hardest", icon: "shield", cls: "coral", title: "A few opponents beat almost everyone",
       value: H.slice(0, 2).map(function (h) { return h.name.replace(/ \(published (agent|negotiation program)\)$/, ""); }).join(" and "),
-      text: "Lowest typical (median) share across the finalists: " + H.map(function (h) { return h.name + " (" + pc(h.median_share) + ")"; }).join("; ") +
+      text: "Lowest typical (median) share across the finalists: " + H.map(function (h) { return h.name.replace(/ \(published (agent|negotiation program)\)$/, "") + " (" + pc(h.median_share) + ")"; }).join("; ") +
         ". All three are published negotiation programs; the first two won international agent-negotiation competitions. They hardly give ground in five rounds, so most haggles with them end without a deal." });
     return out;
   }
@@ -348,7 +351,7 @@
     $("s-tier").appendChild(tierBadge(data, s.tier));
     var lab = originLabel(s);
     if (lab) { var bd = $("s-badge"); bd.hidden = false; bd.appendChild(icon("spark")); bd.appendChild(document.createTextNode(lab)); }
-    $("s-eyebrow").textContent = forced ? "The strategy you picked from the guide" : top !== s ? "Your plan to follow by hand"
+    $("s-eyebrow").textContent = forced ? "The strategy you picked from the guide" : top !== s ? (s.tier === 3 ? "The top plan you can practice here" : "Your plan to follow by hand")
       : rec.mode === "simple" ? "Your easiest-to-remember plan" : rec.mode === "max" ? "The top performer for your settings" : "Your recommended strategy";
     var other = sit.role === M.SELLER ? M.BUYER : M.SELLER, oq = other === M.SELLER ? "sell" : "buy";
     $("role-now").textContent = "You are " + (sit.role === M.SELLER ? "selling" : "buying") + ". Everything on this page is for the " + roleWord(sit.role) + " only.";
@@ -402,14 +405,15 @@
       var nis = (top.tier === 3 ? "It needs a computer" : "It is not in our practice simulator") +
         (top.not_in_simulator ? ": " + lowerFirst(top.not_in_simulator).replace(/\.?$/, ".") : (top.tier === 3 ? ": too many numbers to follow by hand in the middle of a haggle." : "."));
       note.appendChild(el("p", { text: "The top scorer for your mix of price and safety is " + top.name + ". " + nis + " The plan below is " + s.name + " (" + tierInfo(data, s.tier).name.toLowerCase() + ")" +
-        (r ? ", which kept about " + pc0(r.U) + " of the pie as a " + roleWord(sit.role) + "." : ".") }));
+        (r ? ", which kept about " + pc0(r.U) + " of the pie as a " + roleWord(sit.role) + "." : ".") +
+        (s.tier === 3 ? " It is rated \u201cneeds a computer\u201d too, because each move depends on the other side's last move: the table gives the rule for each round, and the practice coach works out each move for you." : "") }));
     }
     $("todo-h").textContent = "Your five rounds as the " + roleWord(sit.role);
     var pl = S.planRows(s, sit.role, sit.value), rows = pl.rows, tb = clear($("plan-table"));
     tb.setAttribute("data-role", pl.role);
     $("rounds-intro").textContent = seller
-      ? "Each round you name your price first, then the buyer answers with an offer. If their offer reaches the amount in the last column, say yes. If not, go on to the next round. All prices are in your own money, worked out from your numbers."
-      : "Each round the seller names a price first. If it is at or below the amount in the middle column, say yes. If not, make the offer in the last column. All prices are in your own money, worked out from your numbers.";
+      ? "Each round you name your price first. If the buyer says yes to it, you have a deal at that price. If they answer with an offer that reaches the amount in the last column, say yes; if not, go on to the next round. Their round-5 offer is their last, so your answer to it is final: yes if it reaches the amount, otherwise no deal. All prices are in your own money, worked out from your numbers."
+      : "Each round the seller names a price first. If it is at or below the amount in the middle column, say yes. If not, make the offer in the last column; if the seller says yes to it, you have a deal at that price. Your round-5 offer is the last word: the seller can only say yes or no. All prices are in your own money, worked out from your numbers.";
     var heads = seller ? ["Round", "You ask", "Say yes if their offer is at least"] : ["Round", "Say yes if their price is at most", "Otherwise offer"];
     tb.appendChild(el("thead", {}, [el("tr", {}, heads.map(function (h, i) { return el("th", { scope: "col", text: h, class: i ? "num" : "" }); }))]));
     var body = el("tbody");
@@ -436,6 +440,7 @@
     var little = (seller ? 100 - sit.value : sit.value) < 5, shown = {};
     rows.forEach(function (r) { shown[fmt.mine(r.offer)] = 1; if (typeof r.accept === "number") shown[fmt.mine(r.accept)] = 1; });
     // a note about uneven limits makes no sense next to a table whose amounts all come out the same
+    if (sn && /\bpoints?\b/.test(sn)) sn += " (A point is 1% of your likely range, here " + fmt.raw(+((sit.high - sit.low) / 100).toPrecision(6)) + ".)";
     if (sn && !little && Object.keys(shown).length > 1) { $("steps-note").hidden = false; $("steps-note").textContent = sn; }
     var c = B.ctx(M.makeState(sit.role, sit.value, [])), floor = M.betterOf(sit.role, pl.walkAway, c.res), ul = $("rules");
     if (little) ul.appendChild(el("li", {}, [el("b", { text: "Little room: " }), "your walk-away price is at or near the " +
@@ -463,11 +468,17 @@
     box.appendChild(el("p", { class: "muted small", text: seller
       ? "How to read the percentages: \u201cyour room\u201d is the distance from your walk-away price up to the top of your likely range, so \u201c35% of your room\u201d means 35% of the way from your walk-away price to the top. \u201cPoints\u201d are hundredths of your likely range."
       : "How to read the percentages: \u201c60% of your value\u201d means 60% of the way from the bottom of your likely range up to your walk-away price. \u201cPoints\u201d are hundredths of your likely range." }));
-    if (mot && mot.length) mot.forEach(function (p) { box.appendChild(el("p", { text: p })); });
+    if (mot && mot.length) mot.forEach(function (p) { box.appendChild(leadPara(p)); });
     else box.appendChild(el("p", { text: whyText(s) }));
     // the note on why the AI pick lost (or how the computer-tuned strategy won) is about selling
     if (s.after_test && seller) box.appendChild(el("p", { class: "after-test" }, [el("b", { text: "Looked at after the results were in. " }),
       s.after_test.replace(/^[^:]*\(looked at after the results were in\):\s*/, function (m) { return m.split(" (")[0] + ": "; })]));
+  }
+
+  /** A reasoning paragraph whose short opening sentence ("Why one firm last bid.") reads as its heading. */
+  function leadPara(p) {
+    var m = /^((?:Why|How|What|Where)[^.:]{2,70}[.:])\s+/.exec(p || "");
+    return m ? el("p", {}, [el("span", { class: "lead-in", text: m[1] }), " " + p.slice(m[0].length)]) : el("p", { text: p });
   }
 
   /** Two shares side by side: whole percentages, unless they would round to the same number. */
@@ -480,35 +491,43 @@
     var b = rec.bestU, pair = pcPair(me.U, b && b.strategy.id !== s.id ? b.U : null);
     out.push("As a " + rw + " against " + gp + ", " + s.name + " kept about " + pair[0] + " of what was on the table on average, counting haggles that ended without a deal as zero. " +
       (me.S_adv != null ? "Against an opponent built specifically to beat this strategy, it " + (me.S_adv >= 40 ? "still kept about " : "kept only about ") + pc0(me.S_adv) + "." : ""));
+    if (!forced && me.S_adv != null && me.S_adv < 35 && rec.w > 0.5) out.push("That worst case is low. Your slider puts " + (rec.w >= 1 ? "all" : "most") + " of the weight on price, so it counted for " +
+      (rec.w >= 1 ? "nothing" : "little") + " in this pick. If the other side might study how you haggle, or could be a program built to exploit you, move the slider toward \u201chard to take advantage of\u201d for a safer plan.");
+    if (!forced && b && b.strategy.id !== s.id && me.U < 0.75 * b.U && rec.w < 0.5) out.push("That share is low: the best here on what it keeps, " + b.strategy.name + ", keeps about " + pc0(b.U) + ". Your slider puts " + (rec.w <= 0 ? "all" : "most") +
+      " of the weight on not being taken advantage of, so this pick gives up price for safety. If a good price matters to you too, move the slider toward \u201cbest price\u201d.");
     var cut = function (u, sc) { return "Within 10% means the best does at most 10% better: here a share kept of at least " + f1(u) + "% and a mix of at least " + f1(sc) + "."; };
     var rule = "The 10% rule: if a simpler plan comes within 10% of the best, both on what it keeps and on your mix of price and safety, we recommend the simpler one. " + cut(rec.uMin, rec.sMin);
     if (forced) out.push("You picked this strategy from the guide. For your settings we would recommend " + (rec.hand ? rec.hand.strategy.name : rec.pick.strategy.name) + ".");
     else if (top !== s) out.push("You asked for maximum performance. The top scorer for your mix of price and safety, " + top.name + ", kept about " + pc0(rec.pick.U) +
       (rec.pick.S_adv != null ? " (" + pc0(rec.pick.S_adv) + " against an opponent built to beat it)" : "") + ", but it " + playableTxt(top) +
-      ". So here is the highest-scoring plan you can follow by hand: " + s.name + "." +
+      ". So here is the highest-scoring plan " + (s.tier === 3 ? "you can practice here (the coach works out its moves for you): " : "you can follow by hand: ") + s.name + "." +
       (b && b.U > me.U && b.strategy.id !== top.id && b.strategy.id !== s.id ? " The best on what it keeps, " + b.strategy.name + ", keeps about " + pair[1] + " against your plan's " + pair[0] + "." : ""));
     else if (rec.mode === "max") out.push("It has the top score for your settings. You asked for maximum performance, so we skipped the 10% rule.");
     else if (rec.mode === "simple") out.push("You asked for the plan that is easiest to remember, so we looked only at rules you can memorize: a few numbers you can keep in your head.");
     else if (rec.fallback) {
-      var bb = rec.best.strategy, bbPlay = bb.coach !== false;
+      var bb = rec.best.strategy, bbPlay = bb.coach !== false, bNo = b.strategy.coach === false, cuts = "a share kept of at least " + f1(rec.puMin) + "% and a mix of at least " + f1(rec.psMin);
       out.push(rule + " Here no plan you can follow by hand comes within 10% of the best on both counts: " + b.strategy.name + " keeps the most (about " + pair[1] + ")" +
-        (bb.id !== b.strategy.id ? " and " + bb.name + " has the best mix of price and safety" + (bbPlay ? " but keeps only about " + pc0(rec.best.U) + ", far below the best" : "") : "") +
-        ". So we applied the rule among the plans you can follow by hand (among them, the cut-off is a share kept of at least " + f1(rec.puMin) + "% and a mix of at least " + f1(rec.psMin) + ")" +
-        ", and " + s.name + " is the simplest that qualifies.");
+        (bNo ? " but " + playableTxt(b.strategy) : "") +
+        (bb.id !== b.strategy.id ? ", and " + bb.name + " has the best mix of price and safety" + (bbPlay ? " but keeps only about " + pc0(rec.best.U) + ", far below the best" : bb.coach === false ? " but " + playableTxt(bb) : "") : "") +
+        ". So we applied the same rule to the plans you can follow by hand, measured against the best of them" + (me.withinPlayable
+          ? " (" + cuts + "): " + s.name + " is the simplest that qualifies."
+          : ". None of them reaches both cut-offs (" + cuts + "), so we picked the one with the best mix: " + s.name + ".") +
+        (bNo && b.U > me.U && me.U >= rec.puMin - 1e-9 ? " Against these opponents every plan you can follow by hand trails " + b.strategy.name + "; that gap is the cost of a plan that does not need a computer." : ""));
     }
-    else if (rec.best.strategy.id === s.id && b.strategy.id === s.id) out.push(rule + " " + s.name + " is the best for your settings, and nothing simpler comes within 10% of it.");
+    else if (rec.best.strategy.id === s.id && b.strategy.id === s.id) out.push(rule + " " + s.name + " is the best for your settings, and " + (s.tier === 1 ? "it is already among the simplest plans (memorize it)." : "nothing simpler comes within 10% of it."));
     else {
       var bNot = b.strategy.coach === false, bHarder = !bNot && b.strategy.tier > s.tier;
       var peers = rec.ranked.filter(function (r) { return r.within && r.strategy.coach !== false && r.strategy.tier === s.tier && r.strategy.id !== s.id; });
       out.push(rule + (b.strategy.id === s.id ? " " + s.name + " keeps the most here (about " + pair[0] + ")."
         : " The best here on what it keeps is " + b.strategy.name + ", with about " + pair[1] + (bNot ? ", but it " + playableTxt(b.strategy) : bHarder ? ", but it is harder to follow (" + tierInfo(data, b.strategy.tier).name.toLowerCase() + ")" : "") + ".") +
-        (b.strategy.id === s.id ? " Nothing simpler comes within 10% of it." : bNot || bHarder
+        (b.strategy.id === s.id ? (s.tier === 1 ? " It is also among the simplest plans (memorize it)." : " Nothing simpler comes within 10% of it.") : bNot || bHarder
           ? " " + s.name + " comes within the 10% and is " + (peers.length ? "among the simplest plans that do (" + ti.name.toLowerCase() + "), and of those it scores highest on your mix." : "the simplest plan that does (" + ti.name.toLowerCase() + ").")
           : " " + s.name + " also comes within the 10%, is just as simple, and scores higher on your mix of price and safety."));
     }
     if (!forced) {
-      var near = rec.ranked.filter(function (r) { return r.strategy.id !== s.id && r.strategy.coach !== false && Math.abs(r.score - me.score) <= 2; });
-      if (near.length) out.push("This is a close call: " + near.slice(0, 3).map(function (r) { return r.strategy.name; }).join(", ").replace(/, ([^,]*)$/, " and $1") +
+      var near = rec.ranked.filter(function (r) { return r.inPool && r.strategy.id !== s.id && r.strategy.coach !== false && Math.abs(r.score - me.score) <= 2; });
+      var nn = near.slice(0, 3).map(function (r) { return r.strategy.name; }), semi = nn.some(function (x) { return x.indexOf(",") >= 0; });
+      if (near.length) out.push("This is a close call: " + (nn.length < 2 ? nn[0] : nn.slice(0, -1).join(semi ? "; " : ", ") + (semi ? "; and " : " and ") + nn[nn.length - 1]) +
         (near.length > 1 ? " are" : " is") + " within 2 points of this plan on your mix. The difference is small, so " + (near.length > 1 ? "any of them is a reasonable alternative." : "it is a reasonable alternative."));
     }
     var ru = rec.runnerUp && rec.runnerUp.strategy.id !== s.id ? rec.runnerUp : null;
@@ -598,10 +617,10 @@
       var txt = "We used a computer to build opponents designed specifically to beat this strategy. When you are the " + rw + ", the strongest of them " + (mine >= 40 ? "still leaves you about " : "leaves you only about ") + pc0(mine) +
         " of the pie (averaged over all haggles, failed ones counted as 0; 50% would be half the pie on average). That ranks it " + pos + " of " + rk.length + " strategies here.";
       var cs = (s.counters || []).filter(function (c) { return c.when_you_are === sit.role; });
-      if (cs.length && cs[0].attacker_name) txt += " The opponent that did this: " + lowerFirst(cs[0].attacker_name.replace(/\.$/, "")) + ".";
+      if (cs.length && cs[0].attacker_name && !GENERIC_ATTACKER.test(cs[0].attacker_name)) txt += " The opponent that did this: " + lowerFirst(cs[0].attacker_name.replace(/\.$/, "")) + ".";
       box.appendChild(el("p", { text: txt }));
       if (ex.S_adv_whitebox != null) {
-        var worse = ex.S_adv_whitebox < ex.S_adv - 0.05;
+        var worse = ex.S_adv_whitebox < ex.S_adv - 2;     // "does better" only for a real drop, not a rounding-level one
         box.appendChild(el("p", { class: "wb", text: "An attacker that can read the strategy's rules " + (worse ? "does better: it holds it to about " : "holds it to about ") + pc0(ex.S_adv_whitebox) +
           " (buying and selling combined)." + (worse ? " Knowing exactly how you play is the way to beat this plan, so keep your plan to yourself." : "") }));
       }
@@ -798,8 +817,8 @@
       if ((s.weaknesses || []).length || cn) {
         kids.push(el("div", { class: "sub", text: "Weak against" }));
         var li = (s.weaknesses || []).map(function (w) { return el("li", {}, [el("b", { text: w.opponent_name + ": " }), w.counter]); });
-        if (cn && cn.attacker_name) li.push(el("li", {}, [el("b", { text: "An opponent built to beat it: " }), cn.attacker_name.charAt(0).toUpperCase() + cn.attacker_name.slice(1).replace(/\.?$/, ". ") +
-          "As a " + rw + " you " + (cn.your_share >= 40 ? "still keep" : "keep only") + " about " + pc0(cn.your_share) + " against it."]));
+        if (cn && cn.attacker_name) li.push(el("li", {}, [el("b", { text: "An opponent built to beat it: " }), (GENERIC_ATTACKER.test(cn.attacker_name) ? "" : cn.attacker_name.charAt(0).toUpperCase() + cn.attacker_name.slice(1).replace(/\.?$/, ". ")) +
+          "As a " + rw + " you " + (cn.your_share >= 40 ? "still keep" : "keep only") + " about " + pc0(cn.your_share) + " against " + (GENERIC_ATTACKER.test(cn.attacker_name) ? "the strongest one a computer search built." : "it.")]));
         kids.push(el("ul", {}, li));
       }
       if (s.code_name) kids.push(el("p", { class: "muted small code-line" }, ["Code name in the research: ", el("span", { class: "code", text: s.code_name })]));

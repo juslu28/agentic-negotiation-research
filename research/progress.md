@@ -2,7 +2,20 @@
 
 Newest entries first.
 
-## CURRENT STATE (2026-12-16 18:45 UTC): THE PROJECT IS COMPLETE AND MERGED TO MAIN (PRs #4 and #5)
+## CURRENT STATE (2026-12-18): PRESENTATION REVISION 3 DONE; THE PROJECT IS COMPLETE
+
+- **Revision 3 (2026-12-18, D-022)** answered the owner's notes of 2026-12-17: formal paper, plain overview,
+  role-specific HaggleLab (plan in the user's numbers, reasoning, origin of each strategy, ranking on the
+  chosen role's numbers), American English, provenance check
+  (`research/audits/iter2_provenance_check.md`). No experiment was re-run. Plain names changed:
+  "Computer-Tuned Champion" (was Search Champion), "Computer-Tuned Run k".
+- **Nothing is running and nothing is scheduled.** Never re-run the guarded final evaluation
+  (`iter2/final2/`).
+- The section below is the state before revision 3 and still holds for the results, deliverable paths,
+  follow-up starting points and tests. The paper's section numbers changed: the former section 9 is now the
+  Discussion (section 6), and the deviations are Appendix A.
+
+### State at 2026-12-16 18:45 UTC: merged to main (PRs #4, #5, #6)
 
 - **Final run-through done (18:30 UTC on Dec 16):** four independent audits, fixes and a verification
   (`research/audits/iter2_factcheck.md`, sections "Final run-through" and "Final verification"). No error

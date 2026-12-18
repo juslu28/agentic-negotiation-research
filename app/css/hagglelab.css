@@ -373,6 +373,8 @@ details.alts summary { cursor: pointer; font-weight: 800; color: var(--accent-st
 .cheat li { margin: 6px 0; font-weight: 650; }
 .exec-note { margin-bottom: 16px; border: 2px solid var(--accent); }
 .exec-note p + p { margin-top: 8px; }
+#s-reason p + p { margin-top: 10px; }
+.lead-in { font-weight: 750; }
 .section-head.wide { max-width: 820px; }
 .research2 .section > h2 { margin-bottom: 16px; }
 .research2 .grid.two { align-items: start; }

@@ -295,7 +295,7 @@ Cheat sheet:
 5. Every round: your ask is that round's figure, rounded up (never below F). Say yes if the buyer's latest bid is at least that ask; otherwise make it.
 6. After the buyer's last bid: work out one more figure the same way; say yes if the bid is at least that figure, rounded up; otherwise say no (no deal).
 
-*Note on the steps.* The calculation keeps decimals from round to round; only the price you say is rounded. As a rough guide, your asks land at about 97%, 80%, 65%, 53% and 44% of your room above your cost in rounds 1 to 5, and your final yes needs about 36%. You only need to remember three numbers, but working out each round's price exactly needs a calculator; the table above has done it for you.
+*Note on the steps.* The calculation keeps decimals from round to round; only the price you say is rounded. As a rough guide, your asks land at about 97%, 80%, 65%, 53% and 44% of your room above your cost in rounds 1 to 5, and your final yes needs about 36%. You only need to remember three numbers, but working out each round's price exactly needs a calculator; HaggleLab's plan table works it out for you.
 
 Why it is built this way:
 
@@ -316,7 +316,7 @@ Cheat sheet:
 4. Each later round's figure: the previous figure plus 18% of (F minus the previous figure). Keep every figure exact, with its decimals; a calculator helps.
 5. Every round: your bid is that round's figure, rounded down (never above F). Say yes if their latest ask is no higher than that bid; otherwise make it.
 
-*Note on the steps.* The calculation keeps decimals from round to round; only the price you say is rounded. As a rough guide, your bids land at about 3%, 20%, 35%, 47% and 56% of your value in rounds 1 to 5. You only need to remember three numbers, but working out each round's price exactly needs a calculator; the table above has done it for you.
+*Note on the steps.* The calculation keeps decimals from round to round; only the price you say is rounded. As a rough guide, your bids land at about 3%, 20%, 35%, 47% and 56% of your value in rounds 1 to 5. You only need to remember three numbers, but working out each round's price exactly needs a calculator; HaggleLab's plan table works it out for you.
 
 Why it is built this way:
 

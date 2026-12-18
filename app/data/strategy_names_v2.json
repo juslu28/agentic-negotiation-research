@@ -550,8 +550,8 @@
     ]
    },
    "steps_note": {
-    "seller": "The calculation keeps decimals from round to round; only the price you say is rounded. As a rough guide, your asks land at about 97%, 80%, 65%, 53% and 44% of your room above your cost in rounds 1 to 5, and your final yes needs about 36%. You only need to remember three numbers, but working out each round's price exactly needs a calculator; the table above has done it for you.",
-    "buyer": "The calculation keeps decimals from round to round; only the price you say is rounded. As a rough guide, your bids land at about 3%, 20%, 35%, 47% and 56% of your value in rounds 1 to 5. You only need to remember three numbers, but working out each round's price exactly needs a calculator; the table above has done it for you."
+    "seller": "The calculation keeps decimals from round to round; only the price you say is rounded. As a rough guide, your asks land at about 97%, 80%, 65%, 53% and 44% of your room above your cost in rounds 1 to 5, and your final yes needs about 36%. You only need to remember three numbers, but working out each round's price exactly needs a calculator; HaggleLab's plan table works it out for you.",
+    "buyer": "The calculation keeps decimals from round to round; only the price you say is rounded. As a rough guide, your bids land at about 3%, 20%, 35%, 47% and 56% of your value in rounds 1 to 5. You only need to remember three numbers, but working out each round's price exactly needs a calculator; HaggleLab's plan table works it out for you."
    }
   },
   {

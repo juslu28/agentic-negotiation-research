@@ -414,3 +414,34 @@ Review, as a professor would read it:
   the rule recommends Signal Floor to a person. HaggleLab recommends on this basis.
 - Four descriptive section-6.6 items were missing from the guarded run (Deviation 6).
 - No further experiments: the remaining usage goes to the paper, the site and fact-checks.
+
+## D-022: presentation revision after the owner's notes on V2 (2026-12-18)
+
+The owner's notes of 2026-12-17 asked for plainer language, a formal paper, a role-specific website with the
+reasoning and the origin of each strategy, and answers to five comments. Decisions:
+
+- **No experiment was re-run.** Every change is presentation. `final2.py verify` passes after the revision.
+- **Plain terms.** The non-AI arm is "the conventional toolkit" and its CMA-ES winner "the computer-tuned
+  strategy". Plain names changed: "Search Champion" to "Computer-Tuned Champion", "Search Winner, Seed k" to
+  "Computer-Tuned Run k". Ids and code names are unchanged.
+- **No-deal convention stated everywhere.** A share of the pie averages over all games, and a game without
+  a deal counts as 0 for both sides.
+- **Paper.** Rewritten in standard form (background, design, results, discussion, limitations, future work,
+  conclusion; deviations and implementation details in appendices). The former section 9 is ordinary
+  discussion prose. Novelty-style sentences were removed. Hybrid discovery (agents that see the tuned
+  parameters and use the optimizer) is the first future direction.
+- **Website ranks by role (exploratory).** The recommender applies the 10% rule to the chosen role's stored
+  numbers (`by_role` U and S_adv), a breakdown of the final test looked at after the results were in. The
+  both-roles pick stays Signal Floor (the paper's headline recommendation). For the "Not sure" opponent group
+  the default picks are Pocket Rule for a seller (fallback: no hand-playable strategy is within 10% of the
+  best) and Decoy Gate for a buyer.
+- **Provenance.** `research/audits/iter2_provenance_check.md` compares the four AI-designed site strategies
+  with published tactics. Wording is limited to "we did not find this exact rule in the literature we
+  checked"; Ratchet is described as essentially a published slow-start concession tactic with tuned numbers.
+  The check was made after the results were known, mostly at abstract level.
+- **Pushed back on one comment.** "Usage limits ended the competition": both arms ran the same three
+  generations, so neither was cut short relative to the other. The short league stays the main limitation.
+  A resumed league could not be confirmatory because the held-out pool is revealed.
+- **Figures.** Label text only was changed in `scripts/iter2/final_analysis.py` and `league_report.py`; the
+  regenerated `iter2/analysis/*.json` are numerically identical.
+

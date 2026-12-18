@@ -282,7 +282,7 @@ REAL_BOTS = [
          js_impl=dict(family="open_floor", params=dict(floor_s=0.37, plus=30, bid=0.75, floor_b=0.4)),
          python=dict(member="g02/a5/main1")),
     dict(id="bot_theory", name="Last Word (game theory)", code_name="D_E2", difficulty="medium", kind="advanced",
-         description="Textbook bargaining theory. As a buyer: it bids nothing until its last bid, then makes one take-it-or-leave-it bid. "
+         description="Textbook bargaining theory. As a buyer: it bids the bottom of the range until its last bid, then makes one take-it-or-leave-it bid. "
                      "As a seller: it posts one price and, at the end, wants a profit of at least a fifth of the price range.",
          tip="It saves its real move for the end. As a buyer, its last bid is the one that counts, so hold your ask until then. "
              "As a seller, its posted price will not come down before the end.",
@@ -549,7 +549,7 @@ def weaknesses(s1: dict, s5: dict, member: str, opps: dict, plain: dict, keep: i
         how = TACTIC_TEXT[o["cluster"]][0] + " " if o["stratum"] == "C_R" and o["cluster"] in TACTIC_TEXT else ""
         if o["stratum"] == "H_R":
             how = "A model fitted to online haggling chats, not a person. "
-        why = (f"{how}Against it this plan kept {u[name]:.1f}% of the pie (its average over all test opponents, buying "
+        why = (f"{how}Against it this plan kept {u[name]:.1f}% of the pie (this plan's average over all test opponents, buying "
                f"and selling combined: {avg:.1f}%).")
         bname = plain.get(best, best)
         if best == member:
@@ -560,7 +560,7 @@ def weaknesses(s1: dict, s5: dict, member: str, opps: dict, plain: dict, keep: i
             best_txt = f"The best plan on this site against it, {bname}, kept {bu:.1f}%."
         oname = opponent_plain(o)
         if own_name and oname.split(" (")[0] == own_name:
-            oname += ": another player using this same tactic, with different settings"
+            oname = (oname[:-1] + "; " if oname.endswith(")") else oname + " (") + "another player using this same tactic, with different settings)"
         out.append(dict(opponent_id=name, opponent_name=oname, stratum=o["stratum"], share=_r(u[name]),
                         why=why, best_member=best, best_name=bname, best_share=_r(bu), counter=best_txt))
         if len(out) >= keep:

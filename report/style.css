@@ -35,5 +35,7 @@ nav#TOC ul { list-style: none; padding-left: 1em; margin: 0; }
 a { color: var(--accent); text-decoration: none; }
 @page { size: A4; margin: 14mm 16mm; }
 @media print { body { max-width: none; padding: 0; } h2 { break-before: auto; } }
+/* short tables that must not split from their caption */
+.keep table { break-inside: avoid; page-break-inside: avoid; }
 .abstract { margin: 1em 2em 1.5em; font-size: .92rem; }
 .abstract h2 { font-size: 1rem; border-bottom: none; text-align: center; margin: 0 0 .4em; }
