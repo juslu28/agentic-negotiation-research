@@ -20,7 +20,7 @@
       <a href="guide.html" aria-current="page"><span class="long">Strategy guide</span><span class="short">Guide</span></a>
       <a href="study.html">Research</a>
     </nav>
-    <button id="theme" class="theme-btn" type="button" aria-label="Colour theme"><svg aria-hidden="true"><use href="img/icons.svg#i-auto"/></svg></button>
+    <button id="theme" class="theme-btn" type="button" aria-label="Color theme"><svg aria-hidden="true"><use href="img/icons.svg#i-auto"/></svg></button>
   </div>
 </header>
 
@@ -28,13 +28,18 @@
   <div class="section-head">
     <div class="eyebrow"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#i-book"/></svg>Strategy guide</div>
     <h1 class="page-title">Every strategy, in plain words</h1>
-    <p>The strategies HaggleLab can recommend, and the tactics you'll meet in the practice simulator. Each has a plain name, the code name used in the research, and how hard it is to carry out.</p>
+    <p>The strategies HaggleLab can recommend, and the tactics you'll meet in the practice simulator. Each has a plain name, the code name used in the research, where it came from, and how hard it is to carry out: memorize it, a one-page cheat sheet, or needs a computer.</p>
   </div>
   <div id="guide-status" class="banner" hidden></div>
+  <div class="role-toggle seg" role="group" aria-label="Show the strategies as">
+    <button type="button" data-role="buyer" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#i-bag"/></svg>I'm buying</button>
+    <button type="button" data-role="seller" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#i-tag"/></svg>I'm selling</button>
+  </div>
+  <p class="muted small" id="guide-role-note" aria-live="polite"></p>
   <div class="filters" role="group" aria-label="Filter strategies" id="filters">
     <button class="filter" type="button" data-f="all" aria-pressed="true">All</button>
-    <button class="filter" type="button" data-f="t1" aria-pressed="false">Simple</button>
-    <button class="filter" type="button" data-f="t2" aria-pressed="false">Moderate</button>
+    <button class="filter" type="button" data-f="t1" aria-pressed="false">Memorize it</button>
+    <button class="filter" type="button" data-f="t2" aria-pressed="false">One-page cheat sheet</button>
     <button class="filter" type="button" data-f="t3" aria-pressed="false">Needs a computer</button>
     <button class="filter" type="button" data-f="bots" aria-pressed="false">Practice bots</button>
   </div>
@@ -45,7 +50,7 @@
   <div class="hl-wrap">
     <div>
       <p><b>HaggleLab</b> is the public side of the Agentic Negotiation Research project: AI research agents discover haggling strategies through agent-versus-agent tournaments.</p>
-      <p>Scores are a share of the pie: the gap between the buyer's and the seller's walk-away prices, and how much of it you keep. 50% is an even split. All opponents are simulated.</p>
+      <p>Scores are a share of the pie: the pie is the gap between the buyer's and the seller's walk-away prices, and your share is how much of it you keep, averaged over many haggles. A haggle that ends without a deal counts as 0% for both sides, so 50% means you kept half of what was on the table on average, failed haggles included. All opponents are simulated.</p>
     </div>
     <div class="links"><a href="./">Home</a><a href="guide.html">Strategy guide</a><a href="study.html">Research</a></div>
   </div>

@@ -17,7 +17,7 @@
    - ratchet:                        iter2/league/gen_02/entries/a6/main1/ratchet.py (Ratchet)
 
    Common rules (as in the Python): limit r = ceil(c) (seller) or floor(v) (buyer); offers rounded in the own
-   favour; a strategy walks only when no individually rational move exists (amendment A1); walking takes
+   favor; a strategy walks only when no individually rational move exists (amendment A1); walking takes
    precedence over accepting, accepting over offering.
 */
 (function (root, factory) {
@@ -44,7 +44,7 @@
   function ir(c, p) { return p !== NO && better(c, p, c.r); }
   /** families._snap: remove floating-point dust before rounding. */
   function snap(x) { var r = Math.round(x); return Math.abs(x - r) < 1e-9 ? r : x; }
-  /** Tactic.price: round in the own favour, never worse than the limit, clipped to the range. */
+  /** Tactic.price: round in the own favor, never worse than the limit, clipped to the range. */
   function price(c, x) {
     x = snap(x);
     var p = c.seller ? Math.ceil(x) : Math.floor(x);
@@ -465,7 +465,7 @@
     return M.roundSelf(c.role, c.value + c.s * m * Math.abs(c.E - c.value));
   }
   /** The template's own price in round k (0..4): the basis fraction plus the optional whole-point offset,
-      rounded in the own favour and never past the walk-away rule. */
+      rounded in the own favor and never past the walk-away rule. */
   function planOffer(tpl, c, k) {
     var i = Math.min(k, tpl.targets.length - 1), f = tpl.targets[i];
     var off = tpl.offsets ? tpl.offsets[Math.min(k, tpl.offsets.length - 1)] : 0;

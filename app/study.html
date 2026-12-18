@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="color-scheme" content="light dark">
 <title>The research · HaggleLab</title>
-<meta name="description" content="The study behind HaggleLab: AI research agents invent haggling strategies, and their pick is tested once against automated search on opponents nobody had seen.">
+<meta name="description" content="The study behind HaggleLab: AI research agents invent haggling strategies, and their pick is tested once against the best strategy of the conventional toolkit, on opponents neither side had seen.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/css/hagglelab.css">
 <script src="/js/theme-init.js"></script>
@@ -20,7 +20,7 @@
       <a href="/guide.html"><span class="long">Strategy guide</span><span class="short">Guide</span></a>
       <a href="/study.html" aria-current="page">Research</a>
     </nav>
-    <button id="theme" class="theme-btn" type="button" aria-label="Colour theme"><svg aria-hidden="true"><use href="/img/icons.svg#i-auto"/></svg></button>
+    <button id="theme" class="theme-btn" type="button" aria-label="Color theme"><svg aria-hidden="true"><use href="/img/icons.svg#i-auto"/></svg></button>
   </div>
 </header>
 
@@ -28,7 +28,7 @@
   <div class="section-head wide">
     <div class="eyebrow"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#i-book"/></svg>The research behind HaggleLab</div>
     <h1 class="page-title">Can AI agents invent better haggling strategies?</h1>
-    <p>One research question: do AI research agents, inventing and testing negotiation strategies for AI delegates in tournaments, find a better strategy than automated search does? Their picks met once, in a final test against opponents neither side had seen.</p>
+    <p>One research question: do AI research agents, inventing and testing negotiation strategies for AI delegates in tournaments, find a better strategy than the conventional toolkit does? The conventional toolkit is textbook theory, published negotiation programs, common haggling tactics and computer tuning (a computer tries thousands of settings of a fixed strategy template by trial and error and keeps the best). The two sides' picks met once, in a final test against opponents neither side had seen.</p>
   </div>
   <div id="r-status" class="banner" hidden></div>
 
@@ -41,8 +41,8 @@
     <h2 id="r-main-h">The main result</h2>
     <div class="grid two">
       <div class="card" id="r-main"></div>
-      <figure class="card fig"><img src="/img/research/final_deltas.png" alt="Dot plot: for each held-out opponent, the AI league's pick minus the automated search's pick, as seller and as buyer, by opponent group." loading="lazy" width="1600" height="736">
-        <figcaption>Where the AI league's pick (A*) loses to the automated search's pick (C*): one dot per held-out opponent. Most of the gap is on the selling side and against the synthetic models of human hagglers. Exploratory.</figcaption></figure>
+      <figure class="card fig"><img src="/img/research/final_deltas.png" alt="Dot plot: for each test opponent, the AI-designed strategy's share minus the computer-tuned strategy's share, as seller and as buyer, by opponent group." loading="lazy" width="1600" height="736">
+        <figcaption>Where the AI-designed strategy (A*) loses to the computer-tuned strategy (C*): one dot per test opponent. Most of the gap is on the selling side and against the computer models of human hagglers (models, not people). Looked at after the results were in.</figcaption></figure>
     </div>
   </section>
 
@@ -52,11 +52,11 @@
   </section>
 
   <section class="section" aria-labelledby="r-pop-h">
-    <h2 id="r-pop-h">The AI agents against all the searches</h2>
+    <h2 id="r-pop-h">Every AI agent against every computer-tuning run</h2>
     <div class="grid two">
       <div class="card" id="r-pop"></div>
-      <figure class="card fig"><img src="/img/research/final_population.png" alt="Scatter plot: the AI agents' best entries and the automated search's winners, surplus on held-out opponents against the share kept against the toughest attacker." loading="lazy" width="1520" height="704">
-        <figcaption>Each AI agent's best entry and each search winner on the held-out opponents: surplus (across) and the share kept against the toughest attacker (up).</figcaption></figure>
+      <figure class="card fig"><img src="/img/research/final_population.png" alt="Scatter plot: each AI agent's best strategy and each computer-tuning run's winner: share of the pie against the test opponents, against the share kept against an opponent built specifically to beat it." loading="lazy" width="1520" height="704">
+        <figcaption>Each AI agent's best strategy and each computer-tuning run's winner: share of the pie against the test opponents (across) and worst-case share, kept against an opponent built specifically to beat it (up).</figcaption></figure>
     </div>
   </section>
 
@@ -64,8 +64,8 @@
     <h2 id="r-rule-h">What a person should use: the 10% rule</h2>
     <div class="grid two">
       <div class="card" id="r-rule"></div>
-      <figure class="card fig"><img src="/img/research/final_frontier.png" alt="Scatter plot: each strategy's surplus on held-out opponents against the share it keeps against its toughest attacker." loading="lazy" width="1440" height="1024">
-        <figcaption>Surplus against held-out opponents (across) and the share kept against the toughest attacker (up). Top right is best on both.</figcaption></figure>
+      <figure class="card fig"><img src="/img/research/final_frontier.png" alt="Scatter plot: each strategy's share of the pie against the test opponents, against the share it keeps against an opponent built specifically to beat it." loading="lazy" width="1440" height="1024">
+        <figcaption>Share of the pie against the test opponents (across) and worst-case share, kept against an opponent built specifically to beat it (up). Top right is best on both.</figcaption></figure>
     </div>
   </section>
 
@@ -73,14 +73,14 @@
     <h2 id="r-learn-h">Did the agents keep improving?</h2>
     <div class="grid two">
       <div class="card" id="r-learn"></div>
-      <figure class="card fig"><img src="/img/research/league_learning_curves.png" alt="Line charts of the league's best and median scores over the rounds of discovery." loading="lazy" width="1920" height="736">
-        <figcaption>The league over its rounds of discovery: scores at each close (solid) and the robust score against fresh attackers (dashed).</figcaption></figure>
+      <figure class="card fig"><img src="/img/research/league_learning_curves.png" alt="Line charts of the AI agents' best and median scores over the design cycles of their competition." loading="lazy" width="1920" height="736">
+        <figcaption>The AI agents' design competition over its design cycles: scores at the end of each cycle (solid) and the score against newly built attackers (dashed).</figcaption></figure>
     </div>
   </section>
 
   <section class="section" aria-labelledby="r-table-h">
     <h2 id="r-table-h">The strategies on HaggleLab</h2>
-    <p class="muted">Share of the pie kept against each group of held-out opponents, against everyone, and against the toughest attacker. From the final test's result files.</p>
+    <p class="muted">Share of the pie kept against each group of test opponents, against everyone, and against an opponent built specifically to beat the strategy. Games with no deal count as 0. From the final test's result files.</p>
     <div class="card scroll-x"><table class="alt-table r-table" id="r-table"></table></div>
     <p class="muted small" id="r-hard"></p>
   </section>
@@ -91,10 +91,10 @@
       <ul>
         <li><b>A simulation.</b> Every opponent is a computer program. The game has one price, five rounds each and no cost of waiting, so deals cluster at the end.</li>
         <li><b>Models, not people.</b> The human-calibrated opponents are synthetic models fitted to online bargaining chats that had no five-round deadline. They say nothing direct about how people haggle.</li>
-        <li><b>One run of each method.</b> The AI league ran once; the automated search ran once from several starting points, and its pick is the best of them. The run-to-run spread is unknown.</li>
-        <li><b>A short AI league against a large search.</b> The AI agents never saw the search or used its tool, and their rounds lasted minutes (see "Did the AI agents get a fair shot?").</li>
-        <li><b>Hindsight.</b> The 10% rule across all strategies was applied after the test, on the same results: it is exploratory.</li>
-        <li><b>The attacker is a fixed-budget search.</b> A stronger attacker might take more, so "hard to take advantage of" is an upper bound.</li>
+        <li><b>One run of each method.</b> The AI agents' design competition ran once; computer tuning ran several independent times, and its pick is the best of those runs. How much the AI competition would vary from run to run is unknown.</li>
+        <li><b>A short AI competition against long computer tuning.</b> The AI agents never saw the computer-tuned strategies or used the tuning tool, and each design cycle lasted minutes (see "Did the AI agents get a fair shot?").</li>
+        <li><b>Hindsight.</b> The 10% rule across all strategies was applied after the results were in, on the same results, so it is exploratory.</li>
+        <li><b>The attacker has a fixed budget.</b> The opponents built to beat each strategy were found by computer tuning with a fixed number of tries. A stronger attacker might take more, so each worst-case share is an upper bound.</li>
       </ul>
     </div>
   </section>
@@ -106,12 +106,12 @@
       <a class="card doc" href="https://github.com/juslu28/agentic-negotiation-research/blob/main/report/report_v2.pdf"><h3>The full report (PDF)</h3><span class="muted">The same report, ready to print.</span><span class="try">On GitHub</span></a>
       <a class="card doc" href="https://github.com/juslu28/agentic-negotiation-research/blob/main/report/overview_v2.md"><h3>The overview</h3><span class="muted">A short read for everyone.</span><span class="try">On GitHub</span></a>
       <a class="card doc" href="https://github.com/juslu28/agentic-negotiation-research/blob/main/report/overview_v2.pdf"><h3>The overview (PDF)</h3><span class="muted">The short read, ready to print.</span><span class="try">On GitHub</span></a>
-      <a class="card doc" href="https://github.com/juslu28/agentic-negotiation-research/blob/main/research/protocol_v2.md"><h3>The protocol</h3><span class="muted">The plan fixed before the final test, with its labelled deviations.</span><span class="try">On GitHub</span></a>
-      <a class="card doc" href="https://github.com/juslu28/agentic-negotiation-research/blob/main/iter2/final2/summary.md"><h3>Final test summary</h3><span class="muted">The pre-specified results, straight from the guarded run.</span><span class="try">On GitHub</span></a>
+      <a class="card doc" href="https://github.com/juslu28/agentic-negotiation-research/blob/main/research/protocol_v2.md"><h3>The protocol</h3><span class="muted">The plan fixed before the final test, with its labeled deviations.</span><span class="try">On GitHub</span></a>
+      <a class="card doc" href="https://github.com/juslu28/agentic-negotiation-research/blob/main/iter2/final2/summary.md"><h3>Final test summary</h3><span class="muted">The results decided before seeing the data, straight from the one-time final test.</span><span class="try">On GitHub</span></a>
       <a class="card doc" href="https://github.com/juslu28/agentic-negotiation-research/blob/main/iter2/analysis/final_report.md"><h3>Results analysis</h3><span class="muted">Tables, the 10% rule, why the AI pick lost, hardest opponents.</span><span class="try">On GitHub</span></a>
-      <a class="card doc" href="https://github.com/juslu28/agentic-negotiation-research/blob/main/iter2/analysis/league_report.md"><h3>League report</h3><span class="muted">Did the AI agents learn? Repeat losses, diversity, lineage.</span><span class="try">On GitHub</span></a>
+      <a class="card doc" href="https://github.com/juslu28/agentic-negotiation-research/blob/main/iter2/analysis/league_report.md"><h3>AI competition report</h3><span class="muted">Did the AI agents learn from one design cycle to the next? Repeat losses, variety, family trees.</span><span class="try">On GitHub</span></a>
       <a class="card doc" href="https://github.com/juslu28/agentic-negotiation-research/blob/main/iter2/analysis/sense_check.md"><h3>Did the agents get a fair shot?</h3><span class="muted">The after-the-fact sense check: budgets, time, what the agents could see.</span><span class="try">On GitHub</span></a>
-      <a class="card doc" href="https://github.com/juslu28/agentic-negotiation-research/blob/main/report/strategies_v2.md"><h3>All the strategies</h3><span class="muted">Every strategy in the final test, with cheat sheets.</span><span class="try">On GitHub</span></a>
+      <a class="card doc" href="https://github.com/juslu28/agentic-negotiation-research/blob/main/report/strategies_v2.md"><h3>All the strategies</h3><span class="muted">Every finalist, seller and buyer side by side, with cheat sheets and the reasoning behind them.</span><span class="try">On GitHub</span></a>
       <a class="card doc" href="/research/"><h3>The first iteration</h3><span class="muted">The earlier study's interactive explorer.</span><span class="try">Open</span></a>
     </div>
   </section>
@@ -121,7 +121,7 @@
   <div class="hl-wrap">
     <div>
       <p><b>HaggleLab</b> is the public side of the Agentic Negotiation Research project: AI research agents discover haggling strategies through agent-versus-agent tournaments.</p>
-      <p>Scores are a share of the pie: the gap between the buyer's and the seller's walk-away prices, and how much of it you keep. 50% is an even split. All opponents are simulated.</p>
+      <p>Scores are a share of the pie: the pie is the gap between the buyer's and the seller's walk-away prices, and your share is how much of it you keep, averaged over many haggles. A haggle that ends without a deal counts as 0% for both sides, so 50% means you kept half of what was on the table on average, failed haggles included. All opponents are simulated.</p>
     </div>
     <div class="links"><a href="/">Home</a><a href="/guide.html">Strategy guide</a><a href="/study.html">Research</a></div>
   </div>

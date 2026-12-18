@@ -2,14 +2,15 @@
 //   node scripts/site/smoke_test.mjs [--shots DIR] [--dark] [--only desktop|mobile] [--port N] [--final PATH] [--data PATH]
 // --data PATH serves PATH as data/hagglelab.json (e.g. a mock-built file in a temp directory; nothing is copied).
 // Serves app/ over `python -m http.server`, then, at desktop and mobile sizes:
-//  - HaggleLab home with the default settings: the plan page shows the 10% rule's pick (data.research.findings),
-//    the reasoning, the weaknesses and the cheat sheet; a full practice game against two different bots;
-//  - "maximum performance": the top scorer as the yardstick and the plan to follow by hand;
+//  - HaggleLab home with the default settings: the plan page shows the 10% rule's pick on the buyer's own numbers
+//    (recommend.js on the data), the round-by-round table for the buyer only, the reasoning, the weaknesses and the
+//    rule behind the numbers; the switch to the seller's view; a full practice game against two different bots;
+//  - "maximum performance": the plan to follow by hand, and why the top scorer is not it;
 //  - HaggleLab home: fills the tool, checks the "how this game works" note, submits "Get my plan" (easiest to remember);
 //  - plan page: checks the strategy and the five rounds, plays a practice game by following the coach to the end
 //    (debrief shown, user's share equals the plan's), then plays a second game and walks away;
 //  - home with status "final" (data rewritten in flight): the headline numbers render;
-//  - guide: every strategy and bot card, the tier filter;
+//  - guide: every strategy and bot card, the buyer/seller toggle (one role at a time), the effort filter;
 //  - study.html (iteration 2): the numbers, the strategy table and the three figures render;
 //  - research page (iteration 1, at /research/): data loads, replay plays, charts and the final panel render.
 // Fails on any console error or warning, page error or failed request, and writes JPEG screenshots of every
@@ -32,6 +33,9 @@ const port = +arg("--port", "8765");
 const finalJson = arg("--final", null);   // serve this file as data/final.json (research page's formal panel)
 const dataJson = arg("--data", null);     // serve this file as data/hagglelab.json
 const hl = JSON.parse(fs.readFileSync(dataJson || path.join(root, "app/data/hagglelab.json"), "utf8"));
+const R = require(path.join(root, "app/js/hagglelab/recommend.js"));
+const expectPlan = (o) => { const r = R.recommend(hl.strategies, o); return (r.hand || r.pick).strategy; };
+const SELLER_ONLY = ["Say yes if their offer is at least", "You ask"], BUYER_ONLY = ["Say yes if their price is at most", "Otherwise offer"];
 const mergedBots = hl.bots.filter((b) => hl.strategies.some((s) => s.code_name === b.code_name)).length;
 const guideCards = hl.strategies.length + hl.bots.length - mergedBots;
 const dark = process.argv.includes("--dark");
@@ -86,10 +90,19 @@ async function run(browser, size) {
   await page.fill("#walk", "9500"); await page.fill("#low", "8000"); await page.fill("#high", "11000");
   await Promise.all([page.waitForURL(/plan\.html\?/), page.click("#go")]);
   await ready();
-  const defName = (await page.innerText("#s-name")).trim();
-  if (hl.status === "final" && F && defName !== F.rule10.pick.name) errors.push(tag(`default recommendation is ${defName}, expected ${F.rule10.pick.name}`));
-  for (const sel of ["#s-reason", "#s-groups table", "#s-exploit", "#weak .card", "#cheat li", "#rounds li"])
+  const defName = (await page.innerText("#s-name")).trim(), defExp = expectPlan({ group: "all", role: "buyer", w: 0.5, mode: "rule" }).name;
+  if (defName !== defExp) errors.push(tag(`default recommendation is ${defName}, expected ${defExp} (buyer's numbers)`));
+  for (const sel of ["#s-reason p", "#s-groups table", "#s-exploit", "#weak .card", "#cheat-list li", "#why-box", "#pie-note"])
     if (!(await page.locator(sel).count())) errors.push(tag(`plan page lacks ${sel}`));
+  if ((await page.locator("#plan-table tbody tr").count()) !== 5 || (await page.getAttribute("#plan-table", "data-role")) !== "buyer")
+    errors.push(tag("the plan table should have five rows for the buyer"));
+  const ptxt = await page.innerText("#plan");
+  for (const w of SELLER_ONLY) if (ptxt.includes(w)) errors.push(tag(`buyer's plan shows seller instructions: ${w}`));
+  if (!ptxt.includes("after the results were in")) errors.push(tag("the role breakdown is not labeled as looked at after the results"));
+  const order = await page.evaluate(() => ["s-name", "todo", "why", "rec", "weak-h", "practice"].map((id) => document.getElementById(id).getBoundingClientRect().top + window.scrollY));
+  if (order.some((y, i) => i && y < order[i - 1])) errors.push(tag(`plan sections out of order: ${order}`));
+  await page.click("#why-box summary");
+  if (!(await page.locator("#s-why p").first().isVisible())) errors.push(tag("'why this works' does not open"));
   await shot(page, `plan-default-${size}`);
   await page.click("#bots .bot-card >> nth=0");
   await playCoach();
@@ -98,12 +111,21 @@ async function run(browser, size) {
   await playCoach();
   await shot(page, `practice2-${size}`);
 
-  // --- maximum performance: the yardstick and the plan to follow by hand ---
+  // --- the switch to the seller's view: the same numbers, seller instructions only ---
+  await Promise.all([page.waitForURL(/role=sell/), page.click("#role-switch")]);
+  await ready();
+  const stxt = await page.innerText("#plan");
+  if ((await page.getAttribute("#plan-table", "data-role")) !== "seller") errors.push(tag("role switch did not show the seller's table"));
+  for (const w of BUYER_ONLY) if (stxt.includes(w)) errors.push(tag(`seller's plan shows buyer instructions: ${w}`));
+  await page.goBack(); await ready();
+
+  // --- maximum performance: the plan to follow by hand, and why the top scorer is not it ---
   await page.goto(`${base}/plan.html?role=sell&walk=150&low=140&high=260&opp=all&prio=50&pick=max`);
   await ready();
-  if (hl.status === "final" && F) {
-    if ((await page.innerText("#s-name")).trim() !== F.rule10.best.name) errors.push(tag("maximum performance does not show the best strategy"));
-    if (await page.isHidden("#exec-note") || !(await page.innerText("#exec-note")).includes(F.rule10.pick.name)) errors.push(tag("maximum performance lacks the plan to follow by hand"));
+  {
+    const r = R.recommend(hl.strategies, { group: "all", role: "seller", w: 0.5, mode: "max" });
+    if ((await page.innerText("#s-name")).trim() !== (r.hand || r.pick).strategy.name) errors.push(tag("maximum performance does not show the plan to follow"));
+    if (r.hand && (await page.isHidden("#exec-note") || !(await page.innerText("#exec-note")).includes(r.pick.strategy.name))) errors.push(tag("maximum performance does not explain the top scorer"));
   }
   await shot(page, `plan-max-${size}`);
 
@@ -138,9 +160,9 @@ async function run(browser, size) {
   await ready();
   const name = (await page.innerText("#s-name")).trim();
   if (!name) errors.push(tag("no strategy name"));
-  if ((await page.locator("#rounds li").count()) !== 5) errors.push(tag("plan does not show five rounds"));
+  if ((await page.locator("#plan-table tbody tr").count()) !== 5) errors.push(tag("plan does not show five rounds"));
   const tier = await page.innerText("#s-tier");
-  if (!tier.includes(hl.tiers.find((t) => t.tier === 1).name)) errors.push(tag("easiest to remember did not return a tier-1 strategy"));
+  if (!tier.includes("Memorize it")) errors.push(tag("easiest to remember did not return a memorize-it strategy"));
   if ((await page.locator("#weak .card").count()) < 1) errors.push(tag("no weaknesses shown"));
   if ((await page.locator("#bots .bot-card").count()) < 6) errors.push(tag("fewer than 6 practice bots"));
   await shot(page, `plan-${size}`);
@@ -172,9 +194,24 @@ async function run(browser, size) {
   const n = await page.locator("#guide .guide-card").count();
   if (n !== guideCards || n < 12) errors.push(tag(`guide shows ${n} cards, expected ${guideCards}`));
   await shot(page, `guide-${size}`);
+  await page.goto(`${base}/guide.html?role=buy`);
+  await ready();
+  const gb = (await page.innerText("#guide")).toLowerCase();
+  if (!gb.includes("as the buyer") || gb.includes("as the seller")) errors.push(tag("guide should show the buyer's view only"));
+  await page.click(".role-toggle [data-role=seller]");
+  const gs = (await page.innerText("#guide")).toLowerCase();
+  if (!gs.includes("as the seller") || gs.includes("as the buyer")) errors.push(tag("guide toggle did not switch to the seller's view only"));
   await page.click(".filter[data-f=t2]");
   const vis = await page.locator("#guide .guide-card:visible").count();
-  if (!(vis > 0 && vis < n)) errors.push(tag("tier filter did not filter"));
+  if (!(vis > 0 && vis < n)) errors.push(tag("effort filter did not filter"));
+  // phone width: no horizontal scroll on any page
+  if (size === "mobile") for (const u of ["index.html", "plan.html?role=buy&walk=9500&low=8000&high=11000&opp=all&prio=50&pick=rule", "guide.html", "study.html"]) {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.goto(`${base}/${u}`); await ready();
+    const sw = await page.evaluate(() => document.documentElement.scrollWidth);
+    if (sw > 360) errors.push(tag(`${u}: horizontal scroll at 360 px (${sw})`));
+    await page.setViewportSize(sizes[size]);
+  }
 
   // --- study.html (iteration 2) ---
   await page.goto(`${base}/study.html`);

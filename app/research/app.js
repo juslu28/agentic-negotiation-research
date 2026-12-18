@@ -557,9 +557,9 @@
       box.appendChild(h("div", { class: "scroll" }, [tb]));
     }
     if (R.x200_d_all) {
-      box.appendChild(h("p", { class: "small", text: "X_200 is labelled \"payoff against a uniform mix of 5 tactics\": its pre-discovery power check failed (best-arm share 0.15 against the required 0.8), so it is not read as a learning-attacker result. The opponent holds firm and then makes one take-it-or-leave-it offer per game, a fixed step (one of eight sizes) from the delegate's last offer; the \"5\" belongs to the label fixed before discovery. Values are the delegate's mean surplus per game over 200 consecutive games, in price points; A* " + f(R.x200_d_all[A], 2) + ", C* " + f(R.x200_d_all[C], 2) + ". Descriptive only." }));
+      box.appendChild(h("p", { class: "small", text: "X_200 is labeled \"payoff against a uniform mix of 5 tactics\": its pre-discovery power check failed (best-arm share 0.15 against the required 0.8), so it is not read as a learning-attacker result. The opponent holds firm and then makes one take-it-or-leave-it offer per game, a fixed step (one of eight sizes) from the delegate's last offer; the \"5\" belongs to the label fixed before discovery. Values are the delegate's mean surplus per game over 200 consecutive games, in price points; A* " + f(R.x200_d_all[A], 2) + ", C* " + f(R.x200_d_all[C], 2) + ". Descriptive only." }));
     } else {
-      box.appendChild(h("p", { class: "small muted", text: "X_200 (labelled \"payoff against a uniform mix of 5 tactics\"): pending." }));
+      box.appendChild(h("p", { class: "small muted", text: "X_200 (labeled \"payoff against a uniform mix of 5 tactics\"): pending." }));
     }
   }
   function valNum(x) { return typeof x === "number" ? x : (x && typeof x === "object" ? (x.estimate != null ? x.estimate : x.mean) : null); }
@@ -686,12 +686,12 @@
     b.appendChild(h("p", { text: "A seller with a private cost and a buyer with a private value alternate offers over 20 turns. A deal at price p pays the seller p minus cost and the buyer value minus p; no deal pays 0. After each rejection the talks can break down at random (5%). All payoffs are in price points." }));
     var steps = h("ol", { class: "steps" });
     [
-      "Fix the protocol first. The protocol is written down and reviewed before any strategy is built; later changes are labelled deviations.",
+      "Fix the protocol first. The protocol is written down and reviewed before any strategy is built; later changes are labeled deviations.",
       "Two arms build delegates. AI research agents write strategy code over five generations, scored in an arena against a development pool and each other. A control arm runs automated parameter search (CMA-ES) with the same budget and no AI designer. Theory delegates, tuned baselines and published literature agents are the other comparators.",
       "The firewall. Workers never see the held-out opponents or any final outcome. A strategy may use only public game parameters, its own private value, and the moves so far, never the opponent's private value or code internals; automated tests enforce this.",
       "Select, then freeze. The same rule picks the AI winner A* and the strongest non-AI comparator C* from development data (self-play and same-author cells excluded). The ranking set is frozen with file hashes.",
       "Generate the held-out pool after the freeze. It has three equally weighted strata: human-calibrated models, unseen AI-written strategies from isolated authors, and held-out literature agents.",
-      "Test once. The final evaluation runs one time, guarded against re-runs. The primary contrast is A* minus C* per held-out opponent, with an interval that treats opponents as the unit of uncertainty and an equivalence margin of 0.5 price points. Anything run afterwards is labelled exploratory and the original result stays.",
+      "Test once. The final evaluation runs one time, guarded against re-runs. The primary contrast is A* minus C* per held-out opponent, with an interval that treats opponents as the unit of uncertainty and an equivalence margin of 0.5 price points. Anything run afterwards is labeled exploratory and the original result stays.",
       "Exploitability. Equal-budget attackers try to exploit each frozen delegate, so a high score is reported next to how much it can lose."
     ].forEach(function (t) { steps.appendChild(h("li", { text: t })); });
     b.appendChild(steps);
@@ -709,7 +709,7 @@
   function fail(e) {
     var n = $("build-note"); n.textContent = "Could not load data: " + e.message; n.className = "note err";
   }
-  // The colour theme is handled by the shared site header (/js/site.js).
+  // The color theme is handled by the shared site header (/js/site.js).
   Promise.all([
     getJSON("/data/arena.json"), getJSON("/data/control.json"), getJSON("/data/selection.json"), getJSON("/data/final.json"),
     getJSON("/data/traces.json"), getJSON("/data/render_templates.json"), getJSON("/data/strategy_descriptions.json"), getJSON("/data/t9.json")

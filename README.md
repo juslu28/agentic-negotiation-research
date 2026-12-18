@@ -9,12 +9,12 @@ natural-language haggling for the demo.
 
 **Question.** When six AI agents compete in an open league to design haggling strategies for a simple
 five-round price negotiation in which a deal is always possible, does the strategy they select capture more
-of the pie than the strongest non-AI strategy (matched-budget automated search, pocket rules, theory,
+of the pie than the strongest non-AI strategy (matched-budget computer tuning of a strategy template, pocket rules, theory,
 published agents, common tactics) against 124 opponents no designer has seen, and how exploitable is it?
 
 **Result: no.** The guarded final evaluation ran once on 2026-12-16. The AI league's pick (Open Floor) earned
-46.7% of the pie and the automated search's pick (Search Champion) 53.5%: Δ = −6.81 share points (95% CI
-−8.35 to −5.26), "no meaningful advantage (worse)" under the pre-specified rule. The search's pick was also
+46.7% of the pie and the computer-tuned strategy (Computer-Tuned Champion) 53.5%: Δ = −6.81 share points (95% CI
+−8.35 to −5.26), "no meaningful advantage (worse)" under the pre-specified rule. The computer-tuned strategy was also
 less exploitable by the post-freeze attacker search (51.2% against 44.9%); a separately reported code-reading
 attacker reverses that ordering (descriptive). Over three generations the league's robust scores were flat.
 The human-calibrated opponents are synthetic models, not people.
@@ -57,7 +57,7 @@ plain-language overview `report/overview.pdf`.
 
 Iteration 2 extended eight source files hashed in Manifest 1 (`core.py`, `engine.py`, `exact.py`, `harness.py`,
 `oracle.py`, `parametric.py`, `literature/aspiration_adaptation.py`, `literature/gahboninho.py`; iteration 1's
-behaviour is unchanged, D-011), so verify iteration 1 from its own commit:
+behavior is unchanged, D-011), so verify iteration 1 from its own commit:
 `git worktree add ../iter1 bdb3f24 && cd ../iter1 && PYTHONPATH=src python scripts/verify_final.py`
 (65 Manifest 1 files with the final.py amendment, 77 Manifest 2 files, 6 stage files). At HEAD,
 `verify_final.py` reports a mismatch for `core.py`.

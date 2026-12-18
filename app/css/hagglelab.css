@@ -381,3 +381,58 @@ details.alts summary { cursor: pointer; font-weight: 800; color: var(--accent-st
 :root[data-theme="dark"] .docs .doc .try { color: var(--accent); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .docs .doc .try { color: var(--accent); } }
 .grid > * { min-width: 0; }
+
+/* ---------- revision 3: one role per view, the round-by-round table, expandable reasoning, provenance ---------- */
+.role-box { display: grid; gap: 8px; max-width: 320px; }
+.role-box .role-now { font-weight: 800; margin: 0; }
+.role-box .btn { justify-self: start; }
+.origin-badge { display: inline-flex; align-items: center; gap: 6px; font-weight: 850; font-size: 14px; border-radius: 999px; padding: 6px 12px; background: var(--plum-soft); color: var(--plum); }
+.plan-card { padding: 18px; }
+.plan-table { width: 100%; border-collapse: collapse; font-size: 16px; }
+.plan-table th, .plan-table td { padding: 12px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+.plan-table thead th { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; font-weight: 850; }
+.plan-table tbody th { font-weight: 850; white-space: nowrap; }
+.plan-table td.num, .plan-table th.num { text-align: right; }
+.plan-table td b { font-size: 20px; font-weight: 950; font-variant-numeric: tabular-nums; }
+.plan-table tr.last th, .plan-table tr.last td { background: var(--sun-soft); }
+.plan-table .cell-note { display: block; font-weight: 650; margin-top: 2px; }
+.plan-note { margin: 14px 0 0 !important; font-weight: 700; }
+.plan-rules { margin: 14px 0 0; padding-left: 20px; }
+.plan-rules li { margin: 6px 0; }
+details.more { margin-top: 16px; padding: 0; }
+details.more > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 10px; padding: 18px 22px; font-weight: 900; font-size: 19px; }
+details.more > summary::-webkit-details-marker { display: none; }
+details.more > summary::after { content: "+"; margin-left: auto; font-size: 26px; line-height: 1; color: var(--accent-strong); }
+details.more[open] > summary::after { content: "\2212"; }
+details.more > :not(summary) { margin-left: 22px; margin-right: 22px; }
+details.more > :last-child { margin-bottom: 20px; }
+details.more p + p { margin-top: 10px; }
+details.more ol { padding-left: 22px; margin-top: 0; }
+details.more li { margin: 6px 0; font-weight: 650; }
+.why-works { background: var(--accent-soft); border-color: transparent; }
+.why-works > summary { font-size: 21px; }
+.section-head .pie-note { font-size: 16px; margin-top: 10px; }
+.origin .origin-label { display: inline-flex; align-items: center; gap: 8px; font-weight: 900; font-size: 18px; color: var(--plum); background: var(--plum-soft); border-radius: 999px; padding: 8px 14px; margin-bottom: 12px; }
+.origin p + p, .origin ul + p { margin-top: 10px; }
+.origin-sub { font-size: 16px !important; margin: 14px 0 4px !important; }
+.origin-list { margin: 0; padding-left: 20px; }
+.origin-list li { margin: 6px 0; }
+.origin-statement { font-weight: 750; }
+.role-toggle { max-width: 420px; margin: 18px 0 6px; }
+.role-toggle button { font: 800 16px/1 var(--font); display: flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 10px; border-radius: 999px; border: 0; cursor: pointer; background: transparent; color: var(--muted); min-height: 44px; }
+.role-toggle button[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+.guide-card ol.steps { margin: 0; padding-left: 22px; }
+.guide-card ol.steps li { margin: 4px 0; }
+.guide-card details.more-inline { margin-top: 12px; }
+.guide-card details.more-inline summary { cursor: pointer; font-weight: 850; color: var(--accent-strong); }
+.guide-card details.more-inline p, .guide-card details.more-inline ul { margin-top: 6px; }
+.guide-card p.small { margin-top: 12px; }
+.code-line { margin-top: 12px !important; }
+:root[data-theme="dark"] details.more > summary::after, :root[data-theme="dark"] .guide-card details.more-inline summary { color: var(--accent); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) details.more > summary::after, :root:not([data-theme="light"]) .guide-card details.more-inline summary { color: var(--accent); } }
+@media (max-width: 560px) {
+  .plan-table th, .plan-table td { padding: 10px 6px; font-size: 15px; }
+  .plan-table td b { font-size: 17px; }
+  details.more > summary { padding: 16px; font-size: 17px; }
+  details.more > :not(summary) { margin-left: 16px; margin-right: 16px; }
+}

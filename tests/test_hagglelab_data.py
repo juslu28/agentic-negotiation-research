@@ -2,6 +2,7 @@
 scripts/site/build_hagglelab.py writes, and, while it is a placeholder, says so everywhere."""
 import importlib.util
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -167,8 +168,8 @@ def test_findings_come_from_the_result_files():
 
 def test_static_pages_hold_no_result_numbers():
     """index.html and study.html carry no result numbers of their own: every number shown is rendered from
-    hagglelab.json by ui.js. Allowed in the static text: the rule's 10%, the even split's 50%, the game's 5 rounds, step badges 1-3
-    and 0 to 100 scale, and the example situations' money amounts."""
+    hagglelab.json by ui.js. Allowed in the static text: the rule's 10%, the even split's 50%, the no-deal convention's 0%, the
+    game's 5 rounds, step badges 1-3 and 0 to 100 scale, and the example situations' money amounts."""
     import re
     for page in ("index.html", "study.html"):
         html = (ROOT / "app" / page).read_text()
@@ -176,6 +177,74 @@ def test_static_pages_hold_no_result_numbers():
         text = re.sub(r"<[^>]+>", " ", text)
         assert not re.findall(r"\d+\.\d", text), (page, re.findall(r".{20}\d+\.\d.{10}", text))
         pcts = set(re.findall(r"(\d+)\s*%", text))
-        assert pcts <= {"10", "50"}, (page, pcts)
+        assert pcts <= {"0", "10", "50"}, (page, pcts)
         bare = {int(x) for x in re.findall(r"(?<![\d$,.])(\d+)(?![\d,%])", text)}
-        assert bare <= {0, 1, 2, 3, 5, 100}, (page, sorted(bare))           # 1-3: the step badges
+        assert bare <= {0, 1, 2, 3, 5, 26, 100}, (page, sorted(bare))       # 1-3: the step badges; 26: the finalists
+
+
+BRITISH = re.compile(r"\b(practis\w*|behaviour\w*|colour\w*|favour\w*|analys(e|ed|ing)\b|centre\w*|judgement\w*|learnt|"
+                     r"whilst|programme\w*|signall\w*|labell\w*|organis\w*|recognis\w*|optimis\w*|minimis\w*|maximis\w*)",
+                     re.I)
+JARGON = re.compile(r"\b(held-out|exploit\w*|strat(um|a)|generation|island|white-box|S_adv|automated search|"
+                    r"Search Champion|Search Winner)\b", re.I)
+
+
+CODE_KEYS = {"id", "code", "code_name", "opponent_id", "attacker", "member", "best_member", "js_impl", "stratum",
+             "pools", "unit", "plan_template"}
+
+
+def _texts(x):
+    if isinstance(x, str):
+        yield x
+    elif isinstance(x, dict):
+        for k, v in x.items():
+            if k not in CODE_KEYS:
+                yield from _texts(v)
+    elif isinstance(x, list):
+        for v in x:
+            yield from _texts(v)
+
+
+USER_FIELDS = ("name", "description", "why", "seller", "buyer", "cheat_sheet", "idea", "motivation", "steps_note",
+               "not_in_simulator", "roles", "after_test")
+
+
+def test_site_strategies_explain_themselves_per_role():
+    """Every site strategy has its idea and, for each role, 2 to 4 paragraphs of reasoning (data contract, brief E)."""
+    names = json.loads((ROOT / "app" / "data" / "strategy_names_v2.json").read_text())["strategies"]
+    by = {s["id"]: s for s in DATA["strategies"]}
+    for n in names:
+        if not n.get("site"):
+            continue
+        for d in (n, by[n["id"]]):
+            assert isinstance(d.get("idea"), str) and d["idea"].strip(), n["id"]
+            for role in ("seller", "buyer"):
+                m = d["motivation"][role]
+                assert isinstance(m, list) and 2 <= len(m) <= 4 and all(isinstance(x, str) and x.strip() for x in m), (n["id"], role)
+                assert role in d["steps_note"] and (d["steps_note"][role] is None or d["steps_note"][role].strip())
+        o = by[n["id"]]["origin"]
+        assert isinstance(o, dict) and o.get("label"), n["id"]
+    # the uneven thresholds that look like a typo are explained on both sides
+    gate = next(n for n in names if n["id"] == "island_one")
+    assert "not a typo" in gate["steps_note"]["seller"] and "not a typo" in gate["steps_note"]["buyer"]
+
+
+def test_renamed_plain_names():
+    names = {n["code_name"]: n["name"] for n in json.loads((ROOT / "app" / "data" / "strategy_names_v2.json").read_text())["strategies"]}
+    assert names["c2_control_seed_5_s2_g02_1"] == "Computer-Tuned Champion"
+    for k, code in ((1, "c2_control_seed_1_s2_g02_1"), (2, "c2_control_seed_2_s1_g02_1"), (3, "c2_control_seed_3_s4_g02_1"),
+                    (4, "c2_control_seed_4_s1_g02_1")):
+        assert names[code] == f"Computer-Tuned Run {k}"
+
+
+def test_user_facing_text_is_plain_american_english():
+    names = json.loads((ROOT / "app" / "data" / "strategy_names_v2.json").read_text())["strategies"]
+    texts = [t for n in names for f in USER_FIELDS for t in _texts(n.get(f))]
+    texts += [t for s in DATA["strategies"] for f in USER_FIELDS + ("weaknesses", "counters") for t in _texts(s.get(f))]
+    texts += list(_texts(DATA["bots"])) + list(_texts(DATA["groups"])) + list(_texts(DATA["tiers"]))
+    texts += list(_texts(DATA["headline"])) + [DATA["note"]]
+    texts += [(ROOT / "report" / "strategies_v2.md").read_text()]
+    for t in texts:
+        assert not BRITISH.search(t), BRITISH.search(t).group(0) + ": " + t[:120]
+    for t in texts[:-1]:                                        # the guide keeps the research's code names
+        assert not JARGON.search(t), JARGON.search(t).group(0) + ": " + t[:160]

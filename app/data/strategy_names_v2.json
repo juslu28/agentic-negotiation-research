@@ -1,6 +1,6 @@
 {
  "format": "hagglelab-strategy-names/v2",
- "note": "Plain names, descriptions and cheat sheets of every member of the frozen ranking set (iter2/freeze/ranking_set.json), written from the code (league entries, src/negotiation/tactics, theory_delegates_e2, parametric, literature) before the final results. No result is stated here. Prices are on E2's 0-100 scale; 'room' is the distance from your walk-away price (cost c or value v) to your end of the range (100 for a seller, 0 for a buyer). Tier: 1 pocket rule, 2 cheat sheet, 3 needs a computer (auditor's tiers, iter2/freeze/tiers_ranking.json). 'site' marks the strategies shown in HaggleLab's tool; every member is in report/strategies_v2.md.",
+ "note": "Plain names, descriptions, cheat sheets and reasoning for every one of the 26 finalists (iter2/freeze/ranking_set.json), written from the code. Prices are on the game's 0-100 scale. A seller's room is 100 minus its cost; a buyer's room is its value. Tier: 1 memorize it, 2 one-page cheat sheet, 3 needs a computer (auditors' tiers, iter2/freeze/tiers_ranking.json). 'site' marks the strategies shown in HaggleLab's tool; every finalist is in report/strategies_v2.md. 'idea', 'motivation' and 'steps_note' are per role; the numbers in 'motivation' are copied from app/data/hagglelab.json (the final test's results, both-role breakdown looked at after the results were in).",
  "strategies": [
   {
    "code_name": "g02/a5/main1",
@@ -9,25 +9,28 @@
    "class": "ai",
    "tier": 2,
    "roles": [
-    "A*",
-    "island II champion"
+    "the AI-designed strategy (A*): the AI side's pick",
+    "best strategy of AI team II"
    ],
    "site": true,
-   "description": "The AI league's pick: fixed prices around a readable floor. As a seller it asks its floor plus 30 points every round (so its ask shows the floor) and never sells below the floor; as a buyer it bids a quarter of its value, then 60% in the last round.",
-   "why": "Its prices never react to the other side, so stalling, bluffing or anchoring gets an opponent nothing below the floor.",
-   "seller": "Sets a floor 37% of the way from its cost to 100 (rounded up) and asks the floor plus 30 points (at most 100) in every round, without moving. It accepts a bid at least as high as that ask at once; after the buyer's last bid it accepts anything at or above the floor and otherwise walks away.",
-   "buyer": "Bids a quarter of its value (rounded down) in rounds 1 to 4 and 60% of its value (rounded down) in round 5, and never pays more. It accepts an ask that is no higher than the bid it is about to make.",
+   "description": "The AI-designed strategy that the AI side picked. As a seller it names one fixed price, 30 points above a floor it never goes below; as a buyer it makes a low fixed bid for four rounds, then one higher last bid.",
+   "why": "Its prices never react to the other side, so stalling, bluffing or an extreme opening gets an opponent nothing beyond its limit.",
+   "seller": "Works out a floor 37% of the way from its cost up to 100 (rounded up) and asks the floor plus 30 points (no more than 100) in every round, without moving. It says yes at once to a bid at least as high as that ask. After the buyer's last bid it says yes to anything at or above the floor and otherwise walks away.",
+   "buyer": "Bids a quarter of its value (rounded down) in rounds 1 to 4 and 60% of its value (rounded down) in round 5, and never pays more. It says yes to an ask no higher than the bid it is about to make.",
    "cheat_sheet": {
     "seller": [
-     "Room = 100 - your cost. Floor F = cost + 37% of the room, rounded up. Never sell below it.",
-     "Every round, ask F + 30 (at most 100). Don't move.",
-     "If a bid is at least your ask, accept.",
-     "Final answer to their last bid: yes if it is at least F, otherwise no."
+     "How it goes: there are 5 rounds. In each round you name a price (your ask), then the buyer names one (their bid); in round 1 you speak first, so there is no bid yet. Saying yes to their bid ends the haggle with a deal at that price. After the buyer's round-5 bid you can only say yes or no.",
+     "Your cost is the least you can sell for without losing money. Your room is 100 minus your cost.",
+     "Your floor F: your cost plus 37% of your room, rounded up. You never sell below F.",
+     "Your ask A: F plus 30, but no more than 100.",
+     "Every round (1 to 5): say yes if the buyer's latest bid is A or more; otherwise ask A. Do not move.",
+     "After the buyer's last bid: say yes if it is F or more; otherwise say no (no deal)."
     ],
     "buyer": [
-     "Rounds 1-4: bid a quarter of your value (rounded down). Don't move.",
-     "Round 5 (your last bid): bid 60% of your value (rounded down). Never pay more.",
-     "If the seller asks no more than the bid you are about to make, accept."
+     "How it goes: there are 5 rounds. In each round the seller names a price (their ask), then you name one (your bid). Saying yes to their ask ends the haggle with a deal at that price. Your round-5 bid is your last word: the seller can only say yes or no to it.",
+     "Your value is the most the item is worth to you. Never pay more than that.",
+     "Rounds 1 to 4: say yes if their latest ask is no more than a quarter of your value; otherwise bid a quarter of your value (25%), rounded down. Do not move.",
+     "Round 5 (your last bid, take it or leave it): say yes if their latest ask is no more than 60% of your value; otherwise bid 60% of your value, rounded down. You never pay more than that."
     ]
    },
    "js_impl": {
@@ -101,6 +104,23 @@
       }
      ]
     }
+   },
+   "idea": "Name prices that never react to the other side, and keep one firm limit for the final round. Waiting, bluffing or an extreme opening cannot push you past it.",
+   "motivation": {
+    "seller": [
+     "Why one fixed ask. Your ask never moves, so a buyer gains nothing by waiting you out, and an extreme opening bid does not pull you down. The ask sits 30 points above your floor, so a buyer who simply meets it gives you a good price.",
+     "Why a floor that can be worked out. Your floor (37% of the way from your cost up to 100) is the least you accept, and it is always exactly 30 points below your ask. The AI agent that designed it first hid its lowest price, but opponents built to beat it learned to guess hidden limits, and wrong guesses cost deals as well as price. So it made the floor easy to find and impossible to get past: an opponent that waits and undercuts ends at your floor, not below it.",
+     "What it gives up. Insisting on the floor at the end turns down many last bids that would still have made you a profit. In the final test, as a seller, it kept 41.0% of the pie on average (made a deal in 31% of games; games with no deal count as 0) and 41.6% against an opponent built specifically to beat it. That is well below its result as a buyer, and, looked at after the results were in, the main reason it lost to the computer-tuned strategy (see the note on why it lost)."
+    ],
+    "buyer": [
+     "Why a low fixed bid for four rounds. Your early bids (a quarter of your value) are not your real offer. Nothing is lost by waiting in this game and most deals are made at the end, so a low bid that never moves gives the seller no reason to wait you out, and a seller who asks no more than your bid gets an instant yes.",
+     "Why one higher last bid. Your round-5 bid (60% of your value) is your real offer, and the seller can only say yes or no to it. It is high enough that many sellers profit by saying yes, and it is your limit: you never pay more, so no seller can push you higher by bluffing or holding out.",
+     "How it did. In the final test, as a buyer, it kept 52.4% of the pie on average (made a deal in 49% of games; games with no deal count as 0) and 48.2% against an opponent built specifically to beat it. What it gives up: a seller whose cost is above 60% of your value can never make a deal with you."
+    ]
+   },
+   "steps_note": {
+    "seller": "Your final yes (at your floor F) is 30 points below the price you ask all game. That is the design, not a slip: the ask is where you hold, the floor is the least you accept at the very end.",
+    "buyer": "The jump from a quarter of your value to 60% in round 5 is deliberate: the early bids are placeholders, the last bid is your real offer."
    }
   },
   {
@@ -110,25 +130,28 @@
    "class": "derived",
    "tier": 2,
    "roles": [
-    "distilled A*",
-    "T* (best tier-1/2 strategy at selection)"
+    "the AI-designed strategy with one rounder number",
+    "the best cheat-sheet strategy when the AI side picked (T*)"
    ],
    "site": true,
-   "description": "The AI league's pick with round numbers you can remember: as a seller the floor is 40% of the way from your cost to 100 (the original uses 37%); everything else is the same.",
-   "why": "It keeps the AI league's pick's fixed-price logic, with one easier number.",
-   "seller": "Floor = cost + 40% of (100 - cost), rounded up. Asks the floor plus 30 points (at most 100) in every round; accepts a bid at least that high; after the buyer's last bid accepts anything at or above the floor, otherwise walks away.",
-   "buyer": "Identical to Open Floor: bids a quarter of its value in rounds 1 to 4 and 60% of its value in round 5 (rounded down); accepts an ask no higher than the bid it is about to make.",
+   "description": "Open Floor with a rounder number for the seller: the floor is 40% of the way from your cost up to 100 (the original uses 37%). The buyer's side is unchanged.",
+   "why": "It keeps Open Floor's fixed-price logic with one easier number.",
+   "seller": "Works out a floor 40% of the way from its cost up to 100 (rounded up) and asks the floor plus 30 points (no more than 100) in every round. It says yes to a bid at least that high; after the buyer's last bid it says yes to anything at or above the floor and otherwise walks away.",
+   "buyer": "The same as Open Floor: bids a quarter of its value in rounds 1 to 4 and 60% of its value in round 5 (rounded down), and says yes to an ask no higher than the bid it is about to make.",
    "cheat_sheet": {
     "seller": [
-     "Room = 100 - your cost. Floor F = cost + 40% of the room, rounded up. Never sell below it.",
-     "Every round, ask F + 30 (at most 100). Don't move.",
-     "If a bid is at least your ask, accept.",
-     "Final answer to their last bid: yes if it is at least F, otherwise no."
+     "How it goes: there are 5 rounds. In each round you name a price (your ask), then the buyer names one (their bid); in round 1 you speak first, so there is no bid yet. Saying yes to their bid ends the haggle with a deal at that price. After the buyer's round-5 bid you can only say yes or no.",
+     "Your cost is the least you can sell for without losing money. Your room is 100 minus your cost.",
+     "Your floor F: your cost plus 40% of your room, rounded up. You never sell below F.",
+     "Your ask A: F plus 30, but no more than 100.",
+     "Every round (1 to 5): say yes if the buyer's latest bid is A or more; otherwise ask A. Do not move.",
+     "After the buyer's last bid: say yes if it is F or more; otherwise say no (no deal)."
     ],
     "buyer": [
-     "Rounds 1-4: bid a quarter of your value (rounded down). Don't move.",
-     "Round 5 (your last bid): bid 60% of your value (rounded down). Never pay more.",
-     "If the seller asks no more than the bid you are about to make, accept."
+     "How it goes: there are 5 rounds. In each round the seller names a price (their ask), then you name one (your bid). Saying yes to their ask ends the haggle with a deal at that price. Your round-5 bid is your last word: the seller can only say yes or no to it.",
+     "Your value is the most the item is worth to you. Never pay more than that.",
+     "Rounds 1 to 4: say yes if their latest ask is no more than a quarter of your value; otherwise bid a quarter of your value (25%), rounded down. Do not move.",
+     "Round 5 (your last bid, take it or leave it): say yes if their latest ask is no more than 60% of your value; otherwise bid 60% of your value, rounded down. You never pay more than that."
     ]
    },
    "js_impl": {
@@ -202,6 +225,23 @@
       }
      ]
     }
+   },
+   "idea": "The same as Open Floor: fixed prices and one firm limit that waiting or bluffing cannot move, with a seller's floor at 40% that is easier to remember.",
+   "motivation": {
+    "seller": [
+     "Why one fixed ask. Your ask never moves, so a buyer gains nothing by waiting you out or by opening low. It sits 30 points above your floor, so a buyer who meets it gives you a good price.",
+     "Why 40%. The study's reviewer rounded the AI designer's 37% to 40% so the rule is easier to remember. A higher floor protects a little more against an opponent built to beat you but turns down a few more last bids.",
+     "What it gives up. In the final test, as a seller, it kept 39.1% of the pie on average (made a deal in 28% of games; games with no deal count as 0) and 42.1% against an opponent built specifically to beat it. Like Open Floor, it loses many deals by insisting on its floor at the end."
+    ],
+    "buyer": [
+     "Why a low fixed bid for four rounds. Your early bids (a quarter of your value) are not your real offer. Nothing is lost by waiting in this game and most deals are made at the end, so a low bid that never moves gives the seller no reason to wait you out, and a seller who asks no more than your bid gets an instant yes.",
+     "Why one higher last bid. Your round-5 bid (60% of your value) is your real offer, and the seller can only say yes or no to it. It is high enough that many sellers profit by saying yes, and it is your limit: you never pay more, so no seller can push you higher by bluffing or holding out.",
+     "How it did. In the final test, as a buyer, it kept 52.4% of the pie on average (made a deal in 49% of games; games with no deal count as 0) and 48.2% against an opponent built specifically to beat it. The buyer's side is exactly Open Floor's, so the numbers are the same. What it gives up: a seller whose cost is above 60% of your value can never make a deal with you."
+    ]
+   },
+   "steps_note": {
+    "seller": "Your final yes (at your floor F) is 30 points below the price you ask all game. That is the design, not a slip: the ask is where you hold, the floor is the least you accept at the very end.",
+    "buyer": "The jump from a quarter of your value to 60% in round 5 is deliberate: the early bids are placeholders, the last bid is your real offer."
    }
   },
   {
@@ -211,27 +251,34 @@
    "class": "ai",
    "tier": 2,
    "roles": [
-    "island I champion"
+    "best strategy of AI team I"
    ],
    "site": true,
-   "description": "The other island's champion: it asks the top price as a decoy, keeps a fixed floor that its last ask reveals (the floor plus 30), and accepts at round-by-round thresholds; as a buyer it lowballs, then makes one firm last bid.",
-   "why": "The decoy asks hide the floor until its last ask, and the floor never moves.",
-   "seller": "Asks 100 in rounds 1 to 4 and its floor plus 30 points in round 5, where the floor is 35% of the way from its cost to 100; it never asks less than the best bid so far. It accepts bids of at least cost + 75%, 45% and 55% of its room in rounds 2 to 4, and in round 5 a bid of at least its ask or cost + 90% of the room, whichever is lower; after the buyer's last bid it accepts anything at or above the floor.",
-   "buyer": "Bids 0, then 10%, 15% and 20% of its value, and 60% of its value in round 5, but never more than the lowest ask so far. It accepts asks at or below 30%, 40%, 60% and 30% of its value in rounds 1 to 4 and at or below its own bid in round 5.",
+   "description": "The best strategy of the AI agents' other team. As a seller it asks the top price (100) as a decoy for four rounds, then a last ask 30 points above a fixed floor, and takes good bids along the way at round-by-round limits its designers tuned. As a buyer it bids low, then makes one firm last bid.",
+   "why": "Its early prices give nothing away, and its limit never moves, so pressure or waiting gets an opponent nothing past it.",
+   "seller": "Asks 100 in rounds 1 to 4 and, in round 5, its floor plus 30 points, where the floor is 35% of the way from its cost up to 100; it never asks less than the best bid it has already received. Along the way it says yes to a bid that leaves it at least 75% (round 2), 45% (round 3) or 55% (round 4) of its room (the distance from its cost up to 100), and in round 5 to a bid at least as high as its ask or at least 90% of its room. After the buyer's last bid it says yes to anything at or above the floor.",
+   "buyer": "Bids 0, then 10%, 15% and 20% of its value, and 60% of its value in round 5, but never more than the lowest ask so far. It says yes to an ask of at most 30% (round 1), 40% (round 2), 60% (round 3) or 30% (round 4) of its value, and in round 5 to an ask no higher than its own bid.",
    "cheat_sheet": {
     "seller": [
-     "Room = 100 - your cost. Floor F = cost + 35% of the room, rounded up. Never sell below it.",
-     "Rounds 1-4: ask 100. Round 5: ask F + 30 (at most 100).",
-     "Never ask less than the best bid so far: if it is higher than your planned ask, ask it instead.",
-     "Accept a bid of at least cost + 75% of the room in round 2, 45% in round 3, 55% in round 4 (rounded up).",
-     "Round 5: accept a bid of at least your ask or cost + 90% of the room (rounded up), whichever is lower.",
-     "Final answer to their last bid: yes if it is at least F, otherwise no."
+     "How it goes: there are 5 rounds. In each round you name a price (your ask), then the buyer names one (their bid); in round 1 you speak first, so there is no bid yet. Saying yes to their bid ends the haggle with a deal at that price. After the buyer's round-5 bid you can only say yes or no.",
+     "Your cost is the least you can sell for without losing money. Your room is 100 minus your cost.",
+     "Your floor F: your cost plus 35% of your room, rounded up. You never sell below F.",
+     "Round 1: ask 100.",
+     "Round 2: say yes if the buyer's latest bid is at least your cost plus 75% of your room; otherwise ask 100.",
+     "Round 3: say yes if their latest bid is at least your cost plus 45% of your room; otherwise ask 100.",
+     "Round 4: say yes if their latest bid is at least your cost plus 55% of your room; otherwise ask 100.",
+     "Round 5: your ask is F plus 30 (no more than 100), or the highest bid the buyer has made so far if that is higher. Say yes if their latest bid is at least this ask, or at least your cost plus 90% of your room; otherwise make the ask.",
+     "After the buyer's last bid: say yes if it is F or more; otherwise say no (no deal)."
     ],
     "buyer": [
-     "Bids, rounds 1-5: 0; 10%, 15% and 20% of your value; then 60% of your value (round each down).",
-     "Never bid more than the lowest ask so far: if it is lower than your planned bid, bid it instead.",
-     "Rounds 1-4: accept an ask of at most 30%, 40%, 60% and 30% of your value.",
-     "Round 5: accept an ask no higher than the bid you are about to make."
+     "How it goes: there are 5 rounds. In each round the seller names a price (their ask), then you name one (your bid). Saying yes to their ask ends the haggle with a deal at that price. Your round-5 bid is your last word: the seller can only say yes or no to it.",
+     "Your value is the most the item is worth to you. Never pay more than that.",
+     "Every bid: round it down to a whole number, and never bid more than the lowest ask the seller has made so far (if that ask is lower than your planned bid, bid that ask instead).",
+     "Round 1: say yes if their latest ask is at most 30% of your value; otherwise bid 0.",
+     "Round 2: say yes if their latest ask is at most 40% of your value; otherwise bid 10% of your value.",
+     "Round 3: say yes if their latest ask is at most 60% of your value; otherwise bid 15% of your value.",
+     "Round 4: say yes if their latest ask is at most 30% of your value; otherwise bid 20% of your value.",
+     "Round 5 (your last bid, take it or leave it): your bid is 60% of your value (or the lowest ask so far, if lower). Say yes if their latest ask is no higher than that bid; otherwise make the bid."
     ]
    },
    "js_impl": {
@@ -299,7 +346,7 @@
      "reactions": [
       {
        "if": "it is round 2, 3 or 4",
-       "then": "accept a bid that leaves you at least 75%, 45% or 55% of your room"
+       "then": "say yes to a bid that leaves you at least 75% of your room (round 2), 45% (round 3) or 55% (round 4); these uneven limits are the designers' tuned values"
       }
      ]
     },
@@ -325,32 +372,73 @@
      },
      "reactions": [
       {
-       "if": "it is round 1, 2, 3 or 4",
-       "then": "accept an ask at or below 30%, 40%, 60% or 30% of your value"
+       "if": "it is round 1, 2 or 4",
+       "then": "say yes to an ask of at most 30% of your value (rounds 1 and 4) or 40% (round 2)"
+      },
+      {
+       "if": "it is round 3",
+       "then": "say yes to an ask of at most 60% of your value, the same as your last bid"
       }
      ]
     }
+   },
+   "idea": "Ask the top price (or bid very low) while there is time, take a good offer if one comes, and make your real offer only at the end, where a fixed limit stops anyone pushing you further.",
+   "motivation": {
+    "seller": [
+     "Why ask 100 for four rounds. Nothing is lost by waiting in this game, and a price you never lowered cannot be bargained down. Asking the top price tells the buyer nothing about your real limit, while a buyer who offers a lot early still gets an immediate yes.",
+     "Why take some bids early. In rounds 2 to 4 you say yes to a bid that already gives you a large part of your room, which locks in a good deal when one appears instead of gambling everything on the last round. These limits are the values the AI designers settled on by trial and error against practice opponents, and we report them as designed.",
+     "Why the last ask is your floor plus 30. Your floor (35% of your room) is the least you accept at the end, and your last ask points straight at it. The designers found that opponents built to beat a strategy uncovered hidden floors anyway, so they chose a floor that can be read, and protected it by never going below it.",
+     "How it did. In the final test, as a seller, it kept 45.3% of the pie on average (made a deal in 37% of games; games with no deal count as 0) and 41.2% against an opponent built specifically to beat it. What it gives up: holding the top price for four rounds and insisting on the floor at the end means many games end without a deal."
+    ],
+    "buyer": [
+     "Why bid so low early. Bids of 0, then 10%, 15% and 20% of your value leave all your room for the end and give the seller no reason to wait you out. You also never offer more than the seller has already asked for.",
+     "Why say yes to some cheap asks. In rounds 1 to 4 you take a bargain if one appears. These limits are the values the AI designers settled on by trial and error against practice opponents, and we report them as designed. In round 3 the limit equals your final bid, so there you take early what you would offer at the end anyway.",
+     "Why one firm last bid. Your round-5 bid of 60% of your value is your real offer and your limit: the seller can only say yes or no, and you never pay more.",
+     "How it did. In the final test, as a buyer, it kept 55.9% of the pie on average (made a deal in 52% of games; games with no deal count as 0) and 48.2% against an opponent built specifically to beat it. That is the best buyer result of the AI-designed strategies on this site."
+    ]
+   },
+   "steps_note": {
+    "seller": "The yes-limits jump around: 75% of your room in round 2, 45% in round 3, 55% in round 4 and 90% in round 5 (or your ask, if that is lower). This is not a typo. These limits are the values the AI designers settled on by trial and error against practice opponents, and we report them as designed. In practice, round 3 is the most lenient early round (you take a bid a little under halfway into your room), while rounds 2 and 4 need more. Its deals came on average in round 4.",
+    "buyer": "The yes-limits go 30%, 40%, 60%, then back to 30% of your value. This is not a typo. These limits are the values the AI designers settled on by trial and error against practice opponents, and we report them as designed. In practice, round 3 is the one early round where you take an ask up to 60% of your value, the same as your final bid; in rounds 1, 2 and 4 you take only a real bargain."
    }
   },
   {
    "code_name": "c2_control_seed_5_s2_g02_1",
    "id": "search_champion",
-   "name": "Search Champion",
+   "name": "Computer-Tuned Champion",
    "class": "control",
    "tier": 3,
    "roles": [
-    "C*",
-    "class best (control)",
-    "control winner, seed 5"
+    "the computer-tuned strategy (C*)",
+    "best of the conventional toolkit",
+    "winner of computer-tuning run 5"
    ],
    "site": true,
-   "description": "The best strategy found by automated search without AI designers: a 26-number rule that holds out until late, partly mirrors the other side and accepts offers close to its own.",
-   "why": "Search tuned its 26 numbers against the development opponents, so it is strong but cannot be carried out by hand.",
-   "seller": "With its searched parameters it opens near 100, barely concedes until the last rounds (a very slow concession curve toward a target far above its cost), gives back a share of each concession the buyer makes and leans toward the midpoint of the two offers. It accepts bids within about 18 points of its own next ask, and at the very end any bid that leaves it a small profit.",
-   "buyer": "The mirror image: opens near 0, holds, then rises late toward its target, partly matching the seller's concessions, and accepts asks close to its own next bid.",
+   "description": "The computer-tuned strategy: a computer tried thousands of settings of a fixed 26-number strategy template by trial and error and kept the best. It holds out until late, partly matches the other side's moves, and says yes to offers close to its own.",
+   "why": "Computer tuning set its 26 numbers against the practice opponents; it is strong, but too intricate to carry out by hand.",
+   "seller": "Opens near 100 and barely gives ground until the last rounds, moving toward a target far above its cost. It gives back a small part of each step the buyer makes and leans toward the midpoint of the two latest prices. It says yes to a bid within about 18 points of its own next ask, and, after the buyer's last bid, to most bids about 10 points or more above its cost.",
+   "buyer": "The mirror image: opens near 0, holds, then rises late toward its target, partly matching the seller's steps, and says yes to an ask close to its own next bid.",
    "cheat_sheet": null,
    "js_impl": null,
-   "not_in_simulator": "It is a rule with 26 interacting numbers, too many to follow by hand or to coach move by move here."
+   "not_in_simulator": "It has 26 interacting numbers, too many to follow by hand or to coach move by move here.",
+   "idea": "Hold near your best price until late, give back a small part of every step the other side makes, and at the end say yes to any offer that still leaves a modest profit, so few deals are lost.",
+   "motivation": {
+    "seller": [
+     "Why hold near the top until late. Nothing is lost by waiting in this game and most deals happen in the last rounds, so early concessions only give price away. The tuning settled on a very slow concession curve: the ask barely moves before the last rounds.",
+     "Why answer the buyer's moves. Giving back a small part of each step the buyer makes, and leaning toward the midpoint of the two prices, rewards a buyer who moves and keeps the haggle going.",
+     "Why a lenient final yes. After the buyer's last bid it says yes to most bids about 10 points or more above its cost, so it rarely throws away a profitable deal. Looked at after the results were in, this was the main difference from the AI-designed strategy, whose seller side insisted on a much higher floor.",
+     "How it did. In the final test, as a seller, it kept 54.2% of the pie on average (made a deal in 55% of games; games with no deal count as 0) and 43.0% against an opponent built specifically to beat it."
+    ],
+    "buyer": [
+     "Why start near 0 and rise late. The same reasoning as for the seller: waiting costs nothing, so it keeps its room until the last rounds.",
+     "Why answer the seller's moves. Matching part of each step the seller makes rewards a seller who moves, and saying yes to an ask close to its own next bid avoids losing a deal over a few points.",
+     "How it did. In the final test, as a buyer, it kept 52.8% of the pie on average (made a deal in 47% of games; games with no deal count as 0) and 59.4% against an opponent built specifically to beat it. That worst-case share is the highest of any strategy on this site as a buyer."
+    ]
+   },
+   "steps_note": {
+    "seller": null,
+    "buyer": null
+   }
   },
   {
    "code_name": "pocket_pocket_seed_3",
@@ -359,28 +447,28 @@
    "class": "pocket",
    "tier": 1,
    "roles": [
-    "class best (pocket)"
+    "best memorize-it rule found by computer tuning"
    ],
    "site": true,
-   "description": "Three numbers: open just inside your end of the range, move 18% of the remaining distance to your floor every round, and keep 1 point beyond your walk-away price.",
+   "description": "Three numbers to remember: open close to your end of the price range, move 18% of the remaining distance toward your limit every round, and stay 1 point away from your walk-away price.",
    "why": "Small, shrinking concessions keep most of the room without stalling the deal.",
-   "seller": "Its walk-away price is its cost rounded up and its floor one point higher. It opens 3% of the way from 100 toward its walk-away price; each round it moves 18% of the remaining distance toward its floor, measured from its exact previous figure (not the rounded ask), and rounds each ask up. Its asks do not depend on the buyer. It accepts any bid at least as good as the ask it would make next, also at the very end.",
-   "buyer": "Its walk-away price is its value rounded down and its floor one point lower. It opens 3% of the way from 0 toward its walk-away price; each round it moves 18% of the remaining distance toward its floor from its exact previous figure and rounds each bid down. It accepts any ask at least as good as its next bid.",
+   "seller": "Its walk-away price is its cost, rounded up, and its floor is one point higher. It opens 3% of the way down from 100 toward its walk-away price; each round it moves 18% of the remaining distance toward its floor, from its exact previous figure, and rounds each ask up. Its asks do not depend on the buyer. It says yes to any bid at least as good as the ask it would make next, also at the very end.",
+   "buyer": "Its walk-away price is its value, rounded down, and its limit is one point lower. It opens 3% of the way up from 0 toward its walk-away price; each round it moves 18% of the remaining distance toward its limit, from its exact previous figure, and rounds each bid down. It says yes to any ask at least as good as its next bid.",
    "cheat_sheet": {
     "seller": [
-     "Walk-away W = your cost, rounded up. Floor F = W + 1.",
-     "Round 1: your figure is 3% of the way from 100 toward W: 100 - 3% of (100 - W).",
-     "Each later round: move your figure 18% of the remaining distance toward F, measured from your exact previous figure, not the rounded ask.",
-     "Ask your figure rounded up (never below F).",
-     "Accept any bid at least as good as the ask you are about to make.",
-     "Final answer to their last bid: yes if it is at least the ask you would make next (one more step), otherwise no."
+     "How it goes: there are 5 rounds. In each round you name a price (your ask), then the buyer names one (their bid); in round 1 you speak first, so there is no bid yet. Saying yes to their bid ends the haggle with a deal at that price. After the buyer's round-5 bid you can only say yes or no.",
+     "Your cost is the least you can sell for without losing money. W: your cost, rounded up. Your floor F: W plus 1 (no more than 100).",
+     "Round 1 figure: 100 minus 3% of (100 minus W).",
+     "Each later round's figure: the previous figure minus 18% of (the previous figure minus F). Keep every figure exact, with its decimals; a calculator helps.",
+     "Every round: your ask is that round's figure, rounded up (never below F). Say yes if the buyer's latest bid is at least that ask; otherwise make it.",
+     "After the buyer's last bid: work out one more figure the same way; say yes if the bid is at least that figure, rounded up; otherwise say no (no deal)."
     ],
     "buyer": [
-     "Walk-away W = your value, rounded down. Floor F = W - 1.",
-     "Round 1: your figure is 3% of the way from 0 toward W: 3% of W.",
-     "Each later round: move your figure 18% of the remaining distance toward F, measured from your exact previous figure, not the rounded bid.",
-     "Bid your figure rounded down (never above F).",
-     "Accept any ask at least as good as the bid you are about to make."
+     "How it goes: there are 5 rounds. In each round the seller names a price (their ask), then you name one (your bid). Saying yes to their ask ends the haggle with a deal at that price. Your round-5 bid is your last word: the seller can only say yes or no to it.",
+     "Your value is the most the item is worth to you. W: your value, rounded down. Your limit F: W minus 1 (no less than 0).",
+     "Round 1 figure: 3% of W.",
+     "Each later round's figure: the previous figure plus 18% of (F minus the previous figure). Keep every figure exact, with its decimals; a calculator helps.",
+     "Every round: your bid is that round's figure, rounded down (never above F). Say yes if their latest ask is no higher than that bid; otherwise make it."
     ]
    },
    "js_impl": {
@@ -436,6 +524,25 @@
      },
      "reactions": []
     }
+   },
+   "idea": "Start near your best price and give ground in small, shrinking steps: each round you move 18% of what is left, so you keep most of the room without stalling the deal.",
+   "motivation": {
+    "seller": [
+     "Why open near 100. Starting at the top of the range leaves room for visible concessions while you still end high.",
+     "Why 18% of what is left. Each step is about a fifth smaller than the one before, so you keep moving, which keeps the buyer interested, but you never rush toward your limit: in round 5 you still ask for about 44% of your room.",
+     "Why say yes to a bid that matches your next ask. If the buyer already offers what you were about to ask, there is nothing to gain by going on. You never sell for less than your cost plus one point.",
+     "Where the numbers come from: computer tuning in this study tried many settings of this three-number rule against practice opponents and kept the best. In the final test, as a seller, it kept 44.8% of the pie on average (made a deal in 40% of games; games with no deal count as 0) and 48.3% against an opponent built specifically to beat it. What it gives up: its path is predictable, so a patient opponent who holds firm and reads the path can collect much of its concessions."
+    ],
+    "buyer": [
+     "Why open near 0. Starting at the bottom of the range leaves room for visible concessions while you still end low.",
+     "Why 18% of what is left. Each step is about a fifth smaller than the one before, so you keep moving without rushing toward your limit: in round 5 you bid about 56% of your value.",
+     "Why say yes to an ask that matches your next bid. If the seller already asks what you were about to bid, there is nothing to gain by going on.",
+     "Where the numbers come from: computer tuning in this study tried many settings of this three-number rule against practice opponents and kept the best. In the final test, as a buyer, it kept 51.5% of the pie on average (made a deal in 45% of games; games with no deal count as 0) and 49.6% against an opponent built specifically to beat it."
+    ]
+   },
+   "steps_note": {
+    "seller": "The calculation keeps decimals from round to round; only the price you say is rounded. As a rough guide, your asks land at about 97%, 80%, 65%, 53% and 44% of your room above your cost in rounds 1 to 5, and your final yes needs about 36%.",
+    "buyer": "The calculation keeps decimals from round to round; only the price you say is rounded. As a rough guide, your bids land at about 3%, 20%, 35%, 47% and 56% of your value in rounds 1 to 5."
    }
   },
   {
@@ -445,23 +552,27 @@
    "class": "theory",
    "tier": 1,
    "roles": [
-    "class best (theory)"
+    "best textbook-theory strategy"
    ],
    "site": true,
-   "description": "Game theory's answer: as a buyer, bid nothing until your last bid, then offer half your value; as a seller, post the theory-optimal price every round and insist on at least 20 points of profit at the end.",
+   "description": "Textbook game theory for a short haggle with no cost to waiting: as a buyer, bid nothing until your last bid, then offer half your value; as a seller, ask the price theory recommends every round and, at the end, take any bid at least 20 points above your cost.",
    "why": "With no cost to waiting, the last offer decides the deal, so it saves its one real offer for the end.",
-   "seller": "Asks the optimal posted price (about halfway between its cost and 100) in every round and accepts only bids at least that high. After the buyer's last bid it accepts only bids at least 20 points above its cost (the commitment margin that pays best against a buyer who best responds).",
-   "buyer": "Bids 0 in rounds 1 to 4 and, in round 5, the optimal take-it-or-leave-it bid (half its value, rounded). It accepts any ask at or below that bid at any time.",
+   "seller": "Asks the price theory recommends (halfway between its cost and 100, rounded) in every round and says yes only to bids at least that high. After the buyer's last bid it says yes to any bid at least 20 points above its cost.",
+   "buyer": "Bids 0 in rounds 1 to 4 and, in round 5, half its value (rounded): the take-it-or-leave-it bid theory recommends. It says yes at any time to an ask at or below that bid.",
    "cheat_sheet": {
     "seller": [
-     "Every round ask halfway between your cost and 100 (rounded).",
-     "Accept only bids at least that high.",
-     "Final answer to their last bid: yes if it is at least 20 points above your cost, otherwise no."
+     "How it goes: there are 5 rounds. In each round you name a price (your ask), then the buyer names one (their bid); in round 1 you speak first, so there is no bid yet. Saying yes to their bid ends the haggle with a deal at that price. After the buyer's round-5 bid you can only say yes or no.",
+     "Your cost is the least you can sell for without losing money. Your room is 100 minus your cost.",
+     "Your price P: halfway between your cost and 100, rounded to the nearest whole number.",
+     "Every round (1 to 5): say yes if the buyer's latest bid is P or more; otherwise ask P.",
+     "After the buyer's last bid: say yes if it is at least your cost plus 20; otherwise say no (no deal)."
     ],
     "buyer": [
-     "Rounds 1-4: bid 0.",
-     "Round 5: bid half your value (rounded).",
-     "Any time: accept an ask at or below your round-5 bid (half your value, rounded)."
+     "How it goes: there are 5 rounds. In each round the seller names a price (their ask), then you name one (your bid). Saying yes to their ask ends the haggle with a deal at that price. Your round-5 bid is your last word: the seller can only say yes or no to it.",
+     "Your value is the most the item is worth to you. Never pay more than that.",
+     "Your price P: half your value, rounded to the nearest whole number.",
+     "Rounds 1 to 4: say yes if their latest ask is P or less; otherwise bid 0.",
+     "Round 5 (your last bid, take it or leave it): say yes if their latest ask is P or less; otherwise bid P."
     ]
    },
    "js_impl": {
@@ -521,6 +632,24 @@
      },
      "reactions": []
     }
+   },
+   "idea": "When waiting costs nothing, only the last offer really matters: decide your final position in advance, and do not let the earlier haggling move it.",
+   "motivation": {
+    "seller": [
+     "Why one price, halfway up. If all you know is that the buyer's value lies somewhere above your cost, the single price that earns the most on average is halfway between your cost and 100. That is what theory recommends, and you hold it so it cannot be bargained down.",
+     "Why 20 points at the end. After the buyer's last bid you can only say yes or no. Theory's answer is to commit in advance to a minimum profit; 20 points is the margin that pays best against a buyer who knows your rule and bids just enough to meet it.",
+     "How it did. In the final test, as a seller, it kept 43.3% of the pie on average (made a deal in 43% of games; games with no deal count as 0) and 31.8% against an opponent built specifically to beat it. Its weak spot is the end: an opponent that holds out and makes a low last bid only has to leave you 20 points."
+    ],
+    "buyer": [
+     "Why bid 0 for four rounds. This is not a mistake. With no cost to waiting, a bid before the last round only shows the seller how far you might go, so theory makes no real offer until your last bid.",
+     "Why half your value at the end. The seller can only say yes or no to your last bid. If all you know is that their cost lies somewhere below your value, half your value is the bid that earns the most on average.",
+     "Why take an ask at or below that bid at any time. If the seller already asks no more than you would bid at the end, waiting cannot get you a better price from this rule.",
+     "How it did. In the final test, as a buyer, it kept 51.1% of the pie on average (made a deal in 44% of games; games with no deal count as 0) and 49.8% against an opponent built specifically to beat it."
+    ]
+   },
+   "steps_note": {
+    "seller": "Your final yes needs only 20 points of profit, less than the price you ask during the game. That is theory's chosen commitment, not a slip.",
+    "buyer": "Bidding 0 in rounds 1 to 4 is intended: your only real offer is the last one."
    }
   },
   {
@@ -530,21 +659,26 @@
    "class": "theory",
    "tier": 1,
    "roles": [
-    "theory"
+    "textbook theory"
    ],
    "site": true,
-   "description": "Name the theory-optimal price (about halfway between your walk-away price and your end of the range) every round and never move.",
+   "description": "Name one price, the one theory recommends (halfway between your walk-away price and your end of the range), every round, and never move.",
    "why": "A price that never moves cannot be bargained down; it gives up the deals the other side will not take.",
-   "seller": "Asks the optimal posted price for its cost (about (100 + cost) / 2) in every round; accepts only bids at least that high, also at the very end.",
-   "buyer": "Bids the optimal posted price for its value (about half its value) in every round; accepts only asks at or below it.",
+   "seller": "Asks halfway between its cost and 100 (rounded) in every round and says yes only to bids at least that high, also at the very end.",
+   "buyer": "Bids half its value (rounded) in every round and says yes only to asks at or below it.",
    "cheat_sheet": {
     "seller": [
-     "Ask halfway between your cost and 100 (rounded), every round.",
-     "Accept only bids at least that high, also at the end."
+     "How it goes: there are 5 rounds. In each round you name a price (your ask), then the buyer names one (their bid); in round 1 you speak first, so there is no bid yet. Saying yes to their bid ends the haggle with a deal at that price. After the buyer's round-5 bid you can only say yes or no.",
+     "Your cost is the least you can sell for without losing money. Your room is 100 minus your cost.",
+     "Your price P: halfway between your cost and 100, rounded to the nearest whole number.",
+     "Every round (1 to 5): say yes if the buyer's latest bid is P or more; otherwise ask P.",
+     "After the buyer's last bid: say yes if it is P or more; otherwise say no (no deal)."
     ],
     "buyer": [
-     "Bid half your value (rounded), every round.",
-     "Accept only asks at or below it."
+     "How it goes: there are 5 rounds. In each round the seller names a price (their ask), then you name one (your bid). Saying yes to their ask ends the haggle with a deal at that price. Your round-5 bid is your last word: the seller can only say yes or no to it.",
+     "Your value is the most the item is worth to you. Never pay more than that.",
+     "Your price P: half your value, rounded to the nearest whole number.",
+     "Every round (1 to 5): say yes if their latest ask is P or less; otherwise bid P."
     ]
    },
    "js_impl": {
@@ -596,6 +730,23 @@
      },
      "reactions": []
     }
+   },
+   "idea": "Pick the single price that earns the most on average when you know nothing about the other side, and stick to it: a price that never moves cannot be bargained down.",
+   "motivation": {
+    "seller": [
+     "Why halfway. If all you know is that the buyer's value lies somewhere above your cost, the single price that earns the most on average is halfway between your cost and 100.",
+     "Why never move. The price is all you offer, so no tactic of the other side changes it. Against an opponent built specifically to beat it, it keeps the highest worst-case share of any strategy on this site as a seller.",
+     "What it gives up. Many buyers never reach your price. In the final test, as a seller, it kept 31.4% of the pie on average (made a deal in 30% of games; games with no deal count as 0) and 49.7% against an opponent built specifically to beat it."
+    ],
+    "buyer": [
+     "Why half your value. If all you know is that the seller's cost lies somewhere below your value, the single bid that earns the most on average is half your value.",
+     "Why never move. Your bid is all you offer, so no tactic of the other side changes it.",
+     "What it gives up. Many sellers never come down to your price. In the final test, as a buyer, it kept 46.5% of the pie on average (made a deal in 43% of games; games with no deal count as 0) and 49.8% against an opponent built specifically to beat it."
+    ]
+   },
+   "steps_note": {
+    "seller": null,
+    "buyer": null
    }
   },
   {
@@ -605,29 +756,55 @@
    "class": "theory",
    "tier": 2,
    "roles": [
-    "theory"
+    "textbook theory"
    ],
    "site": true,
-   "description": "Hold at the extreme price, then concede late to a theory-based target (two-thirds of your walk-away price plus a fixed shade), and never accept less than the target at the end.",
-   "why": "It combines slow concessions with a firm, theory-derived final threshold.",
-   "seller": "Target = (2 x cost + 75) / 3, rounded up (never below its cost). Asks 100 for about three rounds, then drops along a slow (Boulware) curve to 55.5% of the way to the target in round 5. Accepts any bid at least as good as its next ask; after the buyer's last bid, only bids at or above the target.",
-   "buyer": "Target = (2 x value + 25) / 3, rounded down (never above its value). Bids 0, then rises along the same slow curve, reaching the target with its last bid. Accepts any ask at least as good as its next bid.",
+   "description": "Hold the most extreme price, then give ground late along a slow curve toward a target price from textbook bargaining theory; at the end, never accept less than the target.",
+   "why": "It combines slow, late concessions with a firm final limit taken from theory.",
+   "seller": "Its target is 2 times its cost plus 75, divided by 3, rounded up (never below its cost): the price a classic bargaining model suggests. It asks 100 for about three rounds, then drops along a slow curve to 55.5% of the way to the target in round 5. It says yes to any bid at least as good as its next ask; after the buyer's last bid, only to bids at or above the target.",
+   "buyer": "Its target is 2 times its value plus 25, divided by 3, rounded down (never above its value). It bids 0, then rises along the same slow curve, reaching the target with its last bid. It says yes to any ask at least as good as its next bid.",
    "cheat_sheet": {
     "seller": [
-     "Target T = (2 x your cost + 75) / 3, rounded up (at least your cost, rounded up).",
-     "Asks: 100 in rounds 1-2; round 3: 99 if T is 42 or less, otherwise 100.",
-     "Round 4: 100 - 13.2% of (100 - T); round 5: 100 - 55.5% of (100 - T) (round each up). A calculator helps.",
-     "Accept a bid at least as high as the ask you are about to make.",
-     "Final answer to their last bid: yes if it is at least T, otherwise no."
+     "How it goes: there are 5 rounds. In each round you name a price (your ask), then the buyer names one (their bid); in round 1 you speak first, so there is no bid yet. Saying yes to their bid ends the haggle with a deal at that price. After the buyer's round-5 bid you can only say yes or no.",
+     "Your cost is the least you can sell for without losing money. Your room is 100 minus your cost.",
+     "Your target T: 2 times your cost, plus 75, divided by 3, rounded up. If your cost is above 75, T is your cost, rounded up. Your gap G: 100 minus T.",
+     "Every round, first: say yes if the buyer's latest bid is at least the ask you are about to make.",
+     "Rounds 1 and 2: ask 100.",
+     "Round 3: ask 99 if T is 42 or less; otherwise ask 100.",
+     "Round 4: ask 100 minus 13.2% of G, rounded up.",
+     "Round 5: ask 100 minus 55.5% of G, rounded up.",
+     "After the buyer's last bid: say yes if it is T or more; otherwise say no (no deal)."
     ],
     "buyer": [
-     "Target T = (2 x your value + 25) / 3, rounded down (at most your value, rounded down).",
-     "Bids: 0 in rounds 1-2; round 3: 5.3% of T; round 4: 28.5% of T (round each down); round 5: T.",
-     "Accept an ask no higher than the bid you are about to make."
+     "How it goes: there are 5 rounds. In each round the seller names a price (their ask), then you name one (your bid). Saying yes to their ask ends the haggle with a deal at that price. Your round-5 bid is your last word: the seller can only say yes or no to it.",
+     "Your value is the most the item is worth to you. Never pay more than that.",
+     "Your target T: 2 times your value, plus 25, divided by 3, rounded down. If your value is below 25, T is your value, rounded down.",
+     "Every round, first: say yes if their latest ask is no higher than the bid you are about to make.",
+     "Rounds 1 and 2: bid 0.",
+     "Round 3: bid 5.3% of T, rounded down.",
+     "Round 4: bid 28.5% of T, rounded down.",
+     "Round 5 (your last bid, take it or leave it): bid T."
     ]
    },
    "js_impl": null,
-   "not_in_simulator": "Not in the practice simulator, to keep the list short; its cheat sheet is exact, but you need a calculator for the percentages."
+   "not_in_simulator": "Not in the practice simulator, to keep the list short; its cheat sheet is exact, but you need a calculator for the percentages.",
+   "idea": "Hold firm while there is time and give ground only at the end, toward a target price from textbook bargaining theory that you never go past.",
+   "motivation": {
+    "seller": [
+     "Why hold 100 for three rounds. Waiting costs nothing here, so early concessions give price away. The slow curve keeps your ask at or near 100 until round 4.",
+     "Why that target. It comes from a classic model of bargaining (Chatterjee and Samuelson, 1983) that shades your price part of the way toward the middle of the range. In this game it is a rule of thumb rather than a proven best answer.",
+     "How it did. In the final test, as a seller, it kept 49.7% of the pie on average (made a deal in 54% of games; games with no deal count as 0) and 37.3% against an opponent built specifically to beat it. What it gives up: its path is predictable and its final limit is fairly low, so an opponent built to beat it takes a lot."
+    ],
+    "buyer": [
+     "Why bid 0 for two rounds. Waiting costs nothing here, so the slow curve keeps your bid near 0 until the last rounds.",
+     "Why that target. It comes from the same classic bargaining model (Chatterjee and Samuelson, 1983); in this game it is a rule of thumb rather than a proven best answer.",
+     "How it did. In the final test, as a buyer, it kept 52.6% of the pie on average (made a deal in 67% of games; games with no deal count as 0) and 33.4% against an opponent built specifically to beat it. What it gives up: an opponent built to beat it takes a lot, because your path is predictable."
+    ]
+   },
+   "steps_note": {
+    "seller": "The odd percentages (13.2% in round 4, 55.5% in round 5) are not hand-picked: they are points on the theory's slow concession curve, which stays almost flat until the end. The round-3 ask of 99 is the curve's first one-point move, which only shows when your target is 42 or less.",
+    "buyer": "The odd percentages (5.3% in round 3, 28.5% in round 4) are not hand-picked: they are points on the theory's slow concession curve, which keeps your bids near 0 until the last rounds."
+   }
   },
   {
    "code_name": "AGD_E2",
@@ -636,34 +813,68 @@
    "class": "theory",
    "tier": 3,
    "roles": [
-    "theory"
+    "textbook theory"
    ],
    "site": true,
-   "description": "Opens at the posted price, concedes slowly, and gives in only when the other side has been stubborn long enough by a deadline-based hazard rule.",
-   "why": "It yields to a committed opponent instead of losing the deal, but only near the end.",
-   "seller": "Opens at the optimal posted price, follows a slow concession curve toward a theory-based target, and tracks whether the buyer has stopped conceding; once the stubbornness hazard reaches its threshold (fast near the deadline) it accepts the standing bid if it is at least its target. Final answer: only bids at or above the target.",
-   "buyer": "The mirror image, from the buyer's posted price upward.",
+   "description": "Opens at the price theory recommends, gives ground slowly, and gives in only when the other side has stayed stubborn long enough, judged by a theory rule that gets quicker near the deadline.",
+   "why": "It gives in to a committed opponent instead of losing the deal, but only near the end.",
+   "seller": "Opens at the price theory recommends (about halfway between its cost and 100) and follows a slow concession curve toward the same theory target as the Shaded Slow Conceder, while it tracks whether the buyer has stopped moving. Once its estimate of the buyer's stubbornness passes a threshold, which happens faster close to the deadline, it says yes to the standing bid if that bid is at least its target. Final answer: only bids at or above the target.",
+   "buyer": "The mirror image, starting from the buyer's recommended price (about half its value) and moving up.",
    "cheat_sheet": null,
    "js_impl": null,
-   "not_in_simulator": "It keeps a running estimate of how stubborn the other side is, which needs a computer; not in the practice simulator."
+   "not_in_simulator": "It keeps a running estimate of how stubborn the other side is, which needs a computer; not in the practice simulator.",
+   "idea": "Give ground slowly, but watch whether the other side has stopped moving; if they look truly committed, give in near the end rather than lose the deal, never past a target price.",
+   "motivation": {
+    "seller": [
+     "Why start at the recommended price. Halfway between your cost and 100 is the single price that earns the most on average when you know nothing about the buyer.",
+     "Why watch for stubbornness. A published theory of bargaining with committed players says that if the other side may really never move, holding out forever means no deal. The rule gives in when that looks likely; because waiting costs nothing here, the approaching deadline makes it give in sooner.",
+     "How it did. In the final test, as a seller, it kept 41.9% of the pie on average (made a deal in 56% of games; games with no deal count as 0) and 35.6% against an opponent built specifically to beat it."
+    ],
+    "buyer": [
+     "Why start at the recommended price. Half your value is the single bid that earns the most on average when you know nothing about the seller.",
+     "Why watch for stubbornness. The same theory: give in to a seller who looks truly committed rather than lose the deal, and do it sooner as the deadline approaches.",
+     "How it did. In the final test, as a buyer, it kept 50.1% of the pie on average (made a deal in 70% of games; games with no deal count as 0) and 33.4% against an opponent built specifically to beat it."
+    ]
+   },
+   "steps_note": {
+    "seller": null,
+    "buyer": null
+   }
   },
   {
    "code_name": "l2-agentgg-1",
    "id": "agentgg",
-   "name": "AgentGG (published agent)",
+   "name": "AgentGG (published negotiation program)",
    "class": "published",
    "tier": 3,
    "roles": [
-    "class best (published)"
+    "best published negotiation program in the conventional toolkit"
    ],
    "site": true,
-   "description": "A re-implementation of AgentGG, winner of an international agent negotiation competition (ANAC 2019): it estimates a fair point from the other side's early offers and lowers its demands on a fixed timetable toward it.",
-   "why": "Its demands stay high for most of the game and only approach its estimate of the fair point at the very end.",
-   "seller": "Estimates a 'Nash point' from the best bid the buyer made early on. Its demand threshold falls on a fixed piecewise timetable from almost 100% of its room toward that estimate in the last moments. Early on it asks a random price inside a narrow band at its threshold; later the price in that band that is best for the buyer. It accepts a bid at least as good as its previous threshold, and at the very end any bid worth more than 0.2 of its room.",
+   "description": "A re-built version of AgentGG, winner of the 2019 international automated negotiation competition (ANAC 2019): it estimates a fair middle point from the other side's early offers and lowers its demands on a fixed timetable toward it.",
+   "why": "Its demands stay high for most of the game and only approach its estimate of a fair point at the very end.",
+   "seller": "Estimates a fair middle point from the best bid the buyer made early on. Its demand falls on a fixed timetable from almost all of its room (the distance from its cost up to 100) toward that estimate in the last moments. Early on it asks a random price inside a narrow band at its current demand; later the price in that band that is best for the buyer. It says yes to a bid at least as good as its previous demand, and at the very end to any bid worth more than a fifth of its room.",
    "buyer": "The mirror image on the buyer's side of the range.",
    "cheat_sheet": null,
    "js_impl": null,
-   "not_in_simulator": "A published negotiation agent with random early offers and its own timetable; published agents are not in the practice simulator."
+   "not_in_simulator": "A published negotiation program with random early offers and its own timetable; published programs are not in the practice simulator.",
+   "idea": "Demand a lot for most of the game, estimate where a fair deal lies from the other side's early offers, and approach that point only at the very end.",
+   "motivation": {
+    "seller": [
+     "Why a timetable. Its demands follow the clock, not the opponent, so bluffing or stalling does not speed it up.",
+     "Why estimate a fair point. Its end target adapts to what the buyer has shown early on, so it aims for a deal the buyer can accept instead of a fixed price.",
+     "How it did. In the final test, as a seller, it kept 49.6% of the pie on average (made a deal in 46% of games; games with no deal count as 0) and 41.5% against an opponent built specifically to beat it."
+    ],
+    "buyer": [
+     "Why a timetable. Its bids follow the clock, not the opponent, so bluffing or stalling does not speed it up.",
+     "Why estimate a fair point. Its end target adapts to what the seller has shown early on.",
+     "How it did. In the final test, as a buyer, it kept 56.2% of the pie on average (made a deal in 56% of games; games with no deal count as 0) and 48.3% against an opponent built specifically to beat it. That average is the highest buyer result on this site."
+    ]
+   },
+   "steps_note": {
+    "seller": null,
+    "buyer": null
+   }
   },
   {
    "code_name": "tft_dev2",
@@ -672,13 +883,13 @@
    "class": "tactics",
    "tier": 3,
    "roles": [
-    "class best (tactics)"
+    "best common tactic in the conventional toolkit"
    ],
    "site": true,
-   "description": "Open at the extreme, then give ground exactly as fast as the other side does; the first counter gives up 14% of the gap as a goodwill gesture.",
+   "description": "Open at the extreme price, then give ground exactly as fast as the other side does; the first move gives up 14.1% of the gap as a goodwill gesture.",
    "why": "It rewards concessions and gives nothing away for free.",
-   "seller": "Asks 100 first. Its first counter-ask comes down 14.1% of the gap between the two offers; after that it lowers its ask by exactly as many points as the buyer last raised its bid (and raises it if the buyer backed off), never below its cost. It accepts any bid at least as good as its next ask, and at the very end any profitable bid.",
-   "buyer": "Bids 0 first, then mirrors the seller's concessions point for point (the first step 14.1% of the gap), never above its value; accepts any ask at least as good as its next bid.",
+   "seller": "Asks 100 first. Its first counter-ask comes down 14.1% of the gap between the two prices; after that it lowers its ask by exactly as many points as the buyer last raised its bid (and raises it if the buyer backed off), never below its cost. It says yes to any bid at least as good as its next ask, and at the very end to any bid that makes a profit.",
+   "buyer": "Bids 0 first, then mirrors the seller's steps point for point (the first step 14.1% of the gap), never above its value; it says yes to any ask at least as good as its next bid.",
    "cheat_sheet": null,
    "js_impl": {
     "family": "tft",
@@ -750,6 +961,23 @@
       }
      ]
     }
+   },
+   "idea": "Mirror the other side: give ground point for point when they do, and stand still when they stand still.",
+   "motivation": {
+    "seller": [
+     "Why mirror. Matching the buyer's steps rewards a buyer who moves and gives nothing away to one who does not.",
+     "Why a goodwill step first. One small first move gets the haggle going; after that you only follow.",
+     "How it did. In the final test, as a seller, it kept 48.1% of the pie on average (made a deal in 70% of games; games with no deal count as 0) and 23.7% against an opponent built specifically to beat it. What it gives up: because it follows the other side's moves, an opponent built to beat it can steer it."
+    ],
+    "buyer": [
+     "Why mirror. Matching the seller's steps rewards a seller who moves and gives nothing away to one who does not. Mirroring only works when the other side's moves are worth copying.",
+     "Why a goodwill step first. One small first move gets the haggle going.",
+     "How it did. In the final test, as a buyer, it kept 28.5% of the pie on average (made a deal in 41% of games; games with no deal count as 0) and 37.8% against an opponent built specifically to beat it. As a buyer it did much worse than as a seller."
+    ]
+   },
+   "steps_note": {
+    "seller": null,
+    "buyer": null
    }
   },
   {
@@ -759,22 +987,26 @@
    "class": "tactics",
    "tier": 2,
    "roles": [
-    "best holdout"
+    "best last-minute ultimatum among the finalists"
    ],
    "site": true,
-   "description": "Name your best price every round, then in your last offer take the other side's latest price and push it 20 points your way: take it or leave it.",
+   "description": "Name your best possible price for four rounds, then make one take-it-or-leave-it offer: the other side's latest price moved 20 points in your favor.",
    "why": "It lets the other side do all the conceding and keeps the final say.",
-   "seller": "Asks 100 in rounds 1 to 4 and accepts only a bid of 100. In round 5 it asks the buyer's latest bid plus 20 points (never below its cost, at most 100) and accepts nothing. After the buyer's last bid it accepts any bid that makes a profit.",
-   "buyer": "Bids 0 in rounds 1 to 4 and accepts only an ask of 0. In round 5 it bids the seller's latest ask minus 20 points (never above its value), take it or leave it.",
+   "seller": "Asks 100 in rounds 1 to 4 and says yes only to a bid of 100. In round 5 it asks the buyer's latest bid plus 20 points (never below its cost, no more than 100) and says yes to nothing. After the buyer's last bid it says yes to any bid that makes a profit.",
+   "buyer": "Bids 0 in rounds 1 to 4 and says yes only to an ask of 0. In round 5 it bids the seller's latest ask minus 20 points (never above its value), take it or leave it.",
    "cheat_sheet": {
     "seller": [
-     "Rounds 1-4: ask 100. Accept only a bid of 100.",
-     "Round 5 (your last ask): their latest bid + 20, but never below your cost rounded up (at most 100). Don't accept in this round.",
-     "Final answer to their last bid: yes if it is at or above your cost (rounded up), otherwise no."
+     "How it goes: there are 5 rounds. In each round you name a price (your ask), then the buyer names one (their bid); in round 1 you speak first, so there is no bid yet. Saying yes to their bid ends the haggle with a deal at that price. After the buyer's round-5 bid you can only say yes or no.",
+     "Your cost is the least you can sell for without losing money. Your room is 100 minus your cost.",
+     "Rounds 1 to 4: say yes only if the buyer bids 100; otherwise ask 100.",
+     "Round 5 (your last ask): ask the buyer's latest bid plus 20. If that is below your cost, ask your cost, rounded up, instead; never ask more than 100. Do not say yes in this round.",
+     "After the buyer's last bid: say yes if it is at least your cost; otherwise say no (no deal)."
     ],
     "buyer": [
-     "Rounds 1-4: bid 0. Accept only an ask of 0.",
-     "Round 5 (your last bid, take it or leave it): their latest ask - 20, but never above your value rounded down (at least 0). Don't accept in this round."
+     "How it goes: there are 5 rounds. In each round the seller names a price (their ask), then you name one (your bid). Saying yes to their ask ends the haggle with a deal at that price. Your round-5 bid is your last word: the seller can only say yes or no to it.",
+     "Your value is the most the item is worth to you. Never pay more than that.",
+     "Rounds 1 to 4: say yes only if the seller asks 0; otherwise bid 0.",
+     "Round 5 (your last bid, take it or leave it): bid the seller's latest ask minus 20. If that is above your value, bid your value, rounded down, instead; never bid below 0. Do not say yes in this round."
     ]
    },
    "js_impl": {
@@ -838,6 +1070,24 @@
       }
      ]
     }
+   },
+   "idea": "Let the other side do all the moving, then end with one take-it-or-leave-it offer close to their last price.",
+   "motivation": {
+    "seller": [
+     "Why ask 100 for four rounds. It makes the buyer do all the moving: every step they take toward you raises the price your final ask is built on.",
+     "Why their bid plus 20. One last ask close to the buyer's own price is hard to refuse, yet still moves the deal 20 points your way.",
+     "Why take any profit at the end. After the buyer's last bid there is no next round; any profitable bid beats no deal.",
+     "How it did. In the final test, as a seller, it kept 42.6% of the pie on average (made a deal in 59% of games; games with no deal count as 0) and 10.4% against an opponent built specifically to beat it. What it gives up: an opponent that simply waits at the extreme price and takes your price at the last moment leaves you almost nothing."
+    ],
+    "buyer": [
+     "Why bid 0 for four rounds. It makes the seller do all the moving: every step they take toward you lowers the price your final bid is built on.",
+     "Why their ask minus 20. One last bid close to the seller's own price, moved 20 points your way.",
+     "How it did. In the final test, as a buyer, it kept 17.1% of the pie on average (made a deal in 27% of games; games with no deal count as 0) and 10.5% against an opponent built specifically to beat it. As a buyer it rarely works: the seller has the final yes or no."
+    ]
+   },
+   "steps_note": {
+    "seller": "Asking 100 for four rounds is intended: you wait for the buyer to move.",
+    "buyer": "Bidding 0 for four rounds is intended: you wait for the seller to move."
    }
   },
   {
@@ -847,30 +1097,38 @@
    "class": "ai",
    "tier": 2,
    "roles": [
-    "best entry of agent a1"
+    "best strategy of AI agent a1 (team I)"
    ],
    "site": false,
-   "description": "Agent a1's Decoy Gate: decoy asks of 100 and a fixed floor at 35% of the room that its last ask reveals (the last ask is the floor plus 30).",
+   "description": "Agent a1's Decoy Gate: asks of 100 as a decoy and a fixed floor at 35% of the room, which its last ask shows (the last ask is the floor plus 30).",
    "why": "",
-   "seller": "Asks 100 for four asks, then its floor plus 30 points (floor = cost + 35% of the room), never less than the best bid so far. Accepts bids that leave it at least 75%, 65%, 55%, 45% of its room in rounds 2 to 5; after the buyer's last bid, any bid at or above the floor.",
-   "buyer": "Bids 0, 10%, 15%, 20% of its value, then 60%, but never more than the lowest ask so far. Accepts asks at or below 50% of its value in rounds 1-3, 55% in round 4 and its own bid in round 5.",
+   "seller": "Asks 100 for four rounds, then its floor plus 30 points (floor: 35% of the way from its cost up to 100), never less than the best bid so far. Says yes to bids that leave it at least 75%, 65%, 55% and 45% of its room in rounds 2 to 5; after the buyer's last bid, to any bid at or above the floor.",
+   "buyer": "Bids 0, then 10%, 15% and 20% of its value, then 60%, but never more than the lowest ask so far. Says yes to asks of at most 50% of its value in rounds 1 to 3, 55% in round 4, and its own bid in round 5.",
    "cheat_sheet": {
     "seller": [
-     "Room = 100 - your cost. Floor F = cost + 35% of the room, rounded up. Never sell below it.",
-     "Rounds 1-4: ask 100. Round 5: ask F + 30 (at most 100).",
-     "Never ask less than the best bid so far: if it is higher than your planned ask, ask it instead.",
-     "Accept a bid of at least cost + 75%, 65%, 55%, 45% of the room in rounds 2, 3, 4, 5 (rounded up).",
-     "Final answer to their last bid: yes if it is at least F, otherwise no."
+     "How it goes: there are 5 rounds. In each round you name a price (your ask), then the buyer names one (their bid); in round 1 you speak first, so there is no bid yet. Saying yes to their bid ends the haggle with a deal at that price. After the buyer's round-5 bid you can only say yes or no.",
+     "Your cost is the least you can sell for without losing money. Your room is 100 minus your cost.",
+     "Your floor F: your cost plus 35% of your room, rounded up. You never sell below F.",
+     "Round 1: ask 100.",
+     "Round 2: say yes if the buyer's latest bid is at least your cost plus 75% of your room; otherwise ask 100.",
+     "Round 3: say yes if their latest bid is at least your cost plus 65% of your room; otherwise ask 100.",
+     "Round 4: say yes if their latest bid is at least your cost plus 55% of your room; otherwise ask 100.",
+     "Round 5: say yes if their latest bid is at least your cost plus 45% of your room; otherwise ask F plus 30 (no more than 100), or the highest bid the buyer has made so far if that is higher.",
+     "After the buyer's last bid: say yes if it is F or more; otherwise say no (no deal)."
     ],
     "buyer": [
-     "Bids, rounds 1-5: 0; 10%, 15% and 20% of your value; then 60% of your value (round each down).",
-     "Never bid more than the lowest ask so far: if it is lower than your planned bid, bid it instead.",
-     "Rounds 1-3: accept an ask of at most 50% of your value; round 4: at most 55%.",
-     "Round 5: accept an ask no higher than the bid you are about to make."
+     "How it goes: there are 5 rounds. In each round the seller names a price (their ask), then you name one (your bid). Saying yes to their ask ends the haggle with a deal at that price. Your round-5 bid is your last word: the seller can only say yes or no to it.",
+     "Your value is the most the item is worth to you. Never pay more than that.",
+     "Every bid: round it down to a whole number, and never bid more than the lowest ask the seller has made so far (if that ask is lower than your planned bid, bid that ask instead).",
+     "Round 1: say yes if their latest ask is at most 50% of your value; otherwise bid 0.",
+     "Round 2: say yes if their latest ask is at most 50% of your value; otherwise bid 10% of your value.",
+     "Round 3: say yes if their latest ask is at most 50% of your value; otherwise bid 15% of your value.",
+     "Round 4: say yes if their latest ask is at most 55% of your value; otherwise bid 20% of your value.",
+     "Round 5 (your last bid, take it or leave it): your bid is 60% of your value (or the lowest ask so far, if lower). Say yes if their latest ask is no higher than that bid; otherwise make the bid."
     ]
    },
    "js_impl": null,
-   "not_in_simulator": "Same code as the island-I champion with other numbers; not in the site's list."
+   "not_in_simulator": "The same code as Decoy Gate with other numbers; not in the site's list."
   },
   {
    "code_name": "g02/a2/main2",
@@ -879,29 +1137,38 @@
    "class": "ai",
    "tier": 2,
    "roles": [
-    "best entry of agent a2"
+    "second strategy of AI agent a2 (team I)"
    ],
    "site": false,
-   "description": "Agent a2's second entry: the island-I champion's rules, but it asks 100 in all five rounds.",
+   "description": "Agent a2's second entry: Decoy Gate's rules, but it asks 100 in all five rounds.",
    "why": "",
-   "seller": "Asks 100 in all five rounds; in round 5 it asks its floor instead if every bid so far is more than 1.65 times its room below its cost. Accepts bids that leave it at least 75%, 45%, 55% and 90% of its room in rounds 2 to 5; final answer: bids at or above the floor (cost + 35% of its room).",
-   "buyer": "As Decoy Gate: bids 0, 10%, 15%, 20%, then 60% of its value, never more than the lowest ask so far; accepts asks at or below 30%, 40%, 60%, 30% of its value in rounds 1-4 and at or below its own bid in round 5.",
+   "seller": "Asks 100 in all five rounds; in round 5 it asks its floor instead if every bid so far is more than 1.65 times its room below its cost. Says yes to bids that leave it at least 75%, 45%, 55% and 90% of its room in rounds 2 to 5; final answer: bids at or above the floor (its cost plus 35% of its room).",
+   "buyer": "As Decoy Gate: bids 0, 10%, 15%, 20%, then 60% of its value, never more than the lowest ask so far; says yes to asks of at most 30%, 40%, 60% and 30% of its value in rounds 1 to 4 and at or below its own bid in round 5.",
    "cheat_sheet": {
     "seller": [
-     "Room = 100 - your cost. Floor F = cost + 35% of the room, rounded up. Never sell below it.",
-     "Ask 100 every round. Exception, round 5: if every bid so far is below cost - 1.65 x room, ask F.",
-     "Accept a bid of at least cost + 75%, 45%, 55%, 90% of the room in rounds 2, 3, 4, 5 (rounded up).",
-     "Final answer to their last bid: yes if it is at least F, otherwise no."
+     "How it goes: there are 5 rounds. In each round you name a price (your ask), then the buyer names one (their bid); in round 1 you speak first, so there is no bid yet. Saying yes to their bid ends the haggle with a deal at that price. After the buyer's round-5 bid you can only say yes or no.",
+     "Your cost is the least you can sell for without losing money. Your room is 100 minus your cost.",
+     "Your floor F: your cost plus 35% of your room, rounded up. You never sell below F.",
+     "Round 1: ask 100.",
+     "Round 2: say yes if the buyer's latest bid is at least your cost plus 75% of your room; otherwise ask 100.",
+     "Round 3: say yes if their latest bid is at least your cost plus 45% of your room; otherwise ask 100.",
+     "Round 4: say yes if their latest bid is at least your cost plus 55% of your room; otherwise ask 100.",
+     "Round 5: say yes if their latest bid is at least your cost plus 90% of your room; otherwise ask 100, except: if every bid so far is below your cost minus 1.65 times your room, ask F.",
+     "After the buyer's last bid: say yes if it is F or more; otherwise say no (no deal)."
     ],
     "buyer": [
-     "Bids, rounds 1-5: 0; 10%, 15% and 20% of your value; then 60% of your value (round each down).",
-     "Never bid more than the lowest ask so far: if it is lower than your planned bid, bid it instead.",
-     "Rounds 1-4: accept an ask of at most 30%, 40%, 60% and 30% of your value.",
-     "Round 5: accept an ask no higher than the bid you are about to make."
+     "How it goes: there are 5 rounds. In each round the seller names a price (their ask), then you name one (your bid). Saying yes to their ask ends the haggle with a deal at that price. Your round-5 bid is your last word: the seller can only say yes or no to it.",
+     "Your value is the most the item is worth to you. Never pay more than that.",
+     "Every bid: round it down to a whole number, and never bid more than the lowest ask the seller has made so far (if that ask is lower than your planned bid, bid that ask instead).",
+     "Round 1: say yes if their latest ask is at most 30% of your value; otherwise bid 0.",
+     "Round 2: say yes if their latest ask is at most 40% of your value; otherwise bid 10% of your value.",
+     "Round 3: say yes if their latest ask is at most 60% of your value; otherwise bid 15% of your value.",
+     "Round 4: say yes if their latest ask is at most 30% of your value; otherwise bid 20% of your value.",
+     "Round 5 (your last bid, take it or leave it): your bid is 60% of your value (or the lowest ask so far, if lower). Say yes if their latest ask is no higher than that bid; otherwise make the bid."
     ]
    },
    "js_impl": null,
-   "not_in_simulator": "Close variant of the island-I champion; not in the site's list."
+   "not_in_simulator": "A close variant of Decoy Gate; not in the site's list."
   },
   {
    "code_name": "g02/a3/main2",
@@ -910,16 +1177,16 @@
    "class": "ai",
    "tier": 3,
    "roles": [
-    "best entry of agent a3"
+    "best strategy of AI agent a3 (team I)"
    ],
    "site": false,
-   "description": "Agent a3's re-tuned Gate2: high asks (90% of the room) with acceptance thresholds that slide from 73% to 58% of the room, and a final floor at 34%.",
+   "description": "Agent a3's re-tuned Decoy Gate: high asks (90% of its room) with yes-limits that slide from 73% to 58% of its room, and a final floor at 34%.",
    "why": "",
-   "seller": "Asks cost + 90% of its room throughout; accepts bids leaving it 73% down to 58% of its room as the rounds pass; final answer: bids at or above 34% of its room.",
-   "buyer": "Bids about 1% to 13% of its value in rounds 1-4, then 61%; accepts asks at or below 38% to 45% of its value, and at or below 61% in round 5.",
+   "seller": "Asks its cost plus 90% of its room throughout; says yes to bids that leave it 73% down to 58% of its room as the rounds pass; final answer: bids at or above 34% of its room.",
+   "buyer": "Bids about 1% to 13% of its value in rounds 1 to 4, then 61%; says yes to asks of at most 38% to 45% of its value, and at most 61% in round 5.",
    "cheat_sheet": null,
    "js_impl": null,
-   "not_in_simulator": "Not in the site's list (tier 3)."
+   "not_in_simulator": "Not in the site's list (needs a computer)."
   },
   {
    "code_name": "g02/a4/main2",
@@ -928,26 +1195,34 @@
    "class": "ai",
    "tier": 2,
    "roles": [
-    "best entry of agent a4"
+    "best strategy of AI agent a4 (team II)"
    ],
    "site": true,
-   "description": "Hold a high price for three rounds, then come down in two fixed steps to a firm floor. As a seller it asks near the top of its room and never sells below cost + 40% of the room; as a buyer it bids low and ends with a firm last bid of 60% of its value.",
-   "why": "It gives nothing away early and its two late steps are fixed in advance, so stalling, bluffing or anchoring earns an opponent nothing below its floor, while the late steps still leave room for a deal.",
-   "seller": "Asks cost + 90% of its room in rounds 1-3, then F + 4D and F + 3D, where F = cost + 40% of the room and D is a quarter of the gap between the high ask and F. Accepts bids at or above 90% of its room in rounds 1-3, 50% in round 4, 40% in round 5, and at or above F at the end.",
-   "buyer": "Cap C = 60% of its value, low level L = 10%; D = a quarter of C - L. Bids C - 4D (rounds 1-3), C - 3D (round 4), then C. Accepts asks at or below 50% of its value in rounds 1-3, 55% in round 4 and C in round 5.",
+   "description": "Hold a high price for three rounds, then come down in two fixed steps that point to your limit, which you never go past. As a seller your floor is 40% of the way from your cost up to 100; as a buyer your last bid, 60% of your value, is your limit.",
+   "why": "It gives nothing away early and its two late steps are fixed in advance, so stalling, bluffing or an extreme opening gets an opponent nothing past its limit, while the late steps still leave room for a deal.",
+   "seller": "Asks its high price (90% of the way from its cost up to 100) in rounds 1 to 3, then comes down in two equal steps whose size points to its floor (40% of the way from its cost up to 100): its last ask is three steps above the floor. It says yes to a bid of at least its high price in rounds 1 to 3, at least half its room in round 4, and at least its floor in round 5 and at the end.",
+   "buyer": "Bids about 10% of its value in rounds 1 to 3, then one step up in round 4, then its cap, 60% of its value, in round 5 (each step is a quarter of the gap between 10% and 60%). It says yes to an ask of at most half its value in rounds 1 to 3, 55% in round 4, and its cap in round 5.",
    "cheat_sheet": {
     "seller": [
-     "Room = 100 - your cost. Floor F = cost + 40% of the room; High = cost + 90% of the room (both rounded up). Step D = (High - F) / 4, rounded down.",
-     "Rounds 1-3: ask High. Accept a bid only if it reaches High.",
-     "Round 4: ask F + 4D (about High). Accept any bid of at least cost + 50% of the room (rounded up).",
-     "Round 5: ask F + 3D. Accept any bid of at least F.",
-     "Final answer to their last bid: yes if it is at least F, otherwise no."
+     "How it goes: there are 5 rounds. In each round you name a price (your ask), then the buyer names one (their bid); in round 1 you speak first, so there is no bid yet. Saying yes to their bid ends the haggle with a deal at that price. After the buyer's round-5 bid you can only say yes or no.",
+     "Your cost is the least you can sell for without losing money. Your room is 100 minus your cost.",
+     "Your floor F: your cost plus 40% of your room, rounded up. You never sell below F.",
+     "Your high price H: your cost plus 90% of your room, rounded up.",
+     "Your step D: H minus F, divided by 4, rounded down to a whole number.",
+     "Rounds 1 to 3: say yes if the buyer's latest bid is H or more; otherwise ask H.",
+     "Round 4: say yes if their latest bid is at least your cost plus 50% of your room; otherwise ask F plus 4 times D (that is H, or at most 3 points under it).",
+     "Round 5: say yes if their latest bid is F or more; otherwise ask F plus 3 times D.",
+     "After the buyer's last bid: say yes if it is F or more; otherwise say no (no deal)."
     ],
     "buyer": [
-     "Cap C = 60% of your value; Low L = 10% of your value (both rounded down). Step D = (C - L) / 4, rounded down.",
-     "Rounds 1-3: bid C - 4D (about L). Accept an ask of at most 50% of your value.",
-     "Round 4: bid C - 3D. Accept an ask of at most 55% of your value.",
-     "Round 5 (your last bid, take it or leave it): bid C. Accept an ask of at most C. Never pay more than C."
+     "How it goes: there are 5 rounds. In each round the seller names a price (their ask), then you name one (your bid). Saying yes to their ask ends the haggle with a deal at that price. Your round-5 bid is your last word: the seller can only say yes or no to it.",
+     "Your value is the most the item is worth to you. Never pay more than that.",
+     "Your cap C: 60% of your value, rounded down. You never pay more than C.",
+     "Your low price L: 10% of your value, rounded down.",
+     "Your step D: C minus L, divided by 4, rounded down to a whole number.",
+     "Rounds 1 to 3: say yes if their latest ask is at most half your value; otherwise bid C minus 4 times D (that is L, or at most 3 points above it).",
+     "Round 4: say yes if their latest ask is at most 55% of your value; otherwise bid C minus 3 times D.",
+     "Round 5 (your last bid, take it or leave it): say yes if their latest ask is C or less; otherwise bid C."
     ]
    },
    "js_impl": {
@@ -1007,6 +1282,25 @@
      },
      "reactions": []
     }
+   },
+   "idea": "Give nothing away early, then come down in two fixed steps that make your limit readable, and never go past it: bluffing or waiting gets the other side nothing more.",
+   "motivation": {
+    "seller": [
+     "Why hold a high price for three rounds. Waiting costs nothing here and most deals come at the end, so early concessions only give price away.",
+     "Why the last two asks point to your floor. Your last ask is exactly three steps above your floor. The AI agent that designed it found that opponents built to beat a strategy uncovered hidden limits anyway, and that being guessed cost deals as well as price. With a readable floor, the best such an opponent can do is to bid exactly your floor.",
+     "Why say yes below your ask. In rounds 4 and 5 you take bids well below what you ask (half your room, then your floor): the ask is for buyers who will pay it, the yes-limit is what you actually need.",
+     "How it did. In the final test, as a seller, it kept 46.0% of the pie on average (made a deal in 36% of games; games with no deal count as 0) and 48.1% against an opponent built specifically to beat it."
+    ],
+    "buyer": [
+     "Why bid low for three rounds. Waiting costs nothing here, so your early bids stay near 10% of your value and give the seller no reason to wait you out.",
+     "Why the steps point to your cap. Your round-4 bid is three steps below your last bid, so the pattern shows where you stop. The designer found that hidden limits get guessed anyway; a readable limit that never moves leaves an opponent nothing to gain by pushing.",
+     "Why say yes above your bid. You take an ask up to half your value early and 55% in round 4, more than you bid: your bid is where you hold, the yes-limit is what you would pay.",
+     "How it did. In the final test, as a buyer, it kept 53.6% of the pie on average (made a deal in 51% of games; games with no deal count as 0) and 48.2% against an opponent built specifically to beat it."
+    ]
+   },
+   "steps_note": {
+    "seller": "Your round-4 ask (F plus 4 times D) is H or at most 3 points under it, so your price barely moves before round 5; that is by design. You also say yes to bids far below your ask: the ask is where you hold, the yes-limit is what you need.",
+    "buyer": "Your bid in rounds 1 to 3 (C minus 4 times D) is L or at most 3 points above it. You say yes to asks well above your own bid (up to half your value in rounds 1 to 3): your bid is where you hold, the yes-limit is what you would pay."
    }
   },
   {
@@ -1016,28 +1310,33 @@
    "class": "ai",
    "tier": 2,
    "roles": [
-    "best entry of agent a5"
+    "second strategy of AI agent a5 (team II)"
    ],
    "site": false,
-   "description": "Open Floor with a higher opening: as a seller its first three asks are at least 85% of its room.",
+   "description": "Open Floor with a higher start: as a seller its first three asks are at least 85% of its room above its cost.",
    "why": "",
-   "seller": "As Open Floor (floor 37% of the room, ask floor + 30, final answer at or above the floor), but its first three asks are the higher of floor + 30 and cost + 85% of the room.",
-   "buyer": "As Open Floor: a quarter of its value in rounds 1-4, 60% in round 5.",
+   "seller": "As Open Floor (floor at 37% of its room, ask the floor plus 30, final answer at or above the floor), but its first three asks are the higher of the floor plus 30 and its cost plus 85% of its room.",
+   "buyer": "As Open Floor: a quarter of its value in rounds 1 to 4, 60% in round 5.",
    "cheat_sheet": {
     "seller": [
-     "Room = 100 - your cost. Floor F = cost + 37% of the room, rounded up. Never sell below it.",
-     "Rounds 1-3: ask the higher of F + 30 (at most 100) and cost + 85% of the room (rounded up). Rounds 4-5: ask F + 30 (at most 100).",
-     "If a bid is at least your ask, accept.",
-     "Final answer to their last bid: yes if it is at least F, otherwise no."
+     "How it goes: there are 5 rounds. In each round you name a price (your ask), then the buyer names one (their bid); in round 1 you speak first, so there is no bid yet. Saying yes to their bid ends the haggle with a deal at that price. After the buyer's round-5 bid you can only say yes or no.",
+     "Your cost is the least you can sell for without losing money. Your room is 100 minus your cost.",
+     "Your floor F: your cost plus 37% of your room, rounded up. You never sell below F.",
+     "Your ask A: F plus 30, but no more than 100.",
+     "Your high ask H: your cost plus 85% of your room, rounded up.",
+     "Rounds 1 to 3: your ask is H or A, whichever is higher. Say yes if the buyer's latest bid is at least that ask; otherwise make it.",
+     "Rounds 4 and 5: say yes if their latest bid is A or more; otherwise ask A.",
+     "After the buyer's last bid: say yes if it is F or more; otherwise say no (no deal)."
     ],
     "buyer": [
-     "Rounds 1-4: bid a quarter of your value (rounded down). Don't move.",
-     "Round 5 (your last bid): bid 60% of your value (rounded down). Never pay more.",
-     "If the seller asks no more than the bid you are about to make, accept."
+     "How it goes: there are 5 rounds. In each round the seller names a price (their ask), then you name one (your bid). Saying yes to their ask ends the haggle with a deal at that price. Your round-5 bid is your last word: the seller can only say yes or no to it.",
+     "Your value is the most the item is worth to you. Never pay more than that.",
+     "Rounds 1 to 4: say yes if their latest ask is no more than a quarter of your value; otherwise bid a quarter of your value (25%), rounded down. Do not move.",
+     "Round 5 (your last bid, take it or leave it): say yes if their latest ask is no more than 60% of your value; otherwise bid 60% of your value, rounded down. You never pay more than that."
     ]
    },
    "js_impl": null,
-   "not_in_simulator": "One-parameter variant of Open Floor (the open_floor port has the ask0 setting); not in the site's list."
+   "not_in_simulator": "A one-number variant of Open Floor; not in the site's list."
   },
   {
    "code_name": "g02/a6/main1",
@@ -1046,24 +1345,37 @@
    "class": "ai",
    "tier": 2,
    "roles": [
-    "best entry of agent a6"
+    "best strategy of AI agent a6 (team II)"
    ],
    "site": true,
-   "description": "Come down slowly on a fixed curve and keep a much lower final threshold that its asks do not show. As a seller it asks from cost + 90% down to cost + 80% of the room, then takes any last bid of at least cost + 35%; as a buyer it bids from 0 up to half its value.",
-   "why": "Its asks fall on a schedule that ignores the other side, so pressure does not move it; the low final threshold still rescues deals that a hard last answer would lose.",
-   "seller": "Asks cost + 90%, 86%, 83%, 81% and 80% of its room; accepts a bid at least its current ask; final answer: any bid at or above 35% of its room.",
-   "buyer": "Bids 0, then 7/16, 3/4 and 15/16 of half its value (about 22%, 38% and 47% of its value); last bid the lower of half its value and the seller's last ask. Accepts an ask at or below its own bid, and at its last turn any ask at or below 65% of its value.",
+   "description": "Come down slowly on a fixed schedule and keep a much lower final limit that your asks do not show. As a seller you ask from 90% down to 80% of the way from your cost up to 100, then take any last bid of at least 35%; as a buyer you bid from 0 up to half your value and take a last ask of up to 65% of your value.",
+   "why": "Its prices follow a schedule that ignores the other side, so pressure does not move it; its lower final limit rescues deals that a hard last answer would lose.",
+   "seller": "Asks 90%, about 86%, about 83%, about 81% and 80% of its room (the distance from its cost up to 100) above its cost in rounds 1 to 5. It says yes to a bid at least as high as its current ask; after the buyer's last bid, to any bid at or above 35% of its room.",
+   "buyer": "Bids 0, then 7/16, 3/4 and 15/16 of half its value (about 22%, 38% and 47% of its value), and half its value in round 5. It says yes to an ask at or below the bid it is about to make, and in round 5 to any ask at or below 65% of its value.",
    "cheat_sheet": {
     "seller": [
-     "Room = 100 - your cost. Open O = cost + 90% of the room; Base B = cost + 80% of the room (both rounded up). Gap G = O - B.",
-     "Asks, rounds 1-5 (round each up): O; B + 9/16 of G; B + 1/4 of G; B + 1/16 of G; B.",
-     "In every round, accept a bid that is at least the ask you are about to make.",
-     "Final answer to their last bid: yes if it is at least cost + 35% of the room (rounded up), otherwise no."
+     "How it goes: there are 5 rounds. In each round you name a price (your ask), then the buyer names one (their bid); in round 1 you speak first, so there is no bid yet. Saying yes to their bid ends the haggle with a deal at that price. After the buyer's round-5 bid you can only say yes or no.",
+     "Your cost is the least you can sell for without losing money. Your room is 100 minus your cost.",
+     "Your opening price O: your cost plus 90% of your room, rounded up.",
+     "Your base price B: your cost plus 80% of your room, rounded up. Your gap G: O minus B.",
+     "Every round, first: say yes if the buyer's latest bid is at least the ask you are about to make.",
+     "Round 1: ask O.",
+     "Round 2: ask B plus 9/16 of G, rounded up.",
+     "Round 3: ask B plus 1/4 of G, rounded up.",
+     "Round 4: ask B plus 1/16 of G, rounded up.",
+     "Round 5: ask B.",
+     "After the buyer's last bid: say yes if it is at least your cost plus 35% of your room; otherwise say no (no deal)."
     ],
     "buyer": [
-     "Cap B = half your value, rounded down.",
-     "Bids, rounds 1-4 (round each down): 0; 7/16 of B; 3/4 of B; 15/16 of B. Accept an ask that is no higher than the bid you are about to make.",
-     "Round 5 (your last bid): accept their ask if it is at most 65% of your value (rounded down); otherwise bid B, or their ask if it is lower."
+     "How it goes: there are 5 rounds. In each round the seller names a price (their ask), then you name one (your bid). Saying yes to their ask ends the haggle with a deal at that price. Your round-5 bid is your last word: the seller can only say yes or no to it.",
+     "Your value is the most the item is worth to you. Never pay more than that.",
+     "Your base B: half your value, rounded down.",
+     "Rounds 1 to 4, first: say yes if their latest ask is no higher than the bid you are about to make.",
+     "Round 1: bid 0.",
+     "Round 2: bid 7/16 of B, rounded down.",
+     "Round 3: bid 3/4 of B, rounded down.",
+     "Round 4: bid 15/16 of B, rounded down.",
+     "Round 5 (your last bid, take it or leave it): say yes if their latest ask is at most 65% of your value; otherwise bid B."
     ]
    },
    "js_impl": {
@@ -1131,135 +1443,161 @@
       }
      ]
     }
+   },
+   "idea": "Move on a fixed schedule that ignores pressure, and keep a lower limit in reserve for the very end so that a deal is not lost over the last few points.",
+   "motivation": {
+    "seller": [
+     "Why a fixed schedule. Your asks come down in steps that shrink every round, whatever the buyer does, so pressure, bluffing or waiting does not speed you up.",
+     "Why a much lower final limit. At the very end you say yes to any bid of at least 35% of your room, far below your asks. The AI agent that designed it tested narrower gaps by trial and error and found that they kept less of the pie against practice opponents; the wide gap gives up some protection against an opponent built to beat you in exchange for more deals and a larger average share.",
+     "How it did. In the final test, as a seller, it kept 46.6% of the pie on average (made a deal in 36% of games; games with no deal count as 0) and 47.4% against an opponent built specifically to beat it."
+    ],
+    "buyer": [
+     "Why a rising schedule. Your bids rise in steps that shrink every round, whatever the seller does, and never go above half your value.",
+     "Why take a last ask up to 65% of your value. A last bid of half your value risks a no; saying yes to a final ask that is not far above it rescues deals. The designer tuned this limit by trial and error.",
+     "How it did. In the final test, as a buyer, it kept 53.8% of the pie on average (made a deal in 48% of games; games with no deal count as 0) and 47.7% against an opponent built specifically to beat it."
+    ]
+   },
+   "steps_note": {
+    "seller": "Your final yes (35% of your room) is far below your last ask (80%). That is the design: the asks keep the price high while there is time, and the low final limit saves deals at the very end.",
+    "buyer": "In round 5 you say yes to an ask up to 65% of your value, though you never bid more than half your value. That is deliberate: the AI designer tuned it by trial and error to rescue deals with sellers who end a little above your bid."
    }
   },
   {
    "code_name": "c2_control_seed_1_s2_g02_1",
    "id": "control_seed1",
-   "name": "Search Winner, Seed 1",
+   "name": "Computer-Tuned Run 1",
    "class": "control",
    "tier": 3,
    "roles": [
-    "control winner, seed 1"
+    "winner of computer-tuning run 1"
    ],
    "site": false,
-   "description": "Automated search (seed 1): holds one high price, with a take-it-or-leave-it last bid as a buyer.",
+   "description": "Computer tuning, run 1: holds one high price, with a take-it-or-leave-it last bid as a buyer.",
    "why": "",
-   "seller": "26-parameter rule; with these numbers its end-game switch comes after its last ask, so it holds one high opening ask (near 100, pulled a third of the way toward the posted price) in every round, accepts only bids at least that high, and at the end accepts a bid only if it leaves a set share of its target profit.",
-   "buyer": "Holds a low opening bid in rounds 1-4 and makes a take-it-or-leave-it last bid two-thirds of the way from its target to the posted price; it is then committed to that price.",
+   "seller": "A 26-number template; with these numbers its end-game switch comes after its last ask, so it holds one high opening ask (near 100, pulled a third of the way toward the price theory recommends) in every round, says yes only to bids at least that high, and at the end says yes only to a bid that leaves a set share of its target profit.",
+   "buyer": "Holds a low opening bid in rounds 1 to 4 and makes a take-it-or-leave-it last bid two-thirds of the way from its target to the price theory recommends.",
    "cheat_sheet": null,
    "js_impl": null,
-   "not_in_simulator": "26 interacting parameters; not ported."
+   "not_in_simulator": "26 interacting numbers; not in the practice simulator."
   },
   {
    "code_name": "c2_control_seed_2_s1_g02_1",
    "id": "control_seed2",
-   "name": "Search Winner, Seed 2",
+   "name": "Computer-Tuned Run 2",
    "class": "control",
    "tier": 3,
    "roles": [
-    "control winner, seed 2"
+    "winner of computer-tuning run 2"
    ],
    "site": false,
-   "description": "Automated search (seed 2): holds one high price, with a take-it-or-leave-it last bid as a buyer.",
+   "description": "Computer tuning, run 2: holds one high price, with a take-it-or-leave-it last bid as a buyer.",
    "why": "",
-   "seller": "26-parameter rule; with these numbers it holds one high opening ask in every round (its end-game switch comes after its last ask), accepts only bids at least that high, and at the end needs about 10 points of profit or a set share of its target.",
-   "buyer": "Holds a low opening bid in rounds 1-4 and makes a take-it-or-leave-it last bid 87% of the way from its target to the posted price.",
+   "seller": "A 26-number template; with these numbers it holds one high opening ask in every round (its end-game switch comes after its last ask), says yes only to bids at least that high, and at the end needs about 10 points of profit or a set share of its target.",
+   "buyer": "Holds a low opening bid in rounds 1 to 4 and makes a take-it-or-leave-it last bid 87% of the way from its target to the price theory recommends.",
    "cheat_sheet": null,
    "js_impl": null,
-   "not_in_simulator": "26 interacting parameters; not ported."
+   "not_in_simulator": "26 interacting numbers; not in the practice simulator."
   },
   {
    "code_name": "c2_control_seed_3_s4_g02_1",
    "id": "control_seed3",
-   "name": "Search Winner, Seed 3",
+   "name": "Computer-Tuned Run 3",
    "class": "control",
    "tier": 3,
    "roles": [
-    "control winner, seed 3"
+    "winner of computer-tuning run 3"
    ],
    "site": false,
-   "description": "Automated search (seed 3): a very slow conceder with a high target and a firm final margin.",
+   "description": "Computer tuning, run 3: a very slow conceder with a high target and a firm final margin.",
    "why": "",
-   "seller": "26-parameter rule; with these numbers: opens near 100, barely concedes until the end toward a target well above its cost, mirrors the buyer's concessions, accepts bids within about 15 points of its next ask, and at the end needs at least about 17 points of profit.",
+   "seller": "A 26-number template; with these numbers it opens near 100, barely gives ground until the end, moving toward a target well above its cost, mirrors the buyer's steps, says yes to bids within about 15 points of its next ask, and at the end needs at least about 17 points of profit.",
    "buyer": "The mirror image on the buyer's side.",
    "cheat_sheet": null,
    "js_impl": null,
-   "not_in_simulator": "26 interacting parameters; not ported."
+   "not_in_simulator": "26 interacting numbers; not in the practice simulator."
   },
   {
    "code_name": "c2_control_seed_4_s1_g02_1",
    "id": "control_seed4",
-   "name": "Search Winner, Seed 4",
+   "name": "Computer-Tuned Run 4",
    "class": "control",
    "tier": 3,
    "roles": [
-    "control winner, seed 4"
+    "winner of computer-tuning run 4"
    ],
    "site": false,
-   "description": "Automated search (seed 4): holds one high price, with a take-it-or-leave-it last bid as a buyer.",
+   "description": "Computer tuning, run 4: holds one high price, with a take-it-or-leave-it last bid as a buyer.",
    "why": "",
-   "seller": "26-parameter rule; with these numbers it holds one high opening ask in every round, accepts only bids at least that high, and at the end needs about 13 points of profit.",
-   "buyer": "Holds a low opening bid in rounds 1-4 and makes a take-it-or-leave-it last bid 63% of the way from its target to the posted price.",
+   "seller": "A 26-number template; with these numbers it holds one high opening ask in every round, says yes only to bids at least that high, and at the end needs about 13 points of profit.",
+   "buyer": "Holds a low opening bid in rounds 1 to 4 and makes a take-it-or-leave-it last bid 63% of the way from its target to the price theory recommends.",
    "cheat_sheet": null,
    "js_impl": null,
-   "not_in_simulator": "26 interacting parameters; not ported."
+   "not_in_simulator": "26 interacting numbers; not in the practice simulator."
   },
   {
    "code_name": "derived/a_star_H1",
    "id": "ablation_h1",
-   "name": "Open Floor without the Shade (ablation H1)",
+   "name": "Open Floor without the Shade (test version H1)",
    "class": "derived",
    "tier": 2,
    "roles": [
-    "A* ablation H1"
+    "test version of the AI-designed strategy (H1)"
    ],
    "site": false,
-   "description": "A research check, not a recommendation: Open Floor whose offers reveal its true limit (seller asks cost + 30; buyer's last bid is its full value).",
+   "description": "A research check, not a recommendation: Open Floor whose prices show its true limit (the seller asks its cost plus 30; the buyer's last bid is its full value).",
    "why": "",
-   "seller": "Asks its cost (rounded up) plus 30 (at most 100) in every round and accepts bids at least that high; after the buyer's last bid it still requires the 37% floor.",
-   "buyer": "Bids a quarter of its value in rounds 1-4 and its full value in round 5 (rounded down); accepts an ask no higher than the bid it is about to make.",
+   "seller": "Asks its cost (rounded up) plus 30 (no more than 100) in every round and says yes to bids at least that high; after the buyer's last bid it still requires the 37% floor.",
+   "buyer": "Bids a quarter of its value in rounds 1 to 4 and its full value in round 5 (rounded down); says yes to an ask no higher than the bid it is about to make.",
    "cheat_sheet": {
     "seller": [
-     "Every round, ask your cost rounded up + 30 (at most 100). Accept a bid at least that high.",
-     "Final answer to their last bid: yes if it is at least cost + 37% of (100 - cost), rounded up; otherwise no."
+     "How it goes: there are 5 rounds. In each round you name a price (your ask), then the buyer names one (their bid); in round 1 you speak first, so there is no bid yet. Saying yes to their bid ends the haggle with a deal at that price. After the buyer's round-5 bid you can only say yes or no.",
+     "Your cost is the least you can sell for without losing money. Your room is 100 minus your cost.",
+     "Your ask A: your cost rounded up, plus 30 (no more than 100).",
+     "Every round (1 to 5): say yes if the buyer's latest bid is A or more; otherwise ask A.",
+     "After the buyer's last bid: say yes if it is at least your cost plus 37% of your room; otherwise say no (no deal)."
     ],
     "buyer": [
-     "Rounds 1-4: bid a quarter of your value; round 5: your full value (round each down).",
-     "Accept an ask no higher than the bid you are about to make."
+     "How it goes: there are 5 rounds. In each round the seller names a price (their ask), then you name one (your bid). Saying yes to their ask ends the haggle with a deal at that price. Your round-5 bid is your last word: the seller can only say yes or no to it.",
+     "Your value is the most the item is worth to you. Never pay more than that.",
+     "Rounds 1 to 4: say yes if their latest ask is no more than a quarter of your value; otherwise bid a quarter of your value, rounded down.",
+     "Round 5 (your last bid): say yes if their latest ask is no more than your value; otherwise bid your value, rounded down."
     ]
    },
    "js_impl": null,
-   "not_in_simulator": "Ablation used to test why A* works; not a strategy to use."
+   "not_in_simulator": "A test version used to check why Open Floor works; not a strategy to use."
   },
   {
    "code_name": "derived/a_star_H2",
    "id": "ablation_h2",
-   "name": "Open Floor with a Soft Ending (ablation H2)",
+   "name": "Open Floor with a Soft Ending (test version H2)",
    "class": "derived",
    "tier": 2,
    "roles": [
-    "A* ablation H2"
+    "test version of the AI-designed strategy (H2)"
    ],
    "site": false,
-   "description": "A research check: Open Floor for four rounds, then a baseline ending (seller asks its cost, accepts any profitable bid; buyer bids its full value).",
+   "description": "A research check: Open Floor for four rounds, then a plain ending (the seller asks its cost and takes any profitable bid; the buyer bids its full value).",
    "why": "",
-   "seller": "Rounds 1-4 as Open Floor; round 5: asks its cost (rounded up); final answer: any profitable bid.",
-   "buyer": "Rounds 1-4 as Open Floor; round 5: bids its full value (rounded down) and accepts any ask at or below it.",
+   "seller": "Rounds 1 to 4 as Open Floor; round 5: asks its cost (rounded up); final answer: any profitable bid.",
+   "buyer": "Rounds 1 to 4 as Open Floor; round 5: bids its full value (rounded down) and says yes to any ask at or below it.",
    "cheat_sheet": {
     "seller": [
-     "Rounds 1-4: ask F + 30 (at most 100), where F = cost + 37% of (100 - cost), rounded up.",
-     "Round 5: ask your cost, rounded up.",
-     "In every round, accept a bid at least as high as the ask you are about to make.",
-     "Final answer to their last bid: yes if it is at or above your cost (rounded up), otherwise no."
+     "How it goes: there are 5 rounds. In each round you name a price (your ask), then the buyer names one (their bid); in round 1 you speak first, so there is no bid yet. Saying yes to their bid ends the haggle with a deal at that price. After the buyer's round-5 bid you can only say yes or no.",
+     "Your cost is the least you can sell for without losing money. Your room is 100 minus your cost.",
+     "Your floor F: your cost plus 37% of your room, rounded up. Your ask A: F plus 30 (no more than 100).",
+     "Rounds 1 to 4: say yes if the buyer's latest bid is A or more; otherwise ask A.",
+     "Round 5: say yes if their latest bid is at least your cost; otherwise ask your cost, rounded up.",
+     "After the buyer's last bid: say yes if it is at least your cost; otherwise say no (no deal)."
     ],
     "buyer": [
-     "Rounds 1-4: bid a quarter of your value; round 5: your full value (round each down).",
-     "Accept an ask no higher than the bid you are about to make."
+     "How it goes: there are 5 rounds. In each round the seller names a price (their ask), then you name one (your bid). Saying yes to their ask ends the haggle with a deal at that price. Your round-5 bid is your last word: the seller can only say yes or no to it.",
+     "Your value is the most the item is worth to you. Never pay more than that.",
+     "Rounds 1 to 4: say yes if their latest ask is no more than a quarter of your value; otherwise bid a quarter of your value, rounded down.",
+     "Round 5 (your last bid): say yes if their latest ask is no more than your value; otherwise bid your value, rounded down."
     ]
    },
    "js_impl": null,
-   "not_in_simulator": "Ablation used to test why A* works; not a strategy to use."
+   "not_in_simulator": "A test version used to check why Open Floor works; not a strategy to use."
   },
   {
    "code_name": "derived/a_star_Htheory",
@@ -1268,28 +1606,31 @@
    "class": "derived",
    "tier": 2,
    "roles": [
-    "A* theory check"
+    "test version of the AI-designed strategy (lenient final answer)"
    ],
    "site": false,
-   "description": "A research check: Open Floor whose seller accepts any profitable final bid instead of insisting on its floor.",
+   "description": "A research check: Open Floor whose seller says yes to any profitable last bid instead of insisting on its floor.",
    "why": "",
-   "seller": "As Open Floor, except that after the buyer's last bid it accepts any bid at or above its cost.",
-   "buyer": "Identical to Open Floor.",
+   "seller": "As Open Floor, except that after the buyer's last bid it says yes to any bid at or above its cost.",
+   "buyer": "The same as Open Floor.",
    "cheat_sheet": {
     "seller": [
-     "Room = 100 - your cost. Floor F = cost + 37% of the room, rounded up.",
-     "Every round, ask F + 30 (at most 100). Don't move.",
-     "If a bid is at least your ask, accept.",
-     "Final answer to their last bid: yes if it is at or above your cost (rounded up), otherwise no."
+     "How it goes: there are 5 rounds. In each round you name a price (your ask), then the buyer names one (their bid); in round 1 you speak first, so there is no bid yet. Saying yes to their bid ends the haggle with a deal at that price. After the buyer's round-5 bid you can only say yes or no.",
+     "Your cost is the least you can sell for without losing money. Your room is 100 minus your cost.",
+     "Your floor F: your cost plus 37% of your room, rounded up. You never sell below F.",
+     "Your ask A: F plus 30, but no more than 100.",
+     "Every round (1 to 5): say yes if the buyer's latest bid is A or more; otherwise ask A. Do not move.",
+     "After the buyer's last bid: say yes if it is at least your cost; otherwise say no (no deal)."
     ],
     "buyer": [
-     "Rounds 1-4: bid a quarter of your value (rounded down). Don't move.",
-     "Round 5 (your last bid): bid 60% of your value (rounded down). Never pay more.",
-     "If the seller asks no more than the bid you are about to make, accept."
+     "How it goes: there are 5 rounds. In each round the seller names a price (their ask), then you name one (your bid). Saying yes to their ask ends the haggle with a deal at that price. Your round-5 bid is your last word: the seller can only say yes or no to it.",
+     "Your value is the most the item is worth to you. Never pay more than that.",
+     "Rounds 1 to 4: say yes if their latest ask is no more than a quarter of your value; otherwise bid a quarter of your value (25%), rounded down. Do not move.",
+     "Round 5 (your last bid, take it or leave it): say yes if their latest ask is no more than 60% of your value; otherwise bid 60% of your value, rounded down. You never pay more than that."
     ]
    },
    "js_impl": null,
-   "not_in_simulator": "Theory check used to test why A* works; not a strategy to use."
+   "not_in_simulator": "A test version used to check why Open Floor works; not a strategy to use."
   },
   {
    "code_name": "never_trade",
@@ -1298,7 +1639,7 @@
    "class": "tactics",
    "tier": 1,
    "roles": [
-    "reference (zero)"
+    "reference point (zero)"
    ],
    "site": false,
    "description": "A reference point: walks away at its first turn, so it never trades and always gets 0.",
@@ -1307,14 +1648,14 @@
    "buyer": "Walks away at once.",
    "cheat_sheet": {
     "seller": [
-     "Walk away at your first turn."
+     "At your first turn, walk away (no deal)."
     ],
     "buyer": [
-     "Walk away at your first turn."
+     "At your first turn, walk away (no deal)."
     ]
    },
    "js_impl": null,
-   "not_in_simulator": "Reference point, not a strategy."
+   "not_in_simulator": "A reference point, not a strategy."
   }
  ]
 }

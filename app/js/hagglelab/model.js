@@ -40,7 +40,7 @@
   function better(role, a, b) { return role === SELLER ? a >= b : a <= b; }
   function betterOf(role, a, b) { return role === SELLER ? Math.max(a, b) : Math.min(a, b); }
   function worseOf(role, a, b) { return role === SELLER ? Math.min(a, b) : Math.max(a, b); }
-  /** Round a real price in the own favour: ceil (seller) or floor (buyer). */
+  /** Round a real price in the own favor: ceil (seller) or floor (buyer). */
   function roundSelf(role, x) { return role === SELLER ? Math.ceil(x) : Math.floor(x); }
   function clip(x, lo, hi) { return Math.min(hi, Math.max(lo, x)); }
   function clipPrice(x) { return clip(x, PRICE_MIN, PRICE_MAX); }
