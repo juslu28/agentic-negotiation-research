@@ -20,3 +20,12 @@ render overview_v2 --css overview.css
 node print_pdf.mjs report_v2.html report_v2.pdf
 node print_pdf.mjs overview_v2.html overview_v2.pdf
 echo "built report/report_v2.pdf and report/overview_v2.pdf"
+
+# paper/ at the top of the repository holds byte-identical copies, so that visitors find the PDFs at once.
+mkdir -p ../paper
+cp report_v2.pdf ../paper/paper.pdf
+cp overview_v2.pdf ../paper/overview.pdf
+echo "copied them to paper/paper.pdf and paper/overview.pdf"
+
+# the web versions on the site (app/paper.html, app/overview.html, figures in app/img/paper/)
+python3 ../scripts/site/build_paper_pages.py

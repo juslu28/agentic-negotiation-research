@@ -1,14 +1,16 @@
 """The root vercel.json and app/vercel.json agree, the site is served from app/, and every page (HaggleLab's home,
-plan, guide and research pages, and the iteration-1 research explorer at /research/) is same-origin only and
-CSP-clean. Links (<a href>) to the project's GitHub repository are navigation, not resources, and are allowed."""
+plan, guide and research pages, the web versions of the paper and the overview, and the iteration-1 research
+explorer at /research/) is same-origin only and CSP-clean. Links (<a href>) to the project's GitHub repository are
+navigation, not resources, and are allowed; on the paper pages, so are the reference list's links to cited works."""
 import json
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 APP = ROOT / "app"
-PAGES = ["index.html", "plan.html", "guide.html", "study.html", "research/index.html"]
-REPO = "https://github.com/juslu28/agentic-negotiation-research/"
+PAGES = ["index.html", "plan.html", "guide.html", "study.html", "paper.html", "overview.html", "research/index.html"]
+PAPER_PAGES = {"paper.html", "overview.html"}       # their <a> links to cited works are navigation too
+REPO = "https://github.com/juslu28/agentic-negotiation-research"
 
 
 def _load(p):
@@ -37,9 +39,10 @@ def test_csp_is_same_origin_only():
     assert any(r["source"].startswith("/data/") for r in c["headers"])      # cache headers for app/data/
 
 
-def _refs(html):
-    """Every src/href except <a> links to the project's GitHub repository."""
-    links = set(re.findall(r'<a\s[^>]*href="(%s[^"]*)"' % re.escape(REPO), html))
+def _refs(html, any_link=False):
+    """Every src/href except <a> links to the project's GitHub repository (any external <a> link if any_link)."""
+    pat = r'https?://[^"]*' if any_link else re.escape(REPO) + r'(?:/[^"]*)?'
+    links = set(re.findall(r'<a\s[^>]*href="(%s)"' % pat, html))
     return [u for u in re.findall(r'(?:src|href)="([^"]+)"', html) if u not in links]
 
 
@@ -47,7 +50,7 @@ def test_pages_have_no_external_resources_and_all_local_refs_exist():
     for p in PAGES:
         html = (APP / p).read_text()
         base = (APP / p).parent
-        for u in _refs(html):
+        for u in _refs(html, any_link=p in PAPER_PAGES):
             assert not u.startswith(("http:", "https:", "//", "data:")), (p, u)
             if u.startswith("#") or u.startswith("mailto:"):
                 continue

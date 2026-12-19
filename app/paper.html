@@ -1,0 +1,1504 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="color-scheme" content="light dark">
+<title>The paper · HaggleLab</title>
+<meta name="description" content="The full research paper behind HaggleLab: AI-designed bargaining strategies against a tuned conventional baseline, evaluated once on opponents neither side had seen.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/hagglelab.css">
+<link rel="stylesheet" href="/css/paper.css">
+<script src="/js/theme-init.js"></script>
+</head>
+<body data-page="paper">
+<a class="skip" href="#main">Skip to content</a>
+<header class="hl-header">
+  <div class="hl-wrap">
+    <a class="hl-logo" href="/" aria-label="HaggleLab home"><svg aria-hidden="true"><use href="/img/icons.svg#i-logo"/></svg><span>Haggle<b>Lab</b></span></a>
+    <nav class="hl-nav" aria-label="Main">
+      <a href="/guide.html"><span class="long">Strategy guide</span><span class="short">Guide</span></a>
+      <a href="/study.html">Research</a>
+      <a href="/paper.html" aria-current="page">Paper</a>
+    </nav>
+    <button id="theme" class="theme-btn" type="button" aria-label="Color theme"><svg aria-hidden="true"><use href="/img/icons.svg#i-auto"/></svg></button>
+  </div>
+</header>
+
+<main id="main" class="paper-wrap">
+<article class="paper paper-paper">
+<header class="paper-head">
+<div class="eyebrow"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#i-book"/></svg>The paper</div>
+<h1 class="paper-title">AI-Designed Bargaining Strategies Did Not Outperform a Tuned Conventional Baseline: A Pre-Specified Held-Out Evaluation in a Five-Round Price Negotiation</h1>
+<p class="paper-meta">Agentic Negotiation Research project · December 2026</p>
+<p class="paper-note">This is the web version of the paper (<a href="https://github.com/juslu28/agentic-negotiation-research/blob/main/paper/paper.pdf">PDF</a>). For a short, plain-language read, see <a href="/overview.html">the overview</a>.</p>
+</header>
+<nav class="paper-toc" aria-labelledby="toc-h">
+<h2 id="toc-h">Contents</h2>
+<ul>
+<li><a href="#abstract" id="toc-abstract">Abstract</a></li>
+<li><a href="#introduction" id="toc-introduction">1. Introduction</a></li>
+<li><a href="#background-and-related-work" id="toc-background-and-related-work">2. Background and related work</a></li>
+<li><a href="#the-bargaining-game" id="toc-the-bargaining-game">3. The bargaining game</a></li>
+<li><a href="#experimental-design" id="toc-experimental-design">4. Experimental design</a></li>
+<li><a href="#results" id="toc-results">5. Results</a></li>
+<li><a href="#discussion" id="toc-discussion">6. Discussion</a></li>
+<li><a href="#limitations" id="toc-limitations">7. Limitations</a></li>
+<li><a href="#future-work" id="toc-future-work">8. Future work</a></li>
+<li><a href="#conclusion" id="toc-conclusion">9. Conclusion</a></li>
+<li><a href="#reproducibility-and-data-availability" id="toc-reproducibility-and-data-availability">Reproducibility and data availability</a></li>
+<li><a href="#references" id="toc-references">References</a></li>
+<li><a href="#appendix-a.-deviations-from-the-protocol" id="toc-appendix-a.-deviations-from-the-protocol">Appendix A. Deviations from the protocol</a></li>
+<li><a href="#appendix-b.-comparison-with-the-first-iteration" id="toc-appendix-b.-comparison-with-the-first-iteration">Appendix B. Comparison with the first iteration</a></li>
+<li><a href="#appendix-c.-implementation-details" id="toc-appendix-c.-implementation-details">Appendix C. Implementation details</a></li>
+<li><a href="#appendix-d.-league-dynamics" id="toc-appendix-d.-league-dynamics">Appendix D. League dynamics</a></li>
+<li><a href="#appendix-e.-per-role-breakdown-exploratory" id="toc-appendix-e.-per-role-breakdown-exploratory">Appendix E. Per-role breakdown (exploratory)</a></li>
+<li><a href="#appendix-f.-sources-of-reported-numbers" id="toc-appendix-f.-sources-of-reported-numbers">Appendix F. Sources of reported numbers</a></li>
+</ul>
+</nav>
+<div class="paper-body">
+<section id="abstract" class="unnumbered abstract">
+<h2 class="unnumbered">Abstract</h2>
+<p>Language-model agents are increasingly used to design negotiation strategies, and it is an open empirical question whether the strategies they write generalize better than conventional ones. This paper reports a pre-specified, once-only held-out evaluation in a five-round bilateral price negotiation with private values in which a deal is always possible. Six AI agents, working in two teams of three, wrote strategies as code in an open league over three design cycles (generations). The conventional arm comprised CMA-ES tuning of a 26-parameter strategy family (five seeds, each matched to the league’s game spend per generation), a three-parameter rule search, four theory-derived strategies, published negotiation agents and common tactics. One rule, weighting surplus and robustness to attackers equally, selected each arm’s candidate on development opponents; both were frozen and evaluated once against 124 held-out opponents in four groups. The league’s selection earned 46.7% of the expected gains from trade, averaged over all games including those that ended without agreement, and the conventional selection, a CMA-ES-tuned strategy, 53.5% (difference −6.81 percentage points; 95% confidence interval −8.35 to −5.26, clustered by opponent), so the league’s selection was worse under the pre-specified rule. The gap arose almost entirely in the seller role and was largest against synthetic, human-calibrated opponent models. A post-freeze attacker search also exploited the league’s selection more (44.9% retained against 51.2%), whereas an attacker that reads the strategy’s code reversed this ordering. Exploratory analyses associate the gap with a lenient end-game rule found by tuning and with a selection-time overestimate of the league candidate’s robustness. The evidence concerns AI design in place of, not in addition to, parameter tuning, in one short league run.</p>
+</section>
+<h2 id="introduction">1. Introduction</h2>
+<p>Software agents that negotiate on behalf of people are moving from research competitions into consumer settings <span class="citation" data-cites="zhu2025automated bansal2025magentic">(<a href="#ref-zhu2025automated" role="doc-biblioref">Zhu et al. 2025</a>; <a href="#ref-bansal2025magentic" role="doc-biblioref">Bansal et al. 2025</a>)</span>, and language models are now used both as negotiators and as designers of negotiating programs. A strategy written as code has practical advantages over a prompted language model: it is deterministic, auditable, cheap to run, and its behavior can be frozen and tested. Whether an AI system that writes such code produces better strategies than the established alternatives, namely bargaining theory, published competition agents, and automatic parameter tuning, is an empirical question. Answering it requires guarding against overfitting to the evaluation: the designs must be frozen before they meet the test opponents, and the test must be run once.</p>
+<p>This study is the second iteration of a project whose first iteration compared AI-designed and tuned strategies in a longer game with independent values (Appendix B). It studies one question, stated in a written protocol fixed before any strategy was designed (quoted verbatim):</p>
+<blockquote>
+<p>When AI agents compete in an open league to design haggling strategies for a simple five-round price negotiation in which a deal is always possible, does the strategy they select capture more of the available surplus than the strongest non-AI strategy (automated search, simple rules, theory, published agents, common tactics), against opponents no designer has seen — and how exploitable is it?</p>
+</blockquote>
+<p>In the protocol’s wording, automated search refers to the CMA-ES tuning of Section 4.3, and the opponents no designer has seen are unseen instances (Section 4.1 specifies which are also unseen designs).</p>
+<p>The contributions are as follows.</p>
+<ul>
+<li>A pre-specified comparison between strategies selected from an open league of language-model coding agents and strategies selected from a conventional toolkit whose tuning budget was matched to the league’s game spend, with both candidates frozen and evaluated once against a sealed, four-group held-out pool, and with uncertainty quantified across held-out opponents rather than only across simulated games.</li>
+<li>An exploitability evaluation from the user’s side, in which a post-freeze attacker search maximizes its own payoff against each frozen strategy, and an attacker that reads the strategy’s code is reported separately.</li>
+<li>A negative primary result together with descriptive and exploratory analyses that locate the gap by role, opponent group, behavioral mechanism and selection step, and that describe what the league produced over its three generations.</li>
+<li>A classification of every member of the ranking set (the 26 frozen strategies of Section 4.5) by how easily a person could execute it, and a practical-significance comparison of the best strategy with strategies that need no computer.</li>
+</ul>
+<p>The main finding is negative for the league’s selection. Its candidate, Open Floor (A*), earned 46.7% of the pie against held-out opponents; the conventional candidate, the Computer-Tuned Champion (C*), earned 53.5%. The difference is Δ = −6.81 share points, with a 95% CI of −8.35 to −5.26 that lies entirely below zero and below the pre-specified margin. The gap is concentrated in the seller role and against synthetic human-calibrated opponents. C* was also harder for the pre-specified attacker search to exploit, although an attacker that reads its code exploited it more than any strategy written by the league agents. By design, the comparison is one of AI design in place of tuning, at a small budget, over three short generations of one league; it does not show that AI agents cannot improve on tuning.</p>
+<p>Section 2 reviews related work. Section 3 defines the game, Section 4 the experimental design and the strategies compared, and Section 5 the results. Section 6 discusses explanations and threats to validity, and Sections 7 to 9 give limitations, future work and conclusions. Appendix A lists every deviation from the protocol, Appendix B compares the study with the first iteration, Appendix C gives implementation details, Appendix D describes the league’s dynamics, Appendix E gives an exploratory per-role breakdown, and Appendix F lists the source files of all reported numbers and figures.</p>
+<h2 id="background-and-related-work">2. Background and related work</h2>
+<h3 id="bargaining-with-incomplete-information-and-deadlines">2.1 Bargaining with incomplete information and deadlines</h3>
+<p>Alternating-offers bargaining with complete information has a unique subgame-perfect equilibrium in which agreement is immediate and shares depend on patience <span class="citation" data-cites="rubinstein1982perfect">(<a href="#ref-rubinstein1982perfect" role="doc-biblioref">Rubinstein 1982</a>)</span>. In the finite-horizon version without discounting, the player who makes the last offer holds the advantage at a hard deadline <span class="citation" data-cites="stahl1972bargaining">(<a href="#ref-stahl1972bargaining" role="doc-biblioref">Ståhl 1972</a>)</span>. When values are private and their ranges overlap, no incentive-compatible, individually rational and budget-balanced mechanism is always efficient <span class="citation" data-cites="myerson1983efficient">(<a href="#ref-myerson1983efficient" role="doc-biblioref">Myerson and Satterthwaite 1983</a>)</span>; for the sealed-bid double auction, a linear equilibrium attains the second best <span class="citation" data-cites="chatterjee1983bargaining">(<a href="#ref-chatterjee1983bargaining" role="doc-biblioref">Chatterjee and Samuelson 1983</a>)</span>, but the same game also has much worse equilibria, including no trade <span class="citation" data-cites="leininger1989equilibria">(<a href="#ref-leininger1989equilibria" role="doc-biblioref">Leininger, Linhart, and Radner 1989</a>)</span>. Deadlines concentrate agreements at the final moment, both in laboratory bargaining <span class="citation" data-cites="roth1988deadline">(<a href="#ref-roth1988deadline" role="doc-biblioref">Roth, Murnighan, and Schoumaker 1988</a>)</span> and in models in which players cannot perfectly control the timing of their offers <span class="citation" data-cites="ma1993bargaining">(<a href="#ref-ma1993bargaining" role="doc-biblioref">Ma and Manove 1993</a>)</span>.</p>
+<p>A second strand treats bargaining as a contest of commitment. Schelling argued that the ability to bind oneself is a source of bargaining power <span class="citation" data-cites="schelling1956essay">(<a href="#ref-schelling1956essay" role="doc-biblioref">Schelling 1956</a>)</span>, and delegation to an agent with fixed instructions is one way to commit <span class="citation" data-cites="fershtman1991observable">(<a href="#ref-fershtman1991observable" role="doc-biblioref">Fershtman, Judd, and Kalai 1991</a>)</span>. Incompatible commitments, however, produce disagreement <span class="citation" data-cites="crawford1982theory">(<a href="#ref-crawford1982theory" role="doc-biblioref">Crawford 1982</a>)</span>. Adding a small probability of obstinate types to alternating offers turns the equilibrium into a war of attrition <span class="citation" data-cites="abreu2000bargaining">(<a href="#ref-abreu2000bargaining" role="doc-biblioref">Abreu and Gul 2000</a>)</span>; outside options neutralize obstinacy <span class="citation" data-cites="compte2002role">(<a href="#ref-compte2002role" role="doc-biblioref">Compte and Jehiel 2002</a>)</span>, and evolutionary dynamics can favor obstinate demands <span class="citation" data-cites="ellingsen1997evolution">(<a href="#ref-ellingsen1997evolution" role="doc-biblioref">Ellingsen 1997</a>)</span>. Against a buyer with private values, a seller who can commit does best by posting a take-it-or-leave-it price <span class="citation" data-cites="riley1983optimal">(<a href="#ref-riley1983optimal" role="doc-biblioref">Riley and Zeckhauser 1983</a>)</span>, which bounds what toughness can gain against a best-responding opponent. A frozen strategy is a committed type in this sense, so these results bear directly on code delegates.</p>
+<h3 id="automated-negotiation-agents">2.2 Automated negotiation agents</h3>
+<p>Heuristic negotiation tactics set each offer as a function of time, resources or the opponent’s behavior; a single concession exponent separates Boulware tactics, which hold firm until the deadline, from conceders <span class="citation" data-cites="faratin1998negotiation">(<a href="#ref-faratin1998negotiation" role="doc-biblioref">Faratin, Sierra, and Jennings 1998</a>)</span>. Mixtures of such tactics have been evolved with genetic algorithms, and the best mixture depended on the opponents <span class="citation" data-cites="matos1998determining">(<a href="#ref-matos1998determining" role="doc-biblioref">Matos, Sierra, and Jennings 1998</a>)</span>. The bidding–opponent model–acceptance decomposition allowed components of competition agents to be recombined into agents that outperformed the originals <span class="citation" data-cites="baarslag2014decoupling">(<a href="#ref-baarslag2014decoupling" role="doc-biblioref">Baarslag et al. 2014</a>)</span>.</p>
+<p>The Automated Negotiating Agents Competition (ANAC) has provided a common benchmark since 2010. Its organizers concluded that no strategy beats all others in all scenarios and that tough agents tended to do well <span class="citation" data-cites="baarslag2015anac jonker2017anac">(<a href="#ref-baarslag2015anac" role="doc-biblioref">Baarslag et al. 2015</a>; <a href="#ref-jonker2017anac" role="doc-biblioref">Jonker et al. 2017</a>)</span>. An empirical game-theoretic reanalysis of the 2011 finalists showed that rankings depend on the field and that the most robust strategy need not win <span class="citation" data-cites="baarslag2013evaluating">(<a href="#ref-baarslag2013evaluating" role="doc-biblioref">Baarslag et al. 2013</a>)</span>. Automated algorithm configuration of one parameterized agent outperformed past competition agents <span class="citation" data-cites="renting2020automated">(<a href="#ref-renting2020automated" role="doc-biblioref">Renting, Hoos, and Jonker 2020</a>)</span>, which indicates that parameter tuning is a strong baseline for any new design method. The present study uses tuning of a parameterized family as the principal conventional comparator for that reason.</p>
+<h3 id="evaluation-in-populations-population-based-training-and-exploitability">2.3 Evaluation in populations, population-based training and exploitability</h3>
+<p>Round-robin tournament scores depend on the field <span class="citation" data-cites="axelrod1980effective axelrod1981evolution">(<a href="#ref-axelrod1980effective" role="doc-biblioref">Axelrod 1980</a>; <a href="#ref-axelrod1981evolution" role="doc-biblioref">Axelrod and Hamilton 1981</a>)</span>, and strategies trained by search can dominate the field they were trained in <span class="citation" data-cites="harper2017reinforcement">(<a href="#ref-harper2017reinforcement" role="doc-biblioref">Harper et al. 2017</a>)</span>. Evolutionary stability <span class="citation" data-cites="maynardsmith1973logic">(<a href="#ref-maynardsmith1973logic" role="doc-biblioref">Maynard Smith and Price 1973</a>)</span> and replicator dynamics <span class="citation" data-cites="taylor1978evolutionary">(<a href="#ref-taylor1978evolutionary" role="doc-biblioref">Taylor and Jonker 1978</a>)</span> provide population-level criteria, but pure evolutionarily stable strategies need not exist in repeated games <span class="citation" data-cites="boyd1987no">(<a href="#ref-boyd1987no" role="doc-biblioref">Boyd and Lorberbaum 1987</a>)</span>. Empirical game-theoretic analysis estimates a meta-game by simulation and analyzes its equilibria <span class="citation" data-cites="wellman2006methods wellman2025empirical">(<a href="#ref-wellman2006methods" role="doc-biblioref">Wellman 2006</a>; <a href="#ref-wellman2025empirical" role="doc-biblioref">Wellman, Tuyls, and Greenwald 2025</a>)</span>. Nash averaging <span class="citation" data-cites="balduzzi2018reevaluating">(<a href="#ref-balduzzi2018reevaluating" role="doc-biblioref">Balduzzi et al. 2018</a>)</span> and α-Rank <span class="citation" data-cites="omidshafiei2019alpharank">(<a href="#ref-omidshafiei2019alpharank" role="doc-biblioref">Omidshafiei et al. 2019</a>)</span> rank agents within such meta-games, whose real instances often cycle among strategies of middling strength <span class="citation" data-cites="czarnecki2020spinning">(<a href="#ref-czarnecki2020spinning" role="doc-biblioref">Czarnecki et al. 2020</a>)</span>.</p>
+<p>Population-based methods generate strategies by repeated best response. The double oracle algorithm <span class="citation" data-cites="mcmahan2003planning">(<a href="#ref-mcmahan2003planning" role="doc-biblioref">McMahan, Gordon, and Blum 2003</a>)</span> and Policy-Space Response Oracles (PSRO) <span class="citation" data-cites="lanctot2017unified marris2021multiagent">(<a href="#ref-lanctot2017unified" role="doc-biblioref">Lanctot et al. 2017</a>; <a href="#ref-marris2021multiagent" role="doc-biblioref">Marris et al. 2021</a>)</span> grow a population by adding best responses to a meta-strategy. League training, in which a population of main agents and dedicated exploiters co-evolve, was used at scale in StarCraft II <span class="citation" data-cites="vinyals2019grandmaster">(<a href="#ref-vinyals2019grandmaster" role="doc-biblioref">Vinyals et al. 2019</a>)</span>; population-based training adapts members of a population by exploiting and exploring around the current best <span class="citation" data-cites="jaderberg2017population">(<a href="#ref-jaderberg2017population" role="doc-biblioref">Jaderberg et al. 2017</a>)</span>; and quality-diversity methods such as MAP-Elites maintain a diverse archive rather than a single optimum <span class="citation" data-cites="mouret2015illuminating">(<a href="#ref-mouret2015illuminating" role="doc-biblioref">Mouret and Clune 2015</a>)</span>. The league in this study borrows from these designs: it combines main entries, attacker entries aimed at the leaders, a behavioral-novelty slot, and two islands (separate subpopulations) that exchange results but not code. The conventional arm uses CMA-ES <span class="citation" data-cites="hansen2001completely">(<a href="#ref-hansen2001completely" role="doc-biblioref">Hansen and Ostermeier 2001</a>)</span>, a standard evolution strategy for continuous parameters.</p>
+<p>Exploitability is the payoff an opponent can secure by best-responding. In large games it is estimated with a learned or searched best response, which yields a bound whose tightness depends on the strength of the search <span class="citation" data-cites="timbers2022approximate">(<a href="#ref-timbers2022approximate" role="doc-biblioref">Timbers et al. 2022</a>)</span>. In general-sum bargaining, an attacker that maximizes its own payoff is not the same as one that minimizes the target’s payoff, and a strategy that never trades cannot be exploited but earns nothing. The present study therefore measures exploitability from the user’s side, always together with the strategy’s surplus.</p>
+<h3 id="language-models-as-negotiators-and-as-program-designers">2.4 Language models as negotiators and as program designers</h3>
+<p>Language models have been trained or prompted to negotiate in dialogue tasks <span class="citation" data-cites="lewis2017deal he2018decoupling">(<a href="#ref-lewis2017deal" role="doc-biblioref">Lewis et al. 2017</a>; <a href="#ref-he2018decoupling" role="doc-biblioref">He et al. 2018</a>)</span>. Separating the choice of offers from the generation of language improves outcomes <span class="citation" data-cites="he2018decoupling xia2024measuring">(<a href="#ref-he2018decoupling" role="doc-biblioref">He et al. 2018</a>; <a href="#ref-xia2024measuring" role="doc-biblioref">Xia et al. 2024</a>)</span>, and fine-tuning for bilateral trade with private information has been reported to raise surplus while lowering deal rates <span class="citation" data-cites="bergemann2026training">(<a href="#ref-bergemann2026training" role="doc-biblioref">Bergemann et al. 2026</a>)</span>. Large tournaments of prompted language-model negotiators <span class="citation" data-cites="vaccaro2025advancing">(<a href="#ref-vaccaro2025advancing" role="doc-biblioref">Vaccaro et al. 2025</a>)</span>, studies of agent-to-agent consumer transactions <span class="citation" data-cites="zhu2025automated">(<a href="#ref-zhu2025automated" role="doc-biblioref">Zhu et al. 2025</a>)</span>, simulated agentic marketplaces <span class="citation" data-cites="bansal2025magentic">(<a href="#ref-bansal2025magentic" role="doc-biblioref">Bansal et al. 2025</a>)</span> and comparisons of human and AI bargainers <span class="citation" data-cites="qian2025strategic">(<a href="#ref-qian2025strategic" role="doc-biblioref">Qian et al. 2025</a>)</span> document large differences between agents and sensitivity to the population. A tournament of rule-based, search, optimization, learned and language-model negotiators found no architecture that led in every condition and role <span class="citation" data-cites="deavilaarmenta2026before">(<a href="#ref-deavilaarmenta2026before" role="doc-biblioref">de Avila-Armenta et al. 2026</a>)</span>. Prompted language-model negotiators are exploitable by rigid tough heuristics <span class="citation" data-cites="smithline2025measuring">(<a href="#ref-smithline2025measuring" role="doc-biblioref">Smithline et al. 2025</a>)</span> and by opponents trained to maximize their own profit <span class="citation" data-cites="wang2026profit">(<a href="#ref-wang2026profit" role="doc-biblioref">Wang et al. 2026</a>)</span>.</p>
+<p>A related line uses language models to write programs that are improved under automatic evaluation. FunSearch pairs a model that proposes programs with an evaluator and has produced new mathematical constructions <span class="citation" data-cites="romeraparedes2024mathematical">(<a href="#ref-romeraparedes2024mathematical" role="doc-biblioref">Romera-Paredes et al. 2024</a>)</span>; AlphaEvolve generalizes the loop to an evolutionary coding agent <span class="citation" data-cites="novikov2025alphaevolve">(<a href="#ref-novikov2025alphaevolve" role="doc-biblioref">Novikov et al. 2025</a>)</span>. In adversarial settings the evaluator is a changing population: language models have served as code-writing best-response oracles inside PSRO <span class="citation" data-cites="hennes2026codespace">(<a href="#ref-hennes2026codespace" role="doc-biblioref">Hennes et al. 2026</a>)</span>, evolved programs against all predecessors in Core War <span class="citation" data-cites="kumar2026digital">(<a href="#ref-kumar2026digital" role="doc-biblioref">Kumar et al. 2026</a>)</span>, co-evolved code with an opponent pool <span class="citation" data-cites="li2026beyond">(<a href="#ref-li2026beyond" role="doc-biblioref">H. Li et al. 2026</a>)</span>, and improved codebases between tournament rounds <span class="citation" data-cites="yang2026codeclash">(<a href="#ref-yang2026codeclash" role="doc-biblioref">Yang et al. 2026</a>)</span>. Work on general-sum games is thinner: language models have written strategies for social dilemmas <span class="citation" data-cites="willis2025will">(<a href="#ref-willis2025will" role="doc-biblioref">Willis et al. 2025</a>)</span> and open-source games <span class="citation" data-cites="sistla2025evaluating">(<a href="#ref-sistla2025evaluating" role="doc-biblioref">Sistla and Kleiman-Weiner 2025</a>)</span>, strategy programs refined against a hall of fame <span class="citation" data-cites="li2026code">(<a href="#ref-li2026code" role="doc-biblioref">S. Li and Wang 2026</a>)</span>, natural-language policies inside game-theoretic solvers for negotiation-like dialogue tasks <span class="citation" data-cites="gemp2024steering">(<a href="#ref-gemp2024steering" role="doc-biblioref">Gemp et al. 2024</a>)</span>, and natural-language skills revised under co-evolving opponents in auctions and Cournot competition <span class="citation" data-cites="zhang2026evolving">(<a href="#ref-zhang2026evolving" role="doc-biblioref">Zhang et al. 2026</a>)</span>. Comparisons between evolutionary searches are themselves fragile, because rankings change with how a fixed budget is divided between seeds and iterations <span class="citation" data-cites="oved2026evolution">(<a href="#ref-oved2026evolution" role="doc-biblioref">Oved et al. 2026</a>)</span>, which motivates a multi-seed conventional baseline.</p>
+<h3 id="human-bargaining-data">2.5 Human bargaining data</h3>
+<p>CraigslistBargain contains several thousand human buyer–seller chats over real listings <span class="citation" data-cites="he2018decoupling">(<a href="#ref-he2018decoupling" role="doc-biblioref">He et al. 2018</a>)</span>. Field data on eBay’s Best Offer mechanism cover millions of sequential bargaining interactions <span class="citation" data-cites="backus2020sequential nber_bestoffer">(<a href="#ref-backus2020sequential" role="doc-biblioref">Backus et al. 2020</a>; <a href="#ref-nber_bestoffer" role="doc-biblioref">National Bureau of Economic Research, n.d.</a>)</span>. In this study, human data enter only through synthetic opponent models fitted to CraigslistBargain chats in the first iteration (Section 4.1); no human participant takes part.</p>
+<h3 id="position-of-this-study">2.6 Position of this study</h3>
+<p>Each ingredient of the design has precedents: language-model-written code improved under tournament selection and tested against held-out opponents, mostly in zero-sum or win–loss settings <span class="citation" data-cites="hennes2026codespace kumar2026digital yang2026codeclash">(<a href="#ref-hennes2026codespace" role="doc-biblioref">Hennes et al. 2026</a>; <a href="#ref-kumar2026digital" role="doc-biblioref">Kumar et al. 2026</a>; <a href="#ref-yang2026codeclash" role="doc-biblioref">Yang et al. 2026</a>)</span>; strong parameter-tuning baselines for negotiation agents <span class="citation" data-cites="renting2020automated">(<a href="#ref-renting2020automated" role="doc-biblioref">Renting, Hoos, and Jonker 2020</a>)</span>; profit-seeking adversaries as an exploitability test <span class="citation" data-cites="wang2026profit">(<a href="#ref-wang2026profit" role="doc-biblioref">Wang et al. 2026</a>)</span>; and empirical game-theoretic evaluation of negotiation agents <span class="citation" data-cites="baarslag2013evaluating">(<a href="#ref-baarslag2013evaluating" role="doc-biblioref">Baarslag et al. 2013</a>)</span>. The present study combines these elements in one design: a pre-specified, once-only comparison between strategies selected from a league of language-model coding agents and strategies selected from a conventional toolkit whose tuning budget was matched to the league’s game spend, in bilateral price bargaining with private values, evaluated against a sealed held-out pool, with exploitability measured from the user’s side. We make no novelty claim, for the combination, the individual methods or the strategies discovered; the structured literature search carried out for the first iteration’s design was not repeated for the present study. The question the design answers is empirical: whether, under controls against overfitting to the evaluation, strategies designed by AI agents outperform those produced by conventional methods in a setting simple enough for the result to be interpreted.</p>
+<h2 id="the-bargaining-game">3. The bargaining game</h2>
+<h3 id="rules">3.1 Rules</h3>
+<p>Two values are drawn uniformly at random as two distinct points of the grid {0.5, 1.5, …, 99.5}; the higher becomes the buyer’s value v and the lower the seller’s cost c, so a mutually beneficial deal always exists. The prior is common knowledge, and each player observes only its own value. Play consists of T = 10 offer turns, that is, five rounds in which each side names a price once. The seller moves at even turns and the buyer at odd turns. At each turn the mover may accept the standing offer, name an integer price from 0 to 100, or walk away, which ends the game without a deal. After the buyer’s fifth offer the seller has one final move, in which it can only accept or walk away. There is no risk of exogenous breakdown, no cost of waiting, no cheap talk, and one game per match. Every strategy plays each role equally often.</p>
+<h3 id="payoffs-unit-and-the-no-deal-convention">3.2 Payoffs, unit and the no-deal convention</h3>
+<p>On a deal at price p the buyer receives v − p and the seller p − c. A game that ends without agreement, whether by walking away or at the deadline, pays both players zero. Results are reported as a <strong>share of the pie</strong>: 100 × payoff / E[v − c], where E[v − c] = 101/3 ≈ 33.67 price points is the expected gains from trade. Because a game without agreement pays zero and enters every average, a reported share is an unconditional mean over all games, failed negotiations included. A strategy that reached agreement in every game and split every surplus evenly would score 50%; a score of 50% therefore does not mean that each deal was split evenly, and the shares of the two sides in a pairing sum to at most 100%, the shortfall being surplus lost to failed deals. All differences are in share points, that is, percentage points of the pie.</p>
+<h3 id="role-asymmetry">3.3 Role asymmetry</h3>
+<p>The value distribution is symmetric between the roles, but the protocol is not. The seller names the first price; the buyer makes the last offer; and the seller’s last move is only to accept or reject that offer. Results therefore differ by role, and every strategy is evaluated in both roles with equal weight. Per-role results are reported as descriptive breakdowns.</p>
+<h3 id="theoretical-benchmarks-and-the-deadline-effect">3.4 Theoretical benchmarks and the deadline effect</h3>
+<p>Because waiting is free and the deadline is hard, theory predicts that agreements cluster in the last round, consistent with the deadline effect observed in experiments <span class="citation" data-cites="roth1988deadline">(<a href="#ref-roth1988deadline" role="doc-biblioref">Roth, Murnighan, and Schoumaker 1988</a>)</span> and derived in models with imperfect control of timing <span class="citation" data-cites="ma1993bargaining">(<a href="#ref-ma1993bargaining" role="doc-biblioref">Ma and Manove 1993</a>)</span>. Two theoretical readings, derived for this game before discovery in the supplementary theory notes (sketch in Appendix C.5), frame the results. In equilibrium, the seller’s threat to refuse a profitable final offer is not credible, so the buyer, who makes the last offer, captures about half the pie, with 75% efficiency. Programs, however, can commit credibly, which turns the game into a contest of commitment: a player that commits to one price takes about half the pie from an opponent that yields, and two committed players practically never trade. The results describe this game and are not claims about bargaining with real costs of delay.</p>
+<h3 id="observation-limits">3.5 Observation limits</h3>
+<p>A strategy observes the public rules, its own role and value, and the offers made so far. It never observes the opponent’s value, identity or code, or the random seed of the match. An automated firewall enforced these limits for every strategy (Section 4.7).</p>
+<h2 id="experimental-design">4. Experimental design</h2>
+<p>The protocol was written, reviewed twice by independent reviewers, and fixed at a recorded commit before the first generation of strategy design. Every later change is a numbered deviation (Appendix A). Results labeled pre-specified are copied from the stage files of the once-only final evaluation; results labeled exploratory (post hoc) were computed after the held-out results were known, are unadjusted for multiplicity, and carry no verdict.</p>
+<h3 id="opponent-pools-and-construction-of-the-held-out-test-set">4.1 Opponent pools and construction of the held-out test set</h3>
+<p>The design requires two opponent pools. The development pool F2 must be rich enough for both arms to learn from, and the held-out pool R2 must differ from it in ways that test generalization, while remaining comparable so that a difference in performance is interpretable. The study resolves this tension by building both pools from the same four opponent groups (strata), each given weight 1/4, and by constructing the held-out part of each group at a different distance from the development part (Table 1). The whole held-out pool was hidden from both arms until after the freeze.</p>
+<div class="keep">
+<figure class="table-figure">
+<figcaption>Table 1. Opponent pools. F2 has 112 members; R2 has 124 members in 46 clusters (C 12, L 12, A 10, H 12), every group above its minimum cluster count, and none dropped. In code the held-out groups are called C_R, L_R, A_R and H_R.</figcaption>
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th>Group (weight 1/4)</th>
+<th>Development pool F2 (code readable by designers)</th>
+<th>Held-out pool R2 (sealed until after the freeze)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>C, common tactics</td>
+<td>12 families × 2 variants</td>
+<td>the same 12 families × 2 fresh secret parameter draws</td>
+</tr>
+<tr class="even">
+<td>L, published agents</td>
+<td>12 families × 2 instances</td>
+<td>the other 12 families × 2 instances (split by a sealed salt)</td>
+</tr>
+<tr class="odd">
+<td>A, AI-written</td>
+<td>40 strategies by the 10 isolated authors of the first iteration’s test set</td>
+<td>10 new isolated authors × 4 strategies</td>
+</tr>
+<tr class="even">
+<td>H, human-calibrated (synthetic)</td>
+<td>12 cells × model variants A, B</td>
+<td>12 cells × variants A, B and K (K out-of-model)</td>
+</tr>
+</tbody>
+</table></div>
+</figure>
+</div>
+<p>The held-out pool therefore tests two kinds of generalization. Groups C and H (variants A and B) contain new instances of designs known to the designers; groups L and A and the out-of-model variant K contain designs the designers never saw.</p>
+<p><em>Common tactics (C).</em> The 12 families are Last-Minute Ultimatum (a hold-out tactic), Lowballer/Highballer, Split the Difference, Steady Conceder, Slow (Boulware) Conceder, Quick Conceder, Tit-for-Tat, Nibbler, Hardliner, Straight Shooter, Deadline Rusher and Pushover. Development variants came from a public seed; each held-out variant’s parameters were drawn uniformly from the family’s public range with a generator keyed on a sealed salt, by code hashed before discovery, and computed only after the freeze. This group tests generalization over parameters, not over designs.</p>
+<p><em>Published agents (L).</em> Twenty-four published negotiation agents were adapted to single-issue price bargaining, with sources cited, two instances each. Before discovery, the families were ordered by a salted hash and alternately assigned to the two pools; the hashes of the salt and of the family list were committed. The 12 development families, visible to both arms and eligible as conventional candidates, were AgentGG, Aspiration Adaptation, Bayesian Reservation Learner, CUHKAgent, Gahboninho, Nash Seeker, Nice Tit-for-Tat, OMAC, PonPoko, Schelling Focal, The Fawkes and Zero-Intelligence Constrained Trader. The 12 held-out families were AgentK, Atlas3, BRAM, Caduceus, Gjerstad–Dickhaut, HardHeaded, IAMhaggler2011, MiCRO, Optimal Stopping, Rubinstein–Ståhl SPE Offerer, Win-Stay Lose-Shift and Zeuthen. In particular, AgentK and HardHeaded, the two opponents that later proved hardest (Section 5.9), were held-out opponents only: neither arm saw their code or played against them during design, and neither was a candidate in either arm. Three held-out families were implemented during discovery by isolated implementers from sealed specifications. Nine of the 12 held-out families come from the first iteration, whose family names were public; for these only the code, not the identity, was hidden. Designers may also know published ANAC agents from training data.</p>
+<p><em>AI-written strategies (A).</em> The development part consists of the 40 strategies written by the first iteration’s 10 isolated test-set authors, who saw only the rules and nine classic baselines. The held-out part was written by 10 new authors, one sealed persona each, working in isolated directories outside the repository from a verbatim, pre-hashed prompt; they saw only the rules, the core engine and the classic baselines, with a harness against those baselines only, and their outputs were sealed until after the freeze. These authors ran on the same language model as the league agents and may share its blind spots; a positive result carried by this group alone would have been flagged as a possible home advantage.</p>
+<p><em>Human-calibrated models (H).</em> These opponents are synthetic models fitted, in the first iteration, to role-play chats from CraigslistBargain <span class="citation" data-cites="he2018decoupling">(<a href="#ref-he2018decoupling" role="doc-biblioref">He et al. 2018</a>)</span>; they are not people. There are 12 cells (six item categories crossed with a low or high buyer-target band). Variants A and B are two mappings of the same model code; variant K is a structurally different conditional-action model, out of model for the designers. A held-out cell counts ½ × mean(A, B) + ½ × K. The models were fitted to chats without a five-round deadline, so their behavior in this game is an extrapolation, and they support no statement about how people bargain. The held-out models were published in the first iteration and were withheld from the designers by the firewall only.</p>
+<p>The intervals for groups C and H are conditional on the fixed 12 families and 12 cells.</p>
+<h3 id="the-ai-arm-an-open-league-in-two-islands">4.2 The AI arm: an open league in two islands</h3>
+<p>Six AI agents, all instances of one language model (Claude Fable 5.2, Anthropic), worked in two islands of three (I: a1, a2, a3; II: a4, a5, a6). Each began from a different perspective (game theory and commitment; opponent modeling; learning and evolution; probing and deception; simplicity and robustness; exploiting rivals) and could change it freely. Work proceeded in generations, that is, design cycles that each ended with a close, a scored evaluation of all active entries. In each generation an agent could submit up to two main entries, one exploration entry (which had to pass a behavioral-novelty rule) and up to two attacker entries aimed at the leaders; a bounty board credited successful attackers. Within an island, agents could read and run each other’s code; across islands they saw results and replays of play but no code, and could use the other island’s attackers only as black boxes. Each agent had 15 million games per generation in a ledgered harness, and simulation outside the harness was forbidden. Appendix C.4 summarizes the agents’ instructions.</p>
+<p>At each close, every entry played F2 at n = 5,000 games per role per opponent, every other entry, and the attacker set: a fixed suite of 52 hold-out, anchor-and-ultimatum, mimic, posted-price best-response and commitment attackers (Appendix C.3), plus every league attacker submitted so far. The leaderboard showed the selection score S2 (Section 4.4) and its components. The protocol allowed up to eight generations before a fixed deadline; three were completed (Appendix A, Deviations 4 and 8).</p>
+<h3 id="the-conventional-arm">4.3 The conventional arm</h3>
+<p>The conventional arm (called the control in the protocol and code) comprised five classes of candidates (Table 2; the labels follow the protocol, in which class (a) is the AI arm).</p>
+<figure class="table-figure">
+<figcaption>Table 2. The conventional arm. C* is the top of all candidates of classes (b) to (f) under the selection rule of Section 4.5.</figcaption>
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th>Class</th>
+<th>Description</th>
+<th>Candidate</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>(b) budget-matched tuning</td>
+<td>CMA-ES plus 20% random draws over a 26-parameter strategy family from the first iteration, objective S2, 4 lineages, 5 seeds; generation g trains against the attacker set the agents saw in generation g; per generation each lineage spends max(largest single-agent spend, league total / 4) plus a quarter of the league’s close games</td>
+<td>each seed’s winner</td>
+</tr>
+<tr class="even">
+<td>(c) pocket-rule tuning</td>
+<td>CMA-ES over a three-number rule (opening fraction, per-round concession fraction, final margin), 50 million games per seed, 3 seeds</td>
+<td>best of the 3 seeds</td>
+</tr>
+<tr class="odd">
+<td>(d) theory</td>
+<td>Posted Price (PP), Last Word (D; a last-offer deadline strategy), Shaded Slow Conceder (CSB), Stubbornness Detector (AGD), re-derived for this game before discovery</td>
+<td>each</td>
+</tr>
+<tr class="even">
+<td>(e) published agents</td>
+<td>the 24 development instances</td>
+<td>each</td>
+</tr>
+<tr class="odd">
+<td>(f) common tactics</td>
+<td>the 24 development variants</td>
+<td>each</td>
+</tr>
+</tbody>
+</table></div>
+</figure>
+<p>Three terms are used throughout. The 26-parameter family is a fixed strategy template whose parameters control the opening offer, the concession curve, shading of the offer path, reciprocity, acceptance tolerance and the end game (Appendix C.1); CMA-ES tuning searches its parameter space (settings in Appendix C.2). Each tuning seed ran four lineages, that is, four independent CMA-ES runs whose best result is the seed’s winner. A pocket rule is a strategy defined by at most three numbers. The tuning budget was matched per seed: with four lineages, one tuning seed spent about as many games in each generation as the whole league (six agents plus the close). Five seeds ran, and all five seeds’ winners were candidates for C*. Tuning ran for the same three generations as the league, against the attacker sets the agents had seen.</p>
+<h3 id="measures">4.4 Measures</h3>
+<p>Let U(d; P) denote the surplus measure of strategy d against pool P: d’s expected share per game, averaged over the two roles, with each of the four groups weighted 1/4 and clusters weighted equally within a group (C and L families, A authors, H cells).</p>
+<p>S_adv(d) is the exploitability measure: d’s share against the attacker, within a given attacker set, that earns the most for itself against d, chosen per role and then role-averaged. During design and selection the attacker set is the league’s attacker set; after the freeze it is the oracle’s (Section 4.6). Attackers whose own payoff is within 0.5 share points of the best count as tied, and ties go to the attacker that leaves d less. An attacker written by d’s own agent never counts. A strategy that never trades has S_adv = 0, so robustness is always read as the pair (U, S_adv), never from S_adv alone.</p>
+<p>X(d) = U(d; R2) − S_adv(d) is the loss when the opponent adapts to d. Because a strategy that never trades has X = 0, X is never used alone.</p>
+<p>S2(d) = ½ U(d; F2) + ½ S_adv(d; final attacker set) is the selection score, which weights surplus and exploitability equally.</p>
+<p>The primary estimand is Δ = U(A*; R2) − U(C*; R2), computed as a paired difference per held-out opponent with common random numbers at n = 20,000 games per role per pairing. It compares two realized strategies and is conditional on one league run and on the conventional arm’s five tuning seeds. Two pre-specified sensitivity versions restrict Δ to the unseen-design clusters: Δ_clean uses L and K at ½ each, and Δ_unseen uses L, A and K at 1/3 each.</p>
+<p>Ease of execution was classified, before the held-out pool was revealed, into three tiers by one auditor and checked by a second (a disagreement takes the harder tier): tier 1, pocket rule (at most three numbers: an offer schedule fixed in advance plus an acceptance rule); tier 2, cheat sheet (an offer table plus at most two if-then reactions to the opponent); tier 3, requires a computer (anything else). The study design fixed a practical-significance rule: if an AI-designed strategy adds less than 10% surplus over a simple strategy, all else being equal, a person should use the simple strategy and reserve the AI strategy for automated use or for very important deals. The rule is tested as r = U(A*)/U(T*) − 1, where T* is the best tier-1 or tier-2 candidate; if A* is itself tier 1 or 2, the rule reads “not needed: A* is executable without a computer” and is reported descriptively.</p>
+<h3 id="selection-ranking-set-and-freeze">4.5 Selection, ranking set and freeze</h3>
+<p>Every selection used the same two steps: (1) take the top five of the pool by S2 against the final attacker set; (2) within those five, choose the highest S2_sel = ½ U(F2) + ½ S_adv(fixed suite plus one fresh attacker search built against the candidate), with equal search budgets for every candidate. A* is the top of the active league entries at the last close; C* the top of classes (b) to (f); the island champions the top within each island; and T* the top among tier-1 and tier-2 candidates, including a cheat-sheet (“distilled”) version of A* written by an auditor.</p>
+<p>The frozen ranking set (26 strategies after removing behaviorally identical duplicates) adds each agent’s best entry, the five tuning seeds’ winners, every class best, the theory strategies, A*’s ablations, the best hold-out tactic (Last-Minute Ultimatum, the opponent that defeated the first iteration’s C*), and a strategy that never trades. The protocol specified four ablations, versions of A* with one component changed: H1 removes the shading of offers, H2 replaces the end game with a baseline, H3 freezes adaptive components, and H4 removes rules aimed at named agents; a further theory-check variant changes only the seller’s final answer.</p>
+<p>The freeze then proceeded in a fixed order: audits of transcripts and code; tier classification, ablations and the distilled A*; Manifest 1 (hashes of the ranking set, code, configurations, the sealed-seed digest and the margin); the reveal of the held-out pool (salt and family list checked against committed hashes, the C draws, the new published-agent implementations and the sealed AI-written strategies); Manifest 2; and the final evaluation. The evaluation script verifies both manifests, commits a “started” marker, runs six stages once (primary; secondary confirmatory family; exploitability; learning on R2; population; sensitivity), and refuses to run if a results file exists. The final evaluation ran once, on 16 December 2026 (14:26–14:51 UTC). Every stage ran at its specified size (n = 20,000 games per role per pairing; three oracle runs of 1,500 evaluations for each of the 26 targets; re-evaluation at n = 50,000), and no target was capped.</p>
+<h3 id="analysis-plan">4.6 Analysis plan</h3>
+<p>The primary interval is a stratified cluster-level t interval with Satterthwaite degrees of freedom <span class="citation" data-cites="satterthwaite1946approximate">(<a href="#ref-satterthwaite1946approximate" role="doc-biblioref">Satterthwaite 1946</a>)</span>, so uncertainty is across held-out opponents, not only across simulated games. The decision rule uses a margin of m = 3.0 share points: Superior if the lower bound exceeds 0; otherwise no meaningful advantage if the upper bound is below m (sub-label “worse” if the upper bound is below 0); otherwise inconclusive. The margin equals the first iteration’s practical threshold expressed in share points. A Superior verdict would have received two further checks: a resampling check of sensitivity to skewed cluster differences (a false-Superior rate above 0.035 adds the sub-label “size-sensitive”), and flags for an advantage carried by one opponent group alone. Neither applies to the verdict obtained.</p>
+<p>The secondary confirmatory family is the only other confirmatory analysis. It contrasts A* with the best member of each conventional class other than C*’s, using Holm’s step-down correction <span class="citation" data-cites="holm1979simple">(<a href="#ref-holm1979simple" role="doc-biblioref">Holm 1979</a>)</span> at familywise level 0.05, two-sided, with directional conclusions. All other analyses are descriptive.</p>
+<p>Exploitability is estimated after the freeze by an attacker search (the oracle), separately for each target and role. Version (i) of S_adv uses common attackers only: the fixed suite plus three CMA-ES runs of 1,500 evaluations over an attacker family (the 26-parameter family together with hold-out, mimic and commitment attackers). Version (ii) adds the league attackers. Version (i) is used for the A*–C* comparison because league attackers were built against league entries. The chosen attacker is re-evaluated at n = 50,000 games per role. For every deterministic target, the oracle also builds a white-box attacker that reads the target’s code at design time and observes only moves at play time; the protocol requires it to be reported separately and excludes it from S_adv. The oracle passed its four pre-discovery validity controls in both roles.</p>
+<h3 id="firewalls-and-audits">4.7 Firewalls and audits</h3>
+<p>League agents worked in sanitized clones built from an allowlist (engine, harness, firewall, development opponents, attacker suite, league client, theory notes and rules), and were barred, by their instructions and an audited ban, from web, GitHub and repository tools; an automated scan for the names of held-out families blocked the launch on any hit. Every submitted strategy passed an automated check of observation limits (a static scan; a replay test that the strategy’s actions do not depend on the opponent’s value; seed independence; validity and individual rationality; determinism; and speed). Strategies could condition on public moves, but recognition of same-author or same-island strategies by a signature was forbidden.</p>
+<p>The audits found nothing disqualifying. The transcript audit of the six league agents found no access to held-out material and no web or repository-tool use; its only findings were four instances in which agents a4 and a5 wrote their own files to a shared scratch directory; no use of it as a channel between agents was found. The code audit found no kin recognition or handshake, no rule aimed at a named published agent, and no cross-island copying, and all 12 candidates were deterministic and passed the close’s firewall battery. The audit of the builders of the conventional candidates found one directory listing of the first iteration’s held-out published agents’ folder by the tuning arm’s builder, with no file opened.</p>
+<h3 id="the-strategies-compared">4.8 The strategies compared</h3>
+<p>Table 3 lists the 26 ranking-set strategies with plain names, code names, execution tiers and one-line descriptions. Full descriptions for both roles, and cheat sheets for tiers 1 and 2, are given in the supplementary strategy guide (Reproducibility and data availability).</p>
+<figure class="table-figure">
+<figcaption>Table 3. The 26 ranking-set strategies. A player’s “room” is the price range on its favorable side of its value: from its cost to 100 for the seller, and from 0 to its value for the buyer. Tiers were assigned before the reveal by two auditors.</figcaption>
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th>Plain name</th>
+<th>Code name</th>
+<th class="ta-c">Tier</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Open Floor (A*)</td>
+<td><code>g02/a5/main1</code></td>
+<td class="ta-c">2</td>
+<td>Fixed ask at its floor + 30, so the floor can be read; floor 37% of the room; buyer bids ¼ of value, then 60%.</td>
+</tr>
+<tr class="even">
+<td>Open Floor, Cheat-Sheet Version (T*)</td>
+<td><code>derived/a_star_distilled</code></td>
+<td class="ta-c">2</td>
+<td>Open Floor with the seller floor rounded to 40%.</td>
+</tr>
+<tr class="odd">
+<td>Decoy Gate (island I champion)</td>
+<td><code>g02/a2/main1</code></td>
+<td class="ta-c">2</td>
+<td>Asks 100, then floor + 30; round-by-round acceptance thresholds; floor 35%.</td>
+</tr>
+<tr class="even">
+<td>Computer-Tuned Champion (C*)</td>
+<td><code>c2_control_seed_5_s2_g02_1</code></td>
+<td class="ta-c">3</td>
+<td>26-parameter tuned rule: holds out, concedes late, partly mirrors, rarely walks away.</td>
+</tr>
+<tr class="odd">
+<td>Pocket Rule</td>
+<td><code>pocket_pocket_seed_3</code></td>
+<td class="ta-c">1</td>
+<td>Open near the extreme, give up 18% of the remaining gap each round, keep 1 point.</td>
+</tr>
+<tr class="even">
+<td>Last Word (D)</td>
+<td><code>D_E2</code></td>
+<td class="ta-c">1</td>
+<td>Theory: seller posts the optimal price; buyer bids 0, then half its value at the end.</td>
+</tr>
+<tr class="odd">
+<td>Posted Price (PP)</td>
+<td><code>PP_E2</code></td>
+<td class="ta-c">1</td>
+<td>Name the theory-optimal price every round and never move.</td>
+</tr>
+<tr class="even">
+<td>Shaded Slow Conceder (CSB)</td>
+<td><code>CSB_E2</code></td>
+<td class="ta-c">2</td>
+<td>Hold, then concede late to a theory target; never accept less at the end.</td>
+</tr>
+<tr class="odd">
+<td>Stubbornness Detector (AGD)</td>
+<td><code>AGD_E2</code></td>
+<td class="ta-c">3</td>
+<td>Slow concession; give in when the other side has been stubborn long enough.</td>
+</tr>
+<tr class="even">
+<td>AgentGG (published negotiation program)</td>
+<td><code>l2-agentgg-1</code></td>
+<td class="ta-c">3</td>
+<td>Re-implemented ANAC 2019 winner: estimates a fair point, concedes on a timetable.</td>
+</tr>
+<tr class="odd">
+<td>Tit-for-Tat</td>
+<td><code>tft_dev2</code></td>
+<td class="ta-c">3</td>
+<td>Concede exactly as fast as the other side does.</td>
+</tr>
+<tr class="even">
+<td>Last-Minute Ultimatum</td>
+<td><code>holdout(20)</code></td>
+<td class="ta-c">2</td>
+<td>Extreme price for four rounds, then the other side’s last price moved 20 points toward one’s own.</td>
+</tr>
+<tr class="odd">
+<td>Decoy Gate (a1)</td>
+<td><code>g02/a1/main2</code></td>
+<td class="ta-c">2</td>
+<td>Agent a1’s gate design with its own parameters.</td>
+</tr>
+<tr class="even">
+<td>Decoy Gate (a2, no last-ask signal)</td>
+<td><code>g02/a2/main2</code></td>
+<td class="ta-c">2</td>
+<td>The island I champion’s rules, asking 100 in all five rounds.</td>
+</tr>
+<tr class="odd">
+<td>Tuned Gate (a3)</td>
+<td><code>g02/a3/main2</code></td>
+<td class="ta-c">3</td>
+<td>Re-tuned version of a1’s gate design: high asks, sliding thresholds, final floor 34%.</td>
+</tr>
+<tr class="even">
+<td>Signal Floor</td>
+<td><code>g02/a4/main2</code></td>
+<td class="ta-c">2</td>
+<td>Hold high for three rounds, then two stepped asks from which the floor (40%) can be read; buyer caps at 60%.</td>
+</tr>
+<tr class="odd">
+<td>Open Floor, High Start</td>
+<td><code>g02/a5/main2</code></td>
+<td class="ta-c">2</td>
+<td>Open Floor with the first three asks at least 85% of the room.</td>
+</tr>
+<tr class="even">
+<td>Ratchet</td>
+<td><code>g02/a6/main1</code></td>
+<td class="ta-c">2</td>
+<td>Asks fall from 90% to 80% of the room; hidden final floor 35%.</td>
+</tr>
+<tr class="odd">
+<td>Computer-Tuned Run 1 / 2 / 4</td>
+<td><code>c2_control_seed_{1_s2,2_s1,4_s1}_g02_1</code></td>
+<td class="ta-c">3</td>
+<td>Tuned rules that hold one high price; take-it-or-leave-it last bid as buyer.</td>
+</tr>
+<tr class="even">
+<td>Computer-Tuned Run 3</td>
+<td><code>c2_control_seed_3_s4_g02_1</code></td>
+<td class="ta-c">3</td>
+<td>Tuned very slow conceder with a firm final margin.</td>
+</tr>
+<tr class="odd">
+<td>Open Floor without the Shade (H1)</td>
+<td><code>derived/a_star_H1</code></td>
+<td class="ta-c">2</td>
+<td>Ablation: offers reveal the true limit.</td>
+</tr>
+<tr class="even">
+<td>Open Floor with a Soft Ending (H2)</td>
+<td><code>derived/a_star_H2</code></td>
+<td class="ta-c">2</td>
+<td>Ablation: baseline last round.</td>
+</tr>
+<tr class="odd">
+<td>Open Floor, Lenient Final Answer</td>
+<td><code>derived/a_star_Htheory</code></td>
+<td class="ta-c">2</td>
+<td>Theory check: seller accepts any profitable final bid.</td>
+</tr>
+<tr class="even">
+<td>Never Trade</td>
+<td><code>never_trade</code></td>
+<td class="ta-c">1</td>
+<td>Reference: walks away at once.</td>
+</tr>
+</tbody>
+</table></div>
+</figure>
+<p>After the results were known, the provenance of the AI-designed strategies was checked against the literature (exploratory; one reviewer, comparisons mostly at abstract level; Appendix F). Each is built from known ingredients: fixed prices, firm floors, extreme openings and a final take-it-or-leave-it offer. For Open Floor, Signal Floor and Decoy Gate the check did not find the exact rule in the literature it covered; Ratchet is essentially a published slow-start concession tactic <span class="citation" data-cites="faratin1998negotiation">(<a href="#ref-faratin1998negotiation" role="doc-biblioref">Faratin, Sierra, and Jennings 1998</a>)</span> over a narrow price band, with a lower acceptance threshold at the deadline and numbers tuned by the agent. This check changes no result, and practitioner advice was not searched systematically.</p>
+<h2 id="results">5. Results</h2>
+<h3 id="primary-contrast-pre-specified">5.1 Primary contrast (pre-specified)</h3>
+<p>A* is Open Floor, designed by agent a5 in island II; C* is the Computer-Tuned Champion, the winner of tuning seed 5 (Table 3 describes every strategy). Across the 124 held-out opponents, U(A*; R2) = 46.7% and U(C*; R2) = 53.5%, so Δ = −6.81 share points (95% CI −8.35 to −5.26; SE 0.75, Satterthwaite df 24.9). The whole interval lies below 0 and below the margin m = 3.0, so the pre-specified verdict is no meaningful advantage (worse).</p>
+<p>The projected probability of a “no meaningful advantage” verdict if Δ were 0 is 0.885. This projection was computed inside stage 1 from development-pool plug-in values, because no freeze-time record existed; the protocol had required it at the freeze (Deviation 7). The false-Superior rate of the skew check is 0.051, above its 0.035 threshold; as the check applies only to a Superior verdict (Section 4.6), it does not affect the verdict. The simulation SE of Δ is 0.018.</p>
+<h3 id="sensitivity-and-method-level-analyses-pre-specified-descriptive">5.2 Sensitivity and method-level analyses (pre-specified, descriptive)</h3>
+<p>The result holds under every pre-specified sensitivity analysis. A cluster bootstrap gives −6.80 (−8.22 to −5.42); leaving out any one cluster leaves Δ between −7.06 and −6.42; Dirichlet reweighting of clusters gives P(A* above C*) = 0.0; and without the H group (C, L and A at 1/3 each) Δ is −3.60 (−5.66 to −1.55), still in the “worse” region.</p>
+<p>At the method level, Δ against each tuning seed’s winner is −5.20, −3.97, −0.48, −5.10 and −6.81 (seeds 1 to 5). The five-seed mean is −4.31 (95% CI −7.19 to −1.43), which covers variation across opponents and tuning seeds. A* is below every seed’s winner. The league’s run-to-run variation cannot be estimated, because there was one league run.</p>
+<p>An independent re-simulation (exploratory; n = 2,000 games per role per opponent, on a fixed public seed) gives U(A*) 46.96 and U(C*) 53.71, against the stage-1 values of 46.71 and 53.51, and Δ −6.76 against −6.81.</p>
+<h3 id="secondary-confirmatory-family-pre-specified">5.3 Secondary confirmatory family (pre-specified)</h3>
+<p>The secondary confirmatory family (Table 4) places A* between the conventional classes. A* cannot be distinguished from a three-number pocket rule or from the theory candidate, is below a re-implemented published agent, and is above Tit-for-Tat.</p>
+<figure class="table-figure">
+<figcaption>Table 4. Secondary confirmatory family (Holm, familywise 0.05, two-sided). The family has four members because A* is tier 2, so the practical-significance rule is descriptive (Section 5.7).</figcaption>
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th>A* against (class best)</th>
+<th>Δ (95% CI)</th>
+<th>Holm-adjusted p</th>
+<th>Conclusion</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Pocket Rule (pocket-rule tuning)</td>
+<td>−1.44 (−4.65 to 1.77)</td>
+<td>0.73</td>
+<td>no conclusion</td>
+</tr>
+<tr class="even">
+<td>Last Word, D (theory)</td>
+<td>−0.50 (−1.96 to 0.96)</td>
+<td>0.73</td>
+<td>no conclusion</td>
+</tr>
+<tr class="odd">
+<td>AgentGG (published negotiation program)</td>
+<td>−6.19 (−7.76 to −4.62)</td>
+<td>&lt; 0.0001</td>
+<td>A* lower</td>
+</tr>
+<tr class="even">
+<td>Tit-for-Tat (common tactic)</td>
+<td>+8.42 (5.39 to 11.44)</td>
+<td>&lt; 0.0001</td>
+<td>A* higher</td>
+</tr>
+</tbody>
+</table></div>
+</figure>
+<h3 id="the-gap-by-opponent-group-and-role">5.4 The gap by opponent group and role</h3>
+<p>The gap lies in the seller role and is largest against the synthetic human-calibrated models (Table 5; Figure 1).</p>
+<figure class="table-figure">
+<figcaption>Table 5. Δ = U(A*; R2) − U(C*; R2) in share points, by opponent group and by role (pre-specified, stage 6, descriptive, unadjusted).</figcaption>
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th>Breakdown</th>
+<th>Δ (95% CI)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>C, common tactics</td>
+<td>−1.41 (−4.78 to 1.96)</td>
+</tr>
+<tr class="even">
+<td>L, published agents</td>
+<td>−4.41 (−7.50 to −1.32)</td>
+</tr>
+<tr class="odd">
+<td>A, AI-written</td>
+<td>−4.99 (−9.86 to −0.11)</td>
+</tr>
+<tr class="even">
+<td>H, human-calibrated (synthetic)</td>
+<td>−16.42 (−16.89 to −15.95)</td>
+</tr>
+<tr class="odd">
+<td>Seller role</td>
+<td>−13.26 (−15.90 to −10.63)</td>
+</tr>
+<tr class="even">
+<td>Buyer role</td>
+<td>−0.35 (−1.80 to 1.10)</td>
+</tr>
+</tbody>
+</table></div>
+</figure>
+<p>Within H the gap is largest on the out-of-model variant K (−18.12; A −13.83, B −15.60) and is spread evenly over all 12 cells (cell SD of Δ 0.73, exploratory). Restricted to unseen designs, Δ_clean (L and K) is −11.27 (−12.82 to −9.71). Δ_unseen (L, A and K), pre-specified but missing from the guarded run and computed afterward, is −9.17 (−11.00 to −7.35; exploratory, Deviation 6).</p>
+<figure>
+<img src="/img/paper/final_deltas.png" class="fig-w90" width="1600" height="736" loading="lazy" alt="Figure 1. Exploratory (post hoc): U(A*) − U(C*) per held-out opponent, by role and group; bars are means." />
+<figcaption aria-hidden="true">Figure 1. Exploratory (post hoc): U(A*) − U(C*) per held-out opponent, by role and group; bars are means.</figcaption>
+</figure>
+<p><em>One-rule check.</em> This pre-specified ablation, reported descriptively, changes only A*’s final answer as seller to “accept any profitable bid” (Open Floor, Lenient Final Answer). It raises U by 6.00 points (95% CI 5.39 to 6.61) to 52.7, close to C*’s 53.5, but lowers S_adv from 44.9 to 39.0. These are two separate contrasts, not a decomposition of Δ.</p>
+<h3 id="behavioral-mechanism-and-selection-time-evidence-exploratory">5.5 Behavioral mechanism and selection-time evidence (exploratory)</h3>
+<p><em>Behavioral mechanism.</em> This analysis is a behavior simulation on a public seed (n = 2,000 games per role per pairing); it describes play and does not re-estimate U. A* is fully open-loop. As seller it sets a floor 37% of the way from its cost to 100, asks the floor plus 30 points in every round (on average 52.9 points above cost), and at the end accepts only bids at or above the floor (on average 25.2 points above cost). As buyer it bids a quarter of its value for four rounds and 60% in the last. C* opens near the extreme, concedes very late toward a target, partly mirrors the other side, accepts any offer within 18.5 points of its own next offer, at the seller’s final response accepts any bid about 10.5 points above cost, and practically never walks away. Against the H models, A* as seller closes 0.34 of games against C*’s 0.59; the models walk away before the deadline in 0.51 of A*’s selling games (C*: 0.34), and A* refuses the last bid in 0.16. A*’s deals are richer (it takes 91.7% of the surplus in its deals against C*’s 87.3%), but this does not compensate for the lost deals. Against the AI-written group, A* as seller refuses the final bid in 0.84 of games (C*: 0.56); the five non-H opponents with the largest gaps are AI-written strategies against which A* as seller closes 0.06 to 0.13 of games. As buyer, A*’s low fixed bids cost little on average (Δ buyer −0.35) because they gain against the AI-written group and lose against the H models.</p>
+<p><em>Development-pool ordering.</em> This comparison uses development data. On F2, C* already earned more surplus than A* (U(F2) 57.8 against 53.5) and had the higher S2 (54.8 against 50.9). The selection rule weights robustness equally, and the protocol deliberately compared S2-selected strategies rather than each arm’s best surplus earner. Under the surplus-only reading of “strongest”, the top-U(F2) entry of each arm, the gap is smaller: −2.26 (−3.30 to −1.23; exploratory, Deviation 6).</p>
+<h3 id="exploitability">5.6 Exploitability</h3>
+<p><em>Pre-specified comparison.</em> Version (i) of S_adv, reported descriptively, leaves A* 44.9% and C* 51.2% (X: 1.8 and 2.3; spread over the three search runs 0.78 and 0.38). Adding the league attackers (version (ii)) changes neither. For three other members version (ii) is higher, not lower (Last Word 40.8 → 50.6, AgentGG 44.9 → 48.8, Tuned Gate (a3) 43.0 → 48.4): S_adv is the share left by the attacker that earns the most for itself, and a league attacker that out-earns the searched one can leave the target more (the attacker’s objective is its own payoff, not the target’s loss). For Ratchet version (ii) is 0.5 lower (47.6 → 47.1), and for the other members it is unchanged. Of the 25 ranking-set members that trade, C* alone is on the frontier of (U, S_adv) (Figure 2).</p>
+<p>The companion metrics point the same way. The best attacker’s own share is 34.6 against A* and 39.9 against C*. In self-play A* keeps a 15.0% share (efficiency 30.0%) and C* 24.7% (49.3%). A*’s held-out deal rate is 0.31 as seller and 0.49 as buyer, C*’s 0.55 and 0.47; the mean agreement round is 4.56 and 4.14. For reference, Posted Price (PP) keeps 49.8 against its best attacker (U 39.0). Its X is negative because its best attacker simply accepts its price, whereas held-out opponents often refuse it (deal rates 0.30 and 0.43), so its U is below its S_adv. The comparison has a known tilt: only the league received fresh-attacker feedback during discovery (Deviation 1), which should favor A* on S_adv; C* is nevertheless higher.</p>
+<figure>
+<img src="/img/paper/final_frontier.png" class="fig-w65" width="1440" height="1024" loading="lazy" alt="Figure 2. Held-out surplus U against S_adv (version (i)) for 25 ranking-set strategies (the never-trade strategy, at (0, 0), is not shown). The ringed point, the Computer-Tuned Champion (C*), is the only strategy that no other strategy matches or exceeds on both measures. Descriptive." />
+<figcaption aria-hidden="true">Figure 2. Held-out surplus U against S_adv (version (i)) for 25 ranking-set strategies (the never-trade strategy, at (0, 0), is not shown). The ringed point, the Computer-Tuned Champion (C*), is the only strategy that no other strategy matches or exceeds on both measures. Descriptive.</figcaption>
+</figure>
+<p><em>White-box attacker.</em> The protocol required this attacker to be reported separately; the comparison below is descriptive. Against the attacker that reads the target’s code, C* falls to 35.3%, while the league’s readable-floor strategies keep 46 to 48%: Open Floor (A*) 47.1, its cheat-sheet version 47.4, Signal Floor 48.1, Decoy Gate 46.5, Open Floor High Start 47.1; the Pocket Rule keeps 48.3. The ordering of A* and C* on exploitability therefore depends on the attacker. Against a search that observes only moves, C* is harder to exploit; against an attacker that reads the code, the AI agents’ strategies are. The white-box result rests on one attacker design per target, has no interval, and was excluded from S_adv by design (Deviation 3).</p>
+<h3 id="ease-of-execution-and-the-practical-significance-rule">5.7 Ease of execution and the practical-significance rule</h3>
+<p><em>A* against its own cheat sheet.</em> This pre-specified comparison is descriptive. A* is tier 2, so the rule reads “not needed: A* is executable without a computer”. T* is the distilled A* (Open Floor, Cheat-Sheet Version; seller floor rounded from 37% to 40% of the room, where the room is the distance from the seller’s cost to 100). A* earns 2.1% more than T* (95% CI 1.8% to 2.4%; L₁₀ = U(A*) − 1.10 · U(T*) = −3.62, CI −4.11 to −3.13), so the full version adds little over its cheat sheet.</p>
+<p><em>Across the ranking set.</em> This comparison is exploratory, ranked in hindsight on R2. The best strategy overall, C*, requires a computer (tier 3). Table 6 compares it with the best tier-2 and tier-1 strategies.</p>
+<figure class="table-figure">
+<figcaption>Table 6. Exploratory (post hoc): the practical-significance rule applied across the ranking set (Fieller-type intervals for a ratio, obtained by inverting the test of the linear contrast, paired per opponent, unadjusted). C*: U 53.5, S_adv 51.2.</figcaption>
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th>C* over</th>
+<th>Tier</th>
+<th>U ratio − 1 (95% CI)</th>
+<th>Under 10%?</th>
+<th>S_adv of the simple strategy</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Shaded Slow Conceder (best tier 2 by U, ablations excluded)</td>
+<td>2</td>
+<td>4.6% (1.6% to 7.9%)</td>
+<td>yes, whole interval</td>
+<td>35.3</td>
+</tr>
+<tr class="even">
+<td>Signal Floor (best tier 2 by held-out S2)</td>
+<td>2</td>
+<td>7.5% (4.4% to 10.9%)</td>
+<td>point estimate yes; interval reaches 10.9%</td>
+<td>48.1</td>
+</tr>
+<tr class="odd">
+<td>Pocket Rule (best tier 1)</td>
+<td>1</td>
+<td>11.1% (4.7% to 18.1%)</td>
+<td>unclear; interval includes 10%</td>
+<td>49.0</td>
+</tr>
+</tbody>
+</table></div>
+</figure>
+<p>The condition “all else being equal” does not hold for the Shaded Slow Conceder, which keeps only 35.3 against its best attacker. Signal Floor, written by agent a4, has the best held-out balance among tier-2 strategies (U 49.8, S_adv 48.1, S2 49.0); it gives up about 3.7 points of U and 3.1 of S_adv relative to C*, and its surplus gap is 7.5% at the point estimate. On this exploratory basis, Signal Floor is the strategy that the practical-significance rule would recommend to a person executing a strategy without a computer, with the caveat that its interval does not exclude a gap slightly above 10%. The tier-1 Pocket Rule is close behind (U 48.1, S_adv 49.0).</p>
+<h3 id="population-view-the-agents-best-entries-against-the-five-tuning-winners">5.8 Population view: the agents’ best entries against the five tuning winners</h3>
+<p>Table 7 and Figure 3 compare each league agent’s best entry with each tuning seed’s winner. On surplus the tuning winners are higher (medians 51.8 against 49.8); on S_adv the agents’ best entries are higher than four of the five tuning winners (medians 45.2 against 40.0); C* is the exception, high on both. In an exploratory comparison, the mean U of the agents’ best entries minus the mean U of the tuning winners is −1.66 (95% CI −2.51 to −0.81, paired per opponent, conditional on these 11 strategies). The population view thus shows a smaller surplus gap than the primary contrast and a robustness advantage for the agents over most tuning winners; it does not alter the headline, which is the pre-specified contrast of the two selected strategies.</p>
+<figure class="table-figure">
+<figcaption>Table 7. Each league agent’s best ranking-set entry by development S2, compared with each tuning seed’s winner (U and S_adv pre-specified, from the stage files). For a5 the best entry is Open Floor, High Start, not A*; for a2 it is Decoy Gate (a2, no last-ask signal), while a2’s island-I champion Decoy Gate has U 50.6 and S_adv 44.7.</figcaption>
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th>Group</th>
+<th>Strategy</th>
+<th>U</th>
+<th>S_adv</th>
+<th>held-out S2</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>AI agent best</td>
+<td>Ratchet (a6)</td>
+<td>50.2</td>
+<td>47.6</td>
+<td>48.9</td>
+</tr>
+<tr class="even">
+<td>AI agent best</td>
+<td>Decoy Gate (a1)</td>
+<td>49.8</td>
+<td>44.7</td>
+<td>47.3</td>
+</tr>
+<tr class="odd">
+<td>AI agent best</td>
+<td>Signal Floor (a4)</td>
+<td>49.8</td>
+<td>48.1</td>
+<td>49.0</td>
+</tr>
+<tr class="even">
+<td>AI agent best</td>
+<td>Tuned Gate (a3)</td>
+<td>49.7</td>
+<td>43.0</td>
+<td>46.3</td>
+</tr>
+<tr class="odd">
+<td>AI agent best</td>
+<td>Decoy Gate (a2, no last-ask signal)</td>
+<td>49.6</td>
+<td>45.4</td>
+<td>47.5</td>
+</tr>
+<tr class="even">
+<td>AI agent best</td>
+<td>Open Floor, High Start (a5)</td>
+<td>47.0</td>
+<td>44.9</td>
+<td>45.9</td>
+</tr>
+<tr class="odd">
+<td>tuning winner</td>
+<td>Computer-Tuned Champion = C* (seed 5)</td>
+<td>53.5</td>
+<td>51.2</td>
+<td>52.4</td>
+</tr>
+<tr class="even">
+<td>tuning winner</td>
+<td>Computer-Tuned Run 1</td>
+<td>51.9</td>
+<td>40.9</td>
+<td>46.4</td>
+</tr>
+<tr class="odd">
+<td>tuning winner</td>
+<td>Computer-Tuned Run 4</td>
+<td>51.8</td>
+<td>40.0</td>
+<td>45.9</td>
+</tr>
+<tr class="even">
+<td>tuning winner</td>
+<td>Computer-Tuned Run 2</td>
+<td>50.7</td>
+<td>38.7</td>
+<td>44.7</td>
+</tr>
+<tr class="odd">
+<td>tuning winner</td>
+<td>Computer-Tuned Run 3</td>
+<td>47.2</td>
+<td>39.2</td>
+<td>43.2</td>
+</tr>
+</tbody>
+</table></div>
+</figure>
+<figure>
+<img src="/img/paper/final_population.png" class="fig-w80" width="1520" height="704" loading="lazy" alt="Figure 3. Held-out U and S_adv of the six agents’ best entries and the five tuning seeds’ winners; bars are medians. Descriptive." />
+<figcaption aria-hidden="true">Figure 3. Held-out U and S_adv of the six agents’ best entries and the five tuning seeds’ winners; bars are medians. Descriptive.</figcaption>
+</figure>
+<p>In the pre-specified head-to-head meta-game among ranking-set members (not against R2), the symmetric Nash equilibrium is the pure strategy Open Floor, Lenient Final Answer (payoff 42.2), and replicator dynamics, in which strategies that earn more grow in the population <span class="citation" data-cites="taylor1978evolutionary">(<a href="#ref-taylor1978evolutionary" role="doc-biblioref">Taylor and Jonker 1978</a>)</span>, converge there from 99.5% of starting points; the remainder converge to Tit-for-Tat. The maximum-entropy mixture of Nash averaging <span class="citation" data-cites="balduzzi2018reevaluating">(<a href="#ref-balduzzi2018reevaluating" role="doc-biblioref">Balduzzi et al. 2018</a>)</span> is Posted Price 0.5 and Never Trade 0.5 (not unique), so it does not rank the members usefully. The equilibrium strategy is an ablation of A* because the meta-game is played among ranking-set members, most of them firm bargainers, against which a lenient final answer closes the most deals; its weakness appears only against attackers, which are not part of the meta-game.</p>
+<h3 id="the-hardest-opponents-pre-specified-descriptive">5.9 The hardest opponents (pre-specified, descriptive)</h3>
+<p>The ten held-out opponents with the lowest median share across all 26 ranking-set members are AgentK instances 1 and 2 (0.5 and 0.5), HardHeaded instance 1 (4.4), Zeuthen instance 2 (7.5), HardHeaded instance 2 (11.2), BRAM instance 1 (16.2), Hardliner variant 1 (18.9), one held-out AI-written strategy (a posted floor; 19.7), MiCRO instance 1 (24.2) and Tit-for-Tat variant 2 (24.2). Seven of the ten are published agents. AgentK, an ANAC 2010 winner with an adaptive target, and HardHeaded, an ANAC 2011 winner that concedes very slowly <span class="citation" data-cites="baarslag2013evaluating baarslag2015anac">(<a href="#ref-baarslag2013evaluating" role="doc-biblioref">Baarslag et al. 2013</a>, <a href="#ref-baarslag2015anac" role="doc-biblioref">2015</a>)</span>, leave nearly every strategy with almost nothing. A* earns 0.0 against AgentK and 4.6 against HardHeaded (cluster means); C* earns 4.4 and 17.4. Section 6.5 discusses why.</p>
+<h3 id="variation-across-opponent-groups">5.10 Variation across opponent groups</h3>
+<p>Every strategy’s performance varies strongly across groups: the range of a member’s four group shares is 10.3 to 42.7 share points across the 25 trading members (pre-specified, stage 5; Figure 4). The weakest group is the published agents (L) for 10 of 22 members and the AI-written group (A) for the other 12 (exploratory); A*’s weakest is L (36.9). The pre-specified Spearman correlations across the 26 members are weak: range with S_adv 0.28, range with X −0.01, SD with S_adv 0.19, SD with X 0.11. Exploratory variants (22 members, excluding never-trade and the ablations) are similar (−0.18 to 0.29). For 22 to 26 independent items the two-sided 5% threshold is about |ρ| = 0.4, and these members are related (several are versions of one strategy), so none of these correlations is evidence of an association. Uneven performance across groups does not identify the more exploitable strategies here.</p>
+<p>The pattern is shared across classes (exploratory). Mean U (unweighted over class members) is 52 to 61 against the common tactics (C) and 56 to 63 against the human-calibrated synthetic models (H), but 35 to 41 against the published agents (L) and 38 to 42 against the AI-written strategies (A), for the AI entries (59.7 / 38.4 / 37.6 / 61.1 for C / L / A / H), the tuning winners (61.1 / 40.9 / 40.1 / 61.9), the Pocket Rule (52.4 / 34.6 / 42.3 / 63.3) and the theory strategies (52.0 / 35.1 / 40.4 / 55.8). The published group contains hard-liners such as AgentK and HardHeaded, and the AI-written group contains firm floors such as the posted floor of Section 5.9.</p>
+<figure>
+<img src="/img/paper/final_variation.png" class="fig-w70" width="1200" height="864" loading="lazy" alt="Figure 4. Exploratory (post hoc): range (maximum − minimum) of U across the four opponent groups against S_adv, 22 strategies (never-trade and the ablations excluded)." />
+<figcaption aria-hidden="true">Figure 4. Exploratory (post hoc): range (maximum − minimum) of U across the four opponent groups against S_adv, 22 strategies (never-trade and the ablations excluded).</figcaption>
+</figure>
+<h3 id="development-to-held-out-transfer-and-selection-in-hindsight-exploratory">5.11 Development-to-held-out transfer and selection in hindsight (exploratory)</h3>
+<p>Every strategy lost surplus from F2 to R2 (drops of 0.2 to 9.6 points; A* −6.8, C* −4.2), but the ordering largely held (Figure 5): the Spearman correlation is 0.87 between U(F2) and U(R2), 0.71 between development and held-out S2, and 0.81 between development and held-out S_adv (25 members). The simplest strategies transferred best (Pocket Rule −0.2, Posted Price −0.4).</p>
+<figure>
+<img src="/img/paper/final_transfer.png" class="fig-w60" width="1152" height="896" loading="lazy" alt="Figure 5. Exploratory (post hoc): U on the development pool F2 against U on the held-out pool R2, 25 strategies; the dotted line marks no change." />
+<figcaption aria-hidden="true">Figure 5. Exploratory (post hoc): U on the development pool F2 against U on the held-out pool R2, 25 strategies; the dotted line marks no change.</figcaption>
+</figure>
+<p>In hindsight, A* was the weakest AI choice available: it ranks 8th of the 8 AI ranking-set members on held-out S2 and on U, and every AI member is below C* on both. A* entered the league’s top five by S2 in fifth place (50.9) and won step 2 on S2_sel (53.7). Island I’s champion, Decoy Gate, had a higher S2_sel (54.8) but a lower S2 (50.4), so the top-five gate excluded it; on the held-out pool it earned more than A* (pre-specified island contrast +3.86, 95% CI 2.47 to 5.25; U 50.6, S_adv 44.7). On the conventional side the same rule selected well: C* is first of the five seeds’ winners on U and on S_adv, and step 2’s fresh attacker eliminated seed 3’s winner, whose S2 led the pool (58.0) but whose S2_sel was 43.6. Selection regret for all final-generation candidates was not computed (Deviation 6).</p>
+<p>The pre-specified per-role tie rule also mattered. Agent a1’s first main entry ranked second at the generation-2 close (S2 52.1) but last of the 12 main entries in the selection rescore (S2 48.2), because at n = 20,000 a second attacker fell within the 0.5-point tie band in the buyer role and, as the rule prescribes, the one leaving the target less (30.7 as buyer) was taken. Without the tie rule its S2 would have been 52.4, second, inside the top-five gate in place of A* (fifth, 50.9); its S2_sel was not computed, so whether it would have been selected is unknown.</p>
+<h3 id="ablations-of-a-pre-specified-descriptive">5.12 Ablations of A* (pre-specified, descriptive)</h3>
+<p>Table 8 reports A*’s ablations. Removing the shade (H1) or the firm ending (H2) costs a little surplus and much robustness (under H2, an attacker that waits takes almost everything). The lenient final answer gains surplus and loses robustness (Section 5.4).</p>
+<figure class="table-figure">
+<figcaption>Table 8. A*’s ablations, written by an auditor before the reveal. H3 (adaptive components frozen) does not apply because A* has no adaptive component. H4 (rules detecting named published agents) does not apply because the code audit found none.</figcaption>
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th>Version</th>
+<th>Change</th>
+<th>U</th>
+<th>A* − version (95% CI)</th>
+<th>S_adv</th>
+<th>X</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Open Floor (A*)</td>
+<td>none</td>
+<td>46.7</td>
+<td>–</td>
+<td>44.9</td>
+<td>1.8</td>
+</tr>
+<tr class="even">
+<td>without the shade (H1)</td>
+<td>offers reveal the true limit: seller asks cost + 30; buyer’s last bid = value (final floor kept)</td>
+<td>42.5</td>
+<td>4.16 (1.89 to 6.44)</td>
+<td>22.0</td>
+<td>20.6</td>
+</tr>
+<tr class="odd">
+<td>with a soft ending (H2)</td>
+<td>baseline end game: last ask = cost, accept any profitable final bid; last bid = value</td>
+<td>44.4</td>
+<td>2.30 (−1.25 to 5.84)</td>
+<td>1.5</td>
+<td>42.9</td>
+</tr>
+<tr class="even">
+<td>Lenient Final Answer (theory check)</td>
+<td>only the seller’s final answer: accept any profitable bid</td>
+<td>52.7</td>
+<td>−6.00 (−6.61 to −5.39)</td>
+<td>39.0</td>
+<td>13.7</td>
+</tr>
+<tr class="odd">
+<td>Cheat-Sheet Version (distilled)</td>
+<td>seller floor rounded to 40% of the room</td>
+<td>45.8</td>
+<td>0.95 (0.86 to 1.05)</td>
+<td>45.1</td>
+<td>0.6</td>
+</tr>
+</tbody>
+</table></div>
+</figure>
+<h3 id="what-the-league-produced-over-three-generations">5.13 What the league produced over three generations</h3>
+<p><em>Learning on the held-out pool.</em> This pre-specified analysis is descriptive (n = 5,000 per role). The island leaders’ U(R2) by generation was 49.2, 53.5 and 49.7 (island I) and 46.4, 51.3 and 47.0 (island II; Figure 6). The contrast “last leader − generation-0 leader” is +0.51 (95% CI −2.58 to 3.60) for island I and +0.57 (−0.36 to 1.50) for island II. In both islands the generation-1 leader performed best on R2, and neither island’s final leader was its best. On the development side, robust S2, which uses the lower of the close’s S_adv and a fresh-attacker value, barely moved: median 48.7 → 48.2 → 49.1, best 50.4 → 51.2 → 51.0 (Appendix D gives the full learning curves and the other league dynamics).</p>
+<figure>
+<img src="/img/paper/final_learning.png" class="fig-w70" width="1600" height="704" loading="lazy" alt="Figure 6. Island leaders by generation (stage 4): held-out U(R2) overall and by opponent group, with development U(F2) dashed. Descriptive." />
+<figcaption aria-hidden="true">Figure 6. Island leaders by generation (stage 4): held-out U(R2) overall and by opponent group, with development U(F2) dashed. Descriptive.</figcaption>
+</figure>
+<p><em>Convergence and the agents’ reasoning.</em> The league converged on one design family. The mean between-island behavioral distance of the main entries stayed below the protocol’s novelty threshold at every close, island I collapsed to a1’s gate design, and all twelve final main entries share one design: hold a high public offer and accept down to a fixed floor at 30% to 40% of the room. The agents’ notes record how they arrived there. In generation 0, all six agents independently found that a side keeps about 200 f (1 − f) share points against a best-responding attacker if its floor sits at fraction f of its room, and that the development pool pays more if the public offer stays high and the floor serves only as an acceptance threshold. In generation 1 they built decoys that made a generous suite attacker the top earner, hidden floors, and snipers aimed at rivals’ floors; one agent identified the problem: “the gain is from the finite attacker set, not from real robustness”. After the fresh-attacker feedback (Deviation 1), every agent drew the same lesson (“a searched attacker finds the hidden floor, so only the floor itself counts”; “make the floor easy to find and impossible to pass”), and four agents made their floors readable from their offers. Several ended by scoring candidates with their own formula and found the frontier flat (“firmness and pool surplus trade one for one”).</p>
+<h2 id="discussion">6. Discussion</h2>
+<p>The analyses in this section were conducted after the held-out results were known. They are exploratory (post hoc), draw on a consistency review of the materials and an additional behavior simulation (n = 2,000 games per role per pairing, on a fixed public seed), and change no pre-specified result.</p>
+<h3 id="why-the-tuned-baseline-outperformed-the-leagues-selection">6.1 Why the tuned baseline outperformed the league’s selection</h3>
+<p>The surplus gap has a specific behavioral source in the end game described in Section 5.5. C* holds a high price almost to the end and then, as seller, accepts a final bid that A*, whose floor is on average 25.2 points above cost, would refuse. C* therefore closes deals that A* loses, which is consistent with the seller-role gap (Δ seller −13.3) and with the lost deals against the human-calibrated models, which walk away from a high fixed ask. The Lenient Final Answer ablation, which changes only this rule, reaches U 52.7, close to C*’s 53.5 (a separate contrast, not a decomposition of Δ; Section 5.4). A*’s firm final answer bought robustness with surplus, and against the held-out pool the robustness gained did not compensate for the surplus lost.</p>
+<p>C* combines this leniency with a high S_adv against the searched attackers because its offers reveal its cost (its first ask correlates 0.98 with cost) along a nonlinear path that the searched attacker family does not invert; the searched attackers leave it 51.2. Section 6.4 discusses the code-reading attacker, which does invert the path.</p>
+<p>The agents had tried the ingredients of C*’s approach and abandoned them. They used hidden limits and lenient final answers in generations 0 and 1, and the fresh attacker searches reduced those entries to about 40 (a5’s notes: “My hidden limits were the weakness, not the strength”). After the fresh-attacker feedback they moved to firm, readable floors. On F2 the surplus cost appeared small (median U of the main entries 54.7 → 54.3), but the island leaders lost 3.9 and 4.4 points on R2 from generation 1 to 2, mostly against AI-written opponents. This is consistent with the generation-1 leaders’ better held-out performance (53.5 and 51.3 against 49.7 and 47.0 for the generation-2 leaders): the generation-1 leaders were the lenient designs that the fresh search exploited (fresh S_adv 36.5 and 43.4), and they closed more deals with unseen opponents. The agents’ own analysis of robustness against a best responder (Section 5.13) was correct as far as it went; what it missed, on the held-out pool, was the surplus lost to opponents that walk away from a high fixed ask.</p>
+<h3 id="budget-and-information-asymmetries-between-the-arms">6.2 Budget and information asymmetries between the arms</h3>
+<p>Several features of the comparison were symmetric by design. Both arms played the same game against the same development pool, with the same objective (S2) and the same two-step selection rule. Each tuning seed was matched to the league’s game spend in every generation, and both arms ran the same three generations (Section 4.3); neither was stopped earlier than the other. The tuning arm’s optimizer and its 26-parameter family were present in every agent’s workspace. Each arm had one informational advantage: the league received fresh-attacker feedback (Deviation 1), and the tuning arm trained against the agents’ attackers (Deviation 2).</p>
+<p>Other features favored the conventional arm or narrow the claim. First, the agents could not learn from the tuning arm. Nothing in their workspaces or in the material published to them named a tuning strategy, score or file, and their instructions did not state that the comparator was a tuning procedure; information flowed in the other direction, since the tuning arm’s attacker set grew from 52 to 64 to 76 with the league’s attackers. Second, the agents did not run the optimizer. No agent script imports the CMA-ES or parametric-family modules. The agents hand-designed small rule families and tuned 2 to 10 numbers with their own short scans: 10 to 164 distinct candidates per agent per generation, 1,054 in all, against 349 to 438 CMA-ES evaluations per tuning lineage per generation and 24,200 for the tuning arm as a whole.</p>
+<p>Third, the budget match was per seed, and there were five seeds. One tuning seed spent about as many games as the whole league (six agents plus the close) in each generation (105–119 million against 95–119 million; seed means 113, 119 and 105 million in generations 0, 1 and 2, against 115, 119 and 95 million), and the best of the five seeds’ winners became C*, as pre-specified. In total the tuning arm spent 1,686 million games, 9.3 times the league agents’ 182 million (5.1 times including the 147 million close games). Each agent had at most 15 million games per generation, and the six agents used 67% of their allowance. Fourth, the generations were short. The rules announced generations of about 2.25 hours, but each generation was closed as soon as all six agents had submitted, so generations 0, 1 and 2 were open for about 17, 12 and 7 minutes; a usage limit on the agents’ language model then ended discovery (Deviations 4 and 8).</p>
+<p>A natural argument holds that an AI arm with access to the optimizer cannot do worse than the optimizer, because it could always submit the optimizer’s winner. That argument requires the AI arm to see the optimizer’s output or to run it with a comparable budget. Here the AI arm saw no output of the tuning arm, was not told that tuning was the comparator, did not run the optimizer, and had about an eighth of one seed’s games per agent per generation against the best of five seeds. The result therefore concerns AI design in place of tuning, in this league design, at this budget, over three short generations, in one run. It does not show that AI agents cannot outperform tuning, and AI design on top of tuning, with the tuning results visible, is the natural next experiment (Section 8).</p>
+<h3 id="selection-effects">6.3 Selection effects</h3>
+<p>The conventional arm’s lead rests on one seed. Every AI entry keeps more against its best searched attacker than four of the five tuning winners, and five of the eight AI entries, led by Signal Floor and Ratchet (held-out S2 49.0 and 48.9), exceed four of the five tuning winners on held-out S2. Only C* (seed 5) is better than every AI entry on both U and S_adv. The pre-specified method-level contrast (A* against each seed’s winner, mean −4.31, 95% CI −7.19 to −1.43) nevertheless places A* below every seed’s winner.</p>
+<p>A* was the weakest AI choice partly because of measurement error in selection. In step 2, the fresh attacker search (500 evaluations per role; Deviation 10) left A* 53.8, whereas the oracle’s larger search left it 44.9. The same overstatement of about 9 points affected two other designs with a readable last ask, while for every other entry and every tuning winner the two measures agree within 3.6 points. In hindsight, and not as a valid selection rule, re-ranking the league’s top five with the oracle’s values would have selected an entry 3.9 points of U below C*, not 6.8.</p>
+<p>Overfitting to the visible attackers, by contrast, was a problem for tuning rather than for the league. Tuning seed 3’s winner kept 64.8 against the final attacker set on F2 but 39.2 against the oracle; it had learned which visible attacker earns most. The selection step’s fresh attacker detected this (S2_sel 43.6), so it was not chosen. The AI entries’ S_adv changed by 0 to 5.6 points between the two measures.</p>
+<h3 id="exploitability-depends-on-the-attacker">6.4 Exploitability depends on the attacker</h3>
+<p>The two exploitability measures disagree about A* and C* (Section 5.6). The pre-specified searched attacker ranks C* as harder to exploit; the code-reading attacker ranks every AI entry (45.8–48.1) above every tuning winner (35.3–42.2). It leaves C* 35.3 (28.5 as seller). A plausible explanation, not a tested one, is that C*’s 26 parameters encode the lenient end game of Section 5.5 along an offer path that reveals its cost, which a code reader can invert and target, whereas the readable-floor strategies already disclose their floor. The agents, who could read each other’s code and wrote attackers that invert asks, designed against code readers.</p>
+<p>Both are legitimate threat models. A deployed strategy whose code is public, or can be inferred, faces something closer to the white-box attacker, whereas a strategy whose code is private faces an adaptive opponent that observes only moves. The same pattern, with the roles of the arms reversed, appeared in the first iteration (Appendix B), so neither iteration’s exploitability ranking is independent of the attacker. S_adv from a fixed-budget search is in any case an upper bound on what a stronger attacker would leave the target. The protocol’s S_adv excludes the white-box attacker, as pre-specified, and the primary Δ, which measures surplus, does not depend on it.</p>
+<h3 id="opponent-specific-behavior-and-deadlock-with-hard-headed-agents">6.5 Opponent-specific behavior and deadlock with hard-headed agents</h3>
+<p>AgentK and HardHeaded leave almost every strategy with almost nothing, and this is mutual deadlock rather than an implementation error. Against a partner that never moves, AgentK’s last ask is still 90% of its room above its cost, because its concession is capped by the spread of the opponent’s offers, which stays near zero over five rounds. AgentK itself earns at most 10.5% against the strategies checked, HardHeaded at most 23.0%, and neither walks away before the deadline. Both are published agents adapted from long multi-round sessions to a five-round game, and their behavior reflects that compression. Because they were held-out opponents only, neither arm could adapt to them; their effect on the primary contrast is through the L group, where Δ is −4.41. Firm opponents such as these, and the firm floors of several AI-written held-out strategies, are a likely reason why every class of strategy performs worst against the published and AI-written groups (Section 5.10): the pattern is shared across classes, which suggests that it arises from the opponent groups rather than from AI design; against a firm opponent, a firm strategy deadlocks, and a lenient end game such as C*’s recovers part of the surplus.</p>
+<h2 id="limitations">7. Limitations</h2>
+<p><em>One league run and one tuning run.</em> Δ compares two realized strategies and is conditional on one league run, one tuning run (five seeds) and the selection rule. The league’s run-to-run variance cannot be estimated; the method-level interval covers the tuning seeds only.</p>
+<p><em>A league shorter than planned, with short generations.</em> The protocol allowed up to eight generations; three were completed, which the protocol labels “truncated” (Deviation 4). Generations were open for about 17, 12 and 7 minutes, rather than the announced 2.25 hours (Deviation 8). Learning curves have three points. The best robust S2 was flat over the three generations, which suggests that the gain lost to truncation was small, but this is a judgment, not a measurement.</p>
+<p><em>Comparison of AI design in place of tuning.</em> Both arms ran the same three generations at a matched per-seed budget, but the conventional arm ran five seeds and kept the best, spent 9.3 times the league agents’ games, and its results were not visible to the agents (Section 6.2). The pre-specified fallback that would have dropped lagging tuning seeds was not applied (Deviation 9), which favored the conventional arm; the verdict does not depend on it. The result does not show that AI agents cannot outperform tuning.</p>
+<p><em>Synthetic opponents, not people.</em> The human-calibrated group, where the gap is largest, consists of models fitted to online role-play chats without a five-round deadline; their behavior in this game is an extrapolation, and nothing here is a statement about how people bargain.</p>
+<p><em>Same-model AI-written opponents.</em> The held-out AI authors ran on the league agents’ language model and may share blind spots with the league.</p>
+<p><em>One game.</em> The game has a hard deadline and no cost of waiting, so most deals occur in the final round and commitment matters. The results describe this game, not bargaining with delay costs, breakdown risk, multiple issues or impossible deals.</p>
+<p><em>Generalization over parameters, not designs, in the C group.</em> The held-out common tactics are fresh parameter draws from the development families. The C and H intervals are conditional on fixed families and cells, and nine of the twelve held-out published families had public names.</p>
+<p><em>The oracle is a search.</em> S_adv comes from a fixed-budget attacker search; a stronger attacker could leave less, so S_adv is an upper bound on robustness.</p>
+<p><em>Related ranking-set members.</em> Several members are versions of one strategy (three Open Floors, three entries of a1’s gate design, the ablations), so correlations and population summaries are not independent evidence.</p>
+<p><em>Exploratory analyses.</em> The provenance check of Section 4.8, Sections 5.5 and 5.11, parts of Sections 5.2 (the re-simulation), 5.4 (the cell spread and Δ_unseen), 5.7 (the comparison across the ranking set), 5.8 (the mean difference) and 5.10 (the variants and the comparison across classes), Section 6, and Appendix E are post hoc and unadjusted; they explain and do not test.</p>
+<h2 id="future-work">8. Future work</h2>
+<p><em>Hybrid discovery combining language-model agents with the optimizer.</em> The most promising direction suggested by these results is to let the AI agents see and learn from the conventional arm’s tuned strategies and optimized parameters, and to give them the optimizer as a tool with their own budget. The present design kept the arms separate, so the agents neither observed what tuning found (for example, C*’s lenient end game hidden in a nonlinear offer path) nor used CMA-ES to refine their own designs. A hybrid design would ask whether AI design adds to tuning rather than replaces it: agents could propose new strategy templates and parameterizations, delegate the tuning of continuous parameters to the optimizer, inspect the tuned parameter vectors and their behavior, and test hypotheses about why a tuned strategy works. Such a design could also guard against the failure observed here, in which the agents optimized against the attackers they could see while losing surplus against opponents that walk away.</p>
+<p><em>Longer leagues and replicate runs with a fresh test set.</em> More generations of realistic length, and several independent leagues, would allow the AI arm’s run-to-run variation to be estimated. Because the present held-out pool has now been revealed, a new sealed test set would be required.</p>
+<p><em>Code-reading attackers as a first-class measure.</em> The white-box attacker reversed the ordering found by the black-box search. Several white-box attacker designs per target, with intervals, would make exploitability under code disclosure a measured quantity.</p>
+<p><em>Breakdown risk and other game variants.</em> A probability that talks collapse after each rejection would remove the free-waiting deadline effect and reward early agreement; the first iteration showed that results can change with breakdown risk. Independent values, in which a deal is not always possible, would test how efficiently a strategy detects that no agreement can work. Multi-issue negotiation would bring the setting closer to the ANAC domains.</p>
+<p><em>Human participants.</em> The recommended cheat sheets should be tested with people, with informed consent and stakes expressed in the game’s own units, instead of synthetic models.</p>
+<p><em>Role-specific selection and recommendations.</em> The gap between the arms arose almost entirely in the seller role, and the protocol is asymmetric between roles. Selecting and evaluating strategies separately for each role, with pre-specified per-role estimands, would turn the per-role breakdowns reported here as descriptive results (Appendix E) into tested recommendations.</p>
+<h2 id="conclusion">9. Conclusion</h2>
+<p>In a pre-specified, once-only held-out evaluation of a five-round bilateral price negotiation, the strategy selected from an open league of six AI agents earned 6.81 share points less than the strategy selected from a conventional toolkit whose winner came from budget-matched CMA-ES tuning, with a confidence interval clustered by held-out opponent lying entirely below zero. The gap arose in the seller role and against synthetic human-calibrated opponents, and exploratory analyses associate it with a firm final answer that preserved robustness against attackers at the cost of deals with opponents that walk away. The searched attacker found the AI selection more exploitable, whereas an attacker that reads code reversed that ordering. The league converged on one family of designs within three short generations and showed no measurable learning on the held-out pool. The result is a negative finding for AI design in place of tuning, in one short league run at this budget; whether AI agents that can observe and use the optimizer improve on it remains open.</p>
+<h2 id="reproducibility-and-data-availability">Reproducibility and data availability</h2>
+<p>All code, frozen strategies, manifests, stage files and analysis outputs are in the project repository. Table 9 lists the principal artifacts; Appendix F lists the source of every reported number and figure. A supplementary strategy guide (<code>report/strategies_v2.md</code>) gives full descriptions of the 26 ranking-set strategies for both roles, and an accompanying website (HaggleLab, in <code>app/</code>) presents a subset of them for practical use.</p>
+<figure class="table-figure">
+<figcaption>Table 9. Principal artifacts.</figcaption>
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th>Item</th>
+<th>Location</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Fixed protocol</td>
+<td>commit <code>59bcfc2</code> (<code>research/protocol_v2.md</code>, section 13)</td>
+</tr>
+<tr class="even">
+<td>Freeze (Manifest 1)</td>
+<td>commit <code>da068bc</code> (<code>iter2/freeze/manifest.json</code>; Manifest 2: <code>iter2/freeze/manifest2.json</code>)</td>
+</tr>
+<tr class="odd">
+<td>Final results</td>
+<td>commit <code>7e0c316</code> (<code>iter2/final2/</code>, <code>summary.md</code>, <code>results.json</code>)</td>
+</tr>
+<tr class="even">
+<td>Published seeds</td>
+<td><code>iter2/freeze/seeds_revealed.json</code> (hash committed in <code>iter2/seeds_public.json</code> before discovery)</td>
+</tr>
+<tr class="odd">
+<td>Selection, ranking set, tiers</td>
+<td><code>iter2/selection/</code>, <code>iter2/freeze/ranking_set.json</code>, <code>iter2/freeze/tiers.json</code></td>
+</tr>
+<tr class="even">
+<td>League, tuning arm, pocket-rule tuning</td>
+<td><code>iter2/league/</code>, <code>iter2/control/</code></td>
+</tr>
+<tr class="odd">
+<td>League agents’ instructions</td>
+<td><code>workspace2/a*/CLAUDE.md</code>, <code>workspace2/a*/docs/BRIEF.md</code>, <code>docs/RULES_E2.md</code></td>
+</tr>
+<tr class="even">
+<td>Theory notes</td>
+<td><code>research/theory_e2.md</code></td>
+</tr>
+<tr class="odd">
+<td>Post hoc consistency review (Section 6; exploratory; written notes plus a script)</td>
+<td><code>iter2/analysis/sense_check.md</code>, <code>sense_check.json</code></td>
+</tr>
+</tbody>
+</table></div>
+</figure>
+<pre class="bash"><code># verify both manifests and the stage files
+python scripts/final2.py verify --seeds iter2/freeze/seeds_revealed.json
+# exploratory analysis of the final evaluation and Figures 1-6
+PYTHONPATH=src python scripts/iter2/final_analysis.py
+# league report and Figures 7-11
+PYTHONPATH=src python scripts/iter2/league_report.py
+# consistency-review simulation (exploratory; n = 2,000 per role per pairing)
+PYTHONPATH=src python scripts/iter2/sense_check.py
+# website data and the strategy guide
+PYTHONPATH=src python scripts/site/build_hagglelab.py
+# this paper and the overview as PDF
+bash report/build_v2.sh</code></pre>
+<p>The final evaluation itself must not be re-run (<code>python scripts/final2.py run</code> refuses when results exist). The procedure and file formats are documented in <code>docs/final2_evaluation.md</code>. No paid service and no live language-model call is used inside any simulation; all payoffs are in the game’s own units.</p>
+<h2 class="unnumbered" id="references">References</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-abreu2000bargaining" class="csl-entry" role="listitem">
+Abreu, D., and F. Gul. 2000. <span>“Bargaining and Reputation.”</span> <em>Econometrica</em> 68 (1): 85–117. <a href="https://doi.org/10.1111/1468-0262.00094">https://doi.org/10.1111/1468-0262.00094</a>.
+</div>
+<div id="ref-axelrod1980effective" class="csl-entry" role="listitem">
+Axelrod, R. 1980. <span>“Effective Choice in the Prisoner’s Dilemma.”</span> <em>Journal of Conflict Resolution</em> 24 (1): 3–25. <a href="https://doi.org/10.1177/002200278002400101">https://doi.org/10.1177/002200278002400101</a>.
+</div>
+<div id="ref-axelrod1981evolution" class="csl-entry" role="listitem">
+Axelrod, R., and W. D. Hamilton. 1981. <span>“The Evolution of Cooperation.”</span> <em>Science</em> 211 (4489): 1390–96. <a href="https://doi.org/10.1126/science.7466396">https://doi.org/10.1126/science.7466396</a>.
+</div>
+<div id="ref-baarslag2015anac" class="csl-entry" role="listitem">
+Baarslag, T., R. Aydoğan, K. V. Hindriks, K. Fujita, T. Ito, and C. M. Jonker. 2015. <span>“The Automated Negotiating Agents Competition, 2010–2015.”</span> <em>AI Magazine</em> 36 (4): 115–18. <a href="https://doi.org/10.1609/aimag.v36i4.2609">https://doi.org/10.1609/aimag.v36i4.2609</a>.
+</div>
+<div id="ref-baarslag2013evaluating" class="csl-entry" role="listitem">
+Baarslag, T., K. Fujita, E. H. Gerding, K. Hindriks, T. Ito, N. R. Jennings, C. Jonker, et al. 2013. <span>“Evaluating Practical Negotiating Agents: Results and Analysis of the 2011 International Competition.”</span> <em>Artificial Intelligence</em> 198: 73–103. <a href="https://doi.org/10.1016/j.artint.2012.09.004">https://doi.org/10.1016/j.artint.2012.09.004</a>.
+</div>
+<div id="ref-baarslag2014decoupling" class="csl-entry" role="listitem">
+Baarslag, T., K. Hindriks, M. Hendrikx, A. Dirkzwager, and C. Jonker. 2014. <span>“Decoupling Negotiating Agents to Explore the Space of Negotiation Strategies.”</span> In <em>Novel Insights in Agent-Based Complex Automated Negotiation</em>, 535:61–83. Studies in Computational Intelligence. Springer. <a href="https://doi.org/10.1007/978-4-431-54758-7_4">https://doi.org/10.1007/978-4-431-54758-7_4</a>.
+</div>
+<div id="ref-backus2020sequential" class="csl-entry" role="listitem">
+Backus, M., T. Blake, B. Larsen, and S. Tadelis. 2020. <span>“Sequential Bargaining in the Field: Evidence from Millions of Online Bargaining Interactions.”</span> <em>Quarterly Journal of Economics</em> 135 (3): 1319–61. <a href="https://doi.org/10.1093/qje/qjaa003">https://doi.org/10.1093/qje/qjaa003</a>.
+</div>
+<div id="ref-balduzzi2018reevaluating" class="csl-entry" role="listitem">
+Balduzzi, D., K. Tuyls, J. Pérolat, and T. Graepel. 2018. <span>“Re-Evaluating Evaluation.”</span> In <em>Advances in Neural Information Processing Systems 31 (NeurIPS 2018)</em>. <a href="https://arxiv.org/abs/1806.02643">https://arxiv.org/abs/1806.02643</a>.
+</div>
+<div id="ref-bansal2025magentic" class="csl-entry" role="listitem">
+Bansal, G. et al. 2025. <span>“Magentic Marketplace: An Open-Source Environment for Studying Agentic Markets.”</span> <a href="https://arxiv.org/abs/2510.25779">https://arxiv.org/abs/2510.25779</a>.
+</div>
+<div id="ref-bergemann2026training" class="csl-entry" role="listitem">
+Bergemann, Dirk, Soheil Ghili, Xinyang Hu, Chuanhao Li, and Zhuoran Yang. 2026. <span>“Training Language Models for Bilateral Trade with Private Information.”</span> <a href="https://arxiv.org/abs/2604.16472">https://arxiv.org/abs/2604.16472</a>.
+</div>
+<div id="ref-boyd1987no" class="csl-entry" role="listitem">
+Boyd, Robert, and Jeffrey P. Lorberbaum. 1987. <span>“No Pure Strategy Is Evolutionarily Stable in the Repeated Prisoner’s Dilemma Game.”</span> <em>Nature</em> 327 (6117): 58–59. <a href="https://doi.org/10.1038/327058a0">https://doi.org/10.1038/327058a0</a>.
+</div>
+<div id="ref-chatterjee1983bargaining" class="csl-entry" role="listitem">
+Chatterjee, K., and W. Samuelson. 1983. <span>“Bargaining Under Incomplete Information.”</span> <em>Operations Research</em> 31 (5): 835–51. <a href="https://doi.org/10.1287/opre.31.5.835">https://doi.org/10.1287/opre.31.5.835</a>.
+</div>
+<div id="ref-compte2002role" class="csl-entry" role="listitem">
+Compte, O., and P. Jehiel. 2002. <span>“On the Role of Outside Options in Bargaining with Obstinate Parties.”</span> <em>Econometrica</em> 70 (4): 1477–517. <a href="https://doi.org/10.1111/1468-0262.00339">https://doi.org/10.1111/1468-0262.00339</a>.
+</div>
+<div id="ref-crawford1982theory" class="csl-entry" role="listitem">
+Crawford, V. 1982. <span>“A Theory of Disagreement in Bargaining.”</span> <em>Econometrica</em> 50 (3): 607–37. <a href="https://doi.org/10.2307/1912604">https://doi.org/10.2307/1912604</a>.
+</div>
+<div id="ref-czarnecki2020spinning" class="csl-entry" role="listitem">
+Czarnecki, W. M., G. Gidel, B. Tracey, K. Tuyls, S. Omidshafiei, D. Balduzzi, and M. Jaderberg. 2020. <span>“Real World Games Look Like Spinning Tops.”</span> In <em>Advances in Neural Information Processing Systems 33 (NeurIPS 2020)</em>. <a href="https://arxiv.org/abs/2004.09468">https://arxiv.org/abs/2004.09468</a>.
+</div>
+<div id="ref-deavilaarmenta2026before" class="csl-entry" role="listitem">
+de Avila-Armenta, Eduardo, Raúl Alejandro Aquino-Ibarra, Jorge Octavio Nicolás-Díaz, and Umberto Leon-Dominguez. 2026. <span>“Before <span>AI</span> Agents Negotiate for Us: A Competitive Tournament of Rule-Based, Search, Optimization, Learned, and Language-Model Negotiators Under Scarcity.”</span> <a href="https://arxiv.org/abs/2611.15838">https://arxiv.org/abs/2611.15838</a>.
+</div>
+<div id="ref-ellingsen1997evolution" class="csl-entry" role="listitem">
+Ellingsen, T. 1997. <span>“The Evolution of Bargaining Behavior.”</span> <em>Quarterly Journal of Economics</em> 112 (2): 581–602. <a href="https://doi.org/10.1162/003355397555299">https://doi.org/10.1162/003355397555299</a>.
+</div>
+<div id="ref-faratin1998negotiation" class="csl-entry" role="listitem">
+Faratin, P., C. Sierra, and N. R. Jennings. 1998. <span>“Negotiation Decision Functions for Autonomous Agents.”</span> <em>Robotics and Autonomous Systems</em> 24 (3–4): 159–82. <a href="https://doi.org/10.1016/S0921-8890(98)00029-3">https://doi.org/10.1016/S0921-8890(98)00029-3</a>.
+</div>
+<div id="ref-fershtman1991observable" class="csl-entry" role="listitem">
+Fershtman, C., K. L. Judd, and E. Kalai. 1991. <span>“Observable Contracts: Strategic Delegation and Cooperation.”</span> <em>International Economic Review</em> 32 (3): 551–59. <a href="https://ideas.repec.org/a/ier/iecrev/v32y1991i3p551-59.html">https://ideas.repec.org/a/ier/iecrev/v32y1991i3p551-59.html</a>.
+</div>
+<div id="ref-gemp2024steering" class="csl-entry" role="listitem">
+Gemp, Ian, Roma Patel, Yoram Bachrach, Marc Lanctot, Vibhavari Dasagi, Luke Marris, Georgios Piliouras, Siqi Liu, and Karl Tuyls. 2024. <span>“Steering Language Models with Game-Theoretic Solvers.”</span> <a href="https://arxiv.org/abs/2402.01704">https://arxiv.org/abs/2402.01704</a>.
+</div>
+<div id="ref-hansen2001completely" class="csl-entry" role="listitem">
+Hansen, Nikolaus, and Andreas Ostermeier. 2001. <span>“Completely Derandomized Self-Adaptation in Evolution Strategies.”</span> <em>Evolutionary Computation</em> 9 (2): 159–95. <a href="https://doi.org/10.1162/106365601750190398">https://doi.org/10.1162/106365601750190398</a>.
+</div>
+<div id="ref-harper2017reinforcement" class="csl-entry" role="listitem">
+Harper, M., V. Knight, M. Jones, G. Koutsovoulos, N. E. Glynatsi, and O. Campbell. 2017. <span>“Reinforcement Learning Produces Dominant Strategies for the Iterated Prisoner’s Dilemma.”</span> <em>PLoS ONE</em> 12 (12): e0188046. <a href="https://doi.org/10.1371/journal.pone.0188046">https://doi.org/10.1371/journal.pone.0188046</a>.
+</div>
+<div id="ref-he2018decoupling" class="csl-entry" role="listitem">
+He, H., D. Chen, A. Balakrishnan, and P. Liang. 2018. <span>“Decoupling Strategy and Generation in Negotiation Dialogues.”</span> In <em>Proceedings of the 2018 Conference on Empirical Methods in Natural Language Processing (EMNLP 2018)</em>, 2333–43. <a href="https://doi.org/10.18653/v1/D18-1256">https://doi.org/10.18653/v1/D18-1256</a>.
+</div>
+<div id="ref-hennes2026codespace" class="csl-entry" role="listitem">
+Hennes, Daniel, Zun Li, John Schultz, and Marc Lanctot. 2026. <span>“Code-Space Response Oracles: Generating Interpretable Multi-Agent Policies with Large Language Models.”</span> <a href="https://arxiv.org/abs/2603.10098">https://arxiv.org/abs/2603.10098</a>.
+</div>
+<div id="ref-holm1979simple" class="csl-entry" role="listitem">
+Holm, Sture. 1979. <span>“A Simple Sequentially Rejective Multiple Test Procedure.”</span> <em>Scandinavian Journal of Statistics</em> 6 (2): 65–70.
+</div>
+<div id="ref-jaderberg2017population" class="csl-entry" role="listitem">
+Jaderberg, Max, Valentin Dalibard, Simon Osindero, Wojciech M. Czarnecki, Jeff Donahue, Ali Razavi, Oriol Vinyals, et al. 2017. <span>“Population Based Training of Neural Networks.”</span> <a href="https://arxiv.org/abs/1711.09846">https://arxiv.org/abs/1711.09846</a>.
+</div>
+<div id="ref-jonker2017anac" class="csl-entry" role="listitem">
+Jonker, C. M., R. Aydoğan, T. Baarslag, K. Fujita, T. Ito, and K. Hindriks. 2017. <span>“Automated Negotiating Agents Competition (<span>ANAC</span>).”</span> In <em>Proceedings of the Thirty-First AAAI Conference on Artificial Intelligence</em>, 5070–72. <a href="https://doi.org/10.1609/aaai.v31i1.10637">https://doi.org/10.1609/aaai.v31i1.10637</a>.
+</div>
+<div id="ref-kumar2026digital" class="csl-entry" role="listitem">
+Kumar, Akarsh, Ryan Bahlous-Boldi, Prafull Sharma, Phillip Isola, Sebastian Risi, Yujin Tang, and David Ha. 2026. <span>“Digital Red Queen: Adversarial Program Evolution in Core War with <span>LLMs</span>.”</span> <a href="https://arxiv.org/abs/2601.03335">https://arxiv.org/abs/2601.03335</a>.
+</div>
+<div id="ref-lanctot2017unified" class="csl-entry" role="listitem">
+Lanctot, M., V. Zambaldi, A. Gruslys, A. Lazaridou, K. Tuyls, J. Pérolat, D. Silver, and T. Graepel. 2017. <span>“A Unified Game-Theoretic Approach to Multiagent Reinforcement Learning.”</span> In <em>Advances in Neural Information Processing Systems 30 (NIPS 2017)</em>. <a href="https://arxiv.org/abs/1711.00832">https://arxiv.org/abs/1711.00832</a>.
+</div>
+<div id="ref-leininger1989equilibria" class="csl-entry" role="listitem">
+Leininger, W., P. Linhart, and R. Radner. 1989. <span>“Equilibria of the Sealed-Bid Mechanism for Bargaining with Incomplete Information.”</span> <em>Journal of Economic Theory</em> 48 (1): 63–106. <a href="https://doi.org/10.1016/0022-0531(89)90120-8">https://doi.org/10.1016/0022-0531(89)90120-8</a>.
+</div>
+<div id="ref-lewis2017deal" class="csl-entry" role="listitem">
+Lewis, Mike, Denis Yarats, Yann Dauphin, Devi Parikh, and Dhruv Batra. 2017. <span>“Deal or No Deal? End-to-End Learning of Negotiation Dialogues.”</span> In <em>Proceedings of the 2017 Conference on Empirical Methods in Natural Language Processing (EMNLP 2017)</em>, 2443–53. <a href="https://doi.org/10.18653/v1/D17-1259">https://doi.org/10.18653/v1/D17-1259</a>.
+</div>
+<div id="ref-li2026beyond" class="csl-entry" role="listitem">
+Li, Haoran, Zengle Ge, Ziyang Zhang, Xiaomin Yuan, Yui Lo, Qianhui Liu, Bocheng An, et al. 2026. <span>“Beyond Static Evaluation: Co-Evolutionary Mechanisms for <span>LLM</span>-Driven Strategy Evolution in Adversarial Games.”</span> <a href="https://arxiv.org/abs/2606.10389">https://arxiv.org/abs/2606.10389</a>.
+</div>
+<div id="ref-li2026code" class="csl-entry" role="listitem">
+Li, Siwei, and Xin Wang. 2026. <span>“Code Driven Game Theoretic Evolution of <span>LLM</span> Agents as Holistic Strategy Generators.”</span> In <em>ICLR 2026 Workshop on AI for Mechanism Design and Strategic Decision Making (AIMS)</em>. <a href="https://iclr.cc/virtual/2026/10018208">https://iclr.cc/virtual/2026/10018208</a>.
+</div>
+<div id="ref-ma1993bargaining" class="csl-entry" role="listitem">
+Ma, Ching-to Albert, and Michael Manove. 1993. <span>“Bargaining with Deadlines and Imperfect Player Control.”</span> <em>Econometrica</em> 61 (6): 1313–39. <a href="https://doi.org/10.2307/2951644">https://doi.org/10.2307/2951644</a>.
+</div>
+<div id="ref-marris2021multiagent" class="csl-entry" role="listitem">
+Marris, Luke, Paul Muller, Marc Lanctot, Karl Tuyls, and Thore Graepel. 2021. <span>“Multi-Agent Training Beyond Zero-Sum with Correlated Equilibrium Meta-Solvers.”</span> In <em>Proceedings of the 38th International Conference on Machine Learning (ICML 2021)</em>. Vol. 139. Proceedings of Machine Learning Research. <a href="https://arxiv.org/abs/2106.09435">https://arxiv.org/abs/2106.09435</a>.
+</div>
+<div id="ref-matos1998determining" class="csl-entry" role="listitem">
+Matos, N., C. Sierra, and N. R. Jennings. 1998. <span>“Determining Successful Negotiation Strategies: An Evolutionary Approach.”</span> In <em>Proceedings of the International Conference on Multi Agent Systems (ICMAS-98)</em>, 182–89. <a href="https://doi.org/10.1109/ICMAS.1998.699048">https://doi.org/10.1109/ICMAS.1998.699048</a>.
+</div>
+<div id="ref-maynardsmith1973logic" class="csl-entry" role="listitem">
+Maynard Smith, J., and G. R. Price. 1973. <span>“The Logic of Animal Conflict.”</span> <em>Nature</em> 246: 15–18. <a href="https://doi.org/10.1038/246015a0">https://doi.org/10.1038/246015a0</a>.
+</div>
+<div id="ref-mcmahan2003planning" class="csl-entry" role="listitem">
+McMahan, H. B., G. J. Gordon, and A. Blum. 2003. <span>“Planning in the Presence of Cost Functions Controlled by an Adversary.”</span> In <em>Proceedings of the 20th International Conference on Machine Learning (ICML 2003)</em>, 536–43. <a href="http://home.ttic.edu/~avrim/Papers/mgb.pdf">http://home.ttic.edu/~avrim/Papers/mgb.pdf</a>.
+</div>
+<div id="ref-mouret2015illuminating" class="csl-entry" role="listitem">
+Mouret, Jean-Baptiste, and Jeff Clune. 2015. <span>“Illuminating Search Spaces by Mapping Elites.”</span> <a href="https://arxiv.org/abs/1504.04909">https://arxiv.org/abs/1504.04909</a>.
+</div>
+<div id="ref-myerson1983efficient" class="csl-entry" role="listitem">
+Myerson, R. B., and M. A. Satterthwaite. 1983. <span>“Efficient Mechanisms for Bilateral Trading.”</span> <em>Journal of Economic Theory</em> 29 (2): 265–81. <a href="https://doi.org/10.1016/0022-0531(83)90048-0">https://doi.org/10.1016/0022-0531(83)90048-0</a>.
+</div>
+<div id="ref-nber_bestoffer" class="csl-entry" role="listitem">
+National Bureau of Economic Research. n.d. <span>“Best Offer Sequential Bargaining Data (eBay; Public Release).”</span> Data set. <a href="https://www.nber.org/research/data/best-offer-sequential-bargaining">https://www.nber.org/research/data/best-offer-sequential-bargaining</a>.
+</div>
+<div id="ref-novikov2025alphaevolve" class="csl-entry" role="listitem">
+Novikov, Alexander, Ngân Vũ, Marvin Eisenberger, Emilien Dupont, Po-Sen Huang, Adam Zsolt Wagner, et al. 2025. <span>“<span>AlphaEvolve</span>: A Coding Agent for Scientific and Algorithmic Discovery.”</span> <a href="https://arxiv.org/abs/2506.13131">https://arxiv.org/abs/2506.13131</a>.
+</div>
+<div id="ref-omidshafiei2019alpharank" class="csl-entry" role="listitem">
+Omidshafiei, S. et al. 2019. <span>“<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>-Rank: Multi-Agent Evaluation by Evolution.”</span> <em>Scientific Reports</em> 9. <a href="https://doi.org/10.1038/s41598-019-45619-9">https://doi.org/10.1038/s41598-019-45619-9</a>.
+</div>
+<div id="ref-oved2026evolution" class="csl-entry" role="listitem">
+Oved, Tal, Roi Pony, Oshri Naparstek, and Udi Barzelay. 2026. <span>“Evolution or Illusion? Rethinking Evaluation in <span>LLM</span> Evolutionary Search.”</span> <a href="https://arxiv.org/abs/2609.19799">https://arxiv.org/abs/2609.19799</a>.
+</div>
+<div id="ref-qian2025strategic" class="csl-entry" role="listitem">
+Qian, C., K. Zhu, J. Horton, B. S. Manning, V. Tsai, J. Wexler, and N. Thain. 2025. <span>“Strategic Tradeoffs Between Humans and <span>AI</span> in Multi-Agent Bargaining.”</span> <a href="https://arxiv.org/abs/2509.09071">https://arxiv.org/abs/2509.09071</a>.
+</div>
+<div id="ref-renting2020automated" class="csl-entry" role="listitem">
+Renting, Bram M., Holger H. Hoos, and Catholijn M. Jonker. 2020. <span>“Automated Configuration of Negotiation Strategies.”</span> In <em>Proceedings of the 19th International Conference on Autonomous Agents and Multiagent Systems (AAMAS 2020)</em>, 1116–24. <a href="https://arxiv.org/abs/2004.00094">https://arxiv.org/abs/2004.00094</a>.
+</div>
+<div id="ref-riley1983optimal" class="csl-entry" role="listitem">
+Riley, John, and Richard Zeckhauser. 1983. <span>“Optimal Selling Strategies: When to Haggle, When to Hold Firm.”</span> <em>Quarterly Journal of Economics</em> 98 (2): 267–89. <a href="https://doi.org/10.2307/1885625">https://doi.org/10.2307/1885625</a>.
+</div>
+<div id="ref-romeraparedes2024mathematical" class="csl-entry" role="listitem">
+Romera-Paredes, B. et al. 2024. <span>“Mathematical Discoveries from Program Search with Large Language Models.”</span> <em>Nature</em> 625: 468–75. <a href="https://doi.org/10.1038/s41586-023-06924-6">https://doi.org/10.1038/s41586-023-06924-6</a>.
+</div>
+<div id="ref-roth1988deadline" class="csl-entry" role="listitem">
+Roth, Alvin E., J. Keith Murnighan, and Françoise Schoumaker. 1988. <span>“The Deadline Effect in Bargaining: Some Experimental Evidence.”</span> <em>American Economic Review</em> 78 (4): 806–23.
+</div>
+<div id="ref-rubinstein1982perfect" class="csl-entry" role="listitem">
+Rubinstein, A. 1982. <span>“Perfect Equilibrium in a Bargaining Model.”</span> <em>Econometrica</em> 50 (1): 97–109. <a href="https://doi.org/10.2307/1912531">https://doi.org/10.2307/1912531</a>.
+</div>
+<div id="ref-satterthwaite1946approximate" class="csl-entry" role="listitem">
+Satterthwaite, F. E. 1946. <span>“An Approximate Distribution of Estimates of Variance Components.”</span> <em>Biometrics Bulletin</em> 2 (6): 110–14. <a href="https://doi.org/10.2307/3002019">https://doi.org/10.2307/3002019</a>.
+</div>
+<div id="ref-schelling1956essay" class="csl-entry" role="listitem">
+Schelling, T. C. 1956. <span>“An Essay on Bargaining.”</span> <em>American Economic Review</em> 46 (3): 281–306. <a href="https://www.jstor.org/stable/1805498">https://www.jstor.org/stable/1805498</a>.
+</div>
+<div id="ref-sistla2025evaluating" class="csl-entry" role="listitem">
+Sistla, Swadesh, and Max Kleiman-Weiner. 2025. <span>“Evaluating <span>LLMs</span> in Open-Source Games.”</span> In <em>Advances in Neural Information Processing Systems 38 (NeurIPS 2025)</em>. <a href="https://arxiv.org/abs/2512.00371">https://arxiv.org/abs/2512.00371</a>.
+</div>
+<div id="ref-smithline2025measuring" class="csl-entry" role="listitem">
+Smithline, Gabriel, Chris Mascioli, Mithun Chakraborty, and Michael Wellman. 2025. <span>“Measuring Competition and Cooperation in <span>LLM</span> Bargaining: An Empirical Meta-Game Analysis.”</span> In <em>ICML 2025 Workshop on Multi-Agent Systems in the Era of Foundation Models: Opportunities, Challenges and Futures</em>. <a href="https://icml.cc/virtual/2025/49353">https://icml.cc/virtual/2025/49353</a>.
+</div>
+<div id="ref-stahl1972bargaining" class="csl-entry" role="listitem">
+Ståhl, I. 1972. <em>Bargaining Theory</em>. Stockholm: Economic Research Institute, Stockholm School of Economics.
+</div>
+<div id="ref-taylor1978evolutionary" class="csl-entry" role="listitem">
+Taylor, Peter D., and Leo B. Jonker. 1978. <span>“Evolutionary Stable Strategies and Game Dynamics.”</span> <em>Mathematical Biosciences</em> 40 (1–2): 145–56. <a href="https://doi.org/10.1016/0025-5564(78)90077-9">https://doi.org/10.1016/0025-5564(78)90077-9</a>.
+</div>
+<div id="ref-timbers2022approximate" class="csl-entry" role="listitem">
+Timbers, F., N. Bard, E. Lockhart, M. Lanctot, M. Schmid, N. Burch, J. Schrittwieser, T. Hubert, and M. Bowling. 2022. <span>“Approximate Exploitability: Learning a Best Response.”</span> In <em>Proceedings of the Thirty-First International Joint Conference on Artificial Intelligence (IJCAI 2022)</em>, 3487–93. <a href="https://doi.org/10.24963/ijcai.2022/484">https://doi.org/10.24963/ijcai.2022/484</a>.
+</div>
+<div id="ref-vaccaro2025advancing" class="csl-entry" role="listitem">
+Vaccaro, Michelle, Michael Caosun, Harang Ju, Sinan Aral, and Jared R. Curhan. 2025. <span>“Advancing <span>AI</span> Negotiations: A Large-Scale Autonomous Negotiation Competition.”</span> <a href="https://doi.org/10.48550/arXiv.2503.06416">https://doi.org/10.48550/arXiv.2503.06416</a>.
+</div>
+<div id="ref-vinyals2019grandmaster" class="csl-entry" role="listitem">
+Vinyals, Oriol, Igor Babuschkin, Wojciech M. Czarnecki, et al. 2019. <span>“Grandmaster Level in <span>StarCraft II</span> Using Multi-Agent Reinforcement Learning.”</span> <em>Nature</em> 575 (7782): 350–54. <a href="https://doi.org/10.1038/s41586-019-1724-z">https://doi.org/10.1038/s41586-019-1724-z</a>.
+</div>
+<div id="ref-wang2026profit" class="csl-entry" role="listitem">
+Wang, Shouqiao, Marcello Politi, Samuele Marro, and Davide Crapis. 2026. <span>“Profit Is the Red Team: Stress-Testing Agents in Strategic Economic Interactions.”</span> <a href="https://arxiv.org/abs/2603.20925">https://arxiv.org/abs/2603.20925</a>.
+</div>
+<div id="ref-wellman2006methods" class="csl-entry" role="listitem">
+Wellman, M. P. 2006. <span>“Methods for Empirical Game-Theoretic Analysis.”</span> In <em>Proceedings of the Twenty-First National Conference on Artificial Intelligence (AAAI-06)</em>, 1552–56. <a href="https://mlanthology.org/aaai/2006/wellman2006aaai-methods/">https://mlanthology.org/aaai/2006/wellman2006aaai-methods/</a>.
+</div>
+<div id="ref-wellman2025empirical" class="csl-entry" role="listitem">
+Wellman, M. P., K. Tuyls, and A. Greenwald. 2025. <span>“Empirical Game-Theoretic Analysis: A Survey.”</span> <em>Journal of Artificial Intelligence Research</em> 82: 1017–76. <a href="https://doi.org/10.1613/jair.1.16146">https://doi.org/10.1613/jair.1.16146</a>.
+</div>
+<div id="ref-willis2025will" class="csl-entry" role="listitem">
+Willis, Richard, Yali Du, Joel Z. Leibo, and Michael Luck. 2025. <span>“Will Systems of <span>LLM</span> Agents Cooperate: An Investigation into a Social Dilemma.”</span> <a href="https://arxiv.org/abs/2501.16173">https://arxiv.org/abs/2501.16173</a>.
+</div>
+<div id="ref-xia2024measuring" class="csl-entry" role="listitem">
+Xia, T., Z. He, T. Ren, Y. Miao, Z. Zhang, Y. Yang, and R. Wang. 2024. <span>“Measuring Bargaining Abilities of <span>LLMs</span>: A Benchmark and a Buyer-Enhancement Method.”</span> In <em>Findings of the Association for Computational Linguistics: ACL 2024</em>, 3579–3602. <a href="https://aclanthology.org/2024.findings-acl.213">https://aclanthology.org/2024.findings-acl.213</a>.
+</div>
+<div id="ref-yang2026codeclash" class="csl-entry" role="listitem">
+Yang, John, Kilian Lieret, Joyce Yang, Carlos E. Jimenez, Muhtasham Oblokulov, Aryan Siddiqui, Ofir Press, Ludwig Schmidt, and Diyi Yang. 2026. <span>“<span>CodeClash</span>: Benchmarking Goal-Oriented Software Engineering.”</span> In <em>Proceedings of the 43rd International Conference on Machine Learning (ICML 2026)</em>, 306:145324–87. Proceedings of Machine Learning Research. <a href="https://proceedings.mlr.press/v306/yang26aq.html">https://proceedings.mlr.press/v306/yang26aq.html</a>.
+</div>
+<div id="ref-zhang2026evolving" class="csl-entry" role="listitem">
+Zhang, Zhaofeng, Linhan Xia, Rui Liu, Yihao Wang, Binrui Shen, and Shengxin Zhu. 2026. <span>“Evolving in the Agent Jungle via History-Informed Opponent Awareness.”</span> <a href="https://arxiv.org/abs/2608.02005">https://arxiv.org/abs/2608.02005</a>.
+</div>
+<div id="ref-zhu2025automated" class="csl-entry" role="listitem">
+Zhu, Shenzhe, Jiao Sun, Yi Nian, Tobin South, Alex Pentland, and Jiaxin Pei. 2025. <span>“The Automated but Risky Game: Modeling and Benchmarking Agent-to-Agent Negotiations and Transactions in Consumer Markets.”</span> <a href="https://arxiv.org/abs/2506.00073">https://arxiv.org/abs/2506.00073</a>.
+</div>
+</div>
+<h2 class="unnumbered" id="appendix-a.-deviations-from-the-protocol">Appendix A. Deviations from the protocol</h2>
+<p>The protocol was fixed at commit 59bcfc2 before generation 0. Ten deviations followed, all recorded in section 11 of the protocol. The times below are those of the commit that first recorded each deviation; the protocol’s own headings give times 1 to 38 minutes later, a difference that corrections appended to protocol section 11 record.</p>
+<ol type="1">
+<li>Fresh-attacker feedback for every main entry (2026-12-16 04:06 UTC, at the close of generation 1). The protocol published the fresh attacker-search value only for the two island leaders. Because agents reported steering which visible attacker earned most, and one search varied by up to 10 points between seeds, the fresh search was run three times for every main entry, and the lowest value and a “robust S2” were published to all agents. The close’s scores, the leaderboard, the tuning arm’s objective, the selection rule and every estimand were unchanged. Expected effect: league entries become more robust to searched attackers; the tuning arm received no such feedback, which favors the AI arm on S_adv. C* was nonetheless less exploitable than A* under the pre-specified comparison, so this tilt strengthens the negative reading.</li>
+<li>Tuning generations 1 and 2 redone with the league attackers (2026-12-16 11:49 UTC). The file from which the tuning arm reads the league attackers was never written, so generations 1 and 2 of all five seeds trained against the fixed suite only. An independent builder found this; the file was written, the faulty runs were moved (not deleted) to a separate directory, and both generations were recomputed with the same seeds and budgets, before any held-out result existed. Expected effect: none on the estimands; the comparator is as specified.</li>
+<li>Wiring fixes in the evaluation script and the pocket-rule search (2026-12-16 11:49 UTC; dry-run fixes 14:15 to 14:22 UTC, commit 5309423; all before the freeze). One line of the evaluation script misread pool rows; the pocket search’s launcher looked up its specification builder in the wrong module; and a dry run with the real pool and oracle found three further wiring errors (group names, a search-run count, and S_adv versions that wrongly included the white-box attacker). All were fixed before Manifest 1, and the oracle code was unchanged. Expected effect: none on any estimand; the white-box attacker is reported separately, as the protocol requires.</li>
+<li>Discovery stopped after three generations (2026-12-16 11:49 UTC). The protocol allowed up to eight generations until 2026-12-17 09:15 UTC. Generation 3 was opened, but a usage limit on the agents’ language model stopped all six agents before any submitted, and the remaining weekly allowance (less than a quarter; one generation cost about a tenth) could not cover further generations together with the post-discovery work. This applies the protocol’s “fewer generations” fallback for compute rather than time; under the protocol’s labels, three completed generations (fewer than four) is “truncated”. The tuning arm was stopped at the same generation (generation 2), with matched budgets. Expected effect: less search for the AI arm, which works against it; learning curves have three points. Because the best robust S2 was flat (50.4, 51.2, 51.0), the lost gain is probably small, but that is a judgment, not a measurement.</li>
+<li>The kin-recognition screen ran once, before the freeze (2026-12-16 12:09 UTC). The protocol required the full kin-recognition and handshake screen at every close; the closes ran only an identical-copy check. The full screen was run once on the 12 final candidates. It flagged two entries of one agent against that agent’s own attacker; the auditor judged them “not a handshake”, and both remained eligible. Expected effect: none; no entry was removed late.</li>
+<li>Four sensitivity items missing from the guarded run (2026-12-16 15:04 UTC, after the final evaluation). Stage 6 did not compute Δ_unseen, the contrast between the arms’ top-U(F2) entries, selection regret per arm, or A* re-selected without its own island’s attackers. The guarded run was not repeated. Δ_unseen (−9.17) and the top-U(F2) contrast (−2.26) were computed afterward with the protocol’s interval code and are labeled exploratory; selection regret is reported in hindsight for ranking-set members only; the own-island re-selection was not computed. Expected effect: none on the primary result or the secondary confirmatory family.</li>
+<li>The power projection was not recorded at the freeze (2026-12-16 15:12 UTC, after the final evaluation). The projection that labels the verdict (P(no meaningful advantage | Δ = 0) = 0.885) was computed inside stage 1 of the guarded run, from the development pool’s stand-in cluster differences and the sealed seed, and was not written to a file at the freeze as the protocol requires. Its inputs use no held-out outcome, so the value is the one the freeze would have recorded, but no freeze-time file documents it. Expected effect: none on the estimate, the interval or the verdict; the projection is a label.</li>
+<li>The league’s generations were much shorter than announced (recorded 2026-12-16 16:14 UTC, after the final evaluation; identified by the post hoc consistency review). The rules told the agents “about 2.25 h” per generation. Each generation was closed as soon as all six agents had submitted, after about 17, 12 and 7 minutes of open time; each agent worked one session per generation and used 67% of its game allowance overall. The tuning arm’s game budget was still computed from the league’s actual spend, as specified. Expected effect: against the AI arm. The agents explored 1,054 candidates in all against the tuning arm’s 24,200 evaluations (Section 6.2), and the result is a statement about one short league run.</li>
+<li>The tuning-lag fallback was not applied (recorded after the final evaluation; identified during the final review of the materials). The protocol states that a tuning generation lagging more than one league generation behind drops seeds 5, 4, … at once. The league’s three generations closed at 03:52, 04:06 and 04:17 UTC, while tuning generation 0 finished between 04:05 (seed 1) and 09:06 UTC (seed 5), so the tuning arm lagged by two generations; no seed was dropped and nothing was logged at the time. All five seeds completed all three generations before the freeze. C* comes from seed 5, the first seed the rule would have dropped. Expected effect: in favor of the conventional arm. In hindsight, with seeds 2 to 5 dropped the C* rule selects the published agent AgentGG, against which A* is 6.19 points lower (secondary confirmatory family); against seed 1’s winner A* is 5.20 lower (stage 6). The verdict does not depend on this deviation.</li>
+<li>The fresh development attacker ran with half the stated evaluations (recorded after the final evaluation; identified during the final review of the materials). The protocol text gives the fresh development attacker 1,000 evaluations per role; the league code hashed before discovery gives 500 (2 million games), and every such search at the closes and in selection used that budget, the same for both arms. Expected effect: a weaker selection-time attacker for all candidates alike; it probably contributed to the selection step overstating A*’s robustness (53.8 at selection against the oracle’s 44.9; Section 6.3).</li>
+</ol>
+<h2 class="unnumbered" id="appendix-b.-comparison-with-the-first-iteration">Appendix B. Comparison with the first iteration</h2>
+<p>Table 10 compares the two iterations of the project.</p>
+<figure class="table-figure">
+<figcaption>Table 10. First-iteration numbers are quoted from the first iteration’s report (sections 7.1, 7.3 and 7.6; see Appendix F); they concern a different game and unit and are not directly comparable.</figcaption>
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th></th>
+<th>First iteration</th>
+<th>Second iteration (this paper)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Game</td>
+<td>20 offers, independent values (deals not always possible), 5% breakdown after each rejection</td>
+<td>10 offers, buyer value always higher, no breakdown</td>
+</tr>
+<tr class="even">
+<td>Unit</td>
+<td>price points per game</td>
+<td>share of the pie (%)</td>
+</tr>
+<tr class="odd">
+<td>AI arm</td>
+<td>4 workers, separate clones, 5 generations</td>
+<td>6 agents in 2 islands, open code within an island, 3 generations</td>
+</tr>
+<tr class="even">
+<td>Selection score</td>
+<td>surplus on the development pool</td>
+<td>½ surplus + ½ S_adv</td>
+</tr>
+<tr class="odd">
+<td>Primary Δ (95% CI)</td>
+<td>+0.647 price points (0.192 to 1.101), “Superior”; the interval straddles the 0.5-point margin</td>
+<td>−6.81 share points (−8.35 to −5.26), “no meaningful advantage (worse)”</td>
+</tr>
+<tr class="even">
+<td>Against the other tuning seeds</td>
+<td>+0.25 to +0.28; five-seed interval −0.001 to 0.682</td>
+<td>A* below every seed’s winner; five-seed interval −7.19 to −1.43</td>
+</tr>
+<tr class="odd">
+<td>Code-reading attacker</td>
+<td>left A* 1.33, C* 3.23 (price points)</td>
+<td>left C* 35.3, A* 47.1 (share points)</td>
+</tr>
+</tbody>
+</table></div>
+</figure>
+<p>The first iteration’s AI selection was labeled Superior to its comparator, but that comparator was the weakest of five tuning seeds on held-out data, and against the other four seeds the lead was about a quarter of a point, with a five-seed interval that reached zero. The second iteration simplified the game, rewarded robustness in selection, chose C* over all five seeds, and gave the AI agents more interaction. Neither iteration found an advantage for the AI-designed strategy over the budget-matched tuning baseline once the comparison covered all tuning seeds; in the second iteration the AI selection is clearly worse. One pattern recurs with the roles reversed: a code-reading attacker hurt the first iteration’s AI selection most and the second iteration’s tuned selection most, so neither iteration’s exploitability ranking is independent of the attacker.</p>
+<h2 class="unnumbered" id="appendix-c.-implementation-details">Appendix C. Implementation details</h2>
+<h3 class="unnumbered" id="c.1-the-26-parameter-strategy-family">C.1 The 26-parameter strategy family</h3>
+<p>The tuned strategies of class (b) are members of a parameterized family from the first iteration that follows the bidding–opponent model–acceptance decomposition <span class="citation" data-cites="baarslag2014decoupling">(<a href="#ref-baarslag2014decoupling" role="doc-biblioref">Baarslag et al. 2014</a>)</span>. Table 11 lists its parameters. CMA-ES searches the unit cube [0, 1]<sup>26</sup>, which is mapped to these ranges (the concession exponent on a log scale, categorical parameters by equal bins). Points are price points; “clock” is the turn divided by 9; the reservation is the player’s own value rounded toward its side; the target is the reservation shaded in the player’s favor. Six parameters are inert in this game, because it has no claims and one game per match, so the effective dimension is 20. The family nests the time-dependent tactics of <span class="citation" data-cites="faratin1998negotiation">Faratin, Sierra, and Jennings (<a href="#ref-faratin1998negotiation" role="doc-biblioref">1998</a>)</span>, and every parameter vector plays validly and individually rationally.</p>
+<figure class="table-figure">
+<figcaption>Table 11. Parameters of the 26-parameter family.</figcaption>
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>Parameter</th>
+<th>Component</th>
+<th>Range</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td>opening</td>
+<td>bidding</td>
+<td>0 to 1</td>
+<td>opening offer, from the extreme price (0) to the target (1)</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>psi</td>
+<td>bidding</td>
+<td>0.05 to 20 (log)</td>
+<td>concession exponent (below 1 holds firm, above 1 concedes early)</td>
+</tr>
+<tr class="odd">
+<td>2</td>
+<td>shade</td>
+<td>bidding</td>
+<td>0 to 50 points</td>
+<td>target shaded from the reservation in the player’s favor</td>
+</tr>
+<tr class="even">
+<td>3</td>
+<td>reciprocity</td>
+<td>opponent response</td>
+<td>0 to 2</td>
+<td>points conceded per point of the opponent’s total concession</td>
+</tr>
+<tr class="odd">
+<td>4</td>
+<td>split_pull</td>
+<td>opponent response</td>
+<td>0 to 1</td>
+<td>pull toward the midpoint of the own bid and the standing offer</td>
+</tr>
+<tr class="even">
+<td>5</td>
+<td>accept_tol</td>
+<td>acceptance</td>
+<td>0 to 20 points</td>
+<td>accept an offer within this distance of the own next offer</td>
+</tr>
+<tr class="odd">
+<td>6</td>
+<td>accept_lookahead</td>
+<td>acceptance</td>
+<td>0 to 1</td>
+<td>also accept an offer as good as the own planned offer this far ahead on the clock</td>
+</tr>
+<tr class="even">
+<td>7</td>
+<td>final_margin</td>
+<td>acceptance</td>
+<td>0 to 50 points</td>
+<td>seller’s final response: minimum surplus accepted</td>
+</tr>
+<tr class="odd">
+<td>8</td>
+<td>walk_time</td>
+<td>walk-away</td>
+<td>0 to 1</td>
+<td>clock after which walking away is possible</td>
+</tr>
+<tr class="even">
+<td>9</td>
+<td>walk_gap</td>
+<td>walk-away</td>
+<td>0 to 100 points</td>
+<td>walk if the standing offer is worse than the reservation by more than this</td>
+</tr>
+<tr class="odd">
+<td>10–13</td>
+<td>claim_kind, claim_time, claim_shade, claim_credence</td>
+<td>claims</td>
+<td>various</td>
+<td>inert (no claims in this game)</td>
+</tr>
+<tr class="even">
+<td>14–15</td>
+<td>adapt_up, adapt_down</td>
+<td>cross-game adaptation</td>
+<td>0 to 10 points</td>
+<td>inert (one game per match)</td>
+</tr>
+<tr class="odd">
+<td>16</td>
+<td>shade_slope</td>
+<td>value-dependent shading</td>
+<td>0 to 1</td>
+<td>slope of an affine, value-dependent target</td>
+</tr>
+<tr class="even">
+<td>17</td>
+<td>shade_offset</td>
+<td>value-dependent shading</td>
+<td>−100 to 50 points</td>
+<td>offset of that target</td>
+</tr>
+<tr class="odd">
+<td>18</td>
+<td>final_commit</td>
+<td>acceptance</td>
+<td>0 to 1</td>
+<td>final-response threshold moved this fraction toward the target</td>
+</tr>
+<tr class="even">
+<td>19</td>
+<td>open_pp</td>
+<td>opening</td>
+<td>0 to 1</td>
+<td>opening offer blended toward the optimal posted price</td>
+</tr>
+<tr class="odd">
+<td>20</td>
+<td>end_mode</td>
+<td>end game</td>
+<td>none, take-it-or-leave-it, posted</td>
+<td>end-game mode</td>
+</tr>
+<tr class="even">
+<td>21</td>
+<td>tioli_time</td>
+<td>end game</td>
+<td>0 to 1</td>
+<td>clock at which the take-it-or-leave-it price starts</td>
+</tr>
+<tr class="odd">
+<td>22</td>
+<td>tioli_price</td>
+<td>end game</td>
+<td>0 to 1</td>
+<td>that price, from the target (0) to the optimal posted price (1)</td>
+</tr>
+<tr class="even">
+<td>23</td>
+<td>obst_window</td>
+<td>stubbornness</td>
+<td>2 to 6</td>
+<td>number of the opponent’s latest offers examined</td>
+</tr>
+<tr class="odd">
+<td>24</td>
+<td>obst_threshold</td>
+<td>stubbornness</td>
+<td>0 to 10 points</td>
+<td>largest total movement counted as stubborn</td>
+</tr>
+<tr class="even">
+<td>25</td>
+<td>obst_hazard</td>
+<td>stubbornness</td>
+<td>0 to 10</td>
+<td>in this game, a yield fraction (divided by 10) toward a stubborn opponent at the last offer</td>
+</tr>
+</tbody>
+</table></div>
+</figure>
+<h3 class="unnumbered" id="c.2-cma-es-settings">C.2 CMA-ES settings</h3>
+<p>Both tuning classes used a (μ/μ_w, λ)-CMA-ES with the standard default strategy parameters <span class="citation" data-cites="hansen2001completely">(<a href="#ref-hansen2001completely" role="doc-biblioref">Hansen and Ostermeier 2001</a>)</span> on the unit cube, with infeasible samples mirrored into the cube, an initial step size of 0.3 (the cube’s side is 1) and a restart from a new random mean if the step size falls below 10⁻⁸. Each iteration adds uniform random points to the CMA-ES samples (the “20% random draws” of Table 2), and the best random point replaces the worst CMA-ES sample in the update if it is better. For class (b) (26 dimensions) the population size is λ = 13 with μ = 6 parents and three random points per iteration; each lineage started from a random mean, carried its state across generations, re-evaluated its previous submissions under each generation’s new seed, and spent exactly its generation budget. For class (c) (three dimensions) λ = 7 with two random points per iteration, starting from the center of the cube; each seed spent 50 million games in four phases with different common random numbers, followed by a re-evaluation of the best points on a common final seed.</p>
+<h3 class="unnumbered" id="c.3-the-fixed-attacker-suite">C.3 The fixed attacker suite</h3>
+<p>The fixed suite has 52 attackers: eight hold-out attackers, which name the extreme price until the end and then move the opponent’s last price δ points toward their own (δ = 0, 2, 4, 6, 8, 10, 15, 20); four commitment attackers, which name a fixed price at fraction 0.3, 0.5, 0.7 or 0.9 of their room and accept nothing worse; eight anchor-and-ultimatum attackers, which open at an anchor, hold it or split the difference, and end with a hold-out ultimatum; 24 mimic attackers, which imitate one development variant of each of the 12 common-tactic families for two or four own turns and then hold out; two posted-price best responders; and six offer-reading hold-out attackers, which hold out and then, at their last offer, move the opponent’s last offer further in their own favor by a multiple of the opponent’s latest concession step. The oracle’s attacker family (Section 4.6) adds to the 26-parameter family a switch to a hold-out attacker after a searched number of turns.</p>
+<h3 class="unnumbered" id="c.4-the-agents-instructions">C.4 The agents’ instructions</h3>
+<p>Each league agent received a short instruction file, a brief and the rules of the game. The brief stated the goal (maximize S2 with the main entries; simplicity breaks ties), the agent’s starting perspective, what it could see each generation (its own island’s code, all results, replays of both islands’ entries, the other island’s attackers as black boxes, the development pool and the fixed suite), its entry slots, its budget of 15 million games per generation, the prohibitions (no kin recognition, no access outside its clone, no held-out material, no web or GitHub tools, no use of the opponent’s private information) and its deliverables, including notes on what it tried. The brief did not name the conventional comparator. The full texts are listed in Table 9.</p>
+<h3 class="unnumbered" id="c.5-theoretical-benchmarks">C.5 Theoretical benchmarks</h3>
+<p>Given its own value, each side’s belief about the other’s value is uniform on the side that allows trade: the cost is uniform below v, and the value is uniform above c. A buyer’s last offer is therefore a take-it-or-leave-it bid against a seller who accepts any profitable offer; it maximizes (v − b)·P(c ≤ b | v) ≈ (v − b)·b/v, so b ≈ v/2. Symmetrically, a seller’s best posted price is about (100 + c)/2. The side that posts its optimal price against a responder that accepts any profitable offer takes 50% of the pie and leaves the responder 25%; the remaining 25% is lost to no-trade, so efficiency is 75%. Because the seller’s final refusal of a profitable bid is not credible, the last-offer reading favors the buyer; a seller that commits to a posted price cancels this advantage, and a committed seller facing a committed buyer almost never trades. The supplementary theory notes give exact values by enumeration of the 4,950 equally likely value pairs.</p>
+<h2 class="unnumbered" id="appendix-d.-league-dynamics">Appendix D. League dynamics</h2>
+<p><em>Learning curves on the development side.</em> This analysis is descriptive. The best S2 at the close rose and fell (55.2, 55.3, 52.5), but most of this movement reflected the agents learning to steer which visible attacker earned most against them (Figure 7). On robust S2 the league barely moved (Section 5.13), less than the seed-to-seed spread of one fresh search (median spread 3.4 to 4.3 points). The mean gap between the close’s S_adv and the fresh value was 3.7 → 9.2 → 3.5 points, so the generation-1 peak was largely due to exploiting the composition of the visible attacker set. Island I improved slightly (robust median +1.5) and island II did not (−0.9). Four of six agents raised their best robust S2 from generation 0 to 2 (a1 to a3 by about 2 points).</p>
+<figure>
+<img src="/img/paper/league_learning_curves.png" class="fig-w95" width="1920" height="736" loading="lazy" alt="Figure 7. League learning curves: best and median S2 at each close (solid) and robust S2 (dashed), by island, with the median components. Descriptive; three points per curve." />
+<figcaption aria-hidden="true">Figure 7. League learning curves: best and median S2 at each close (solid) and robust S2 (dashed), by island, with the median components. Descriptive; three points per curve.</figcaption>
+</figure>
+<p><em>Repeat losses.</em> This pre-specified check asks whether entries kept losing to the same tailored attackers. The main entries did keep losing most to the same, already visible attackers (Figure 8): in generation 2, 15 of 24 role slots of the best attacker went to league attackers already known at the previous close, and one attacker, written by agent a4 in generation 0, was the best attacker in all three generations. The entries did, however, lose less to them: the median share kept against known league attackers rose from 46.8 (generation 1) to 48.6 (generation 2), and generation-2 newcomers took less (49.6 kept).</p>
+<figure>
+<img src="/img/paper/league_repeat_loss.png" class="fig-w70" width="1040" height="608" loading="lazy" alt="Figure 8. Repeat-loss check: median S_adv of the 12 main entries against the fixed suite, the league attackers already known, the new ones, and the close." />
+<figcaption aria-hidden="true">Figure 8. Repeat-loss check: median S_adv of the 12 main entries against the fixed suite, the league attackers already known, the new ones, and the close.</figcaption>
+</figure>
+<p><em>Diversity and convergence.</em> The behavioral fingerprint of a strategy records its offers and outcomes against a fixed set of probe opponents; the distance between two fingerprints is measured in price points. The mean between-island fingerprint distance of the main entries stayed below the novelty threshold D_min = 15.4 at every close (10.4, 9.0, 9.1; Figure 9), which the protocol reports as convergence (no intervention follows, and D_min is a demanding threshold). The islands remained distinguishable (between-island distance above both within-island distances), but island I collapsed to one code family (within-island distance 10.1 → 4.3): by generation 2, a2 and a3 ran a1’s gate design (the design family behind the Decoy Gate strategies). Only 1 of 15 exploration entries passed the novelty rule. The audit found no cross-island copying.</p>
+<figure>
+<img src="/img/paper/league_diversity.png" class="fig-w70" width="1040" height="608" loading="lazy" alt="Figure 9. Behavioral diversity: mean fingerprint distance within and between islands, for main entries and for all entries; the dotted line is D_min." />
+<figcaption aria-hidden="true">Figure 9. Behavioral diversity: mean fingerprint distance within and between islands, for main entries and for all entries; the dotted line is D_min.</figcaption>
+</figure>
+<p><em>Hall of fame and search effort.</em> New leaders beat past leaders by more than 2 SE in 6 of 12 pairings; the pattern follows the opponent’s island, not its age (Figure 10). The league spent 66.6, 66.3 and 48.8 million games in generations 0 to 2, and each tuning lineage 28.8, 29.8 and 26.3 million (Figure 11). On its own objective, each tuning seed’s best S2 rose by 0.0 to 5.5 points from generation 0 to 2 (seed 5, C*’s seed: 55.7, 56.6, 56.9). This measure is not on the close’s yardstick, its attacker set grew with the league’s attackers, and it had no fresh-attacker check, so it is not directly comparable with the league’s curves.</p>
+<figure>
+<img src="/img/paper/league_hall_of_fame.png" class="fig-w60" width="992" height="800" loading="lazy" alt="Figure 10. Hall of fame: each island leader’s share against every other leader (row player’s share of the pie). Descriptive." />
+<figcaption aria-hidden="true">Figure 10. Hall of fame: each island leader’s share against every other leader (row player’s share of the pie). Descriptive.</figcaption>
+</figure>
+<figure>
+<img src="/img/paper/league_search_effort.png" class="fig-w95" width="1760" height="704" loading="lazy" alt="Figure 11. Left: games spent per agent and generation (budget 15 million). Right: the league’s best close S2 and best robust S2 by generation, with each tuning seed’s best S2 on its own evaluation, which is a different yardstick. Descriptive." />
+<figcaption aria-hidden="true">Figure 11. Left: games spent per agent and generation (budget 15 million). Right: the league’s best close S2 and best robust S2 by generation, with each tuning seed’s best S2 on its own evaluation, which is a different yardstick. Descriptive.</figcaption>
+</figure>
+<h2 class="unnumbered" id="appendix-e.-per-role-breakdown-exploratory">Appendix E. Per-role breakdown (exploratory)</h2>
+<p>Table 12 splits U and S_adv by role for the main strategies. The breakdown uses the games in which a strategy held the given role and was looked at after the results were in; the role-averaged comparison of Section 5 remains the study’s result.</p>
+<figure class="table-figure">
+<figcaption>Table 12. Exploratory (post hoc): held-out U and S_adv (version (i)) by role.</figcaption>
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th>Strategy</th>
+<th>U, seller</th>
+<th>S_adv, seller</th>
+<th>U, buyer</th>
+<th>S_adv, buyer</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Open Floor (A*)</td>
+<td>41.0</td>
+<td>41.6</td>
+<td>52.4</td>
+<td>48.2</td>
+</tr>
+<tr class="even">
+<td>Computer-Tuned Champion (C*)</td>
+<td>54.2</td>
+<td>43.0</td>
+<td>52.8</td>
+<td>59.4</td>
+</tr>
+<tr class="odd">
+<td>Open Floor, Cheat-Sheet Version (T*)</td>
+<td>39.1</td>
+<td>42.1</td>
+<td>52.4</td>
+<td>48.2</td>
+</tr>
+<tr class="even">
+<td>Open Floor, Lenient Final Answer</td>
+<td>53.0</td>
+<td>29.8</td>
+<td>52.4</td>
+<td>48.2</td>
+</tr>
+<tr class="odd">
+<td>Decoy Gate (island I champion)</td>
+<td>45.3</td>
+<td>41.2</td>
+<td>55.9</td>
+<td>48.2</td>
+</tr>
+<tr class="even">
+<td>Signal Floor</td>
+<td>46.0</td>
+<td>48.1</td>
+<td>53.6</td>
+<td>48.2</td>
+</tr>
+<tr class="odd">
+<td>Ratchet</td>
+<td>46.6</td>
+<td>47.4</td>
+<td>53.8</td>
+<td>47.7</td>
+</tr>
+<tr class="even">
+<td>Pocket Rule</td>
+<td>44.8</td>
+<td>48.3</td>
+<td>51.5</td>
+<td>49.6</td>
+</tr>
+<tr class="odd">
+<td>Last Word (D)</td>
+<td>43.3</td>
+<td>31.8</td>
+<td>51.1</td>
+<td>49.8</td>
+</tr>
+<tr class="even">
+<td>Posted Price (PP)</td>
+<td>31.4</td>
+<td>49.7</td>
+<td>46.5</td>
+<td>49.8</td>
+</tr>
+<tr class="odd">
+<td>AgentGG</td>
+<td>49.6</td>
+<td>41.5</td>
+<td>56.2</td>
+<td>48.3</td>
+</tr>
+</tbody>
+</table></div>
+</figure>
+<p>As seller, C* has the highest U in Table 12, and the strategies written by the league agents earn 41.0 to 46.6. As buyer, the strategies are closer: AgentGG (56.2) and Decoy Gate (55.9) lead on U, and C* has by far the highest buyer S_adv (59.4). The selection and practical-significance rules could therefore point to different strategies for the two roles (Section 8). The accompanying website applies a version of the practical-significance rule to each role’s numbers, restricted to the strategies it can coach and choosing the simplest that qualifies; under its default settings it suggests the Pocket Rule to a seller and Decoy Gate to a buyer, against Signal Floor for both roles together.</p>
+<h2 class="unnumbered" id="appendix-f.-sources-of-reported-numbers">Appendix F. Sources of reported numbers</h2>
+<p>Every number in this paper is taken from a committed file or computed from such files by a committed script. Pre-specified results come from the stage files of the once-only final evaluation (<code>iter2/final2/stage1_primary.json</code> to <code>stage6_sensitivity.json</code>); exploratory results come from <code>scripts/iter2/final_analysis.py</code> (<code>iter2/analysis/final_report.md</code> and <code>.json</code>), <code>scripts/iter2/league_report.py</code> and <code>scripts/iter2/sense_check.py</code>. Table 13 lists the sources by section.</p>
+<figure class="table-figure">
+<figcaption>Table 13. Source files by section.</figcaption>
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th>Section</th>
+<th>Sources</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1, 3</td>
+<td><code>research/protocol_v2.md</code> §1–2; <code>research/theory_e2.md</code>; <code>iter2/final2/summary.md</code> (E[v − c] = 33.6667)</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td><code>research/literature.md</code>; <code>research/references.bib</code></td>
+</tr>
+<tr class="odd">
+<td>4.1–4.7</td>
+<td><code>research/protocol_v2.md</code> §1, §4–8, §13; <code>iter2/pools/L_split_public.json</code>, <code>iter2/heldout/reveal/L_split.json</code>, <code>iter2/pools/C_dev_variants.json</code>; <code>iter2/final2/stage1_primary.json</code> (<code>design</code>); <code>iter2/selection/selection.md</code>; <code>iter2/freeze/tiers.json</code>; <code>iter2/validation/oracle_lite_validation.md</code>; <code>iter2/final2/stage3_exploitability.json</code> (<code>budget</code>); <code>research/audits/iter2_*.md</code>; <code>report/report.md</code> §3 (H cells); <code>iter2/final2/summary.md</code> (run time)</td>
+</tr>
+<tr class="even">
+<td>4.8</td>
+<td><code>report/strategies_v2.md</code>; <code>app/data/strategy_names_v2.json</code>; <code>iter2/freeze/tiers.json</code>; <code>research/audits/iter2_provenance_check.md</code> (provenance check)</td>
+</tr>
+<tr class="odd">
+<td>5.1–5.2</td>
+<td><code>iter2/final2/stage1_primary.json</code> (<code>primary</code>, <code>decision</code>, <code>power_projection</code>, <code>skew_projection</code>); <code>iter2/final2/stage6_sensitivity.json</code> (<code>bootstrap</code>, <code>leave_one_cluster_out</code>, <code>dirichlet</code>, <code>delta_without_H</code>, <code>carried_by</code>, <code>method_level</code>); <code>iter2/final2/summary.md</code>; <code>iter2/analysis/sense_check.json</code> (re-simulation)</td>
+</tr>
+<tr class="even">
+<td>5.3</td>
+<td><code>iter2/final2/stage2_family1.json</code> (<code>holm</code>)</td>
+</tr>
+<tr class="odd">
+<td>5.4–5.5</td>
+<td><code>iter2/final2/stage6_sensitivity.json</code> (<code>per_stratum</code>, <code>per_role</code>, <code>per_H_variant</code>, <code>delta_clean</code>, <code>derivatives</code>); <code>iter2/analysis/final_report.md</code> §2, §4, §10; <code>iter2/freeze/derived/README.md</code>; <code>iter2/selection/selection.md</code></td>
+</tr>
+<tr class="even">
+<td>5.6</td>
+<td><code>iter2/final2/stage3_exploitability.json</code> (<code>per_target.&lt;name&gt;.S_adv</code>, <code>.S_adv_with_league</code>, <code>.S_adv_whitebox</code>, <code>.X</code>, <code>.search_run_spread</code>, <code>.U_cstar</code>, <code>.deal_rate_R2</code>, <code>.mean_agreement_round_R2</code>, <code>frontier</code>); <code>iter2/final2/stage5_population.json</code> (<code>self_play</code>); <code>iter2/analysis/final_report.md</code> §1; <code>iter2/analysis/sense_check.md</code></td>
+</tr>
+<tr class="odd">
+<td>5.7</td>
+<td><code>iter2/final2/stage2_family1.json</code> (<code>ten_percent_rule</code>); <code>iter2/analysis/final_report.md</code> §3 and <code>final_report.json</code>; <code>research/decisions.md</code> D-021</td>
+</tr>
+<tr class="even">
+<td>5.8</td>
+<td><code>iter2/analysis/final_report.md</code> §7; <code>iter2/final2/stage1_primary.json</code>, <code>stage3_exploitability.json</code>, <code>stage5_population.json</code> (<code>nash</code>, <code>replicator</code>, <code>nash_averaging</code>); <code>research/decisions.md</code> D-021; <code>iter2/analysis/sense_check.md</code></td>
+</tr>
+<tr class="odd">
+<td>5.9</td>
+<td><code>iter2/final2/stage5_population.json</code> (<code>lowest_median_R2_opponents</code>, <code>hardest_clusters</code>); <code>iter2/analysis/final_report.md</code> §5</td>
+</tr>
+<tr class="even">
+<td>5.10</td>
+<td><code>iter2/final2/stage5_population.json</code> (<code>variation_vs_exploitability</code>); <code>iter2/analysis/final_report.md</code> §5–6</td>
+</tr>
+<tr class="odd">
+<td>5.11</td>
+<td><code>iter2/analysis/final_report.md</code> §8; <code>iter2/selection/selection.md</code>; <code>iter2/final2/stage6_sensitivity.json</code> (<code>islands</code>); <code>iter2/analysis/league_report.md</code> §1</td>
+</tr>
+<tr class="even">
+<td>5.12</td>
+<td><code>iter2/final2/stage6_sensitivity.json</code> (<code>derivatives</code>); <code>iter2/final2/stage3_exploitability.json</code>; <code>iter2/freeze/derived/README.md</code>; <code>iter2/analysis/final_report.md</code> §10</td>
+</tr>
+<tr class="odd">
+<td>5.13, Appendix D</td>
+<td><code>iter2/final2/stage4_learning.json</code>; <code>iter2/analysis/final_report.md</code> §9; <code>iter2/analysis/league_report.md</code> §1–6; <code>research/audits/iter2_code_audit.md</code></td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td><code>iter2/analysis/sense_check.md</code> and <code>sense_check.json</code>; <code>iter2/league/schedule.json</code>; <code>iter2/control/matched/*/gen_*/summary.json</code>; <code>workspace2/a*/ledger.jsonl</code>; <code>iter2/selection/selection.json</code>; <code>iter2/final2/stage1_primary.json</code>, <code>stage3_exploitability.json</code>, <code>results.json</code>; <code>.coordinator/final2.log</code></td>
+</tr>
+<tr class="odd">
+<td>7, 8</td>
+<td><code>research/protocol_v2.md</code> §2, §4, §11; <code>iter2/analysis/final_report.md</code> (Caveats); <code>research/brief_iteration2.md</code>; <code>research/decisions.md</code> D-011</td>
+</tr>
+<tr class="even">
+<td>Appendix A</td>
+<td><code>research/protocol_v2.md</code> §5.1, §8.4, §11, §13; <code>research/decisions.md</code> D-018 to D-021; <code>iter2/final2/stage1_primary.json</code> (<code>decision.projection_source</code>)</td>
+</tr>
+<tr class="odd">
+<td>Appendix B</td>
+<td>the first iteration’s report, <code>report/report.md</code> §5, §7.1, §7.3, §7.6; Sections 5.1 and 5.6 of this paper</td>
+</tr>
+<tr class="even">
+<td>Appendix C</td>
+<td><code>src/negotiation/parametric.py</code>, <code>control2.py</code>, <code>cmaes.py</code>, <code>discovery_config.py</code>, <code>attackers.py</code> (<code>fixed_suite</code>), <code>tactics/pocket.py</code>; <code>workspace2/a*/CLAUDE.md</code>, <code>workspace2/a*/docs/BRIEF.md</code>; <code>research/theory_e2.md</code> §1–3</td>
+</tr>
+<tr class="odd">
+<td>Appendix E</td>
+<td><code>iter2/final2/stage1_primary.json</code> (<code>members.&lt;name&gt;.u_seller</code>, <code>.u_buyer</code>); <code>iter2/final2/stage3_exploitability.json</code> (<code>per_target.&lt;name&gt;.S_adv_seller</code>, <code>.S_adv_buyer</code>); website suggestions: <code>app/data/hagglelab.json</code> (<code>scores.all.by_role</code>, built from the same stage files) and <code>app/js/hagglelab/recommend.js</code></td>
+</tr>
+<tr class="even">
+<td>Figures</td>
+<td>drawn by <code>scripts/iter2/final_analysis.py</code> (Figures 1–6) and <code>scripts/iter2/league_report.py</code> (Figures 7–11) into <code>report/figures/v2/</code>; data: Figure 1 <code>iter2/analysis/final_report.json</code> (<code>why_A_lost.per_opponent</code>); Figure 2 <code>iter2/final2/stage3_exploitability.json</code>; Figures 3–5 <code>iter2/analysis/final_report.json</code>; Figure 6 <code>iter2/final2/stage4_learning.json</code>; Figures 7–11 <code>iter2/analysis/league_report.json</code> and <code>league_report.md</code></td>
+</tr>
+</tbody>
+</table></div>
+</figure>
+</div>
+</article>
+</main>
+
+<footer class="hl-footer">
+  <div class="hl-wrap">
+    <div>
+      <p><b>HaggleLab</b> is the public side of the Agentic Negotiation Research project: AI research agents discover haggling strategies through agent-versus-agent tournaments.</p>
+      <p>Scores are a share of the pie: the pie is the gap between the buyer's and the seller's walk-away prices, and your share is how much of it you keep, averaged over many haggles. A haggle that ends without a deal counts as 0% for both sides, so 50% means you kept half of what was on the table on average, failed haggles included. All opponents are simulated.</p>
+    </div>
+    <div class="links"><a href="/">Home</a><a href="/guide.html">Strategy guide</a><a href="/study.html">Research</a><a href="/paper.html">Paper</a><a href="https://github.com/juslu28/agentic-negotiation-research">Source code and data</a></div>
+  </div>
+</footer>
+<script src="/js/site.js" defer></script>
+</body>
+</html>

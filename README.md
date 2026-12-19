@@ -1,253 +1,192 @@
 # Agentic Negotiation Research
 
-AI research agents discover haggling strategies for **AI delegates** (software
-that negotiates a price on a person's behalf) through agent-vs-agent
-co-evolution tournaments. Strategies are code; their moves are rendered as
-natural-language haggling for the demo.
+**Can AI agents design better haggling strategies than the methods we already have?**
+A controlled experiment, a research paper, and a free tool built from the results.
 
-## Iteration 2 (final): did AI agents design a better haggling strategy?
+**Result:** the AI-designed strategy did not beat the computer-tuned one. It kept 46.7% of the available gain
+against unseen test opponents; the computer-tuned strategy kept 53.5%.
 
-**Question.** When six AI agents compete in an open league to design haggling strategies for a simple
-five-round price negotiation in which a deal is always possible, does the strategy they select capture more
-of the pie than the strongest non-AI strategy (matched-budget computer tuning of a strategy template, pocket rules, theory,
-published agents, common tactics) against 124 opponents no designer has seen, and how exploitable is it?
+| | |
+|---|---|
+| **Try the tool** | [HaggleLab: get a haggling game plan](https://agentic-negotiation-research-app.vercel.app/) |
+| **Read the paper** | [Online](https://agentic-negotiation-research-app.vercel.app/paper) · [PDF](paper/paper.pdf) (27 pages) |
+| **Short on time?** | Plain-language overview: [online](https://agentic-negotiation-research-app.vercel.app/overview) · [PDF](paper/overview.pdf) (5 pages) |
+| **Strategies** | [Every strategy explained, for buyers and for sellers](report/strategies_v2.md) |
 
-**Result: no.** The guarded final evaluation ran once on 2026-12-16. The AI league's pick (Open Floor) earned
-46.7% of the pie and the computer-tuned strategy (Computer-Tuned Champion) 53.5%: Δ = −6.81 share points (95% CI
-−8.35 to −5.26, clustered by held-out opponent), "no meaningful advantage (worse)" under the pre-specified rule. The computer-tuned strategy was also
-less exploitable by the post-freeze attacker search (51.2% against 44.9%); a separately reported code-reading
-attacker reverses that ordering (descriptive). Over three generations the league's balanced scores (half share of the pie, half worst-case share) were flat.
-The human-calibrated opponents are synthetic models, not people.
+[![HaggleLab home page](docs/images/hagglelab-home.png)](https://agentic-negotiation-research-app.vercel.app/)
 
-- Paper: `report/report_v2.md` (PDF `report/report_v2.pdf`); plain-language overview: `report/overview_v2.md`
-  (PDF `report/overview_v2.pdf`); build with `bash report/build_v2.sh`.
-- Site: HaggleLab in `app/`: `index.html` (the tool), `plan.html`, `guide.html`, `study.html` (see "Website" below).
-- Protocol: `research/protocol_v2.md` (fixed at commit 59bcfc2; deviations in section 11).
-- Final summary: `iter2/final2/summary.md` (results commit 7e0c316; freeze commit da068bc; seeds published in
-  `iter2/freeze/seeds_revealed.json`). Check with
-  `python scripts/final2.py verify --seeds iter2/freeze/seeds_revealed.json`.
-- Analysis: `iter2/analysis/final_report.md`, `league_report.md` and `sense_check.md` (after-the-fact review of
-  budgets, time and information; exploratory); strategies: `report/strategies_v2.md`.
+## The question
 
-Regenerate iteration 2's outputs (committed files only):
+Software that negotiates a price on someone's behalf needs a strategy. This project asks whether AI agents,
+competing against each other to write haggling strategies as code, come up with something better than the
+conventional toolkit: textbook bargaining theory, published negotiation programs, common tactics, and a
+computer tuning the numbers of a fixed strategy template by trial and error.
 
-```bash
-python scripts/final2.py verify --seeds iter2/freeze/seeds_revealed.json   # both manifests and the stage files
-PYTHONPATH=src python scripts/iter2/final_analysis.py   # iter2/analysis/final_report.* and report/figures/v2/final_*
-PYTHONPATH=src python scripts/iter2/league_report.py    # iter2/analysis/league_report.* and report/figures/v2/league_*
-PYTHONPATH=src python scripts/iter2/sense_check.py      # iter2/analysis/sense_check.json (small simulations, public
-                                                        # seed); sense_check.md is written by hand
-PYTHONPATH=src python scripts/site/build_hagglelab.py   # app/data/hagglelab.json and report/strategies_v2.md
-bash report/build_v2.sh                                 # report_v2.pdf and overview_v2.pdf
-```
+What counts as "better" was decided before seeing the results. The main test compares the share of the pie;
+each side chose its candidate on an equal mix of these two measures:
 
-The scripts in `scripts/iter2/` take no options and rewrite their outputs. Never run `scripts/final2.py run`
-(it refuses when results exist). Procedure and formats: `docs/final2_evaluation.md`.
+- **Share of the pie.** How much of the available gain a strategy keeps on average, against opponents that no
+  strategy designer had seen. A haggle that ends without a deal counts as zero for both sides.
+- **Worst case.** How much it still keeps against an opponent built specifically to beat it.
 
-## Iteration 1
+A third consideration is ease of use: a strategy a person can follow from a one-page cheat sheet is preferred
+unless a harder one earns at least 10% more.
 
-**Status:** the one-time final evaluation is complete. All six stages, `final/results.json` and
-`final/summary.md` were committed on 2026-12-02 at 15:48 UTC, and `python scripts/verify_final.py --seeds
-PATH` checks them. Headline: Δ = 0.647 price points (95% CI 0.192 to 1.101), "Superior"; Δ_clean 0.715
-(0.065 to 1.364); exploitability and X_200 are descriptive (paper section 7.5). See
-`research/progress.md` (CURRENT STATE) for where the project stands, `research/protocol.md` for the
-pre-specified protocol and its deviations (section 13), `research/decisions.md` for the decisions and
-`research/final_audit.md` for the audit of the final evaluation. The paper is `report/report.pdf`, the
-plain-language overview `report/overview.pdf`.
+## The experiment
 
-Iteration 2 extended eight source files hashed in Manifest 1 (`core.py`, `engine.py`, `exact.py`, `harness.py`,
-`oracle.py`, `parametric.py`, `literature/aspiration_adaptation.py`, `literature/gahboninho.py`; iteration 1's
-behavior is unchanged, D-011), so verify iteration 1 from its own commit:
-`git worktree add ../iter1 bdb3f24 && cd ../iter1 && PYTHONPATH=src python scripts/verify_final.py`
-(65 Manifest 1 files with the final.py amendment, 77 Manifest 2 files, 6 stage files). At HEAD,
-`verify_final.py` reports a mismatch for `core.py`.
+- **The game.** A buyer and a seller each know only their own walk-away price. They take turns naming prices for
+  at most five rounds: the seller names the first price, the buyer the last. A deal is always possible, so
+  every failed haggle leaves gains on the table.
+- **The AI side.** Six AI agents (copies of the same AI model) in two teams wrote strategies as code over three design cycles. They could
+  study each other's entries within a team and submit attackers against the leaders.
+- **The conventional side.** Four strategies from bargaining theory, published negotiation programs, common
+  tactics, a search over short memorizable rules, and computer tuning of a 26-number strategy template.
+- **The test.** Each side picked one strategy using the same rule. Both were locked, with file fingerprints
+  recorded, and then tested once against 124 test opponents in four groups that neither side had seen during
+  design: common tactics with fresh settings, published programs, strategies written by separate AI agents
+  that never saw the competition, and computer models calibrated on human bargaining chats (models, not real
+  people). Two of the groups are fresh versions of familiar types; two are entirely new designs.
+- **Safeguards.** The plan was written and fixed before any strategy was designed. The final test was run a
+  single time, and the code refuses to run it again. Uncertainty is reported across opponents, not only
+  across simulated games.
 
-## Setup
+## What we found
 
-Python 3.11 or later (the results were produced with Python 3.13.18 and numpy 2.5.3).
+**The AI-designed strategy did not win.** In the final test it kept 46.7% of the pie and the computer-tuned
+strategy kept 53.5%: a difference of 6.8 percentage points (95% confidence interval 5.3 to 8.4).
 
-```bash
-python3.13 -m venv .venv && . .venv/bin/activate
-pip install -r requirements-lock.txt && pip install -e .   # exact versions of the final evaluation
-```
+| | AI-designed pick (Open Floor) | Computer-tuned pick |
+|---|---|---|
+| Share of the pie against unseen opponents | 46.7% | **53.5%** |
+| Worst-case share, against an attacker found by computer | 44.9% | **51.2%** |
+| Worst-case share, against an attacker that can read the strategy's code | **47.1%** | 35.3% |
 
-`requirements-lock.txt` is hashed in Manifest 1 and is kept as frozen. One pin there,
-`pillow==13.0.0.post1`, is no longer on the package index. If pip cannot find it, install the lock with
-that line changed to `pillow==13.0.0`; pillow is used only for figures. `pip install -r requirements.txt`
-also works but installs newer versions (for example numpy 2.5.5).
+- **Buying or selling.** Each strategy plays both roles equally, and the 6.8 points is the average of the two:
+  the gap was 13.3 points when selling and 0.3 when buying. In a simulation made after the results were in,
+  the computer-tuned strategy, as seller, accepts a modest final bid, while the AI-designed one holds out for
+  more and loses those deals.
+- **Which opponents.** The gap was largest against the computer models calibrated on human bargaining chats
+  (16.4 points). Leaving that group out, the AI-designed pick still kept less (3.6 points, 95% confidence
+  interval 1.6 to 5.7).
+- **The AI agents' pick was their weakest entry.** All seven other AI-designed finalists scored higher on the
+  test opponents than Open Floor, though each still scored below the computer-tuned pick. Against an attacker
+  that can read the strategy's code, every AI-designed finalist kept more (46% to 48%) than every
+  computer-tuned strategy (35% to 42%). That last comparison is descriptive: one attacker design and no
+  confidence interval.
+- **For a person, a simpler strategy is enough.** The best strategy needs a computer and earns 7.5% more than
+  Signal Floor, an AI-designed strategy that fits on a one-page cheat sheet. Under the 10% rule, Signal Floor
+  is the one to use by hand, although the interval (4.4% to 10.9%) does not rule out a gap slightly above 10%.
+  This comparison was made after the results were in. HaggleLab applies the same rule separately for buyers
+  and sellers, so it may recommend a different strategy for your side.
 
-## Commands
+![Each finalist's share of the pie against its worst-case share](app/img/research/final_frontier.png)
 
-```bash
-python -m pytest -q -m "not slow"        # about 930 tests; run file by file (tests/test_oracle.py alone takes over 20 min)
-python -m pytest -q                      # also the 13 slow Monte Carlo regression tests (4 processes)
-python -m negotiation.tournament --demo  # baseline meta-game on E0 (q=0.05); --help for options
-python scripts/bench_engine.py           # engine speed (seconds per pairing)
-python -m negotiation.firewall my_strategy.py [--class Name]   # eligibility checks (firewall)
-python -m negotiation.harness status ledger.jsonl              # dev-evaluation budget and ledger health
-# discovery infrastructure (production seeds: --seeds PATH or $NEGOTIATION_SEEDS; never committed)
-python -m negotiation.seeds --new /outside/git/seeds.json      # fresh seed file from OS entropy
-python -m negotiation.arena run --arm ai --generation 3 --registry reg.json   # one arena generation
-python -m negotiation.arena show arena/ai/gen_03                # its leaderboard
-python -m negotiation.control --print-schedule --ai-ledger w1=workers/w1/ledger.jsonl ...  # matched budgets
-python -m negotiation.control --seed 1 --run-to G --schedule-file control/schedule.json    # control arm
-python -m negotiation.tuning --family static|adaptive           # tuned baselines (classes b, c)
-python -m negotiation.selection --ai-final-gen G-1 --control-final-gen G-1                 # A*, C*, ranking set
-# final evaluation (protocol 8 step 8; formats in docs/final_evaluation.md)
-python scripts/final.py dry-run                  # mock R from F, TEST seeds, small n, tmp/final_dry; never commits
-python scripts/final.py manifest1 | manifest2 | verify    # coordinator: freeze/manifest.json, freeze/manifest2.json
-                                                 # verify needs the sealed seed file (--seeds PATH or $NEGOTIATION_SEEDS),
-                                                 # which is not in the repository; see the note below on amendments
-python scripts/final.py run [--resume --deviation LABEL --reason TEXT]   # PRODUCTION, runs once (guarded)
-python scripts/verify_final.py [--seeds PATH]    # both manifests with final/amendments.json applied, and the
-                                                 # stage files against final/results.json; without the sealed
-                                                 # seed file, everything but the seed digest is checked
-```
+### What limits the conclusion
 
-Discovery workers: see `docs/infrastructure.md` (firewall rules, dev harness,
-meta-game tools).
+- It is one short competition: three design cycles of 7 to 17 minutes each, out of up to eight planned. Both
+  sides stopped after the same three cycles.
+- The computer-tuning side tried far more candidates (about nine times the practice games) and kept the best
+  of five runs. The AI agents never saw the tuned strategies.
+- The game is deliberately simple: one price, five rounds, simulated opponents. Nothing here was tested on
+  people.
 
-**Manifests after Deviation 10.** `src/negotiation/final.py` was amended during the final evaluation
-(protocol section 13, Deviation 10). Its new hash is recorded in `final/amendments.json`, so check
-Manifest 1 with that amendment applied: at commit bdb3f24, every other Manifest 1 hash and all 77 Manifest 2
-hashes match. `scripts/final.py verify` predates the amendment record and reports the
-amended file as a mismatch; the hashed `final.py` cannot change after the run, so use
-`python scripts/verify_final.py`, which applies the amendment chain (`run --resume --deviation LABEL` applies
-it too).
+The result says that AI design did not beat computer tuning in this setup. It does not say AI agents cannot.
+The most promising next step is to let the agents see the tuned strategies and use the tuning tool
+themselves.
 
-## Regenerate the published outputs (committed files only)
+## HaggleLab, the tool
 
-```bash
-python report/make_results.py final            # report/results_tables.md and report/figures/fig_strata.png
-python report/make_figures.py                  # report/figures/fig_arena_s.png and .svg (the SVG embeds a date)
-python report/build_strategy_descriptions.py   # report/strategy_descriptions.json from report/strategies.md
-python scripts/site/build_data.py --out DIR    # compare DIR with app/data/ (without --out it overwrites app/data)
-bash report/build.sh                           # the PDFs; needs pandoc, Node, Playwright and Chromium
-bash report/build_v2.sh                        # iteration 2's report_v2.pdf and overview_v2.pdf (same tools)
-```
+[HaggleLab](https://agentic-negotiation-research-app.vercel.app/) turns the results into something usable.
+Say whether you are buying or selling, your walk-away price and the likely price range, and it returns:
 
-An independent fresh-clone check regenerated `report/results_tables.md`, both result figures, the strategy
-notes and every `app/data/*.json` byte for byte from the committed files (`research/final_audit.md`).
+- a five-round plan in your own numbers: what to offer each round and when to say yes;
+- why the plan works and why it was recommended over the others;
+- where the strategy came from (an AI agent in this study, a published program, textbook theory, computer
+  tuning) and the closest published ideas;
+- what beats it, and a simulator to practice against bots.
 
-## Iteration 2: development pool F2 and the league (coordinator)
+It runs entirely in the browser. Nothing you type leaves your device.
 
-```bash
-python scripts/coordinator/iter2_build_f2.py manifest        # iter2/pools/F2.json (C, L, A, H; group A copied to A_dev/)
-python scripts/coordinator/iter2_build_f2.py check           # E2 eligibility -> F2_eligibility.json, F2_report.md
-python -m negotiation.league --root iter2/league init --island I=a1,a2,a3 --island II=a4,a5,a6 \
-    --pool negotiation.pools2:league_members --probes negotiation.pools2:league_probes \
-    --fixed-suite negotiation.pools2:league_fixed_suite      # done: iter2/league/league.json
-python scripts/coordinator/iter2_make_clone.py base          # orphan allowlisted branch claude/iter2-league-base
-python scripts/coordinator/iter2_make_clone.py clone a1 I --lens game_theory   # done for a1..a6 (workspace2/)
-python scripts/coordinator/iter2_make_clone.py verify workspace2/a1
-python scripts/coordinator/iter2_make_clone.py patterns      # research/audits/iter2_patterns.json
-```
+[![A HaggleLab plan for a buyer](docs/images/hagglelab-plan.png)](https://agentic-negotiation-research-app.vercel.app/)
 
-Each generation G (agents register entries themselves with `./submit`, which calls `league.add_entry`
-into `iter2/league/gen_<GG>/entries/<agent>/<slot>/`; no import step):
+## Read more
 
-```bash
-python -m negotiation.league --root iter2/league check --gen G --processes 2
-python -m negotiation.league --root iter2/league close --gen G --seeds-file SEALED.json --processes 2   # ledgers from league.json
-for a in a1 a2 a3 a4 a5 a6; do python scripts/coordinator/iter2_make_clone.py sync $a G; done
-# sync publishes each island's view once (iter2/league/published/island_<I>/gen_<GG>/), copies it to the
-# clone's league/gen_<GG>/, opens G+1 and sets the budget to used + 15 M
-python scripts/coordinator/iter2_make_clone.py fetch a1      # collect an agent's branch (claude/league-a1)
-```
+| Document | What it is |
+|---|---|
+| [Research paper](paper/paper.pdf) ([online](https://agentic-negotiation-research-app.vercel.app/paper), [source](report/report_v2.md)) | Background, design, all results, discussion, limitations, deviations from the plan |
+| [Overview](paper/overview.pdf) ([online](https://agentic-negotiation-research-app.vercel.app/overview), [source](report/overview_v2.md)) | The study in plain language, with two cheat sheets |
+| [Strategy guide](report/strategies_v2.md) | All 26 finalists: the idea, the steps for each role, the reasoning, the origin |
+| [Protocol](research/protocol_v2.md) | The plan fixed before any strategy was designed, and every later deviation |
+| [Final test summary](iter2/final2/summary.md) | The stored output of the one-time final test |
+| [Results analysis](iter2/analysis/final_report.md) | Tables and figures behind the paper, including the analyses made after the fact |
+| [Origin check](research/audits/iter2_provenance_check.md) | How the AI-designed strategies compare with published tactics |
 
-Agents read `docs/RULES_E2.md` and their brief (rendered from `docs/league_agent_brief.md`); they evaluate
-with `negotiation.league_client` (`harness()`, `attackers()`, `s2()`) and submit with `./submit`.
+### The first iteration
 
-## Package (`src/negotiation/`)
+An earlier iteration studied a longer game with a risk that talks break down. There, the AI-designed strategy
+earned 0.65 price points per game more than the conventional pick (95% confidence interval 0.19 to 1.10).
+That pick turned out to be the weakest of five computer-tuning runs; against the other four the lead was
+about a quarter of a point, with an interval reaching zero. Its
+[paper](report/report.pdf), [overview](report/overview.pdf) and
+[interactive explorer](https://agentic-negotiation-research-app.vercel.app/research/) remain available. The
+second iteration simplified the game and tightened the comparison; the two results are compared in the
+paper's appendix.
 
-- `core.py`: the game and the strategy contract (observations, actions, firewall rules).
-- `engine.py`: `play_matches`, the vectorized lockstep engine (common random numbers, validation, IR counting, traces).
-- `strategy_utils.py`: helpers for strategy authors and the per-game `ScalarStrategy` adapter.
-- `baselines.py`: Faratin time-dependent tactics (Boulware/Linear/Conceder), hardliner, split-the-difference, tit-for-tat, naive acceptor, truthful conceder, bluffers, credulous receiver; `baseline_specs()`.
-- `parametric.py`: `ParametricDelegate`, a 26-parameter BOA-style family with a unit-cube `decode` for automated search; it nests the time-dependent tactics and the four theory delegates (`THEORY_PARAMS`).
-- `theory.py`: first-best, Myerson–Satterthwaite second-best (exact LP), Chatterjee–Samuelson, Ståhl shares.
-- `theory_delegates.py`: theory-derived delegates D (last-offer take-it-or-leave-it), PP (optimal posted price), CSB (C-S-shaded Boulware), AGD (Abreu–Gul obstinacy detector); `theory_specs()`, `never_trade_spec()`.
-- `literature/`: the development half of the literature library (`research/literature_library.md`), one single-file strategy per family; `literature_dev_specs(instance=1)`.
-- `exact.py`: exact expectations of deterministic strategies over the type grids (`exact_play`, `exact_metagame`).
-- `exploiters.py`: oracle positive controls: white-box exploiters (`TimeDependentExploiter`, `CodeAwareTIOLI`) and an exact best response for small T.
-- `theory_benchmark.py`: generates `research/theory_tables.md` (`python -m negotiation.theory_benchmark --out research/theory_tables.md`, about 75 s).
-- `tournament.py`: `round_robin` (CRN, match-level standard errors, JSON) and replicator dynamics.
-- `metagame.py`: meta-game analysis: exploitability, replicator dynamics and basins, alpha-Rank, Nash averaging (max-entropy Nash, rating bounds), symmetric Nash equilibria, ESS and invasion barriers, bootstrap.
-- `firewall.py`: eligibility checks for strategy files: AST source scan, opponent-value replay test, determinism, clean-subprocess check, validity/IR, speed.
-- `harness.py`: `DevHarness`, budgeted development evaluations with a per-worker JSONL ledger, cached exact repeats, crash safety, and an engine fingerprint.
-- `discovery_config.py`: every constant and hyperparameter of discovery, the control arm and tuning (S weights 2/3 L_F + 1/3 H_F, n's, budgets, stopping rule, CMA-ES defaults, sensitivity configs); `seeds.py`: production seeds from a runtime JSON file.
-- `pools.py`: the development pool F with strata and fingerprint, the probe battery and `behavior_hash` (behavioral identity, leave-self-out).
-- `arena.py`: one arena generation (S, A, kin, leader, beaten check on a fresh re-scoring, stopping rule, LOO ranks, meta-game views, traces; refuses to overwrite).
-- `ledgered.py`: `TrustedHarness` (parametric candidates, parallel opponents, entry tags) and `exact_evaluate` (exact evaluations through a ledger, charged as n = 10,000 per opponent per role).
-- `final.py` + `scripts/final.py`: the guarded final evaluation (manifests, started marker, six stages, resume, dry runs); `analysis.py`: the statistics of protocol section 10 (stratified cluster-level t with Satterthwaite df, decision partition, Holm, method level, bootstrap, Dirichlet, Delta_clean, carried-by flags, power and skew projections).
-- `cmaes.py`: numpy CMA-ES with random search; `control.py`: the matched-budget control arm; `tuning.py` + `comparators/relative_tft.py`: tuned baselines; `selection.py`: protocol 7; `oracle_hook.py`: adapter for `negotiation.oracle.dev_challenger`.
-- `data/`: CraigslistBargain download checks, the post-level DEV/HELDOUT split, the text-free loader, and the human-model fits (`fit_human.py`).
-- `opponents/human.py`: `HumanCalibrated`, the human-calibrated opponent model; `profile_specs()`.
-- `render_templates.json`: our own move-to-text templates for the demo.
+## Repository guide
 
-## Data (CraigslistBargain) and human-calibrated opponents
+| Path | Contents |
+|---|---|
+| `paper/` | The research paper and the overview as PDFs |
+| `app/` | The HaggleLab website (static HTML, CSS and JavaScript) |
+| `report/` | Sources of the papers and overviews, figures, the strategy guide, the first iteration's PDFs |
+| `research/` | Protocols, decision log, literature notes, audits |
+| `src/negotiation/` | The game engine, strategies, opponent pools, tuning and evaluation code |
+| `iter2/` | The second iteration's record: opponent pools, the AI competition, tuning runs, frozen strategies, final test results, analysis |
+| `final/`, `freeze/`, `heldout/`, `selection/`, `control/`, `arena/`, `tuning/`, `t9/` | The first iteration's record |
+| `data/` | Checksums, data split and model fits for the human bargaining data (the raw data is not included) |
+| `scripts/`, `tests/` | Command-line tools and the test suite |
+| `docs/` | Game rules, evaluation procedures, screenshots and the [developer guide](docs/DEVELOPMENT.md) |
 
-The raw data is never committed (no license). Details are in `research/data_audit.md`.
+## Reproduce and verify
+
+Python 3.11 or later.
 
 ```bash
-python scripts/download_craigslist.py            # download or verify against data/checksums/
-python -m negotiation.data.split --check         # verify the committed DEV/HELDOUT post split
-python -m negotiation.data.fit_human --claims --cv   # refit DEV profiles, claim rates, grouped CV
-python scripts/human_variants_table.py           # mapping variants A/B vs the 13 baselines (claims off)
+pip install -r requirements.txt && pip install -e .
 ```
 
-`negotiation.opponents.human.profile_specs(variant="A")` returns the 12 DEV
-human-calibrated profiles as `StrategySpec`s. `variant="B"` gives the same 12
-under the alternative value mapping (cost-anchored seller opening, capped late
-walking). HELDOUT data and profiles stay locked until
-`freeze/manifest.json` exists.
-
-## Held-out pool R (coordinator, after Manifest 1; protocol 4.2 and 8 steps 6-7)
+Check that the stored results match the frozen strategies and seeds:
 
 ```bash
-python scripts/coordinator/setup_heldout.py reveal          # verify sealed files (protocol 13), copy to heldout/sealed/
-python scripts/coordinator/setup_heldout.py authors         # 10 isolated author kits + verbatim prompts
-python scripts/coordinator/setup_heldout.py implementers    # 8 held-out literature implementer kits + prompts
-python scripts/coordinator/setup_heldout.py hr_fit --seeds PATH   # HELDOUT fits of H_R (A, B, K)
-python scripts/coordinator/setup_heldout.py collect [--final]     # eligibility, heldout/manifest_r.json
-python scripts/coordinator/setup_heldout.py audit --transcripts agents.json   # post-freeze transcript audit
-python scripts/coordinator/setup_heldout.py manifest2       # freeze/manifest2.json
+python scripts/final2.py verify --seeds iter2/freeze/seeds_revealed.json
 ```
 
-Formats, the author kit and how each H_R member becomes a `StrategySpec` are
-documented in the script's docstring. Tests use fake sealed inputs
-(`tests/fixtures/heldout_fake/`).
-
-## Website: HaggleLab
-
-Static site in `app/` (vanilla JS, no build step, same-origin only, self-hosted font; Vercel serves it via
-`vercel.json`). HaggleLab is the tool-first public site: `index.html` (the tool: role, walk-away price, likely range, opponent
-and priority), `plan.html` (a buyer-only or seller-only plan in the user's numbers, why it works, why we recommend
-it, where it came from, what beats it, and a practice simulator), `guide.html` (the 14 strategies the site uses
-and the practice bots, one role at a time; all 26 finalists are in `report/strategies_v2.md`) and `study.html`
-(the study: question, result, limits and links to the paper and data; its figures are lay versions drawn by
-`scripts/site/site_figures.py` from `iter2/analysis/final_report.json`). The game logic is in
-`app/js/hagglelab/` (`model.js` E2 rules, `bots.js` JS ports of the common tactics, `recommend.js`, `simulate.js`).
-Its data contract is `docs/hagglelab_data.md`. The builder takes plain names, ideas, the reasoning for each role
-and cheat-sheet notes from `app/data/strategy_names_v2.json`, and the origins and closest published ideas from
-`app/data/provenance_v2.json` (checked against `research/audits/iter2_provenance_check.md`).
+Rebuild the analysis tables and figures from the stored results (about a minute; it rewrites the committed
+copies in `iter2/analysis/` and `report/figures/v2/`):
 
 ```bash
-PYTHONPATH=src python scripts/site/build_hagglelab.py   # app/data/hagglelab.json (status final, from iter2/final2/) and report/strategies_v2.md
-python -m http.server -d app 8000                       # view it
-python scripts/site/site_figures.py                     # study-page figures in app/img/research/ (plotting only)
-node scripts/site/hagglelab_selftest.mjs                # game-logic self-test (also run by pytest)
-node scripts/site/smoke_test.mjs                        # Playwright smoke test of every page, desktop and mobile;
-                                                        # screenshots in report/hagglelab/screenshots/
-python -m pytest -q tests/test_site_data.py tests/test_vercel_config.py tests/test_hagglelab_data.py tests/test_hagglelab_js.py
+PYTHONPATH=src python scripts/iter2/final_analysis.py
 ```
 
-### Iteration 1 research site
-
-Iteration 1's research site lives at `app/research/` and reads `app/data/*.json`. Its final-results panel shows
-all six stages, rebuilt from the committed `final/` (before `final/results.json` existed it showed stages 1–4 as
-interim results).
+Run the website locally:
 
 ```bash
-PYTHONPATH=src python scripts/site/build_data.py        # rebuild the research page's app/data/*.json
+python -m http.server -d app 8000
 ```
+
+The final test itself was run once by design and cannot be re-run. Setup details, every command and the
+package layout are in the [developer guide](docs/DEVELOPMENT.md).
+
+## How this project was made
+
+The experiments, analysis, writing and website were produced by AI agents working under the direction and
+review of the repository owner. The safeguards above (a fixed plan, frozen strategies, a single final test,
+separation between strategy designers and test opponents, and fact-checks of the reported numbers by
+separate agents, recorded in `research/audits/`) exist so that the results can be checked regardless of who
+or what produced them. Everything needed to check them is in this repository.
+
+## Citing
+
+> Agentic Negotiation Research project (2026). *AI-Designed Bargaining Strategies Did Not Outperform a Tuned
+> Conventional Baseline: A Pre-Specified Held-Out Evaluation in a Five-Round Price Negotiation.*
+> https://github.com/juslu28/agentic-negotiation-research

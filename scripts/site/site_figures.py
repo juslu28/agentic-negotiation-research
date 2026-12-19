@@ -66,11 +66,13 @@ def fig_frontier():
         ax.scatter([ROWS[c]["U_R2"] for c in cs], [ROWS[c]["S_adv_i"] for c in cs], s=52, c=COL[k], label=KIND[k],
                    edgecolor="white", lw=1.2, zorder=3)
     marks = {C: "the computer-tuned pick", A: "the AI agents' pick"}
-    for c, (dx, dy, ha) in {C: (-8, 6, "right"), A: (-8, -14, "right"), ROLES["island_champions"]["I"]: (8, -12, "left"),
-                            "pocket_pocket_seed_3": (-8, -12, "right")}.items():
+    for c, (dx, dy, ha) in {C: (-12, 8, "right"), A: (-26, -30, "right"), ROLES["island_champions"]["I"]: (20, -15, "left"),
+                            "pocket_pocket_seed_3": (-30, 2, "right")}.items():
         lab = name(c) + (f" ({marks[c]})" if c in marks else "")
+        # a thin leader line ties each label to its own point (several points sit close together)
         ax.annotate(lab, (ROWS[c]["U_R2"], ROWS[c]["S_adv_i"]), xytext=(dx, dy), textcoords="offset points",
-                    fontsize=8.5, color=GREY, ha=ha)
+                    fontsize=8.5, color=GREY, ha=ha, va="center",
+                    arrowprops=dict(arrowstyle="-", color=GREY, lw=0.7, shrinkA=2, shrinkB=4))
     ax.set_xlabel("Share of the pie against the test opponents (%)")
     ax.set_ylabel("Worst-case share: kept against an opponent built to beat it (%)")
     ax.set_title("Each finalist: share of the pie and worst-case share (top right is best on both)\n"
