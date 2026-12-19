@@ -67,6 +67,11 @@ a { color: var(--accent-strong); }
   .hl-nav a { padding: 10px 9px; }
   .hl-logo { font-size: 19px; }
 }
+/* phones: three nav links and the theme button need the room; the logo keeps its icon (the link has an aria-label) */
+@media (max-width: 440px) {
+  .hl-logo span { display: none; }
+  .theme-btn { flex: none; }
+}
 .hl-footer { margin-top: 72px; border-top: 1px solid var(--border); background: var(--surface-2); color: var(--muted); font: 15px/1.6 var(--font); }
 .hl-footer .hl-wrap { padding-top: 32px; padding-bottom: 40px; display: grid; gap: 20px; grid-template-columns: 1fr; }
 .hl-footer p { margin: 0 0 8px; max-width: 70ch; }
