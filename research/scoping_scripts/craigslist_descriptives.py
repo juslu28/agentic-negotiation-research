@@ -1,6 +1,6 @@
 """Quick descriptives for CraigslistBargain (He et al. 2018).
 
-Usage: python -I cb_descriptives.py <dir with train_parsed.json dev_parsed.json test.json>
+Usage: python -I research/scoping_scripts/craigslist_descriptives.py <dir with train_parsed.json dev_parsed.json test.json>
 Raw files come from the CodaLab bundles used by the HuggingFace loader.
 Nothing here writes data to disk; it only prints aggregate statistics.
 """

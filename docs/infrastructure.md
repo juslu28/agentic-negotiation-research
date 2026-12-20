@@ -1,11 +1,13 @@
 # Analysis infrastructure for discovery workers
 
+*First iteration (game E0). Written for the AI discovery agents, who were its readers; kept as the reference for the firewall, harness and meta-game modules.*
+
 Three modules sit between your strategy files and the project's conclusions:
 
 - `negotiation.firewall` decides whether a strategy is **eligible**;
 - `negotiation.harness` runs every **development evaluation** against a
   budget, with a ledger;
-- `negotiation.metagame` analyses **payoff matrices** (who beats whom, what is
+- `negotiation.metagame` analyzes **payoff matrices** (who beats whom, what is
   stable, how sure we are).
 
 All payoffs are in the game's own units (surplus points of the E0 game).

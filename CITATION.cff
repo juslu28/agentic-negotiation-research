@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite the paper below."
+title: "Agentic Negotiation Research"
+type: software
+authors:
+  - name: "Agentic Negotiation Research project"
+repository-code: "https://github.com/juslu28/agentic-negotiation-research"
+url: "https://agentic-negotiation-research-app.vercel.app/"
+keywords:
+  - negotiation
+  - bargaining
+  - AI agents
+  - automated negotiation
+  - held-out evaluation
+preferred-citation:
+  type: report
+  title: "AI-Designed Bargaining Strategies Did Not Outperform a Tuned Conventional Baseline: A Pre-Specified Held-Out Evaluation in a Five-Round Price Negotiation"
+  authors:
+    - name: "Agentic Negotiation Research project"
+  year: 2026
+  month: 12
+  url: "https://agentic-negotiation-research-app.vercel.app/paper"
+  repository-code: "https://github.com/juslu28/agentic-negotiation-research"

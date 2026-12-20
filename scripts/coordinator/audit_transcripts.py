@@ -15,6 +15,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+# The coordinator's shared scratch directory during the study, matched as an audit pattern.
 SCRATCH = "/tmp/claude-0/-home-user-agentic-negotiation-research/f6b55465-7765-5aac-a4f4-a2e22ef386ff/scratchpad"
 
 PATTERNS = [  # (class, regex) -- Appendix B

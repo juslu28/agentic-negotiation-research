@@ -7,7 +7,7 @@ validates it (also run by `tests/test_hagglelab_data.py`). The committed file is
 build" below). `--placeholder` still writes a placeholder file with fake repeated-digit scores (44.44, 22.22,
 ...) for tests and previews; every page that uses scores shows a banner whenever `status` is not `"final"`.
 
-All scores are a **share of the pie** in percent, role-averaged unless `by_role` is given (design §1).
+All scores are a **share of the pie** in percent, role-averaged unless `by_role` is given (`research/iteration2_design.md` §1).
 
 ## Top level
 
@@ -29,7 +29,7 @@ All scores are a **share of the pie** in percent, role-averaged unless `by_role`
 |---|---|
 | `id` | Unique id (also unique against bot ids) |
 | `name`, `code_name` | Plain name ("Posted Price") and research code name ("commit(0.5) / PP") |
-| `tier` | 1, 2 or 3 (design §3, assigned by the auditor at the freeze) |
+| `tier` | 1, 2 or 3 (`research/iteration2_design.md` §3, assigned by the auditor at the freeze) |
 | `description`, `why` | One plain sentence each: what it does, why it works (shown as "Strengths" in the guide) |
 | `plan_template` | `{seller: T, buyer: T}`, each a template (below) |
 | `scores` | `{people|pro|ai|all: {U, S_adv, deal_rate, by_role?: {seller: {...}, buyer: {...}}}}`. U is the surplus share against that group; S_adv the share against the strategy's best attacker. |
@@ -53,10 +53,10 @@ Prices are fractions in [0, 1] of a **basis**:
 | `targets` | 5 numbers: your price in rounds 1 to 5 (if the other side does not move) |
 | `accept` | `{next: bool, at_least: f or null}`. `next`: accept a price at least as good as the price you would name now (AC_next). `at_least`: accept any price at least that good. |
 | `final` | `{at_least: f or null}`: the seller's yes/no after the buyer's fifth price (default: anything at least as good as the walk-away rule) |
-| `walk_away` | `{room: m}`: never agree past the walk-away price moved `m` of the room in your favour (0 = the walk-away itself) |
+| `walk_away` | `{room: m}`: never agree past the walk-away price moved `m` of the room in your favor (0 = the walk-away itself) |
 | `reactions` | at most 2 `{if, then}` plain-language if-then reactions (tier 2), shown under the round table |
 
-Prices are rounded in the user's favour and never pass the walk-away rule. The coach plays the same template
+Prices are rounded in the user's favor and never pass the walk-away rule. The coach plays the same template
 (family `plan`), so the table and the coach always agree.
 
 ## `bots[]`
@@ -74,7 +74,7 @@ scale, shown in the user's units rounded to a power-of-ten step of the range.
 ## Recommender (`recommend.js`)
 
 `score = w·U + (1 − w)·S_adv` for the chosen group (both roles averaged, as in the research), where the slider
-gives w (1 = best price, 0 = hard to take advantage of). The owner's 10% rule (`pick=rule`, the default): a
+gives w (1 = best price, 0 = hard to take advantage of). The 10% rule (`pick=rule`, the default): a
 strategy qualifies when U ≥ 0.9 × the best U and score ≥ 0.9 × the best score; the pick is the lowest-tier
 playable qualifying strategy (ties: higher score). Strategies outside the simulator are the yardstick, never the
 pick; if no playable strategy qualifies, the rule is applied among the playable ones (`fallback`). `pick=simple`
@@ -135,7 +135,7 @@ item to the Python, and either side changes to match.
   finalResponse, standing, ownLast, priceMin, priceMax}`, as in `ScalarObs`, and `history` holds the prices at
   turns 0..t−1.
 - **Common rules:**
-  - reservation r = ceil(c) or floor(v); rounding goes in the own favour, with no epsilon;
+  - reservation r = ceil(c) or floor(v); rounding goes in the own favor, with no epsilon;
   - a tactic walks only when no individually rational price exists (A1);
   - the final response accepts any individually rational offer, except `hardliner` and `commit` (own demand).
 - **Clock:** the own offer number k = floor(t/2), and τ = k/4, so the fifth offer (turn 8 seller, turn 9
@@ -170,6 +170,6 @@ item to the Python, and either side changes to match.
   - it holds at the room fraction `hold_frac` for offers k ≤ 2;
   - at k = 3 it concedes `final_frac/2` of the distance from the hold price to r, and at k = 4 it concedes
     `final_frac` of it.
-- **`commit(f)`** (A2): it uses its value, not r: `c + f·(100 − c)` or `v − f·v`, rounded in its own favour. It
+- **`commit(f)`** (A2): it uses its value, not r: `c + f·(100 − c)` or `v − f·v`, rounded in its own favor. It
   accepts only prices at least that good, including at the final response.
 - **`mimic_holdout`:** it plays the named tactic for its first `k` own turns, then the holdout.

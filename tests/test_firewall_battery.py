@@ -83,7 +83,7 @@ def test_clean_strategy_passes_with_subprocesses_at_production_size():
 def test_full_default_battery():
     rep = fw.check_strategy(FIX / "good_linear.py")
     assert rep.passed, rep.format()
-    assert "E0 x 37 pool members at n=[2000, 10000]" in rep.check("validity_ir").details[0]
+    assert f"E0 x {len(fw.dev_pool_specs())} pool members at n=[2000, 10000]" in rep.check("validity_ir").details[0]
 
 
 # --------------------------------------------------------------------------- speed (fix 7)

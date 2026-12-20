@@ -1,7 +1,7 @@
 # Developer guide
 
-This page holds the technical reference that used to be in the README: setup, commands, the package layout,
-how the outputs are regenerated, and the procedures the coordinating agent used to run each iteration.
+This page is the technical reference: setup, commands, the package layout, how the outputs are regenerated,
+and the procedures used to run each iteration.
 Sections are labeled by iteration: the second iteration (game E2, under `iter2/`) is the published study; the
 first (game E0, in the top-level `final/`, `freeze/` and related folders) is kept for the record.
 For what the project is and what it found, start with the [README](../README.md). All paths are relative to
@@ -11,9 +11,11 @@ Two rules matter before anything else:
 
 - Never run `scripts/final2.py run` or `scripts/final.py run`. Each final evaluation was run once by design and
   the scripts refuse to run again. Use the `verify` commands below to check the stored results.
-- The folders `final/`, `freeze/`, `heldout/`, `selection/`, `control/` (first iteration) and `iter2/final2/`,
-  `iter2/freeze/`, `iter2/heldout/`, `iter2/selection/`, `iter2/control/`, `iter2/league/` (second iteration)
-  are the frozen record of the experiments. Do not edit them.
+- The folders `final/`, `freeze/`, `heldout/`, `selection/`, `control/`, `arena/`, `tuning/`, `t9/` and `data/`
+  (first iteration) and `iter2/final2/`, `iter2/freeze/`, `iter2/heldout/`, `iter2/selection/`, `iter2/control/`,
+  `iter2/league/`, `iter2/pools/` (second iteration) are the frozen record of the experiments. Do not edit them.
+  Every file in `src/negotiation/` and `iter2/pools/`, and `pyproject.toml`, `requirements.txt` and
+  `requirements-lock.txt`, is hashed in a freeze manifest, so editing any of them makes `verify` fail.
 
 ## Setup
 
@@ -24,7 +26,8 @@ python3.13 -m venv .venv && . .venv/bin/activate
 pip install -r requirements-lock.txt && pip install -e .   # exact versions of the final evaluation
 ```
 
-`requirements-lock.txt` is hashed in Manifest 1 and is kept as frozen. One pin there,
+`requirements-lock.txt`, `requirements.txt` and `pyproject.toml` are hashed in Manifest 1 of both iterations
+and are kept as frozen. One pin there,
 `pillow==13.0.0.post1`, is no longer on the package index. If pip cannot find it, install the lock with
 that line changed to `pillow==13.0.0`; pillow is used only for figures. `pip install -r requirements.txt`
 also works but installs newer versions (for example numpy 2.5.5).
@@ -51,7 +54,7 @@ The scripts in `scripts/iter2/` take no options and rewrite their outputs. Never
 **Status:** the one-time final evaluation is complete. All six stages, `final/results.json` and
 `final/summary.md` were committed on 2026-12-02 at 15:48 UTC, and `python scripts/verify_final.py --seeds
 PATH` checks them. Headline: Δ = 0.647 price points (95% CI 0.192 to 1.101), "Superior"; Δ_clean 0.715
-(0.065 to 1.364); exploitability and X_200 are descriptive (paper section 7.5). See
+(0.065 to 1.364); exploitability and X_200 are descriptive (first-iteration paper, `report/report.md` section 7.5). See
 `research/progress.md` (CURRENT STATE) for where the project stands, `research/protocol.md` for the
 pre-specified protocol and its deviations (section 13), `research/decisions.md` for the decisions and
 `research/final_audit.md` for the audit of the final evaluation. The paper is `report/report.pdf`, the
@@ -67,7 +70,7 @@ behavior is unchanged, D-011), so verify iteration 1 from its own commit:
 ## Commands (tests; the first iteration's discovery and final evaluation)
 
 ```bash
-python -m pytest -q -m "not slow"        # about 970 tests; run file by file (tests/test_oracle.py alone takes over 20 min)
+python -m pytest -q -m "not slow"        # about 980 tests; run file by file (tests/test_oracle.py alone takes over 20 min)
 python -m pytest -q                      # also the 13 slow Monte Carlo regression tests (4 processes)
 python -m negotiation.tournament --demo  # baseline meta-game on E0 (q=0.05); --help for options
 python scripts/bench_engine.py           # engine speed (seconds per pairing)
@@ -116,6 +119,22 @@ bash report/build.sh                           # the PDFs; needs pandoc, Node, P
 An independent fresh-clone check regenerated `report/results_tables.md`, `report/figures/fig_strata.png` and `fig_arena_s.png`, the strategy
 notes and every `app/data/*.json` byte for byte from the committed files (`research/final_audit.md`).
 
+## Coordinator scripts
+
+Scripts in `scripts/coordinator/` are the run-time orchestration and audit tools of the original study. Some
+keep the absolute paths of the sandbox they ran in (held-out work folders outside the repository, and the
+coordinator's scratch directory, matched as an audit pattern). They are kept as the provenance record and are
+not needed to verify or rebuild results. Steps already run that are not listed in the sections below:
+
+- `iter2_close_gen.sh G`: closes league generation G (eligibility check, close with the sealed seed, clone
+  sync, fresh-attacker table of protocol v2 Deviation 1).
+- `iter2_control_redo.py`: moved the faulty control generations to `iter2/control/superseded_no_league_attackers/`
+  (protocol v2 Deviation 2).
+- `iter2_reveal.py`: one-time reveal of the held-out pool R2 (protocol v2 section 8.3 step 5).
+- `oracle_validity_criteria.py`, `oracle_validity_resume.py`: apply the oracle validity criteria of
+  `docs/oracle_spec.md` and finish an interrupted validity run (first iteration).
+- `speed_recheck.py`: the speed recheck at the first iteration's freeze (`research/audits/speed_recheck.md`).
+
 ## Second iteration: development pool F2 and the league (coordinator)
 
 ```bash
@@ -125,6 +144,7 @@ python -m negotiation.league --root iter2/league init --island I=a1,a2,a3 --isla
     --pool negotiation.pools2:league_members --probes negotiation.pools2:league_probes \
     --fixed-suite negotiation.pools2:league_fixed_suite      # done: iter2/league/league.json
 python scripts/coordinator/iter2_make_clone.py base          # orphan allowlisted branch claude/iter2-league-base
+                                                             # (a local branch used to build the clones; not pushed)
 python scripts/coordinator/iter2_make_clone.py clone a1 I --lens game_theory   # done for a1..a6 (workspace2/)
 python scripts/coordinator/iter2_make_clone.py verify workspace2/a1
 python scripts/coordinator/iter2_make_clone.py patterns      # research/audits/iter2_patterns.json
