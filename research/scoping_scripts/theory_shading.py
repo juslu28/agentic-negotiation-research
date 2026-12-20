@@ -1,3 +1,10 @@
+"""Stage-1 scoping scratch script, kept for the record; not part of the pipeline.
+
+Computed the shading numbers in research/theory_scoping.md section 4 (Lessons, item 2: a Boulware tactic
+that understates its reservation price). It loads the tactic and tournament helpers from an earlier
+standalone benchmark file, bench.py, which was not preserved, so it does not run from this repository.
+The maintained game, tactics and theory code is in src/negotiation/ (engine.py, baselines.py, theory.py).
+"""
 import importlib.util, sys, io, contextlib, numpy as np
 spec = importlib.util.spec_from_file_location("bench", "bench.py")
 src = open("bench.py").read().split("strats = {")[0]

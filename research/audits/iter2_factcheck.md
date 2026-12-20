@@ -1,5 +1,9 @@
 # Iteration 2: independent fact-check of the paper, overview, README and analysis reports
 
+> Note (2026-12-20): paper section numbers below refer to `report/report_v2.md` as it stood when each entry was
+> written (before revision 3 of 2026-12-18). Mapping to the current paper: §4.6 -> §4.5; §4.7 -> §4.6; §5.2 Family 1 -> §5.3; §5.3 exploitability -> §5.6; §5.4 10% rule -> §5.7; §5.5 population view -> §5.8; §5.6 by group and role -> §5.4; §5.7 hardest opponents -> §5.9; §5.8 variation across groups -> §5.10; §5.9 transfer and selection in hindsight -> §5.11; §5.10 ablations -> §5.12; §6 discovery -> §5.13 and Appendix D; §7 strategies -> §4.8; §8 deviations -> Appendix A; §9 fair shot -> §6 Discussion; §10 limitations -> §7; §11 comparison with iteration 1 -> Appendix B; §12 future directions -> §8; §13 reproducibility -> "Reproducibility and data availability". Plain names: Search
+> Champion / Search Winner, Seed k -> Computer-Tuned Champion / Computer-Tuned Run k. The entries are unedited.
+
 Date: 2026-12-16. Checked: `report/report_v2.md`, `report/overview_v2.md`, the iteration-2 part of `README.md`,
 `iter2/analysis/final_report.md`, `iter2/analysis/league_report.md`, `report/strategies_v2.md` (working-tree
 version, which the website agent is editing). Ground truth: `iter2/final2/*.json` and `summary.md` (never

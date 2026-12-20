@@ -6,7 +6,7 @@ A controlled experiment, a research paper, and a free tool built from the result
 **Result:** the AI-designed strategy did not beat the computer-tuned one. It kept 46.7% of the available gain
 against unseen test opponents; the computer-tuned strategy kept 53.5%.
 
-| | |
+| Start here | |
 |---|---|
 | **Try the tool** | [HaggleLab: get a haggling game plan](https://agentic-negotiation-research-app.vercel.app/) |
 | **Read the paper** | [Online](https://agentic-negotiation-research-app.vercel.app/paper) · [PDF](paper/paper.pdf) (27 pages) |
@@ -22,8 +22,8 @@ competing against each other to write haggling strategies as code, come up with 
 conventional toolkit: textbook bargaining theory, published negotiation programs, common tactics, and a
 computer tuning the numbers of a fixed strategy template by trial and error.
 
-What counts as "better" was decided before seeing the results. The main test compares the share of the pie;
-each side chose its candidate on an equal mix of these two measures:
+What counts as "better" was decided before seeing the results. Each side chose its candidate by an equal mix
+of two measures, and the main test compares the first of them:
 
 - **Share of the pie.** How much of the available gain a strategy keeps on average, against opponents that no
   strategy designer had seen. A haggle that ends without a deal counts as zero for both sides.
@@ -37,8 +37,9 @@ unless a harder one earns at least 10% more.
 - **The game.** A buyer and a seller each know only their own walk-away price. They take turns naming prices for
   at most five rounds: the seller names the first price, the buyer the last. A deal is always possible, so
   every failed haggle leaves gains on the table.
-- **The AI side.** Six AI agents (copies of the same AI model) in two teams wrote strategies as code over three design cycles. They could
-  study each other's entries within a team and submit attackers against the leaders.
+- **The AI side.** Six AI agents (instances of one language model, Claude Fable 5.2 by Anthropic) in two
+  teams wrote strategies as code over three design cycles. They could study each other's entries within a
+  team and submit attackers against the leaders.
 - **The conventional side.** Four strategies from bargaining theory, published negotiation programs, common
   tactics, a search over short memorizable rules, and computer tuning of a 26-number strategy template.
 - **The test.** Each side picked one strategy using the same rule. Both were locked, with file fingerprints
@@ -138,14 +139,18 @@ paper's appendix.
 |---|---|
 | `paper/` | The research paper and the overview as PDFs |
 | `app/` | The HaggleLab website (static HTML, CSS and JavaScript) |
-| `report/` | Sources of the papers and overviews, figures, the strategy guide, the first iteration's PDFs |
-| `research/` | Protocols, decision log, literature notes, audits |
+| `report/` | Sources of the papers and overviews, figures, the strategy guide, the first iteration's PDFs ([index](report/README.md)) |
+| `research/` | Protocols, literature and theory, audits, and the working logs ([index](research/README.md)) |
 | `src/negotiation/` | The game engine, strategies, opponent pools, tuning and evaluation code |
-| `iter2/` | The second iteration's record: opponent pools, the AI competition, tuning runs, frozen strategies, final test results, analysis |
-| `final/`, `freeze/`, `heldout/`, `selection/`, `control/`, `arena/`, `tuning/`, `t9/` | The first iteration's record |
+| `iter2/` | The second iteration's record: opponent pools, the AI competition, tuning runs, frozen strategies, final test results, analysis ([index](iter2/README.md)) |
+| `final/`, `freeze/`, `heldout/`, `selection/`, `control/`, `arena/`, `tuning/`, `t9/` | The first iteration's record (`t9/`: AI challengers attacking the frozen strategies, added after the freeze) |
 | `data/` | Checksums, data split and model fits for the human bargaining data (the raw data is not included) |
 | `scripts/`, `tests/` | Command-line tools and the test suite |
 | `docs/` | Game rules, evaluation procedures, screenshots and the [developer guide](docs/DEVELOPMENT.md) |
+| `pyproject.toml`, `requirements*.txt` | Package metadata and dependencies (`requirements-lock.txt`: exact versions used for the final runs) |
+| `vercel.json` | Website hosting configuration (a copy is kept in `app/`) |
+| `CLAUDE.md`, `.claude/` | Standing instructions and tool permissions given to the AI agents (kept for transparency) |
+| `CITATION.cff` | Citation metadata |
 
 ## Reproduce and verify
 
@@ -179,8 +184,8 @@ package layout are in the [developer guide](docs/DEVELOPMENT.md).
 
 ## How this project was made
 
-The experiments, analysis, writing and website were produced by AI agents working under the direction and
-review of the repository owner. The safeguards above (a fixed plan, frozen strategies, a single final test,
+The experiments, analysis, writing and website were produced by AI agents working under human direction and
+review. The safeguards above (a fixed plan, frozen strategies, a single final test,
 separation between strategy designers and test opponents, and fact-checks of the reported numbers by
 separate agents, recorded in `research/audits/`) exist so that the results can be checked regardless of who
 or what produced them. Everything needed to check them is in this repository.

@@ -13,10 +13,12 @@ node_modules/
 # Scratch downloads and raw third-party data (re-created by scripts)
 data/scoping_tmp/
 data/raw/
+# Local working files, e.g. the final-evaluation dry runs (tmp/final_dry)
+/tmp/
 # Processed per-dialogue caches (re-created by code; fingerprints committed)
 data/processed/
 
-# Sealed pre-registered materials (held out until the freeze; hashes committed in the protocol)
+# Sealed pre-specified materials (held out until the freeze; hashes committed in the protocol)
 .sealed/
 .claude/workers/
 .coordinator/
@@ -37,7 +39,7 @@ control/**/gen_*/s[0-9].json
 # Per-target checkpoints of final stages 5 and 6 (Deviation 10): working files, never committed
 final/*.targets.jsonl
 final/*.targets.jsonl.tmp
-# smoke-test screenshot (scripts/site/smoke_test.mjs)
+# Smoke-test screenshot (scripts/site/smoke_test.mjs)
 site_smoke.png
 iter2/pools/F2_eligibility.partial.jsonl
 # Per-target checkpoints of the iteration-2 final evaluation (working files, never committed)

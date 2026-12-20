@@ -2,8 +2,19 @@
 
 Newest entries first.
 
+> Note (2026-12-20): this is the unedited working log. Names and paper section numbers in each entry are those in use
+> when it was written. Current names: "Computer-Tuned Champion" (was Search Champion), "Computer-Tuned Run k" (was
+> Search Winner, Seed k); the site page research.html is now study.html. Paper (`report/report_v2.md`) sections
+> before revision 3 (2026-12-18) and now: §4.6 -> §4.5; §4.7 -> §4.6; §5.2 Family 1 -> §5.3; §5.3 exploitability -> §5.6; §5.4 10% rule -> §5.7; §5.5 population view -> §5.8; §5.6 by group and role -> §5.4; §5.7 hardest opponents -> §5.9; §5.8 variation across groups -> §5.10; §5.9 transfer and selection in hindsight -> §5.11; §5.10 ablations -> §5.12; §6 discovery -> §5.13 and Appendix D; §7 strategies -> §4.8; §8 deviations -> Appendix A; §9 fair shot -> §6 Discussion; §10 limitations -> §7; §11 comparison with iteration 1 -> Appendix B; §12 future directions -> §8; §13 reproducibility -> "Reproducibility and data availability".
+
 ## CURRENT STATE (2026-12-18): PRESENTATION REVISION 3 DONE; THE PROJECT IS COMPLETE
 
+- **Presentation pass (2026-12-20, PR #8 and follow-ups):** README rewritten for visitors; technical reference
+  moved to `docs/DEVELOPMENT.md`; `paper/` holds byte-identical copies of `report/report_v2.pdf` and
+  `overview_v2.pdf` (copied by `report/build_v2.sh`); on-site paper and overview pages at /paper and /overview.
+  Follow-up cleanup: folder guides (`research/README.md`, `iter2/README.md`, `report/README.md`), `CITATION.cff`,
+  wording and accuracy fixes in the docs, and dated notes at the top of this log and of
+  `research/audits/iter2_factcheck.md`. No experiment was re-run; `final2.py verify` passes.
 - **Revision 3 (2026-12-18, D-022)** answered the owner's notes of 2026-12-17: formal paper, plain overview,
   role-specific HaggleLab (plan in the user's numbers, reasoning, origin of each strategy, ranking on the
   chosen role's numbers), American English, provenance check
