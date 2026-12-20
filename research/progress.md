@@ -15,6 +15,9 @@ Newest entries first.
   Follow-up cleanup: folder guides (`research/README.md`, `iter2/README.md`, `report/README.md`), `CITATION.cff`,
   wording and accuracy fixes in the docs, and dated notes at the top of this log and of
   `research/audits/iter2_factcheck.md`. No experiment was re-run; `final2.py verify` passes.
+- **License and authorship (2026-12-20, D-023):** MIT for code, CC BY 4.0 for text and figures; byline
+  "Justin Lu"; the paper has a section "Author contributions and use of AI"; citations of working folders
+  replaced by `iter2/analysis/league_agent_ledgers.csv` and `final2_run.log`. No experiment was re-run.
 - **Revision 3 (2026-12-18, D-022)** answered the owner's notes of 2026-12-17: formal paper, plain overview,
   role-specific HaggleLab (plan in the user's numbers, reasoning, origin of each strategy, ranking on the
   chosen role's numbers), American English, provenance check

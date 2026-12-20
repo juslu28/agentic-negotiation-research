@@ -1,6 +1,7 @@
 ---
 title: "Can AI Agents Invent a Better Way to Haggle? A Plain-Language Overview"
 subtitle: "Agentic Negotiation Research, final iteration"
+author: "Justin Lu"
 date: "2026-12-18"
 ---
 
@@ -149,3 +150,5 @@ Example with cost 40: asks of 99, 88, 80, 73 and 67 in rounds 1 to 5; say yes to
 - The research paper (`report/report_v2.pdf`): exact rules, every change to the plan, and the source of each number.
 - The HaggleLab website: a strategy for your role and expected opponent, why it works, and practice against computer opponents.
 - The strategy guide (`report/strategies_v2.md`): all 26 finalists, with cheat sheets for the 17 that a person can follow by hand.
+
+*How this was made:* AI agents did the research and wrote this overview, under the author's direction and review. The paper's section "Author contributions and use of AI" gives the details.
