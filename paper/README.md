@@ -3,6 +3,8 @@
 **AI-Designed Bargaining Strategies Did Not Outperform a Tuned Conventional Baseline: A Pre-Specified Held-Out
 Evaluation in a Five-Round Price Negotiation**
 
+Justin Lu, December 2026
+
 | Read | PDF | Online |
 |---|---|---|
 | The full paper | [paper.pdf](paper.pdf) | [agentic-negotiation-research-app.vercel.app/paper](https://agentic-negotiation-research-app.vercel.app/paper) |
@@ -31,3 +33,5 @@ in one short league run.
 
 The two PDFs in this folder are copies of `report/report_v2.pdf` and `report/overview_v2.pdf`, produced by
 `report/build_v2.sh`.
+
+The paper and the overview are licensed under [Creative Commons Attribution 4.0](../LICENSE-CC-BY-4.0.txt).

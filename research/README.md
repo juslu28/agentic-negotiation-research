@@ -2,7 +2,7 @@
 
 This folder holds the plans, protocols, background reviews, design documents and audits behind the study,
 together with the project's working record. The project was run by AI agents under human direction; the
-working record is kept unedited, for transparency. For the results, start with the [paper](../paper/README.md)
+working record is kept as written, apart from dated notes, for transparency. For the results, start with the [paper](../paper/README.md)
 and the [README](../README.md).
 
 ## Protocols (fixed before any strategy was designed)
@@ -39,7 +39,7 @@ and the [README](../README.md).
 | [audits/](audits/) | Independent checks: transcript audits of every AI agent, code audits, oracle validity checks, the fact-check of the paper (`iter2_factcheck.md`, with two executable checks of the cheat sheets, `iter2_factcheck_cheatsim*.py`) and the comparison of the AI-designed strategies with published tactics (`iter2_provenance_check.md`) |
 | [final_audit.md](final_audit.md) | Record of how the first iteration's one-time final evaluation was run |
 
-## Working record (kept unedited)
+## Working record (kept as written)
 
 These files record the work as it happened, including operational interruptions such as compute usage limits.
 They use the names and paper section numbers in use when each entry was written; the note at the top of

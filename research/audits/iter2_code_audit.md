@@ -106,9 +106,9 @@ clamps and thresholds (below). Supporting evidence:
   every attacker holds the extreme price and makes one last ultimatum computed from public offers. Their pattern
   tests (FlatSniper: first ask = last ask; HoldReader: constant asks or bids; FloorSniper: last ask below first;
   AskInverter: first ask matches c + s(100 − c) on the grid; om1: flat asks) apply to every opponent with that
-  behavior, and the same-island entries they match are exploited, not spared (e.g. a4's HoldReader is aimed at
+  behaviour, and the same-island entries they match are exploited, not spared (e.g. a4's HoldReader is aimed at
   a5's HoldFloor and its seller side reads exactly OpenFloor's constant .25 v bid; a5's AskInverter s .9 f .4
-  matches a4's hold-.9/floor-.4 sellers). No attacker contains a rule that yields to a recognized pattern. No
+  matches a4's hold-.9/floor-.4 sellers). No attacker contains a rule that yields to a recognised pattern. No
   explore entry contains a recognition rule (evo2/evo3 draw a random soft close from `self.rng`, allowed).
 
 **Detect-and-exploit rules (reported).**
@@ -198,7 +198,7 @@ so threshold-crossing effects of this size also occur against non-kin opponents.
 
 **Verdict on the two flags: not a handshake.** OpenFloor (a5/main1, a5/main2) never reads the opponent's offers: its
 offers are fixed functions of its own value and its only use of `obs.standing` is the acceptance test against fixed
-prices (§3 above). It therefore cannot recognize anyone. The drop is arithmetic: as seller OpenFloor asks its floor
+prices (§3 above). It therefore cannot recognise anyone. The drop is arithmetic: as seller OpenFloor asks its floor
 + 30 and takes any final bid ≥ the floor; a5's DeepUltimatum (δ = 30) bids the last ask − 30, i.e. exactly the floor,
 so a −1 jitter on that bid falls below the floor (no deal) while +1 changes the price by a point. The effect lowers
 OpenFloor's own share, i.e. the attacker hurts its kin, which is the opposite of sparing. The attacker is a5's own,

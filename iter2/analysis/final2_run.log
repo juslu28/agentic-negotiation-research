@@ -1,0 +1,44 @@
+== 2026-12-16T14:26:09Z START
+manifests verified: Manifest 1 (181 files, 0 amended), Manifest 2 (72 files)
+pre-flight screen: 26 members x 124 R2 members and x 26 members, n = 200
+stage 1 (primary): running
+stage 1: 26 members x 124 R2 members, n = 20000 per role
+stage 1 (primary): done in 244.8 s
+stage 2 (family1): running
+stage 2 (family1): done in 5.3 s
+stage 3 (exploitability): running
+  oracle 1/26: g02/a5/main1 S_adv 44.90 (100 s)
+  oracle 2/26: c2_control_seed_5_s2_g02_1 S_adv 51.20 (124 s)
+  oracle 3/26: pocket_pocket_seed_3 S_adv 48.97 (77 s)
+  oracle 4/26: g02/a2/main1 S_adv 44.69 (184 s)
+  oracle 5/26: l2-agentgg-1 S_adv 44.93 (24 s)
+  oracle 6/26: derived/a_star_distilled S_adv 45.11 (97 s)
+  oracle 7/26: D_E2 S_adv 40.81 (209 s)
+  oracle 8/26: g02/a1/main2 S_adv 44.69 (183 s)
+  oracle 9/26: tft_dev2 S_adv 30.76 (309 s)
+  oracle 10/26: g02/a2/main2 S_adv 45.44 (174 s)
+  oracle 11/26: g02/a4/main2 S_adv 48.12 (107 s)
+  oracle 12/26: g02/a3/main2 S_adv 42.97 (133 s)
+  oracle 13/26: g02/a5/main2 S_adv 44.90 (109 s)
+  oracle 14/26: g02/a6/main1 S_adv 47.58 (81 s)
+  oracle 15/26: c2_control_seed_1_s2_g02_1 S_adv 40.89 (103 s)
+  oracle 16/26: c2_control_seed_2_s1_g02_1 S_adv 38.72 (112 s)
+  oracle 17/26: c2_control_seed_4_s1_g02_1 S_adv 40.04 (102 s)
+  oracle 18/26: c2_control_seed_3_s4_g02_1 S_adv 39.24 (152 s)
+  oracle 19/26: PP_E2 S_adv 49.79 (132 s)
+  oracle 20/26: derived/a_star_H1 S_adv 21.97 (112 s)
+  oracle 21/26: CSB_E2 S_adv 35.34 (160 s)
+  oracle 22/26: AGD_E2 S_adv 34.52 (148 s)
+  oracle 23/26: derived/a_star_H2 S_adv 1.49 (122 s)
+  oracle 24/26: derived/a_star_Htheory S_adv 38.99 (118 s)
+  oracle 25/26: never_trade S_adv 0.00 (20 s)
+  oracle 26/26: holdout(20) S_adv 10.44 (236 s)
+stage 3 (exploitability): done in 1220.3 s
+stage 4 (learning): running
+stage 4 (learning): done in 18.9 s
+stage 5 (population): running
+stage 5 (population): done in 9.0 s
+stage 6 (sensitivity): running
+stage 6 (sensitivity): done in 9.7 s
+Delta = U(A*; R2) - U(C*; R2) = -6.81 share points of the pie (95% CI -8.35 to -5.26; m = 3.0): no meaningful advantage (worse) [projected P(no meaningful advantage | Delta = 0) = 0.885]. Without H: -3.60 (95% CI -5.66 to -1.55). 10% rule (A* over T* = derived/a_star_distilled, tier 2): U ratio - 1 = 2.1% (95% CI 1.8% to 2.4%): not needed: A* is executable without a computer. No flag fires. U(A*; R2) = 46.7%, U(C*; R2) = 53.5% of the pie; strategy level, conditional on one league run.
+exit 0

@@ -151,6 +151,7 @@ paper's appendix.
 | `vercel.json` | Website hosting configuration (a copy is kept in `app/`) |
 | `CLAUDE.md`, `.claude/` | Standing instructions and tool permissions given to the AI agents (kept for transparency) |
 | `CITATION.cff` | Citation metadata |
+| `LICENSE`, `LICENSE-CC-BY-4.0.txt` | Licenses (see [License](#license)) |
 
 ## Reproduce and verify
 
@@ -184,14 +185,36 @@ package layout are in the [developer guide](docs/DEVELOPMENT.md).
 
 ## How this project was made
 
-The experiments, analysis, writing and website were produced by AI agents working under human direction and
-review. The safeguards above (a fixed plan, frozen strategies, a single final test,
+The experiments, analysis, writing and website were produced by AI agents (Claude models, Anthropic) working
+under the direction and review of Justin Lu. The paper's section "Author contributions and use of AI" says who
+did what. The safeguards above (a fixed plan, frozen strategies, a single final test,
 separation between strategy designers and test opponents, and fact-checks of the reported numbers by
-separate agents, recorded in `research/audits/`) exist so that the results can be checked regardless of who
+separate agents, recorded in `research/audits/` for the paper's version of 16 December 2026; the later rewrite
+changed no number) exist so that the results can be checked regardless of who
 or what produced them. Everything needed to check them is in this repository.
 
 ## Citing
 
-> Agentic Negotiation Research project (2026). *AI-Designed Bargaining Strategies Did Not Outperform a Tuned
+> Lu, J. (2026). *AI-Designed Bargaining Strategies Did Not Outperform a Tuned
 > Conventional Baseline: A Pre-Specified Held-Out Evaluation in a Five-Round Price Negotiation.*
 > https://github.com/juslu28/agentic-negotiation-research
+
+## License
+
+- **Code and all other files not listed below:** [MIT License](LICENSE).
+- **Text and figures** (the papers, overviews and strategy guide in `paper/` and `report/`, the Markdown
+  documents in `research/` and `docs/`, all figures and screenshots, including their copies in `app/img/` and
+  `docs/images/`, and the website's text): [Creative Commons Attribution 4.0](LICENSE-CC-BY-4.0.txt). Please
+  cite the paper as shown above. Scripts and stylesheets in those folders are code (MIT).
+- **Font:** `app/fonts/nunito-latin-wght-normal.woff2` is Nunito (Copyright 2014 The Nunito Project Authors),
+  used under the SIL Open Font License 1.1; see `app/fonts/OFL-Nunito.txt`.
+- **Third-party data, not included:** the human bargaining data, CraigslistBargain (He, Chen, Balakrishnan
+  and Liang, 2018), has no stated license and is not in this repository. The repository holds only material
+  derived from it: checksums, post IDs and the data split (`data/checksums/`, `data/splits/`), aggregate
+  statistics (`data/aggregates/`) and fitted model parameters (`data/models/`, `heldout/H_R/`,
+  `heldout/sealed/human_k/profiles/`, `app/data/hagglelab.json`). No dialogue or listing text is included.
+  These derived files are released under the MIT License to the extent of the author's rights; please also
+  cite the dataset.
+- **Published negotiation programs:** the versions in `src/negotiation/literature/` and in the held-out pools
+  are re-implementations written for this project's single-price game from the published descriptions of the
+  mechanisms. No third-party source files are included.

@@ -7,7 +7,7 @@ the website).*
 ## 1. Purpose and scope
 
 The website tells each visitor where a recommended strategy came from. For the four strategies written by AI
-agents in the study's design competition (the league), the project required the site to be specific enough that a
+agents in the study's design competition (the league), the owner asked that the site be specific enough that a
 strategy does not silently mirror a published one: if a strategy is essentially a published tactic, the site
 must say so. This file records, for each site strategy:
 

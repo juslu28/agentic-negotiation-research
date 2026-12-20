@@ -445,3 +445,22 @@ reasoning and the origin of each strategy, and answers to five comments. Decisio
 - **Figures.** Label text only was changed in `scripts/iter2/final_analysis.py` and `league_report.py`; the
   regenerated `iter2/analysis/*.json` are numerically identical.
 
+## D-023: license, byline and statement on the use of AI (2026-12-20, owner's decisions)
+
+- **License.** Code under MIT (`LICENSE`); text and figures under CC BY 4.0 (`LICENSE-CC-BY-4.0.txt`). The
+  README's License section lists what is third-party (the Nunito font, the CraigslistBargain data, which is not
+  in the repository).
+- **Byline.** The paper, overview, README citation and `CITATION.cff` name Justin Lu as author.
+- **Use of AI.** The paper has an unnumbered section, "Author contributions and use of AI", that says who did
+  what, that the author did not re-derive the numbers independently, and that the coordinating agent ran on the
+  same model as the league agents from 15 December 2026. An independent review corrected its first draft
+  against the briefs and this log.
+- **Record copies.** `iter2/analysis/league_agent_ledgers.csv` (one row per evaluation in the six league
+  agents' ledgers; games charged sum to 181,770,000, as in `sense_check.json`) and
+  `iter2/analysis/final2_run.log` replace the paper's citations of working folders that are not in the
+  repository. The CSV shows that the 1,054 "distinct candidates" are summed over agents and generations; 1,045
+  are distinct over the whole run. The paper now says so. No result changed and no experiment was re-run.
+- The three dated records that the cleanup of 2026-12-20 had lightly edited (`iter2/analysis/sense_check.md`,
+  `research/audits/iter2_code_audit.md`, `iter2_provenance_check.md`) were restored to their original wording;
+  `sense_check.md` carries a dated note instead.
+

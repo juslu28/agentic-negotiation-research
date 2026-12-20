@@ -3,7 +3,11 @@ message: "If you use this work, please cite the paper below."
 title: "Agentic Negotiation Research"
 type: software
 authors:
-  - name: "Agentic Negotiation Research project"
+  - family-names: "Lu"
+    given-names: "Justin"
+license:
+  - MIT
+  - CC-BY-4.0
 repository-code: "https://github.com/juslu28/agentic-negotiation-research"
 url: "https://agentic-negotiation-research-app.vercel.app/"
 keywords:
@@ -16,7 +20,8 @@ preferred-citation:
   type: report
   title: "AI-Designed Bargaining Strategies Did Not Outperform a Tuned Conventional Baseline: A Pre-Specified Held-Out Evaluation in a Five-Round Price Negotiation"
   authors:
-    - name: "Agentic Negotiation Research project"
+    - family-names: "Lu"
+      given-names: "Justin"
   year: 2026
   month: 12
   url: "https://agentic-negotiation-research-app.vercel.app/paper"
